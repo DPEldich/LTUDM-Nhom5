@@ -1,0 +1,265 @@
+package com.algorithmstudio.controller;
+
+import com.algorithmstudio.component.GanttChartPane;
+import com.algorithmstudio.model.CpuRequest;
+import com.algorithmstudio.model.CpuResponse;
+import com.algorithmstudio.model.ProcessMetric;
+import com.algorithmstudio.model.ProcessTask;
+import com.algorithmstudio.service.AlgorithmClient;
+import com.algorithmstudio.service.DemoAlgorithmAdapter;
+import com.algorithmstudio.util.IconHelper;
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import javafx.application.Platform;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
+import javafx.stage.FileChooser;
+
+import java.io.File;
+import java.io.IOException;
+import java.net.URL;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.ResourceBundle;
+
+public class CpuController implements Initializable {
+
+    @FXML private Label cpuProcessCount;
+    @FXML private Label cpuQuantumMetric;
+    @FXML private Label avgWaitMetric;
+
+    @FXML private StackPane iconScheduleCard;
+    @FXML private ToggleGroup algToggleGroup;
+    @FXML private ToggleButton btnAlgFcfs;
+    @FXML private ToggleButton btnAlgSjf;
+    @FXML private ToggleButton btnAlgPriority;
+    @FXML private ToggleButton btnAlgRr;
+
+    @FXML private TextField txtQuantum;
+    @FXML private ComboBox<String> cmbPriorityMode;
+    @FXML private TextArea cpuPayload;
+
+    @FXML private Button btnCpuReset;
+    @FXML private Button btnCpuRun;
+
+    @FXML private StackPane iconGanttCard;
+    @FXML private Label badgeCpuAlg;
+    @FXML private StackPane ganttContainer;
+
+    @FXML private Label valAvgWait;
+    @FXML private Label valAvgCompletion;
+    @FXML private Label valThroughput;
+    @FXML private Label valMakespan;
+
+    @FXML private StackPane iconTableCard;
+    @FXML private Button btnExportCpu;
+
+    @FXML private TableView<ProcessMetric> tableCpu;
+    @FXML private TableColumn<ProcessMetric, String> colProcess;
+    @FXML private TableColumn<ProcessMetric, Integer> colArrival;
+    @FXML private TableColumn<ProcessMetric, Integer> colBurst;
+    @FXML private TableColumn<ProcessMetric, Integer> colPriority;
+    @FXML private TableColumn<ProcessMetric, Integer> colCompletion;
+    @FXML private TableColumn<ProcessMetric, Integer> colWaiting;
+
+    private GanttChartPane ganttChartPane;
+    private final AlgorithmClient algorithmClient = new DemoAlgorithmAdapter();
+    private final ObservableList<ProcessMetric> tableData = FXCollections.observableArrayList();
+    private CpuResponse currentResponse;
+
+    private static final String DEFAULT_PAYLOAD = """
+            [
+              {"name":"P1","arrival":0,"burst":5,"priority":2},
+              {"name":"P2","arrival":1,"burst":3,"priority":1},
+              {"name":"P3","arrival":2,"burst":6,"priority":4},
+              {"name":"P4","arrival":3,"burst":2,"priority":3},
+              {"name":"P5","arrival":5,"burst":4,"priority":2},
+              {"name":"P6","arrival":6,"burst":5,"priority":1}
+            ]""";
+
+    @Override
+    public void initialize(URL location, ResourceBundle resources) {
+        // Gantt Chart Component
+        ganttChartPane = new GanttChartPane();
+        ganttContainer.getChildren().add(ganttChartPane);
+
+        // Priority Mode Combobox
+        cmbPriorityMode.getItems().addAll("Lower number = higher priority", "Higher number = higher priority");
+        cmbPriorityMode.setValue("Lower number = higher priority");
+
+        // TableView Columns
+        colProcess.setCellValueFactory(new PropertyValueFactory<>("processName"));
+        colArrival.setCellValueFactory(new PropertyValueFactory<>("arrival"));
+        colBurst.setCellValueFactory(new PropertyValueFactory<>("burst"));
+        colPriority.setCellValueFactory(new PropertyValueFactory<>("priority"));
+        colCompletion.setCellValueFactory(new PropertyValueFactory<>("completion"));
+        colWaiting.setCellValueFactory(new PropertyValueFactory<>("waiting"));
+        tableCpu.setItems(tableData);
+
+        // Icons
+        iconScheduleCard.getChildren().add(IconHelper.createIcon("sliders-horizontal", 18, "icon-success"));
+        iconGanttCard.getChildren().add(IconHelper.createIcon("bar-chart-3", 18, "icon-success"));
+        iconTableCard.getChildren().add(IconHelper.createIcon("table-2", 18, "icon"));
+
+        btnCpuReset.setGraphic(IconHelper.createIcon("rotate-ccw", 14, "icon"));
+        btnCpuRun.setGraphic(IconHelper.createIcon("send", 14, "icon-white"));
+        btnExportCpu.setGraphic(IconHelper.createIcon("download", 14, "icon"));
+
+        // Setup actions
+        btnCpuReset.setOnAction(e -> handleReset());
+        btnCpuRun.setOnAction(e -> handleRun());
+        btnExportCpu.setOnAction(e -> handleExportCsv());
+
+        // Default run
+        handleReset();
+    }
+
+    private String getSelectedAlgorithm() {
+        if (btnAlgFcfs.isSelected()) return "FCFS";
+        if (btnAlgSjf.isSelected()) return "SJF";
+        if (btnAlgPriority.isSelected()) return "Priority";
+        return "RR";
+    }
+
+    private void setSelectedAlgorithm(String alg) {
+        btnAlgFcfs.setSelected("FCFS".equalsIgnoreCase(alg));
+        btnAlgSjf.setSelected("SJF".equalsIgnoreCase(alg));
+        btnAlgPriority.setSelected("Priority".equalsIgnoreCase(alg));
+        btnAlgRr.setSelected("RR".equalsIgnoreCase(alg) || "Round Robin".equalsIgnoreCase(alg));
+    }
+
+    private void handleReset() {
+        cpuPayload.setText(DEFAULT_PAYLOAD);
+        txtQuantum.setText("3");
+        setSelectedAlgorithm("RR");
+        cmbPriorityMode.setValue("Lower number = higher priority");
+
+        try {
+            CpuRequest req = parsePayload();
+            CpuResponse res = algorithmClient.scheduleCpu(req);
+            applyResponse(res);
+        } catch (Exception ex) {
+            showAlert(Alert.AlertType.ERROR, "Lỗi", ex.getMessage());
+        }
+    }
+
+    private void handleRun() {
+        btnCpuRun.setDisable(true);
+        btnCpuRun.setText("Đang xử lý…");
+
+        Platform.runLater(() -> {
+            try {
+                CpuRequest req = parsePayload();
+                CpuResponse res = algorithmClient.scheduleCpu(req);
+                applyResponse(res);
+            } catch (Exception ex) {
+                showAlert(Alert.AlertType.ERROR, "Lỗi dữ liệu", ex.getMessage());
+            } finally {
+                btnCpuRun.setDisable(false);
+                btnCpuRun.setText("Gửi yêu cầu");
+                btnCpuRun.setGraphic(IconHelper.createIcon("send", 14, "icon-white"));
+            }
+        });
+    }
+
+    private CpuRequest parsePayload() throws Exception {
+        String raw = cpuPayload.getText().trim();
+        JsonArray array;
+        try {
+            array = JsonParser.parseString(raw).getAsJsonArray();
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Danh sách tiến trình phải là mảng JSON hợp lệ.");
+        }
+
+        List<ProcessTask> tasks = new ArrayList<>();
+        for (JsonElement el : array) {
+            if (el.isJsonObject()) {
+                JsonObject obj = el.getAsJsonObject();
+                String name = obj.has("name") ? obj.get("name").getAsString() : "P" + (tasks.size() + 1);
+                int arrival = obj.has("arrival") ? obj.get("arrival").getAsInt() : 0;
+                int burst = obj.has("burst") ? obj.get("burst").getAsInt() : 1;
+                int priority = obj.has("priority") ? obj.get("priority").getAsInt() : 1;
+                tasks.add(new ProcessTask(name, arrival, burst, priority));
+            }
+        }
+
+        int quantum = 3;
+        try {
+            quantum = Integer.parseInt(txtQuantum.getText().trim());
+        } catch (Exception ignored) {}
+
+        String alg = getSelectedAlgorithm();
+        String priorityMode = cmbPriorityMode.getValue();
+
+        return new CpuRequest(alg, quantum, priorityMode, tasks);
+    }
+
+    private void applyResponse(CpuResponse res) {
+        this.currentResponse = res;
+
+        cpuProcessCount.setText(String.valueOf(res.getMetrics().size()));
+        cpuQuantumMetric.setText(String.valueOf(res.getQuantum()));
+        avgWaitMetric.setText(String.format("%.1f", res.getAvgWait()));
+
+        badgeCpuAlg.setText(res.getAlgorithm());
+
+        valAvgWait.setText(String.format("%.1f", res.getAvgWait()));
+        valAvgCompletion.setText(String.format("%.1f", res.getAvgCompletion()));
+        valThroughput.setText(String.format("%.2f", res.getThroughput()));
+        valMakespan.setText(String.valueOf(res.getMakespan()));
+
+        tableData.setAll(res.getMetrics());
+        ganttChartPane.renderGantt(res);
+    }
+
+    private void handleExportCsv() {
+        if (currentResponse == null || currentResponse.getMetrics().isEmpty()) {
+            showAlert(Alert.AlertType.WARNING, "Cảnh báo", "Không có dữ liệu để xuất.");
+            return;
+        }
+
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Xuất kết quả CPU sang CSV");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV (*.csv)", "*.csv"));
+        chooser.setInitialFileName("cpu-results.csv");
+        File file = chooser.showSaveDialog(btnExportCpu.getScene().getWindow());
+
+        if (file != null) {
+            StringBuilder sb = new StringBuilder();
+            sb.append("Process,Arrival,Burst,Priority,Completion,Waiting\n");
+            for (ProcessMetric m : currentResponse.getMetrics()) {
+                sb.append(m.getProcessName()).append(",")
+                  .append(m.getArrival()).append(",")
+                  .append(m.getBurst()).append(",")
+                  .append(m.getPriority()).append(",")
+                  .append(m.getCompletion()).append(",")
+                  .append(m.getWaiting()).append("\n");
+            }
+
+            try {
+                Files.writeString(file.toPath(), sb.toString());
+                showAlert(Alert.AlertType.INFORMATION, "Thành công", "Đã xuất file CSV thành công: " + file.getAbsolutePath());
+            } catch (IOException ex) {
+                showAlert(Alert.AlertType.ERROR, "Lỗi xuất file", "Không thể ghi file CSV: " + ex.getMessage());
+            }
+        }
+    }
+
+    private void showAlert(Alert.AlertType type, String title, String msg) {
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(msg);
+        alert.showAndWait();
+    }
+}

@@ -1,0 +1,123 @@
+package com.algorithmstudio.util;
+
+import com.algorithmstudio.model.User;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
+/**
+ * Global application state singleton.
+ * Maintains current user, user list, theme, active view, and registers state listeners.
+ */
+public class AppState {
+
+    private static final AppState INSTANCE = new AppState();
+
+    private User currentUser;
+    private final List<User> users = new ArrayList<>();
+    private String currentTheme = "light";
+    private boolean sidebarCollapsed = false;
+    private String currentView = "landing";
+
+    private final List<Consumer<User>> userListeners = new ArrayList<>();
+    private final List<Consumer<String>> themeListeners = new ArrayList<>();
+    private final List<Consumer<String>> navigationListeners = new ArrayList<>();
+    private final List<Consumer<Boolean>> sidebarListeners = new ArrayList<>();
+
+    private AppState() {
+        // Default demo account matching HTML
+        User demo = new User("demo", "demo123", "Tài khoản Demo", "Chưa cập nhật", "");
+        users.add(demo);
+        currentUser = null; // Login is required before entering the app
+    }
+
+    public static AppState getInstance() {
+        return INSTANCE;
+    }
+
+    public User getCurrentUser() {
+        return currentUser;
+    }
+
+    public void setCurrentUser(User user) {
+        this.currentUser = user;
+        notifyUserListeners();
+    }
+
+    public boolean isLoggedIn() {
+        return currentUser != null;
+    }
+
+    public List<User> getUsers() {
+        return users;
+    }
+
+    public void addUser(User user) {
+        users.add(user);
+    }
+
+    public User findUser(String username) {
+        for (User u : users) {
+            if (u.getUsername().equalsIgnoreCase(username)) {
+                return u;
+            }
+        }
+        return null;
+    }
+
+    public String getCurrentTheme() {
+        return currentTheme;
+    }
+
+    public void setCurrentTheme(String theme) {
+        this.currentTheme = theme;
+        for (Consumer<String> l : themeListeners) {
+            l.accept(theme);
+        }
+    }
+
+    public boolean isSidebarCollapsed() {
+        return sidebarCollapsed;
+    }
+
+    public void setSidebarCollapsed(boolean collapsed) {
+        this.sidebarCollapsed = collapsed;
+        for (Consumer<Boolean> l : sidebarListeners) {
+            l.accept(collapsed);
+        }
+    }
+
+    public String getCurrentView() {
+        return currentView;
+    }
+
+    public void navigateTo(String viewId) {
+        this.currentView = viewId;
+        for (Consumer<String> l : navigationListeners) {
+            l.accept(viewId);
+        }
+    }
+
+    public void addUserListener(Consumer<User> listener) {
+        userListeners.add(listener);
+    }
+
+    public void notifyUserListeners() {
+        for (Consumer<User> l : userListeners) {
+            l.accept(currentUser);
+        }
+    }
+
+    public void addThemeListener(Consumer<String> listener) {
+        themeListeners.add(listener);
+    }
+
+    public void addNavigationListener(Consumer<String> listener) {
+        navigationListeners.add(listener);
+    }
+
+    public void addSidebarListener(Consumer<Boolean> listener) {
+        sidebarListeners.add(listener);
+    }
+}

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.algorithmstudio.controller.DatasetsController"
+      spacing="24" styleClass="page-container">
+
+    <!-- HERO SECTION -->
+    <VBox spacing="8">
+        <Label text="SHARED DATASETS" styleClass="eyebrow" />
+        <Label text="Kho dữ liệu mẫu" styleClass="h1" />
+        <Label text="Khu vực chuẩn bị cho chức năng đăng nhập, nạp nhanh, lưu và chia sẻ dataset theo tài liệu dự án."
+               styleClass="subtitle" maxWidth="720" wrapText="true" />
+    </VBox>
+
+    <!-- GRID 2: GRAPH & CPU DATASETS -->
+    <GridPane hgap="20" vgap="20">
+        <columnConstraints>
+            <ColumnConstraints percentWidth="50" />
+            <ColumnConstraints percentWidth="50" />
+        </columnConstraints>
+
+        <!-- Card 1: Graph Datasets -->
+        <VBox styleClass="card" spacing="16" GridPane.columnIndex="0">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <StackPane fx:id="iconGraphDatasets" styleClass="section-icon-box, info" />
+                <VBox spacing="2" HBox.hgrow="ALWAYS">
+                    <Label text="Graph datasets" styleClass="h3" />
+                    <Label text="Các bộ dữ liệu sẵn có" styleClass="card-muted" />
+                </VBox>
+                <Button fx:id="btnAddGraphDataset" text="Thêm dataset" styleClass="btn, btn-primary" />
+            </HBox>
+
+            <VBox spacing="10">
+                <HBox styleClass="result-box" alignment="CENTER_LEFT" spacing="12">
+                    <VBox HBox.hgrow="ALWAYS" spacing="2">
+                        <Label text="Demo Graph 12 Nodes" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: -fx-color-text;" />
+                        <Label text="12 nodes • 18 edges • Dijkstra" styleClass="card-muted" />
+                    </VBox>
+                    <Button fx:id="btnRunGraph1" text="Chạy" styleClass="btn" />
+                </HBox>
+
+                <HBox styleClass="result-box" alignment="CENTER_LEFT" spacing="12">
+                    <VBox HBox.hgrow="ALWAYS" spacing="2">
+                        <Label text="Weighted Network" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: -fx-color-text;" />
+                        <Label text="Dữ liệu mẫu cho kiểm thử weight" styleClass="card-muted" />
+                    </VBox>
+                    <Button fx:id="btnShareGraph2" text="Chia sẻ" styleClass="btn" />
+                </HBox>
+            </VBox>
+        </VBox>
+
+        <!-- Card 2: CPU Datasets -->
+        <VBox styleClass="card" spacing="16" GridPane.columnIndex="1">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <StackPane fx:id="iconCpuDatasets" styleClass="section-icon-box, success" />
+                <VBox spacing="2" HBox.hgrow="ALWAYS">
+                    <Label text="CPU datasets" styleClass="h3" />
+                    <Label text="Bộ tiến trình dùng chung" styleClass="card-muted" />
+                </VBox>
+                <Button fx:id="btnAddCpuDataset" text="Thêm dataset" styleClass="btn, btn-primary" />
+            </HBox>
+
+            <VBox spacing="10">
+                <HBox styleClass="result-box" alignment="CENTER_LEFT" spacing="12">
+                    <VBox HBox.hgrow="ALWAYS" spacing="2">
+                        <Label text="Balanced RR Demo" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: -fx-color-text;" />
+                        <Label text="6 processes • quantum 3" styleClass="card-muted" />
+                    </VBox>
+                    <Button fx:id="btnRunCpu1" text="Chạy" styleClass="btn" />
+                </HBox>
+
+                <HBox styleClass="result-box" alignment="CENTER_LEFT" spacing="12">
+                    <VBox HBox.hgrow="ALWAYS" spacing="2">
+                        <Label text="Priority Stress Test" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: -fx-color-text;" />
+                        <Label text="5 processes • varied priority" styleClass="card-muted" />
+                    </VBox>
+                    <Button fx:id="btnShareCpu2" text="Chia sẻ" styleClass="btn" />
+                </HBox>
+            </VBox>
+        </VBox>
+    </GridPane>
+</VBox>

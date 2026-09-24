@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.algorithmstudio.controller.AccountController"
+      spacing="24" styleClass="page-container">
+
+    <!-- HERO SECTION -->
+    <HBox spacing="32" alignment="CENTER_LEFT">
+        <VBox spacing="8" HBox.hgrow="ALWAYS">
+            <Label text="ACCOUNT CENTER" styleClass="eyebrow" />
+            <Label text="Quản lý tài khoản" styleClass="h1" />
+            <Label text="Đăng ký, đăng nhập và cập nhật thông tin cá nhân. Không yêu cầu xác thực email."
+                   styleClass="subtitle" maxWidth="720" wrapText="true" />
+        </VBox>
+
+        <HBox spacing="10" alignment="CENTER_RIGHT">
+            <VBox styleClass="metric-box" spacing="4" prefWidth="120">
+                <HBox fx:id="metricTop1" spacing="6" alignment="CENTER_LEFT">
+                    <Label text="Trạng thái" styleClass="metric-label" />
+                </HBox>
+                <Label fx:id="accountStatusMetric" text="Đang dùng" styleClass="metric-value" />
+            </VBox>
+
+            <VBox styleClass="metric-box" spacing="4" prefWidth="120">
+                <HBox fx:id="metricTop2" spacing="6" alignment="CENTER_LEFT">
+                    <Label text="Username" styleClass="metric-label" />
+                </HBox>
+                <Label fx:id="accountUsernameMetric" text="demo" styleClass="metric-value" style="-fx-text-fill: -fx-color-info;" />
+            </VBox>
+
+            <VBox styleClass="metric-box" spacing="4" prefWidth="120">
+                <HBox fx:id="metricTop3" spacing="6" alignment="CENTER_LEFT">
+                    <Label text="Workspace" styleClass="metric-label" />
+                </HBox>
+                <Label text="Personal" styleClass="metric-value" style="-fx-text-fill: -fx-color-success;" />
+            </VBox>
+        </HBox>
+    </HBox>
+
+    <!-- GRID 2: PROFILE & MANAGER CARDS -->
+    <GridPane hgap="20" vgap="20">
+        <columnConstraints>
+            <ColumnConstraints percentWidth="45" />
+            <ColumnConstraints percentWidth="55" />
+        </columnConstraints>
+
+        <!-- Card 1: Hồ sơ tài khoản -->
+        <VBox styleClass="card" spacing="18" GridPane.columnIndex="0">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <StackPane fx:id="iconProfileCard" styleClass="section-icon-box, info" />
+                <VBox spacing="2" HBox.hgrow="ALWAYS">
+                    <Label text="Hồ sơ tài khoản" styleClass="h3" />
+                    <Label text="Thông tin đang được sử dụng trong workspace" styleClass="card-muted" />
+                </VBox>
+                <HBox fx:id="badgeAccountState" styleClass="badge, success" spacing="4" alignment="CENTER">
+                    <Label fx:id="lblAccountBadge" text="Đang hoạt động" />
+                </HBox>
+            </HBox>
+
+            <!-- Profile Avatar and Display Name -->
+            <HBox spacing="16" alignment="CENTER_LEFT" style="-fx-padding: 0 0 16px 0; -fx-border-color: transparent transparent -fx-color-border transparent; -fx-border-width: 0 0 1px 0;">
+                <StackPane style="-fx-background-color: -fx-color-text; -fx-background-radius: 14px; -fx-pref-width: 56px; -fx-pref-height: 56px;">
+                    <Label fx:id="accountLargeAvatar" text="D" style="-fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold;" />
+                </StackPane>
+                <VBox spacing="2">
+                    <Label fx:id="accountDisplayName" text="Tài khoản demo" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: -fx-color-text;" />
+                    <Label fx:id="accountDisplayHandle" text="@demo" styleClass="card-muted, mono-font" />
+                </VBox>
+            </HBox>
+
+            <!-- Details List -->
+            <VBox spacing="8">
+                <HBox styleClass="result-box" spacing="12" alignment="CENTER_LEFT">
+                    <StackPane fx:id="detailIconUser" styleClass="section-icon-box" />
+                    <VBox spacing="2">
+                        <Label text="Username" styleClass="card-muted" style="-fx-font-size: 11px;" />
+                        <Label fx:id="accountUsernameValue" text="demo" style="-fx-font-weight: bold; -fx-font-size: 13px;" styleClass="mono-font" />
+                    </VBox>
+                </HBox>
+
+                <HBox styleClass="result-box" spacing="12" alignment="CENTER_LEFT">
+                    <StackPane fx:id="detailIconId" styleClass="section-icon-box" />
+                    <VBox spacing="2">
+                        <Label text="Họ tên" styleClass="card-muted" style="-fx-font-size: 11px;" />
+                        <Label fx:id="accountFullNameValue" text="Tài khoản Demo" style="-fx-font-weight: bold; -fx-font-size: 13px;" />
+                    </VBox>
+                </HBox>
+
+                <HBox styleClass="result-box" spacing="12" alignment="CENTER_LEFT">
+                    <StackPane fx:id="detailIconGender" styleClass="section-icon-box" />
+                    <VBox spacing="2">
+                        <Label text="Giới tính" styleClass="card-muted" style="-fx-font-size: 11px;" />
+                        <Label fx:id="accountGenderValue" text="Chưa cập nhật" style="-fx-font-weight: bold; -fx-font-size: 13px;" />
+                    </VBox>
+                </HBox>
+
+                <HBox styleClass="result-box" spacing="12" alignment="CENTER_LEFT">
+                    <StackPane fx:id="detailIconDob" styleClass="section-icon-box" />
+                    <VBox spacing="2">
+                        <Label text="Ngày sinh" styleClass="card-muted" style="-fx-font-size: 11px;" />
+                        <Label fx:id="accountDobValue" text="Chưa cập nhật" style="-fx-font-weight: bold; -fx-font-size: 13px;" />
+                    </VBox>
+                </HBox>
+            </VBox>
+
+            <!-- Note Box -->
+            <HBox fx:id="accountNoteBox" spacing="10" alignment="CENTER_LEFT" styleClass="result-box, info">
+                <Label text="Tài khoản trong bản giao diện này là dữ liệu demo phía máy khách. Khi kết nối Server, thông tin xác thực cần được xử lý ở backend."
+                       styleClass="card-muted" wrapText="true" />
+            </HBox>
+        </VBox>
+
+        <!-- Card 2: Quản lý tài khoản (Action Cards) -->
+        <VBox styleClass="card" spacing="18" GridPane.columnIndex="1">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <StackPane fx:id="iconManagerCard" styleClass="section-icon-box" />
+                <VBox spacing="2">
+                    <Label text="Quản lý tài khoản" styleClass="h3" />
+                    <Label text="Chọn thao tác bạn muốn thực hiện" styleClass="card-muted" />
+                </VBox>
+            </HBox>
+
+            <VBox spacing="12">
+                <!-- Action 1: Cập nhật thông tin -->
+                <VBox fx:id="actionCardUpdate" styleClass="result-box, accent" spacing="8" style="-fx-cursor: hand; -fx-padding: 14px;">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <StackPane fx:id="actionIconUpdate" styleClass="section-icon-box" />
+                        <VBox spacing="2" HBox.hgrow="ALWAYS">
+                            <Label text="Cập nhật thông tin" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: -fx-color-accent-ink;" />
+                            <Label text="Cập nhật username, mật khẩu, họ tên, giới tính và ngày sinh." styleClass="card-muted" wrapText="true" />
+                        </VBox>
+                        <StackPane fx:id="arrowUpdate" />
+                    </HBox>
+                </VBox>
+
+                <!-- Action 2: Đăng nhập -->
+                <VBox fx:id="actionCardLogin" styleClass="result-box" spacing="8" style="-fx-cursor: hand; -fx-padding: 14px;">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <StackPane fx:id="actionIconLogin" styleClass="section-icon-box, info" />
+                        <VBox spacing="2" HBox.hgrow="ALWAYS">
+                            <Label text="Đăng nhập" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: -fx-color-text;" />
+                            <Label text="Mở cửa sổ đăng nhập riêng, không hiển thị dashboard phía sau." styleClass="card-muted" wrapText="true" />
+                        </VBox>
+                        <StackPane fx:id="arrowLogin" />
+                    </HBox>
+                </VBox>
+
+                <!-- Action 3: Đăng ký -->
+                <VBox fx:id="actionCardRegister" styleClass="result-box" spacing="8" style="-fx-cursor: hand; -fx-padding: 14px;">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <StackPane fx:id="actionIconRegister" styleClass="section-icon-box, success" />
+                        <VBox spacing="2" HBox.hgrow="ALWAYS">
+                            <Label text="Đăng ký" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: -fx-color-text;" />
+                            <Label text="Đăng ký tài khoản mới và nhập đủ thông tin cần thiết." styleClass="card-muted" wrapText="true" />
+                        </VBox>
+                        <StackPane fx:id="arrowRegister" />
+                    </HBox>
+                </VBox>
+            </VBox>
+        </VBox>
+    </GridPane>
+
+
+</VBox>

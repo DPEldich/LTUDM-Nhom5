@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.Circle?>
+
+<BorderPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.algorithmstudio.controller.MainController"
+            prefWidth="1360" prefHeight="880">
+
+    <!-- LEFT SIDEBAR -->
+    <left>
+        <VBox fx:id="sidebar" prefWidth="256" minWidth="256" maxWidth="256" styleClass="sidebar" spacing="6">
+            <!-- Brand -->
+            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="brand-box">
+                <StackPane fx:id="brandMark" styleClass="brand-mark" />
+                <VBox fx:id="brandCopy" spacing="1" HBox.hgrow="ALWAYS">
+                    <Label text="Thuật toán Studio" styleClass="brand-title" />
+                    <Label text="VISUAL ANALYTICS" styleClass="brand-caption, mono-font" />
+                </VBox>
+                <Button fx:id="btnSidebarToggle" styleClass="icon-btn" />
+            </HBox>
+
+            <!-- Navigation Section -->
+            <Label fx:id="navSectionLabel" text="KHÔNG GIAN LÀM VIỆC" styleClass="nav-label, mono-font" />
+
+            <!-- Nav Buttons List -->
+            <VBox spacing="3">
+                <Button fx:id="btnNavLanding" text="Bắt đầu" styleClass="nav-button" maxWidth="Infinity" />
+                <Button fx:id="btnNavOverview" text="Tổng quan" styleClass="nav-button" maxWidth="Infinity" />
+                <Button fx:id="btnNavGraph" text="Đường đi ngắn nhất" styleClass="nav-button" maxWidth="Infinity" />
+                <Button fx:id="btnNavCpu" text="Lập lịch CPU" styleClass="nav-button" maxWidth="Infinity" />
+                <Button fx:id="btnNavDatasets" text="Bộ dữ liệu" styleClass="nav-button" maxWidth="Infinity" />
+                <Button fx:id="btnNavAccount" text="Tài khoản" styleClass="nav-button" maxWidth="Infinity" />
+            </VBox>
+
+            <!-- Spacer -->
+            <Region VBox.vgrow="ALWAYS" />
+
+            <!-- Sidebar Footer -->
+            <VBox styleClass="sidebar-footer" spacing="12">
+                <!-- Server Status -->
+                <HBox fx:id="serverStatusBox" spacing="8" alignment="CENTER_LEFT" style="-fx-padding: 0 4px;">
+                    <Circle fx:id="serverStatusDot" radius="4" styleClass="status-dot" />
+                    <Label fx:id="serverStatusText" text="API Server sẵn sàng" styleClass="status-text, mono-font" />
+                </HBox>
+
+                <!-- Account Trigger Button -->
+                <Button fx:id="accountTrigger" styleClass="account-trigger" maxWidth="Infinity">
+                    <graphic>
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <StackPane styleClass="account-avatar">
+                                <Label fx:id="accountAvatarText" text="D" styleClass="account-avatar-text" />
+                            </StackPane>
+                            <VBox fx:id="accountCopy" spacing="1" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
+                                <Label fx:id="accountName" text="Tài khoản demo" styleClass="account-name-lbl" />
+                                <Label fx:id="accountRole" text="User workspace" styleClass="account-role-lbl" />
+                            </VBox>
+                            <StackPane fx:id="accountChevron" />
+                        </HBox>
+                    </graphic>
+                </Button>
+            </VBox>
+        </VBox>
+    </left>
+
+    <!-- CENTER AREA -->
+    <center>
+        <BorderPane>
+            <!-- Topbar -->
+            <top>
+                <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="16">
+                    <VBox spacing="2" alignment="CENTER_LEFT">
+                        <HBox spacing="4" alignment="CENTER_LEFT">
+                            <Label text="THUẬT TOÁN STUDIO  /  " styleClass="breadcrumb-label, mono-font" />
+                            <Label fx:id="breadcrumbCurrent" text="Bắt đầu" styleClass="breadcrumb-label, mono-font" style="-fx-text-fill: -fx-color-text;" />
+                        </HBox>
+                        <Label fx:id="pageTitle" text="Chào mừng đến Algorithm Studio" styleClass="topbar-title" />
+                    </VBox>
+
+                    <Region HBox.hgrow="ALWAYS" />
+
+                    <!-- Top Actions -->
+                    <HBox spacing="8" alignment="CENTER_RIGHT">
+                        <Button fx:id="btnThemeToggle" styleClass="btn" />
+                        <Button fx:id="btnApiContract" text="API contract" styleClass="btn" />
+                    </HBox>
+                </HBox>
+            </top>
+
+            <!-- Main Scrollable Views & Modals Container -->
+            <center>
+                <StackPane>
+                    <!-- Scrollable View Content -->
+                    <ScrollPane fx:id="contentScrollPane" fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER">
+                        <StackPane fx:id="contentArea" />
+                    </ScrollPane>
+
+                    <!-- Modal Backdrop Overlay -->
+                    <StackPane fx:id="modalOverlay" styleClass="modal-overlay" visible="false" managed="false">
+                        <StackPane fx:id="modalCardContainer" alignment="CENTER" />
+                    </StackPane>
+                </StackPane>
+            </center>
+        </BorderPane>
+    </center>
+</BorderPane>

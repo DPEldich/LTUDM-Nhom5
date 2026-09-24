@@ -1,0 +1,34 @@
+/* Light Theme Tokens */
+.root {
+    -fx-color-bg: #f3f6f9;
+    -fx-color-surface: #ffffff;
+    -fx-color-surface-2: #eef3f7;
+    -fx-color-surface-hover: #f7fafc;
+    -fx-color-surface-pressed: #e8eef4;
+    -fx-color-text: #14283d;
+    -fx-color-muted: #607286;
+    -fx-color-border: #d8e1e9;
+    -fx-color-border-strong: #bdcbd8;
+    -fx-color-accent: #1769aa;
+    -fx-color-accent-strong: #0d4f86;
+    -fx-color-accent-soft: #e6f0f8;
+    -fx-color-accent-ink: #0d4f86;
+    -fx-color-info: #1597a6;
+    -fx-color-info-soft: #e4f5f6;
+    -fx-color-info-ink: #08727e;
+    -fx-color-success: #218565;
+    -fx-color-success-soft: #e6f4ee;
+    -fx-color-success-ink: #17684f;
+    -fx-color-warning: #c98227;
+    -fx-color-warning-soft: #fbf0df;
+    -fx-color-warning-ink: #8b5a18;
+    -fx-color-danger: #bd4d5d;
+    -fx-color-danger-soft: #fae9ec;
+    -fx-color-icon-surface: #edf3f8;
+    -fx-focus-ring: rgba(23, 105, 170, 0.25);
+    -fx-graph-canvas-bg: #f9fbfc;
+
+    /* Base text colors to prevent white text on light backgrounds */
+    -fx-text-base-color: #14283d;
+    -fx-text-background-color: #14283d;
+}

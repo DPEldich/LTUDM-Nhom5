@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.algorithmstudio.controller.UpdateModalController"
+      styleClass="modal-card" prefWidth="540" maxWidth="560" spacing="0">
+
+    <!-- Modal Header -->
+    <HBox styleClass="modal-head" alignment="CENTER_LEFT" spacing="12">
+        <StackPane fx:id="iconModalHead" styleClass="section-icon-box" />
+        <VBox spacing="2" HBox.hgrow="ALWAYS">
+            <Label text="Cập nhật thông tin" styleClass="h3" />
+            <Label text="Thay đổi thông tin tài khoản đang đăng nhập" styleClass="card-muted" />
+        </VBox>
+        <Button fx:id="btnCloseModal" styleClass="icon-btn" />
+    </HBox>
+
+    <!-- Modal Body -->
+    <VBox styleClass="modal-body" spacing="18">
+        <GridPane hgap="12" vgap="14">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50" />
+                <ColumnConstraints percentWidth="50" />
+            </columnConstraints>
+
+            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <Label text="Username *" style="-fx-font-weight: bold; -fx-font-size: 12px;" />
+                <TextField fx:id="txtUsername" />
+            </VBox>
+
+            <VBox spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <Label text="Mật khẩu mới" style="-fx-font-weight: bold; -fx-font-size: 12px;" />
+                <PasswordField fx:id="txtPassword" promptText="Để trống nếu không đổi" />
+            </VBox>
+
+            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="1" GridPane.columnSpan="2">
+                <Label text="Họ tên *" style="-fx-font-weight: bold; -fx-font-size: 12px;" />
+                <TextField fx:id="txtFullName" />
+            </VBox>
+
+            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                <Label text="Giới tính" style="-fx-font-weight: bold; -fx-font-size: 12px;" />
+                <ComboBox fx:id="cmbGender" maxWidth="Infinity" />
+            </VBox>
+
+            <VBox spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                <Label text="Ngày sinh" style="-fx-font-weight: bold; -fx-font-size: 12px;" />
+                <DatePicker fx:id="dpDob" maxWidth="Infinity" />
+            </VBox>
+        </GridPane>
+
+        <Label fx:id="msgStatus" wrapText="true" />
+
+        <HBox spacing="10" alignment="CENTER_RIGHT">
+            <Button fx:id="btnReset" text="Khôi phục" styleClass="btn" />
+            <Button fx:id="btnSave" text="Lưu thay đổi" styleClass="btn, btn-primary" />
+        </HBox>
+    </VBox>
+</VBox>

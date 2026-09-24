@@ -1,0 +1,130 @@
+package com.algorithmstudio.util;
+
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.layout.StackPane;
+import javafx.scene.shape.SVGPath;
+import javafx.scene.shape.StrokeLineCap;
+import javafx.scene.shape.StrokeLineJoin;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Lucide icon loader for JavaFX.
+ * Renders vector SVG paths equivalent to <i data-lucide="..."></i> in UI.html.
+ */
+public class IconHelper {
+
+    private static final Map<String, String> ICON_PATHS = new HashMap<>();
+
+    static {
+        ICON_PATHS.put("waypoints", "M12 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm7 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm-14 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm7-7l7 4m-7-4l-7 10");
+        ICON_PATHS.put("house", "M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm6 13V12h6v10");
+        ICON_PATHS.put("layout-dashboard", "M3 3h7v9H3zm11 0h7v5h-7zm0 9h7v9h-7zm-11 4h7v5H3z");
+        ICON_PATHS.put("route", "M6 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm12-8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 13V7a2 2 0 0 1 2-2h7m3 6v6a2 2 0 0 1-2 2H9");
+        ICON_PATHS.put("bar-chart-3", "M3 3v18h18M18 17V9m-5 8V5m-5 12v-3");
+        ICON_PATHS.put("database", "M12 2C6.5 2 2 3.8 2 6v12c0 2.2 4.5 4 10 4s10-1.8 10-4V6c0-2.2-4.5-4-10-4zM2 12c0 2.2 4.5 4 10 4s10-1.8 10-4M2 6c0 2.2 4.5 4 10 4s10-1.8 10-4");
+        ICON_PATHS.put("user-round", "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m8-14a4 4 0 1 0 0 8 4 4 0 0 0 0-8z");
+        ICON_PATHS.put("user", "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m8-14a4 4 0 1 0 0 8 4 4 0 0 0 0-8z");
+        ICON_PATHS.put("panel-left-close", "M3 3h18v18H3zM9 3v18m7-6l-3-3 3-3");
+        ICON_PATHS.put("panel-left-open", "M3 3h18v18H3zM9 3v18m4-12l3 3-3 3");
+        ICON_PATHS.put("sun", "M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z");
+        ICON_PATHS.put("moon", "M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z");
+        ICON_PATHS.put("plug", "M12 22v-5M9 8V2m6 6V2m3 6v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8z");
+        ICON_PATHS.put("sparkles", "M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z");
+        ICON_PATHS.put("check-circle-2", "M12 22a10 10 0 1 0-10-10 10 10 0 0 0 10 10zm-3-10l2 2 4-4");
+        ICON_PATHS.put("arrow-right", "M5 12h14m-7-7l7 7-7 7");
+        ICON_PATHS.put("download", "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m4-5l5 5 5-5m-5 5V3");
+        ICON_PATHS.put("upload", "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m14-7l-5-5-5 5m5-5v12");
+        ICON_PATHS.put("folder-open", "M2 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v1H6a2 2 0 0 0-1.9 1.4L2 18V6zm20 12l-3-8H5l3 8h14z");
+        ICON_PATHS.put("rotate-ccw", "M1 4v6h6M3.51 15a9 9 0 1 0 2.13-9.36L1 10");
+        ICON_PATHS.put("send", "M22 2L11 13m11-11l-7 20-4-9-9-4 20-7z");
+        ICON_PATHS.put("pencil", "M18 2l4 4-14 14H4v-4L18 2z");
+        ICON_PATHS.put("settings-2", "M20 7h-9m-5 10H5m0-10h2m13 10h-2m-8-13a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm6 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z");
+        ICON_PATHS.put("log-in", "M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4m-5-4l5-5-5-5m5 5H3");
+        ICON_PATHS.put("log-out", "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14l5-5-5-5m5 5H9");
+        ICON_PATHS.put("user-plus", "M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2m7.5-18a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm11.5 5v6m3-3h-6");
+        ICON_PATHS.put("save", "M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2zM17 21v-8H7v8M7 3v5h8");
+        ICON_PATHS.put("x", "M18 6L6 18M6 6l12 12");
+        ICON_PATHS.put("circle-dot", "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4z");
+        ICON_PATHS.put("binary", "M4 10V4h4v6H4zm6 0V4h4v6h-4zm-6 10v-6h4v6H4zm6 0v-6h4v6h-4z");
+        ICON_PATHS.put("list-checks", "M10 6h11m-11 6h11m-11 6h11M3 6l1.5 1.5L7 4m-4 8l1.5 1.5L7 10m-4 8l1.5 1.5L7 16");
+        ICON_PATHS.put("timer", "M10 2h4m-2 12l3-3m-3-5a8 8 0 1 0 8 8 8 8 0 0 0-8-8z");
+        ICON_PATHS.put("hourglass", "M5 22h14M5 2h14m-2 20v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2");
+        ICON_PATHS.put("clock-3", "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 4v6h4");
+        ICON_PATHS.put("gauge", "M12 15h.01M19.07 4.93a10 10 0 0 0-14.14 0M2 12a10 10 0 0 0 20 0M12 15l3.5-3.5");
+        ICON_PATHS.put("workflow", "M3 3h6v6H3zm12 12h6v6h-6zM9 6h6v9M6 9v6h9");
+        ICON_PATHS.put("shield-check", "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zm-3-10l2 2 4-4");
+        ICON_PATHS.put("layers-3", "M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5");
+        ICON_PATHS.put("file-input", "M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4m8-6v6h6M2 15h10m-3 3l3-3-3-3");
+        ICON_PATHS.put("network", "M9 2v4m6-4v4m-3 0v6M5 16v-2a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2M3 16h4v6H3zm14 0h4v6h-4zm-7-14h4v4h-4z");
+        ICON_PATHS.put("sliders-horizontal", "M21 4h-7m-4 0H3m18 8h-9m-4 0H3m18 8h-5m-4 0H3m11-18v4M8 10v4m8 4v4");
+        ICON_PATHS.put("table-2", "M3 3h18v18H3zm0 6h18m-18 6h18M9 3v18m6-18v18");
+        ICON_PATHS.put("plus", "M12 5v14M5 12h14");
+        ICON_PATHS.put("play", "M5 3l14 9-14 9V3z");
+        ICON_PATHS.put("share-2", "M18 5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-12 7a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm12 7a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98");
+        ICON_PATHS.put("id-card", "M16 10h2m-2 4h2M6 14h6M2 4h20v16H2zm8 4a2 2 0 1 0-4 0 2 2 0 0 0 4 0z");
+        ICON_PATHS.put("venus-and-mars", "M12 2v6m-3-3h6m2 7a5 5 0 1 1-10 0 5 5 0 0 1 10 0zm-5 5v5m-3-2h6");
+        ICON_PATHS.put("calendar-days", "M19 4H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm-3-2v4M8 2v4M3 10h18");
+        ICON_PATHS.put("chevron-up", "M18 15l-6-6-6 6");
+        ICON_PATHS.put("chevron-down", "M6 9l6 6 6-6");
+        ICON_PATHS.put("mail-check", "M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h9m9-11l-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7m14 12l2 2 4-4");
+        ICON_PATHS.put("circle-dashed", "M10.1 2.18a9.93 9.93 0 0 1 3.8 0m3.7 1.53a10.02 10.02 0 0 1 2.69 2.7m1.53 3.69a9.93 9.93 0 0 1 0 3.8m-1.53 3.7a10.02 10.02 0 0 1-2.7 2.69m-3.69 1.53a9.93 9.93 0 0 1-3.8 0m-3.7-1.53a10.02 10.02 0 0 1-2.69-2.7m-1.53-3.69a9.93 9.93 0 0 1 0-3.8m1.53-3.7a10.02 10.02 0 0 1 2.7-2.69");
+        ICON_PATHS.put("info", "M12 16v-4m0-4h.01M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z");
+        ICON_PATHS.put("mouse-pointer-2", "M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z");
+        ICON_PATHS.put("server", "M2 4h20v6H2zm0 10h20v6H2zM6 7h.01M6 17h.01");
+        ICON_PATHS.put("cpu", "M4 4h16v16H4zm5 5h6v6H9zm0-8v3m6-3v3m-6 16v3m6-3v3m5-14h3m-3 5h3M1 9h3m-3 5h3");
+        ICON_PATHS.put("repeat-2", "M2 9h16a4 4 0 0 1 4 4v1m-4-8l4 4-4 4m4 6H6a4 4 0 0 1-4-4v-1m4 8l-4-4 4-4");
+        ICON_PATHS.put("monitor", "M2 3h20v14H2zm6 18h8m-4-4v4");
+        ICON_PATHS.put("presentation", "M2 3h20m-1 0v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3m4 18l5-5 5 5");
+        ICON_PATHS.put("panel-top", "M3 3h18v18H3zm0 6h18");
+        ICON_PATHS.put("circle-play", "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-2 13V9l6 3-6 3z");
+        ICON_PATHS.put("flag", "M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zm0 7v-7");
+    }
+
+    /**
+     * Creates a JavaFX Node displaying a Lucide vector icon.
+     *
+     * @param name Name of icon matching data-lucide="..."
+     * @param size Dimension in pixels (width & height)
+     * @return Node styled with default icon classes
+     */
+    public static Node createIcon(String name, double size) {
+        return createIcon(name, size, "icon");
+    }
+
+    /**
+     * Creates a JavaFX Node displaying a Lucide vector icon with custom CSS class.
+     *
+     * @param name Name of icon
+     * @param size Dimension in pixels
+     * @param styleClass CSS style class
+     * @return Configured Node
+     */
+    public static Node createIcon(String name, double size, String styleClass) {
+        String pathData = ICON_PATHS.getOrDefault(name.toLowerCase(), ICON_PATHS.get("circle-dot"));
+
+        SVGPath path = new SVGPath();
+        path.setContent(pathData);
+        path.setStrokeLineCap(StrokeLineCap.ROUND);
+        path.setStrokeLineJoin(StrokeLineJoin.ROUND);
+        path.getStyleClass().add("icon-svg");
+
+        // Lucide icons are defined on a 24x24 coordinate grid
+        double scale = size / 24.0;
+        path.setScaleX(scale);
+        path.setScaleY(scale);
+
+        StackPane container = new StackPane(path);
+        container.setPrefSize(size, size);
+        container.setMinSize(size, size);
+        container.setMaxSize(size, size);
+        container.setAlignment(Pos.CENTER);
+        if (styleClass != null && !styleClass.isBlank()) {
+            container.getStyleClass().add(styleClass);
+        }
+
+        return container;
+    }
+}

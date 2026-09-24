@@ -1,0 +1,34 @@
+/* Dark Theme Tokens */
+.root {
+    -fx-color-bg: #0c1622;
+    -fx-color-surface: #101e2c;
+    -fx-color-surface-2: #152535;
+    -fx-color-surface-hover: #182a3b;
+    -fx-color-surface-pressed: #203347;
+    -fx-color-text: #e6eef5;
+    -fx-color-muted: #91a5b8;
+    -fx-color-border: #26394b;
+    -fx-color-border-strong: #385166;
+    -fx-color-accent: #56a8e2;
+    -fx-color-accent-strong: #7bc1ed;
+    -fx-color-accent-soft: #18364e;
+    -fx-color-accent-ink: #8bcef3;
+    -fx-color-info: #43c1c8;
+    -fx-color-info-soft: #14383c;
+    -fx-color-info-ink: #79d5da;
+    -fx-color-success: #53b993;
+    -fx-color-success-soft: #15382e;
+    -fx-color-success-ink: #86d5b6;
+    -fx-color-warning: #d89b49;
+    -fx-color-warning-soft: #3b2d1d;
+    -fx-color-warning-ink: #e7b76d;
+    -fx-color-danger: #bd4d5d;
+    -fx-color-danger-soft: #3b1e25;
+    -fx-color-icon-surface: #17293a;
+    -fx-focus-ring: rgba(86, 168, 226, 0.28);
+    -fx-graph-canvas-bg: #0f1d2b;
+
+    /* Base text colors for dark mode */
+    -fx-text-base-color: #e6eef5;
+    -fx-text-background-color: #e6eef5;
+}
