@@ -87,37 +87,73 @@ public class GraphController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         // Embed canvas into container
-        graphCanvas = new GraphCanvas();
-        graphCanvasContainer.getChildren().add(graphCanvas);
+        if (graphCanvasContainer != null) {
+            graphCanvas = new GraphCanvas();
+            graphCanvasContainer.getChildren().setAll(graphCanvas);
+            graphCanvas.prefWidthProperty().bind(graphCanvasContainer.widthProperty());
+            graphCanvas.prefHeightProperty().bind(graphCanvasContainer.heightProperty());
+        }
 
         // Populate comboboxes
-        graphAlgorithm.getItems().addAll("Dijkstra", "A*");
-        graphAlgorithm.setValue("Dijkstra");
+        if (graphAlgorithm != null) {
+            graphAlgorithm.getItems().setAll("Dijkstra", "A*");
+            graphAlgorithm.setValue("Dijkstra");
+        }
 
-        graphMode.getItems().addAll("Undirected", "Directed");
-        graphMode.setValue("Undirected");
+        if (graphMode != null) {
+            graphMode.getItems().setAll("Undirected", "Directed");
+            graphMode.setValue("Undirected");
+        }
 
-        // Icons
-        iconRequestCard.getChildren().add(IconHelper.createIcon("file-input", 18, "icon-info"));
-        uploadIconBox.getChildren().add(IconHelper.createIcon("upload", 22, "icon-muted"));
-        btnChooseFile.setGraphic(IconHelper.createIcon("folder-open", 14, "icon"));
+        // Icons with safe null checks
+        if (iconRequestCard != null && iconRequestCard.getChildren().isEmpty()) {
+            iconRequestCard.getChildren().add(IconHelper.createIcon("file-input", 18, "icon-info"));
+        }
+        if (uploadIconBox != null && uploadIconBox.getChildren().isEmpty()) {
+            uploadIconBox.getChildren().add(IconHelper.createIcon("upload", 20, "icon-muted"));
+        }
+        if (btnChooseFile != null) {
+            btnChooseFile.setGraphic(IconHelper.createIcon("folder-open", 14, "icon"));
+        }
 
-        btnGraphReset.setGraphic(IconHelper.createIcon("rotate-ccw", 14, "icon"));
-        btnGraphRun.setGraphic(IconHelper.createIcon("send", 14, "icon-white"));
+        if (btnGraphReset != null) {
+            btnGraphReset.setGraphic(IconHelper.createIcon("rotate-ccw", 14, "icon"));
+        }
+        if (btnGraphRun != null) {
+            btnGraphRun.setGraphic(IconHelper.createIcon("send", 14, "icon-white"));
+        }
 
-        iconVisualCard.getChildren().add(IconHelper.createIcon("network", 18, "icon-info"));
-        badgeServerResult.getChildren().add(0, IconHelper.createIcon("check-circle-2", 12, "icon-success"));
-        btnExportGraph.setGraphic(IconHelper.createIcon("download", 14, "icon"));
+        if (iconVisualCard != null && iconVisualCard.getChildren().isEmpty()) {
+            iconVisualCard.getChildren().add(IconHelper.createIcon("network", 16, "icon-info"));
+        }
+        if (badgeServerResult != null && badgeServerResult.getChildren().size() <= 1) {
+            badgeServerResult.getChildren().add(0, IconHelper.createIcon("check-circle-2", 12, "icon-success"));
+        }
+        if (btnExportGraph != null) {
+            btnExportGraph.setGraphic(IconHelper.createIcon("download", 14, "icon"));
+        }
 
-        noticeBox.getChildren().add(0, IconHelper.createIcon("info", 16, "icon-warning"));
+        if (noticeBox != null && noticeBox.getChildren().size() <= 1) {
+            noticeBox.getChildren().add(0, IconHelper.createIcon("info", 16, "icon-warning"));
+        }
 
         // Setup handlers
-        btnChooseFile.setOnAction(e -> handleChooseFile());
-        uploadDropzone.setOnMouseClicked(e -> handleChooseFile());
+        if (btnChooseFile != null) {
+            btnChooseFile.setOnAction(e -> handleChooseFile());
+        }
+        if (uploadDropzone != null) {
+            uploadDropzone.setOnMouseClicked(e -> handleChooseFile());
+        }
 
-        btnGraphReset.setOnAction(e -> handleReset());
-        btnGraphRun.setOnAction(e -> handleRun());
-        btnExportGraph.setOnAction(e -> handleExport());
+        if (btnGraphReset != null) {
+            btnGraphReset.setOnAction(e -> handleReset());
+        }
+        if (btnGraphRun != null) {
+            btnGraphRun.setOnAction(e -> handleRun());
+        }
+        if (btnExportGraph != null) {
+            btnExportGraph.setOnAction(e -> handleExport());
+        }
 
         // Initial default state rendering
         handleReset();

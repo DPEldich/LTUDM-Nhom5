@@ -6,28 +6,32 @@
 
 <VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.algorithmstudio.controller.ApiModalController"
-      styleClass="modal-card" prefWidth="580" maxWidth="600" spacing="0">
+      styleClass="modal-card, dialog-surface" prefWidth="580" maxWidth="600" maxHeight="-Infinity" spacing="0">
 
     <!-- Modal Header -->
     <HBox styleClass="modal-head" alignment="CENTER_LEFT" spacing="12">
         <StackPane fx:id="iconModalHead" styleClass="section-icon-box" />
         <VBox spacing="2" HBox.hgrow="ALWAYS">
-            <Label text="API contract" styleClass="h3" />
-            <Label text="Ranh giới giữa UI và Java Server" styleClass="card-muted" />
+            <Label text="API contract" styleClass="h3, section-title" />
+            <Label text="Ranh giới giữa UI và Java Server" styleClass="card-muted, caption" />
         </VBox>
-        <Button fx:id="btnCloseModal" styleClass="icon-btn" />
+        <Button fx:id="btnCloseModal" styleClass="icon-btn, btn-icon" accessibleText="Đóng cửa sổ">
+            <tooltip>
+                <Tooltip text="Đóng cửa sổ (Escape)" />
+            </tooltip>
+        </Button>
     </HBox>
 
     <!-- Modal Body -->
-    <VBox styleClass="modal-body" spacing="16">
+    <VBox styleClass="modal-body, dialog-body" spacing="16">
         <VBox spacing="6">
-            <Label text="Graph request contract" style="-fx-font-weight: bold; -fx-font-size: 12px;" />
-            <TextArea fx:id="txtGraphContract" editable="false" prefRowCount="6" styleClass="mono-font" />
+            <Label text="Graph request contract" styleClass="caption, font-weight-bold" />
+            <TextArea fx:id="txtGraphContract" editable="false" prefRowCount="6" styleClass="mono-font, text-area-field" />
         </VBox>
 
         <VBox spacing="6">
-            <Label text="CPU request contract" style="-fx-font-weight: bold; -fx-font-size: 12px;" />
-            <TextArea fx:id="txtCpuContract" editable="false" prefRowCount="6" styleClass="mono-font" />
+            <Label text="CPU request contract" styleClass="caption, font-weight-bold" />
+            <TextArea fx:id="txtCpuContract" editable="false" prefRowCount="6" styleClass="mono-font, text-area-field" />
         </VBox>
 
         <Label text="UI chỉ render response: graph structure, shortest path, total cost hoặc process metrics + Gantt timeline."

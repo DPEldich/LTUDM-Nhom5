@@ -1,80 +1,75 @@
 package com.algorithmstudio.controller;
 
-import javafx.application.Platform;
+import com.algorithmstudio.util.AppState;
+import com.algorithmstudio.util.IconHelper;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.effect.DropShadow;
+import javafx.scene.control.Button;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
-import javafx.scene.paint.Color;
+import javafx.scene.layout.VBox;
 
 import java.io.InputStream;
 import java.net.URL;
 import java.util.ResourceBundle;
 
 /**
- * Controller for the clean Landing view (Tab 'Bắt đầu').
- * Displays solely the Graph Theory artwork centered with responsive scaling and drop shadow.
+ * Controller for the redesigned desktop Landing view.
+ * Provides quick module actions, clean recent-work empty state, and de-emphasized visual accent.
  */
 public class LandingController implements Initializable {
 
-    @FXML private StackPane rootContainer;
+    @FXML private VBox rootContainer;
     @FXML private ImageView heroImageView;
+
+    @FXML private StackPane iconGraphAction;
+    @FXML private StackPane iconCpuAction;
+    @FXML private StackPane iconRecentState;
+
+    @FXML private Button btnQuickGraph;
+    @FXML private Button btnQuickCpu;
+    @FXML private Button btnOpenDatasets;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        // Load the image directly from classpath if not already loaded by FXML
-        if (heroImageView.getImage() == null) {
+        // Load artwork asset safely if not already populated
+        if (heroImageView != null && heroImageView.getImage() == null) {
             try {
                 InputStream is = getClass().getResourceAsStream("/com/algorithmstudio/images/graph-hero.png");
                 if (is != null) {
-                    Image img = new Image(is);
-                    heroImageView.setImage(img);
-                } else {
-                    System.err.println("Resource not found: /com/algorithmstudio/images/graph-hero.png");
+                    heroImageView.setImage(new Image(is));
                 }
             } catch (Exception e) {
                 e.printStackTrace();
             }
         }
 
-        // Configure ImageView
-        heroImageView.setPreserveRatio(true);
-        heroImageView.setSmooth(true);
-
-        // Elegant drop shadow for aesthetic depth
-        heroImageView.setEffect(new DropShadow(24, 0, 8, Color.rgb(0, 0, 0, 0.35)));
-
-        // Responsive resizing based on root container dimensions
-        if (rootContainer != null) {
-            rootContainer.widthProperty().addListener((obs, oldW, newW) -> {
-                if (newW != null && newW.doubleValue() > 50) {
-                    resizeImage(newW.doubleValue(), rootContainer.getHeight());
-                }
-            });
-
-            rootContainer.heightProperty().addListener((obs, oldH, newH) -> {
-                if (newH != null && newH.doubleValue() > 50) {
-                    resizeImage(rootContainer.getWidth(), newH.doubleValue());
-                }
-            });
-
-            Platform.runLater(() -> {
-                resizeImage(rootContainer.getWidth(), rootContainer.getHeight());
-            });
+        // Setup SVG icons for action cards and empty state
+        if (iconGraphAction != null && iconGraphAction.getChildren().isEmpty()) {
+            iconGraphAction.getChildren().add(IconHelper.createIcon("route", 16, "icon-info"));
         }
-    }
+        if (iconCpuAction != null && iconCpuAction.getChildren().isEmpty()) {
+            iconCpuAction.getChildren().add(IconHelper.createIcon("timer", 16, "icon-success"));
+        }
+        if (iconRecentState != null && iconRecentState.getChildren().isEmpty()) {
+            iconRecentState.getChildren().add(IconHelper.createIcon("history", 22, "icon-muted"));
+        }
 
-    private void resizeImage(double containerWidth, double containerHeight) {
-        if (containerWidth <= 0) containerWidth = 960;
-        if (containerHeight <= 0) containerHeight = 650;
+        // Quick action navigation
+        if (btnQuickGraph != null) {
+            btnQuickGraph.setGraphic(IconHelper.createIcon("arrow-right", 14, "icon-white"));
+            btnQuickGraph.setOnAction(e -> AppState.getInstance().navigateTo("graph"));
+        }
 
-        // Apply padding so the image fits comfortably inside the workspace
-        double targetWidth = Math.max(300, containerWidth - 48);
-        double targetHeight = Math.max(200, containerHeight - 48);
+        if (btnQuickCpu != null) {
+            btnQuickCpu.setGraphic(IconHelper.createIcon("arrow-right", 14, "icon-accent"));
+            btnQuickCpu.setOnAction(e -> AppState.getInstance().navigateTo("cpu"));
+        }
 
-        heroImageView.setFitWidth(targetWidth);
-        heroImageView.setFitHeight(targetHeight);
+        if (btnOpenDatasets != null) {
+            btnOpenDatasets.setGraphic(IconHelper.createIcon("database", 14, "icon-muted"));
+            btnOpenDatasets.setOnAction(e -> AppState.getInstance().navigateTo("datasets"));
+        }
     }
 }

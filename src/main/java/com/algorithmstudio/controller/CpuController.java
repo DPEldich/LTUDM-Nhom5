@@ -104,16 +104,46 @@ public class CpuController implements Initializable {
         colPriority.setCellValueFactory(new PropertyValueFactory<>("priority"));
         colCompletion.setCellValueFactory(new PropertyValueFactory<>("completion"));
         colWaiting.setCellValueFactory(new PropertyValueFactory<>("waiting"));
+        
+        // Alignment: Process left-aligned, numeric columns right-aligned
+        colProcess.setStyle("-fx-alignment: CENTER-LEFT;");
+        colArrival.setStyle("-fx-alignment: CENTER-RIGHT;");
+        colBurst.setStyle("-fx-alignment: CENTER-RIGHT;");
+        colPriority.setStyle("-fx-alignment: CENTER-RIGHT;");
+        colCompletion.setStyle("-fx-alignment: CENTER-RIGHT;");
+        colWaiting.setStyle("-fx-alignment: CENTER-RIGHT;");
+        
         tableCpu.setItems(tableData);
 
-        // Icons
-        iconScheduleCard.getChildren().add(IconHelper.createIcon("sliders-horizontal", 18, "icon-success"));
-        iconGanttCard.getChildren().add(IconHelper.createIcon("bar-chart-3", 18, "icon-success"));
-        iconTableCard.getChildren().add(IconHelper.createIcon("table-2", 18, "icon"));
+        // Dynamic control relevance for Quantum and Priority
+        if (txtQuantum != null && btnAlgRr != null) {
+            txtQuantum.disableProperty().bind(btnAlgRr.selectedProperty().not());
+        }
+        if (cmbPriorityMode != null && btnAlgPriority != null) {
+            cmbPriorityMode.disableProperty().bind(btnAlgPriority.selectedProperty().not());
+        }
 
-        btnCpuReset.setGraphic(IconHelper.createIcon("rotate-ccw", 14, "icon"));
-        btnCpuRun.setGraphic(IconHelper.createIcon("send", 14, "icon-white"));
-        btnExportCpu.setGraphic(IconHelper.createIcon("download", 14, "icon"));
+        // Icons
+        if (iconScheduleCard != null) {
+            iconScheduleCard.getChildren().setAll(IconHelper.createIcon("sliders-horizontal", 16, "icon-subtle"));
+        }
+        if (iconGanttCard != null) {
+            iconGanttCard.getChildren().setAll(IconHelper.createIcon("bar-chart-3", 16, "icon-subtle"));
+        }
+        if (iconTableCard != null) {
+            iconTableCard.getChildren().setAll(IconHelper.createIcon("table-2", 16, "icon-subtle"));
+        }
+
+        if (btnCpuReset != null) {
+            btnCpuReset.setGraphic(IconHelper.createIcon("rotate-ccw", 14, "icon-subtle"));
+        }
+        if (btnCpuRun != null) {
+            btnCpuRun.setGraphic(IconHelper.createIcon("play", 14, "icon-white"));
+            btnCpuRun.setText("Chạy lập lịch");
+        }
+        if (btnExportCpu != null) {
+            btnExportCpu.setGraphic(IconHelper.createIcon("download", 14, "icon-subtle"));
+        }
 
         // Setup actions
         btnCpuReset.setOnAction(e -> handleReset());
@@ -166,8 +196,8 @@ public class CpuController implements Initializable {
                 showAlert(Alert.AlertType.ERROR, "Lỗi dữ liệu", ex.getMessage());
             } finally {
                 btnCpuRun.setDisable(false);
-                btnCpuRun.setText("Gửi yêu cầu");
-                btnCpuRun.setGraphic(IconHelper.createIcon("send", 14, "icon-white"));
+                btnCpuRun.setText("Chạy lập lịch");
+                btnCpuRun.setGraphic(IconHelper.createIcon("play", 14, "icon-white"));
             }
         });
     }

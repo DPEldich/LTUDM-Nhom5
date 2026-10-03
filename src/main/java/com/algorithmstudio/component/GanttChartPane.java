@@ -21,13 +21,16 @@ public class GanttChartPane extends VBox {
 
     public GanttChartPane() {
         this.setSpacing(8);
+        this.setMaxWidth(Double.MAX_VALUE);
         this.getStyleClass().add("gantt-container");
 
-        track.setMinHeight(88);
-        track.setPrefHeight(96);
+        track.setMinHeight(84);
+        track.setPrefHeight(92);
+        track.setMaxWidth(Double.MAX_VALUE);
         track.getStyleClass().add("gantt-track");
 
         timelineAxis.setMinHeight(20);
+        timelineAxis.setMaxWidth(Double.MAX_VALUE);
         timelineAxis.getStyleClass().add("gantt-times");
 
         this.getChildren().addAll(track, timelineAxis);

@@ -6,175 +6,189 @@
 
 <VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.algorithmstudio.controller.CpuController"
-      spacing="24" styleClass="page-container">
+      styleClass="cpu-workspace">
 
-    <!-- HERO SECTION -->
-    <HBox spacing="32" alignment="CENTER_LEFT">
-        <VBox spacing="8" HBox.hgrow="ALWAYS">
-            <Label text="LẬP LỊCH CPU" styleClass="eyebrow" />
-            <Label text="Lập lịch CPU" styleClass="h1" />
-            <Label text="Chọn thuật toán, gửi dữ liệu và xem bảng kết quả cùng giản đồ Gantt."
-                   styleClass="subtitle" maxWidth="720" wrapText="true" />
+    <!-- COMPACT PAGE HEADER & SUMMARY KPI STRIP -->
+    <HBox styleClass="cpu-header">
+        <VBox spacing="3" HBox.hgrow="ALWAYS">
+            <Label text="PHÂN TÍCH ĐIỀU PHỐI TIẾN TRÌNH" styleClass="caption, mono-font" />
+            <Label text="Lập lịch CPU" styleClass="page-title" />
+            <Label text="Không gian phân tích và tối ưu hóa giải thuật điều phối tiến trình." styleClass="subtitle" maxWidth="800" wrapText="true" />
         </VBox>
 
-        <HBox spacing="10" alignment="CENTER_RIGHT">
-            <VBox styleClass="metric-box" spacing="4" prefWidth="110">
-                <HBox spacing="6" alignment="CENTER_LEFT">
-                    <Label text="Tiến trình" styleClass="metric-label" />
-                </HBox>
-                <Label fx:id="cpuProcessCount" text="6" styleClass="metric-value" />
-            </VBox>
+        <HBox spacing="8" alignment="CENTER_RIGHT">
+            <HBox styleClass="cpu-kpi-chip">
+                <Label text="Tiến trình:" styleClass="cpu-kpi-label" />
+                <Label fx:id="cpuProcessCount" text="6" styleClass="cpu-kpi-val" />
+            </HBox>
 
-            <VBox styleClass="metric-box" spacing="4" prefWidth="110">
-                <HBox spacing="6" alignment="CENTER_LEFT">
-                    <Label text="Quantum" styleClass="metric-label" />
-                </HBox>
-                <Label fx:id="cpuQuantumMetric" text="3" styleClass="metric-value" style="-fx-text-fill: -fx-color-warning;" />
-            </VBox>
+            <HBox styleClass="cpu-kpi-chip">
+                <Label text="Quantum:" styleClass="cpu-kpi-label" />
+                <Label fx:id="cpuQuantumMetric" text="3" styleClass="cpu-kpi-val" />
+            </HBox>
 
-            <VBox styleClass="metric-box" spacing="4" prefWidth="120">
-                <HBox spacing="6" alignment="CENTER_LEFT">
-                    <Label text="TG chờ TB" styleClass="metric-label" />
-                </HBox>
-                <Label fx:id="avgWaitMetric" text="6.8" styleClass="metric-value" style="-fx-text-fill: -fx-color-success;" />
-            </VBox>
+            <HBox styleClass="cpu-kpi-chip">
+                <Label text="Chờ TB:" styleClass="cpu-kpi-label" />
+                <Label fx:id="avgWaitMetric" text="6.8" styleClass="cpu-kpi-val" />
+            </HBox>
         </HBox>
     </HBox>
 
-    <!-- CARD 1: DỮ LIỆU LẬP LỊCH -->
-    <VBox styleClass="card" spacing="16">
-        <HBox alignment="CENTER_LEFT" spacing="12">
-            <StackPane fx:id="iconScheduleCard" styleClass="section-icon-box, success" />
-            <VBox spacing="2" HBox.hgrow="ALWAYS">
-                <Label text="Dữ liệu lập lịch" styleClass="h3" />
-                <Label text="Dữ liệu đầu vào theo yêu cầu bài toán" styleClass="card-muted" />
+    <!-- MAIN ANALYTICAL WORKSPACE: SPLIT INSPECTOR + VISUALIZATION -->
+    <HBox styleClass="cpu-main-split" VBox.vgrow="ALWAYS">
+        
+        <!-- LEFT: SCHEDULING INSPECTOR -->
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="cpu-inspector-scroll"
+                    minWidth="310" prefWidth="352" maxWidth="376">
+            <VBox styleClass="cpu-inspector" prefWidth="352" minWidth="310" maxWidth="376">
+                
+                <!-- Section 1: Algorithm Selection -->
+                <VBox styleClass="cpu-inspector-section">
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <StackPane fx:id="iconScheduleCard" styleClass="section-icon-box" />
+                        <Label text="Thuật toán điều phối" styleClass="h4" />
+                    </HBox>
+
+                    <GridPane styleClass="segmented-box, segmented-control, cpu-segmented-box" prefHeight="32" minHeight="32">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="25" />
+                            <ColumnConstraints percentWidth="25" />
+                            <ColumnConstraints percentWidth="25" />
+                            <ColumnConstraints percentWidth="25" />
+                        </columnConstraints>
+                        <fx:define>
+                            <ToggleGroup fx:id="algToggleGroup" />
+                        </fx:define>
+                        <ToggleButton fx:id="btnAlgFcfs" text="FCFS" toggleGroup="$algToggleGroup"
+                                      styleClass="segmented-btn, segmented-item" maxWidth="Infinity" GridPane.columnIndex="0"
+                                      accessibleText="Thuật toán điều phối FCFS (First Come First Served)" />
+                        <ToggleButton fx:id="btnAlgSjf" text="SJF" toggleGroup="$algToggleGroup"
+                                      styleClass="segmented-btn, segmented-item" maxWidth="Infinity" GridPane.columnIndex="1"
+                                      accessibleText="Thuật toán điều phối SJF (Shortest Job First)" />
+                        <ToggleButton fx:id="btnAlgPriority" text="Priority" toggleGroup="$algToggleGroup"
+                                      styleClass="segmented-btn, segmented-item" maxWidth="Infinity" GridPane.columnIndex="2"
+                                      accessibleText="Thuật toán điều phối theo Độ ưu tiên (Priority)" />
+                        <ToggleButton fx:id="btnAlgRr" text="RR" toggleGroup="$algToggleGroup" selected="true"
+                                      styleClass="segmented-btn, segmented-item" maxWidth="Infinity" GridPane.columnIndex="3"
+                                      accessibleText="Thuật toán điều phối Round Robin (RR)" />
+                    </GridPane>
+                </VBox>
+
+                <!-- Section 2: Parameters -->
+                <VBox styleClass="cpu-inspector-section">
+                    <Label text="Tham số điều phối" styleClass="cpu-field-label" />
+                    
+                    <VBox spacing="6">
+                        <Label text="Quantum time (RR)" styleClass="caption" />
+                        <TextField fx:id="txtQuantum" text="3" styleClass="field"
+                                   accessibleText="Tham số lượng tử thời gian Quantum cho Round Robin" />
+                    </VBox>
+
+                    <VBox spacing="6">
+                        <Label text="Chế độ ưu tiên (Priority)" styleClass="caption" />
+                        <ComboBox fx:id="cmbPriorityMode" maxWidth="Infinity" styleClass="combo-field"
+                                  accessibleText="Chế độ ưu tiên tiến trình" />
+                    </VBox>
+                </VBox>
+
+                <!-- Section 3: Processes Input -->
+                <VBox styleClass="cpu-inspector-section">
+                    <Label text="Dữ liệu tiến trình (JSON)" styleClass="cpu-field-label" />
+                    <TextArea fx:id="cpuPayload" prefRowCount="8" prefHeight="160" minHeight="120" wrapText="true"
+                              styleClass="cpu-payload-input"
+                              accessibleText="Nội dung JSON dữ liệu danh sách tiến trình CPU" />
+                    <Label text="Cấu trúc: [{name, arrival, burst, priority}]" styleClass="caption" />
+                </VBox>
+
+                <!-- Section 4: Actions -->
+                <VBox spacing="8" styleClass="cpu-inspector-section">
+                    <Button fx:id="btnCpuRun" text="Chạy lập lịch" styleClass="btn, btn-primary"
+                            maxWidth="Infinity" defaultButton="true"
+                            accessibleText="Chạy mô phỏng lập lịch CPU" />
+                    <Button fx:id="btnCpuReset" text="Khôi phục mặc định" styleClass="btn, btn-secondary"
+                            maxWidth="Infinity"
+                            accessibleText="Khôi phục dữ liệu tiến trình mặc định" />
+                </VBox>
             </VBox>
-            <Label text="Client" styleClass="badge" />
-        </HBox>
+        </ScrollPane>
 
-        <GridPane hgap="20" vgap="16">
-            <columnConstraints>
-                <ColumnConstraints percentWidth="45" />
-                <ColumnConstraints percentWidth="55" />
-            </columnConstraints>
-
-            <!-- Segmented Algorithm Selector -->
-            <VBox spacing="8" GridPane.columnIndex="0">
-                <Label text="Thuật toán" style="-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: -fx-color-text;" />
-                <HBox styleClass="segmented-box">
-                    <fx:define>
-                        <ToggleGroup fx:id="algToggleGroup" />
-                    </fx:define>
-                    <ToggleButton fx:id="btnAlgFcfs" text="FCFS" toggleGroup="$algToggleGroup" styleClass="segmented-btn" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
-                    <ToggleButton fx:id="btnAlgSjf" text="SJF" toggleGroup="$algToggleGroup" styleClass="segmented-btn" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
-                    <ToggleButton fx:id="btnAlgPriority" text="Priority" toggleGroup="$algToggleGroup" styleClass="segmented-btn" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
-                    <ToggleButton fx:id="btnAlgRr" text="Round Robin" toggleGroup="$algToggleGroup" selected="true" styleClass="segmented-btn" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
+        <!-- CENTER / RIGHT: GANTT + METRICS + TABLE -->
+        <VBox styleClass="cpu-visualization" HBox.hgrow="ALWAYS">
+            
+            <!-- 1. Gantt Timeline Card -->
+            <VBox styleClass="cpu-gantt-section">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <StackPane fx:id="iconGanttCard" styleClass="section-icon-box" />
+                    <VBox spacing="1" HBox.hgrow="ALWAYS">
+                        <Label text="Giản đồ Gantt (Timeline)" styleClass="h4" />
+                        <Label text="Trực quan hóa phân bổ thời gian thực thi của các tiến trình CPU" styleClass="caption" />
+                    </VBox>
+                    <Label fx:id="badgeCpuAlg" text="Round Robin" styleClass="badge, success" />
                 </HBox>
+
+                <!-- Gantt Chart Container -->
+                <StackPane fx:id="ganttContainer" styleClass="cpu-gantt-frame" />
             </VBox>
 
-            <!-- Parameters Grid -->
-            <GridPane hgap="12" vgap="12" GridPane.columnIndex="1">
-                <columnConstraints>
-                    <ColumnConstraints percentWidth="40" />
-                    <ColumnConstraints percentWidth="60" />
-                </columnConstraints>
+            <!-- 2. Compact Metrics Strip -->
+            <HBox styleClass="cpu-metrics-strip">
+                <HBox styleClass="cpu-metric-item">
+                    <Label text="TG chờ TB:" styleClass="cpu-metric-label" />
+                    <Label fx:id="valAvgWait" text="6.8" styleClass="cpu-metric-value" />
+                </HBox>
 
-                <VBox spacing="6" GridPane.columnIndex="0">
-                    <Label text="Quantum time" style="-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: -fx-color-text;" />
-                    <TextField fx:id="txtQuantum" text="3" />
-                </VBox>
+                <Region styleClass="cpu-metric-sep" />
 
-                <VBox spacing="6" GridPane.columnIndex="1">
-                    <Label text="Priority mode" style="-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: -fx-color-text;" />
-                    <ComboBox fx:id="cmbPriorityMode" maxWidth="Infinity" />
-                </VBox>
-            </GridPane>
-        </GridPane>
+                <HBox styleClass="cpu-metric-item">
+                    <Label text="Hoàn tất TB:" styleClass="cpu-metric-label" />
+                    <Label fx:id="valAvgCompletion" text="17.7" styleClass="cpu-metric-value" />
+                </HBox>
 
-        <!-- Process Payload Textarea -->
-        <VBox spacing="6">
-            <Label text="Danh sách tiến trình" style="-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: -fx-color-text;" />
-            <TextArea fx:id="cpuPayload" prefRowCount="8" wrapText="true" styleClass="mono-font" />
+                <Region styleClass="cpu-metric-sep" />
+
+                <HBox styleClass="cpu-metric-item">
+                    <Label text="Thông lượng:" styleClass="cpu-metric-label" />
+                    <Label fx:id="valThroughput" text="0.24" styleClass="cpu-metric-value" />
+                </HBox>
+
+                <Region styleClass="cpu-metric-sep" />
+
+                <HBox styleClass="cpu-metric-item">
+                    <Label text="Makespan:" styleClass="cpu-metric-label" />
+                    <Label fx:id="valMakespan" text="25" styleClass="cpu-metric-value" />
+                </HBox>
+            </HBox>
+
+            <!-- 3. Process Result Table -->
+            <VBox styleClass="cpu-table-section" VBox.vgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <StackPane fx:id="iconTableCard" styleClass="section-icon-box" />
+                    <VBox spacing="1" HBox.hgrow="ALWAYS">
+                        <Label text="Bảng phân tích tiến trình" styleClass="h4" />
+                        <Label text="Chi tiết thời gian chờ, thời gian hoàn tất và thời lượng thực thi" styleClass="caption" />
+                    </VBox>
+                    <Button fx:id="btnExportCpu" text="Xuất CSV" styleClass="btn, btn-secondary"
+                            accessibleText="Xuất kết quả bảng tiến trình ra file CSV">
+                        <tooltip>
+                            <Tooltip text="Xuất toàn bộ bảng kết quả ra tệp CSV" />
+                        </tooltip>
+                    </Button>
+                </HBox>
+
+                <TableView fx:id="tableCpu" styleClass="data-table" minHeight="160" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colProcess" text="PROCESS" prefWidth="120" />
+                        <TableColumn fx:id="colArrival" text="ARRIVAL" prefWidth="90" />
+                        <TableColumn fx:id="colBurst" text="BURST" prefWidth="90" />
+                        <TableColumn fx:id="colPriority" text="PRIORITY" prefWidth="90" />
+                        <TableColumn fx:id="colCompletion" text="COMPLETION" prefWidth="110" />
+                        <TableColumn fx:id="colWaiting" text="WAITING" prefWidth="110" />
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                    </columnResizePolicy>
+                </TableView>
+            </VBox>
         </VBox>
-
-        <!-- Actions Toolbar -->
-        <HBox spacing="10" alignment="CENTER_RIGHT">
-            <Button fx:id="btnCpuReset" text="Khôi phục dữ liệu mẫu" styleClass="btn" />
-            <Button fx:id="btnCpuRun" text="Gửi yêu cầu" styleClass="btn, btn-primary" />
-        </HBox>
-    </VBox>
-
-    <!-- CARD 2: GIẢN ĐỒ GANTT -->
-    <VBox styleClass="card" spacing="16">
-        <HBox alignment="CENTER_LEFT" spacing="12">
-            <StackPane fx:id="iconGanttCard" styleClass="section-icon-box, success" />
-            <VBox spacing="2" HBox.hgrow="ALWAYS">
-                <Label text="Giản đồ Gantt" styleClass="h3" />
-                <Label text="Timeline hiển thị theo toàn bộ vùng nội dung" styleClass="card-muted" />
-            </VBox>
-            <Label fx:id="badgeCpuAlg" text="Round Robin" styleClass="badge, success" />
-        </HBox>
-
-        <!-- Gantt Container -->
-        <StackPane fx:id="ganttContainer" />
-
-        <!-- CPU Metrics Summary Grid -->
-        <GridPane hgap="12" vgap="12">
-            <columnConstraints>
-                <ColumnConstraints percentWidth="25" />
-                <ColumnConstraints percentWidth="25" />
-                <ColumnConstraints percentWidth="25" />
-                <ColumnConstraints percentWidth="25" />
-            </columnConstraints>
-
-            <VBox styleClass="result-box, success" spacing="2" GridPane.columnIndex="0">
-                <Label text="Thời gian chờ TB" styleClass="result-box-key" />
-                <Label fx:id="valAvgWait" text="6.8" styleClass="result-box-val" />
-            </VBox>
-
-            <VBox styleClass="result-box, info" spacing="2" GridPane.columnIndex="1">
-                <Label text="Thời gian hoàn tất TB" styleClass="result-box-key" />
-                <Label fx:id="valAvgCompletion" text="17.7" styleClass="result-box-val" />
-            </VBox>
-
-            <VBox styleClass="result-box" spacing="2" GridPane.columnIndex="2">
-                <Label text="Thông lượng" styleClass="result-box-key" />
-                <Label fx:id="valThroughput" text="0.24" styleClass="result-box-val" />
-            </VBox>
-
-            <VBox styleClass="result-box, warning" spacing="2" GridPane.columnIndex="3">
-                <Label text="Makespan" styleClass="result-box-key" />
-                <Label fx:id="valMakespan" text="25" styleClass="result-box-val" />
-            </VBox>
-        </GridPane>
-
-        <Label text="Mỗi khối giữ tỷ lệ theo thời lượng CPU thực tế; trục thời gian hiển thị trực tiếp bên dưới timeline."
-               styleClass="card-muted" />
-    </VBox>
-
-    <!-- CARD 3: BẢNG KẾT QUẢ -->
-    <VBox styleClass="card" spacing="16">
-        <HBox alignment="CENTER_LEFT" spacing="12">
-            <StackPane fx:id="iconTableCard" styleClass="section-icon-box" />
-            <VBox spacing="2" HBox.hgrow="ALWAYS">
-                <Label text="Bảng kết quả" styleClass="h3" />
-                <Label text="Waiting time, completion time và thông tin đầu vào" styleClass="card-muted" />
-            </VBox>
-            <Button fx:id="btnExportCpu" text="Export CSV" styleClass="btn" />
-        </HBox>
-
-        <TableView fx:id="tableCpu" prefHeight="220" fixedCellSize="36">
-            <columns>
-                <TableColumn fx:id="colProcess" text="PROCESS" prefWidth="120" />
-                <TableColumn fx:id="colArrival" text="ARRIVAL" prefWidth="100" />
-                <TableColumn fx:id="colBurst" text="BURST" prefWidth="100" />
-                <TableColumn fx:id="colPriority" text="PRIORITY" prefWidth="100" />
-                <TableColumn fx:id="colCompletion" text="COMPLETION" prefWidth="120" />
-                <TableColumn fx:id="colWaiting" text="WAITING" prefWidth="120" />
-            </columns>
-            <columnResizePolicy>
-                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
-            </columnResizePolicy>
-        </TableView>
-    </VBox>
+    </HBox>
 </VBox>

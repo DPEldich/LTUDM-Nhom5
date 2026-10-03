@@ -50,11 +50,21 @@ public class AuthModalController implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        iconModalHead.getChildren().add(IconHelper.createIcon("shield-check", 18, "icon-info"));
-        btnCloseModal.setGraphic(IconHelper.createIcon("x", 16, "icon"));
+        if (iconModalHead != null && iconModalHead.getChildren().isEmpty()) {
+            iconModalHead.getChildren().add(IconHelper.createIcon("shield-check", 18, "icon-info"));
+        }
+        if (btnCloseModal != null) {
+            btnCloseModal.setGraphic(IconHelper.createIcon("x", 16, "icon"));
+            btnCloseModal.setTooltip(new Tooltip("Đóng cửa sổ"));
+            btnCloseModal.setAccessibleText("Đóng cửa sổ");
+        }
 
-        noteLogin.getChildren().add(0, IconHelper.createIcon("info", 14, "icon-info"));
-        noteRegister.getChildren().add(0, IconHelper.createIcon("mail-check", 14, "icon-success"));
+        if (noteLogin != null && noteLogin.getChildren().size() <= 1) {
+            noteLogin.getChildren().add(0, IconHelper.createIcon("info", 14, "icon-info"));
+        }
+        if (noteRegister != null && noteRegister.getChildren().size() <= 1) {
+            noteRegister.getChildren().add(0, IconHelper.createIcon("mail-check", 14, "icon-success"));
+        }
 
         btnSubmitLogin.setGraphic(IconHelper.createIcon("log-in", 14, "icon-white"));
         btnSubmitRegister.setGraphic(IconHelper.createIcon("user-plus", 14, "icon-white"));
@@ -65,7 +75,9 @@ public class AuthModalController implements Initializable {
         tabLogin.setOnAction(e -> setTab("login"));
         tabRegister.setOnAction(e -> setTab("register"));
 
-        btnCloseModal.setOnAction(e -> close());
+        if (btnCloseModal != null) {
+            btnCloseModal.setOnAction(e -> close());
+        }
 
         btnSubmitLogin.setOnAction(e -> handleLogin());
         btnSubmitRegister.setOnAction(e -> handleRegister());
@@ -82,9 +94,19 @@ public class AuthModalController implements Initializable {
             }
         });
 
+        regUsername.setOnKeyPressed(e -> {
+            if (e.getCode() == KeyCode.ENTER) {
+                regPassword.requestFocus();
+            }
+        });
         regPassword.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ENTER) {
                 regFullName.requestFocus();
+            }
+        });
+        regFullName.setOnKeyPressed(e -> {
+            if (e.getCode() == KeyCode.ENTER) {
+                handleRegister();
             }
         });
 
@@ -97,19 +119,23 @@ public class AuthModalController implements Initializable {
 
     public void updateCloseButtonVisibility() {
         boolean loggedIn = AppState.getInstance().isLoggedIn();
-        btnCloseModal.setVisible(loggedIn);
-        btnCloseModal.setManaged(loggedIn);
+        if (btnCloseModal != null) {
+            btnCloseModal.setVisible(loggedIn);
+            btnCloseModal.setManaged(loggedIn);
+        }
     }
 
     public void setTab(String tab) {
         boolean isLogin = "login".equalsIgnoreCase(tab);
-        tabLogin.getStyleClass().removeAll("btn-primary");
-        tabRegister.getStyleClass().removeAll("btn-primary");
+        tabLogin.getStyleClass().removeAll("auth-segment-btn-active", "btn-primary");
+        tabRegister.getStyleClass().removeAll("auth-segment-btn-active", "btn-primary");
 
         if (isLogin) {
-            tabLogin.getStyleClass().add("btn-primary");
+            tabLogin.getStyleClass().add("auth-segment-btn-active");
+            if (loginUsername != null) loginUsername.requestFocus();
         } else {
-            tabRegister.getStyleClass().add("btn-primary");
+            tabRegister.getStyleClass().add("auth-segment-btn-active");
+            if (regUsername != null) regUsername.requestFocus();
         }
 
         panelLogin.setVisible(isLogin);
@@ -175,13 +201,22 @@ public class AuthModalController implements Initializable {
     }
 
     private void clearMessages() {
-        msgLogin.setText("");
-        msgRegister.setText("");
+        if (msgLogin != null) {
+            msgLogin.setText("");
+            msgLogin.getStyleClass().removeAll("auth-error-msg", "auth-success-msg");
+        }
+        if (msgRegister != null) {
+            msgRegister.setText("");
+            msgRegister.getStyleClass().removeAll("auth-error-msg", "auth-success-msg");
+        }
     }
 
     private void setMessage(Label label, String msg, boolean isError) {
+        if (label == null) return;
         label.setText(msg);
-        label.setStyle(isError ? "-fx-text-fill: -fx-color-danger; -fx-font-weight: bold;" : "-fx-text-fill: -fx-color-success-ink; -fx-font-weight: bold;");
+        label.getStyleClass().removeAll("auth-error-msg", "auth-success-msg");
+        label.getStyleClass().add(isError ? "auth-error-msg" : "auth-success-msg");
+        label.setStyle(""); // remove any legacy inline styles
     }
 
     public void close() {

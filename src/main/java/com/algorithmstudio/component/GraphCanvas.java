@@ -13,6 +13,8 @@ import javafx.scene.shape.Circle;
 import javafx.scene.shape.Line;
 import javafx.scene.shape.Rectangle;
 
+import javafx.scene.transform.Scale;
+
 import java.util.*;
 
 /**
@@ -39,12 +41,38 @@ public class GraphCanvas extends Pane {
     }
 
     private final Group contentGroup = new Group();
+    private final Scale scaleTransform = new Scale(1.0, 1.0, 0, 0);
 
     public GraphCanvas() {
+        contentGroup.getTransforms().setAll(scaleTransform);
         this.getChildren().add(contentGroup);
-        this.setPrefSize(1180, 620);
-        this.setMinSize(600, 400);
+        this.setMinSize(300, 200);
+        this.setPrefSize(1180, 580);
         this.getStyleClass().add("graph-canvas-pane");
+    }
+
+    @Override
+    protected void layoutChildren() {
+        super.layoutChildren();
+        double w = getWidth();
+        double h = getHeight();
+        if (w > 0 && h > 0) {
+            // Reference layout width ~1180, height ~580
+            double scaleX = w / 1180.0;
+            double scaleY = h / 580.0;
+            double scale = Math.min(scaleX, scaleY);
+            // Allow responsive scaling from compact laptop up to high-DPI desktop
+            scale = Math.max(0.40, Math.min(scale, 1.30));
+            scaleTransform.setX(scale);
+            scaleTransform.setY(scale);
+
+            double renderedW = 1180.0 * scale;
+            double renderedH = 580.0 * scale;
+            double dx = Math.max(0, (w - renderedW) / 2.0);
+            double dy = Math.max(0, (h - renderedH) / 2.0);
+            contentGroup.setLayoutX(dx);
+            contentGroup.setLayoutY(dy);
+        }
     }
 
     public void renderGraph(GraphResponse data) {

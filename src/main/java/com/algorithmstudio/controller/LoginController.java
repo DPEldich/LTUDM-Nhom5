@@ -45,11 +45,19 @@ public class LoginController implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        brandMark.getChildren().add(IconHelper.createIcon("waypoints", 22, "icon-white"));
-        iconModalHead.getChildren().add(IconHelper.createIcon("shield-check", 18, "icon-info"));
+        if (brandMark != null && brandMark.getChildren().isEmpty()) {
+            brandMark.getChildren().add(IconHelper.createIcon("waypoints", 20, "icon-white"));
+        }
+        if (iconModalHead != null && iconModalHead.getChildren().isEmpty()) {
+            iconModalHead.getChildren().add(IconHelper.createIcon("shield-check", 18, "icon-info"));
+        }
 
-        noteLogin.getChildren().add(0, IconHelper.createIcon("info", 14, "icon-info"));
-        noteRegister.getChildren().add(0, IconHelper.createIcon("mail-check", 14, "icon-success"));
+        if (noteLogin != null && noteLogin.getChildren().size() <= 1) {
+            noteLogin.getChildren().add(0, IconHelper.createIcon("info", 14, "icon-info"));
+        }
+        if (noteRegister != null && noteRegister.getChildren().size() <= 1) {
+            noteRegister.getChildren().add(0, IconHelper.createIcon("mail-check", 14, "icon-success"));
+        }
 
         btnSubmitLogin.setGraphic(IconHelper.createIcon("log-in", 14, "icon-white"));
         btnSubmitRegister.setGraphic(IconHelper.createIcon("user-plus", 14, "icon-white"));
@@ -63,7 +71,7 @@ public class LoginController implements Initializable {
         btnSubmitLogin.setOnAction(e -> handleLogin());
         btnSubmitRegister.setOnAction(e -> handleRegister());
 
-        // Keyboard shortcuts: Press Enter to submit
+        // Keyboard shortcuts: Press Enter to submit or move to next field
         loginUsername.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ENTER) {
                 loginPassword.requestFocus();
@@ -85,6 +93,11 @@ public class LoginController implements Initializable {
                 regFullName.requestFocus();
             }
         });
+        regFullName.setOnKeyPressed(e -> {
+            if (e.getCode() == KeyCode.ENTER) {
+                handleRegister();
+            }
+        });
 
         // Pre-fill demo account for quick testing
         loginUsername.setText("demo");
@@ -93,13 +106,15 @@ public class LoginController implements Initializable {
 
     public void setTab(String tab) {
         boolean isLogin = "login".equalsIgnoreCase(tab);
-        tabLogin.getStyleClass().removeAll("btn-primary");
-        tabRegister.getStyleClass().removeAll("btn-primary");
+        tabLogin.getStyleClass().removeAll("auth-segment-btn-active", "btn-primary");
+        tabRegister.getStyleClass().removeAll("auth-segment-btn-active", "btn-primary");
 
         if (isLogin) {
-            tabLogin.getStyleClass().add("btn-primary");
+            tabLogin.getStyleClass().add("auth-segment-btn-active");
+            if (loginUsername != null) loginUsername.requestFocus();
         } else {
-            tabRegister.getStyleClass().add("btn-primary");
+            tabRegister.getStyleClass().add("auth-segment-btn-active");
+            if (regUsername != null) regUsername.requestFocus();
         }
 
         panelLogin.setVisible(isLogin);
@@ -161,12 +176,21 @@ public class LoginController implements Initializable {
     }
 
     private void clearMessages() {
-        msgLogin.setText("");
-        msgRegister.setText("");
+        if (msgLogin != null) {
+            msgLogin.setText("");
+            msgLogin.getStyleClass().removeAll("auth-error-msg", "auth-success-msg");
+        }
+        if (msgRegister != null) {
+            msgRegister.setText("");
+            msgRegister.getStyleClass().removeAll("auth-error-msg", "auth-success-msg");
+        }
     }
 
     private void setMessage(Label label, String msg, boolean isError) {
+        if (label == null) return;
         label.setText(msg);
-        label.setStyle(isError ? "-fx-text-fill: -fx-color-danger; -fx-font-weight: bold;" : "-fx-text-fill: -fx-color-success-ink; -fx-font-weight: bold;");
+        label.getStyleClass().removeAll("auth-error-msg", "auth-success-msg");
+        label.getStyleClass().add(isError ? "auth-error-msg" : "auth-success-msg");
+        label.setStyle(""); // remove any legacy inline styles
     }
 }

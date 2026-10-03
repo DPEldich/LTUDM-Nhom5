@@ -10,8 +10,10 @@ import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Side;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.*;
 import javafx.scene.shape.Circle;
 
@@ -23,12 +25,14 @@ import java.util.ResourceBundle;
 
 public class MainController implements Initializable {
 
-    // Sidebar
+    // Single Unified Modern Sidebar
     @FXML private VBox sidebar;
+    @FXML private HBox sidebarBrand;
     @FXML private StackPane brandMark;
     @FXML private VBox brandCopy;
     @FXML private Button btnSidebarToggle;
-    @FXML private Label navSectionLabel;
+    @FXML private Label navSectionWorkspaces;
+    @FXML private Label navSectionPersonal;
 
     @FXML private Button btnNavLanding;
     @FXML private Button btnNavOverview;
@@ -37,10 +41,20 @@ public class MainController implements Initializable {
     @FXML private Button btnNavDatasets;
     @FXML private Button btnNavAccount;
 
+    // Bottom Sidebar Account Row
+    @FXML private Button sidebarAccountRow;
+    @FXML private Label sidebarAvatarText;
+    @FXML private VBox sidebarAccountCopy;
+    @FXML private Label sidebarAccountName;
+    @FXML private Label sidebarAccountRole;
+    @FXML private StackPane sidebarAccountChevron;
+
+    // Status Bar
     @FXML private Circle serverStatusDot;
     @FXML private Label serverStatusText;
     @FXML private HBox serverStatusBox;
 
+    // Topbar Account Trigger
     @FXML private Button accountTrigger;
     @FXML private Label accountAvatarText;
     @FXML private VBox accountCopy;
@@ -74,48 +88,55 @@ public class MainController implements Initializable {
     private ApiModalController apiModalController;
     private Node apiModalNode;
 
+    private boolean userManualSidebarToggle = false;
+
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        // Setup icons
-        brandMark.getChildren().add(IconHelper.createIcon("waypoints", 18, "icon-white"));
-        btnSidebarToggle.setGraphic(IconHelper.createIcon("panel-left-close", 16, "icon"));
+        // Setup icons for Brand & Sidebar Toggle
+        if (brandMark != null) {
+            brandMark.getChildren().add(IconHelper.createIcon("waypoints", 18, "icon-white"));
+        }
+        if (btnSidebarToggle != null) {
+            btnSidebarToggle.setGraphic(IconHelper.createIcon("panel-left-close", 16, "icon"));
+            btnSidebarToggle.setOnAction(e -> toggleSidebar());
+        }
 
-        btnNavLanding.setGraphic(IconHelper.createIcon("house", 16, "icon"));
-        btnNavOverview.setGraphic(IconHelper.createIcon("layout-dashboard", 16, "icon"));
-        btnNavGraph.setGraphic(IconHelper.createIcon("route", 16, "icon"));
-        btnNavCpu.setGraphic(IconHelper.createIcon("bar-chart-3", 16, "icon"));
-        btnNavDatasets.setGraphic(IconHelper.createIcon("database", 16, "icon"));
-        btnNavAccount.setGraphic(IconHelper.createIcon("user-round", 16, "icon"));
+        // Setup Sidebar Navigation Icons & Actions
+        initSidebarNav();
 
-        accountChevron.getChildren().add(IconHelper.createIcon("chevron-up", 14, "icon-muted"));
+        // Bottom Sidebar Profile Row Action
+        if (sidebarAccountRow != null) {
+            sidebarAccountRow.setOnAction(e -> showAccountMenu());
+        }
+        if (sidebarAccountChevron != null) {
+            sidebarAccountChevron.getChildren().add(IconHelper.createIcon("chevron-down", 14, "icon-muted"));
+        }
 
-        btnThemeToggle.setGraphic(IconHelper.createIcon("sun", 16, "icon"));
-        btnApiContract.setGraphic(IconHelper.createIcon("plug", 15, "icon"));
+        // Topbar Account Chevron Icon
+        if (accountChevron != null) {
+            accountChevron.getChildren().add(IconHelper.createIcon("chevron-down", 14, "icon-muted"));
+        }
 
-        // Setup navigation button events
-        btnNavLanding.setOnAction(e -> AppState.getInstance().navigateTo("landing"));
-        btnNavOverview.setOnAction(e -> AppState.getInstance().navigateTo("overview"));
-        btnNavGraph.setOnAction(e -> AppState.getInstance().navigateTo("graph"));
-        btnNavCpu.setOnAction(e -> AppState.getInstance().navigateTo("cpu"));
-        btnNavDatasets.setOnAction(e -> AppState.getInstance().navigateTo("datasets"));
-        btnNavAccount.setOnAction(e -> AppState.getInstance().navigateTo("account"));
-
-        // Sidebar collapse toggle
-        btnSidebarToggle.setOnAction(e -> toggleSidebar());
-
-        // Theme toggle
-        btnThemeToggle.setOnAction(e -> {
-            ThemeManager.toggleTheme();
+        // Topbar Actions
+        if (btnThemeToggle != null) {
             boolean isDark = "dark".equalsIgnoreCase(AppState.getInstance().getCurrentTheme());
             btnThemeToggle.setGraphic(IconHelper.createIcon(isDark ? "moon" : "sun", 16, "icon"));
-            btnThemeToggle.setTooltip(new Tooltip(isDark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"));
-        });
+            btnThemeToggle.setOnAction(e -> {
+                ThemeManager.toggleTheme();
+                boolean darkNow = "dark".equalsIgnoreCase(AppState.getInstance().getCurrentTheme());
+                btnThemeToggle.setGraphic(IconHelper.createIcon(darkNow ? "moon" : "sun", 16, "icon"));
+                btnThemeToggle.setTooltip(new Tooltip(darkNow ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"));
+            });
+        }
 
-        // API Contract Modal button
-        btnApiContract.setOnAction(e -> openApiModal());
+        if (btnApiContract != null) {
+            btnApiContract.setGraphic(IconHelper.createIcon("plug", 15, "icon"));
+            btnApiContract.setOnAction(e -> openApiModal());
+        }
 
-        // Account trigger popup menu
-        accountTrigger.setOnAction(e -> showAccountMenu());
+        if (accountTrigger != null) {
+            accountTrigger.setOnAction(e -> showAccountMenu());
+        }
 
         // Modal overlay click outside to close (only if logged in!)
         modalOverlay.setOnMouseClicked(e -> {
@@ -135,6 +156,9 @@ public class MainController implements Initializable {
             }
         });
 
+        // Setup Scene-level event filters: Shortcut+B and responsive width monitoring
+        setupSceneListeners();
+
         // Listen for global navigation events
         AppState.getInstance().addNavigationListener(this::showView);
 
@@ -147,6 +171,94 @@ public class MainController implements Initializable {
 
         // Show default initial view
         showView("landing");
+    }
+
+    private void initSidebarNav() {
+        if (btnNavLanding != null) {
+            btnNavLanding.setGraphic(IconHelper.createIcon("house", 18, "icon"));
+            btnNavLanding.setOnAction(e -> AppState.getInstance().navigateTo("landing"));
+        }
+        if (btnNavOverview != null) {
+            btnNavOverview.setGraphic(IconHelper.createIcon("layout-dashboard", 18, "icon"));
+            btnNavOverview.setOnAction(e -> AppState.getInstance().navigateTo("overview"));
+        }
+        if (btnNavGraph != null) {
+            btnNavGraph.setGraphic(IconHelper.createIcon("route", 18, "icon"));
+            btnNavGraph.setOnAction(e -> AppState.getInstance().navigateTo("graph"));
+        }
+        if (btnNavCpu != null) {
+            btnNavCpu.setGraphic(IconHelper.createIcon("cpu", 18, "icon"));
+            btnNavCpu.setOnAction(e -> AppState.getInstance().navigateTo("cpu"));
+        }
+        if (btnNavDatasets != null) {
+            btnNavDatasets.setGraphic(IconHelper.createIcon("database", 18, "icon"));
+            btnNavDatasets.setOnAction(e -> AppState.getInstance().navigateTo("datasets"));
+        }
+        if (btnNavAccount != null) {
+            btnNavAccount.setGraphic(IconHelper.createIcon("user-round", 18, "icon"));
+            btnNavAccount.setOnAction(e -> AppState.getInstance().navigateTo("account"));
+        }
+    }
+
+    private void setupSceneListeners() {
+        sidebar.sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (newScene != null) {
+                // Shortcut+B toggle
+                newScene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+                    if (event.isShortcutDown() && event.getCode() == KeyCode.B) {
+                        toggleSidebar();
+                        event.consume();
+                    } else if (event.getCode() == KeyCode.ESCAPE && modalOverlay != null && modalOverlay.isVisible()) {
+                        // Accessible Escape key to dismiss active modal if user is authenticated
+                        if (AppState.getInstance().isLoggedIn()) {
+                            closeModal();
+                            event.consume();
+                        }
+                    }
+                });
+
+                // Accessible Modal Focus Trap (prevent focus leaving active modal)
+                newScene.focusOwnerProperty().addListener((fObs, oldNode, newNode) -> {
+                    if (modalOverlay != null && modalOverlay.isVisible() && newNode != null) {
+                        if (!modalCardContainer.getChildren().isEmpty() && !isDescendant(newNode, modalCardContainer)) {
+                            Platform.runLater(() -> focusFirstControl(modalCardContainer));
+                        }
+                    }
+                });
+
+                // Responsive auto-collapse (below 1080px)
+                newScene.widthProperty().addListener((wObs, oldW, newW) -> {
+                    if (!userManualSidebarToggle && newW != null) {
+                        double width = newW.doubleValue();
+                        if (width < 1080 && !AppState.getInstance().isSidebarCollapsed()) {
+                            setSidebarState(true);
+                        } else if (width >= 1080 && AppState.getInstance().isSidebarCollapsed()) {
+                            setSidebarState(false);
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    private boolean isDescendant(Node node, Node parent) {
+        while (node != null) {
+            if (node == parent) return true;
+            node = node.getParent();
+        }
+        return false;
+    }
+
+    private void focusFirstControl(Parent parent) {
+        for (Node child : parent.getChildrenUnmodifiable()) {
+            if (child.isFocusTraversable() && !child.isDisable() && (child instanceof Control)) {
+                child.requestFocus();
+                return;
+            }
+            if (child instanceof Parent p) {
+                focusFirstControl(p);
+            }
+        }
     }
 
     private void initModals() {
@@ -171,45 +283,45 @@ public class MainController implements Initializable {
     }
 
     public void showView(String viewId) {
-        // Reset nav button active states
-        btnNavLanding.getStyleClass().remove("nav-button-active");
-        btnNavOverview.getStyleClass().remove("nav-button-active");
-        btnNavGraph.getStyleClass().remove("nav-button-active");
-        btnNavCpu.getStyleClass().remove("nav-button-active");
-        btnNavDatasets.getStyleClass().remove("nav-button-active");
-        btnNavAccount.getStyleClass().remove("nav-button-active");
+        // Reset sidebar nav button active states
+        if (btnNavLanding != null) btnNavLanding.getStyleClass().remove("nav-button-active");
+        if (btnNavOverview != null) btnNavOverview.getStyleClass().remove("nav-button-active");
+        if (btnNavGraph != null) btnNavGraph.getStyleClass().remove("nav-button-active");
+        if (btnNavCpu != null) btnNavCpu.getStyleClass().remove("nav-button-active");
+        if (btnNavDatasets != null) btnNavDatasets.getStyleClass().remove("nav-button-active");
+        if (btnNavAccount != null) btnNavAccount.getStyleClass().remove("nav-button-active");
 
         String currentNavTitle;
         String currentBreadcrumb;
 
         switch (viewId.toLowerCase()) {
             case "overview" -> {
-                btnNavOverview.getStyleClass().add("nav-button-active");
+                if (btnNavOverview != null) btnNavOverview.getStyleClass().add("nav-button-active");
                 currentNavTitle = "Trực quan thuật toán";
                 currentBreadcrumb = "Tổng quan";
             }
             case "graph" -> {
-                btnNavGraph.getStyleClass().add("nav-button-active");
+                if (btnNavGraph != null) btnNavGraph.getStyleClass().add("nav-button-active");
                 currentNavTitle = "Tìm đường đi ngắn nhất";
                 currentBreadcrumb = "Đường đi ngắn nhất";
             }
             case "cpu" -> {
-                btnNavCpu.getStyleClass().add("nav-button-active");
+                if (btnNavCpu != null) btnNavCpu.getStyleClass().add("nav-button-active");
                 currentNavTitle = "Lập lịch CPU";
                 currentBreadcrumb = "Lập lịch CPU";
             }
             case "datasets" -> {
-                btnNavDatasets.getStyleClass().add("nav-button-active");
+                if (btnNavDatasets != null) btnNavDatasets.getStyleClass().add("nav-button-active");
                 currentNavTitle = "Kho dữ liệu mẫu";
                 currentBreadcrumb = "Bộ dữ liệu";
             }
             case "account" -> {
-                btnNavAccount.getStyleClass().add("nav-button-active");
+                if (btnNavAccount != null) btnNavAccount.getStyleClass().add("nav-button-active");
                 currentNavTitle = "Quản lý tài khoản";
                 currentBreadcrumb = "Tài khoản";
             }
             default -> {
-                btnNavLanding.getStyleClass().add("nav-button-active");
+                if (btnNavLanding != null) btnNavLanding.getStyleClass().add("nav-button-active");
                 currentNavTitle = "Chào mừng đến Algorithm Studio";
                 currentBreadcrumb = "Bắt đầu";
             }
@@ -262,6 +374,10 @@ public class MainController implements Initializable {
         modalOverlay.setVisible(true);
         modalOverlay.setManaged(true);
         modalOverlay.requestFocus();
+        Platform.runLater(() -> {
+            Node initial = authModalNode.lookup("#loginUsername");
+            if (initial != null) initial.requestFocus();
+        });
     }
 
     public void openUpdateModal() {
@@ -277,6 +393,10 @@ public class MainController implements Initializable {
         modalOverlay.setVisible(true);
         modalOverlay.setManaged(true);
         modalOverlay.requestFocus();
+        Platform.runLater(() -> {
+            Node initial = updateModalNode.lookup("#txtUsername");
+            if (initial != null) initial.requestFocus();
+        });
     }
 
     public void openApiModal() {
@@ -286,6 +406,10 @@ public class MainController implements Initializable {
         modalOverlay.setVisible(true);
         modalOverlay.setManaged(true);
         modalOverlay.requestFocus();
+        Platform.runLater(() -> {
+            Node initial = apiModalNode.lookup("#btnCloseModal");
+            if (initial != null) initial.requestFocus();
+        });
     }
 
     public void closeModal() {
@@ -299,64 +423,89 @@ public class MainController implements Initializable {
         modalCardContainer.getChildren().clear();
     }
 
-    private void toggleSidebar() {
-        boolean collapsed = !AppState.getInstance().isSidebarCollapsed();
+    public void toggleSidebar() {
+        userManualSidebarToggle = true;
+        setSidebarState(!AppState.getInstance().isSidebarCollapsed());
+    }
+
+    public void setSidebarState(boolean collapsed) {
         AppState.getInstance().setSidebarCollapsed(collapsed);
 
-        sidebar.setPrefWidth(collapsed ? 72 : 256);
-        sidebar.setMinWidth(collapsed ? 72 : 256);
-        sidebar.setMaxWidth(collapsed ? 72 : 256);
+        if (sidebar != null) {
+            sidebar.getStyleClass().remove("sidebar-collapsed");
+            if (collapsed) {
+                sidebar.getStyleClass().add("sidebar-collapsed");
+                sidebar.setPrefWidth(56);
+                sidebar.setMinWidth(56);
+                sidebar.setMaxWidth(56);
+            } else {
+                sidebar.setPrefWidth(248);
+                sidebar.setMinWidth(248);
+                sidebar.setMaxWidth(248);
+            }
+        }
 
-        brandCopy.setVisible(!collapsed);
-        brandCopy.setManaged(!collapsed);
+        boolean visibleText = !collapsed;
+        if (brandCopy != null) {
+            brandCopy.setVisible(visibleText);
+            brandCopy.setManaged(visibleText);
+        }
+        if (navSectionWorkspaces != null) {
+            navSectionWorkspaces.setVisible(visibleText);
+            navSectionWorkspaces.setManaged(visibleText);
+        }
+        if (navSectionPersonal != null) {
+            navSectionPersonal.setVisible(visibleText);
+            navSectionPersonal.setManaged(visibleText);
+        }
+        if (sidebarAccountCopy != null) {
+            sidebarAccountCopy.setVisible(visibleText);
+            sidebarAccountCopy.setManaged(visibleText);
+        }
+        if (sidebarAccountChevron != null) {
+            sidebarAccountChevron.setVisible(visibleText);
+            sidebarAccountChevron.setManaged(visibleText);
+        }
 
-        navSectionLabel.setVisible(!collapsed);
-        navSectionLabel.setManaged(!collapsed);
+        updateNavButton(btnNavLanding, "Bắt đầu", collapsed);
+        updateNavButton(btnNavOverview, "Tổng quan", collapsed);
+        updateNavButton(btnNavGraph, "Đường đi ngắn nhất", collapsed);
+        updateNavButton(btnNavCpu, "Lập lịch CPU", collapsed);
+        updateNavButton(btnNavDatasets, "Bộ dữ liệu", collapsed);
+        updateNavButton(btnNavAccount, "Tài khoản", collapsed);
 
-        serverStatusText.setVisible(!collapsed);
-        serverStatusText.setManaged(!collapsed);
+        if (btnSidebarToggle != null) {
+            btnSidebarToggle.setGraphic(IconHelper.createIcon(collapsed ? "panel-left-open" : "panel-left-close", 16, "icon"));
+            btnSidebarToggle.setTooltip(new Tooltip(collapsed ? "Mở rộng thanh điều hướng (Ctrl+B)" : "Thu gọn thanh điều hướng (Ctrl+B)"));
+        }
+    }
 
-        accountCopy.setVisible(!collapsed);
-        accountCopy.setManaged(!collapsed);
-        accountChevron.setVisible(!collapsed);
-        accountChevron.setManaged(!collapsed);
-
-        btnSidebarToggle.setGraphic(IconHelper.createIcon(collapsed ? "panel-left-open" : "panel-left-close", 16, "icon"));
-
-        btnNavLanding.setText(collapsed ? "" : "Bắt đầu");
-        btnNavOverview.setText(collapsed ? "" : "Tổng quan");
-        btnNavGraph.setText(collapsed ? "" : "Đường đi ngắn nhất");
-        btnNavCpu.setText(collapsed ? "" : "Lập lịch CPU");
-        btnNavDatasets.setText(collapsed ? "" : "Bộ dữ liệu");
-        btnNavAccount.setText(collapsed ? "" : "Tài khoản");
-
-        if (collapsed) {
-            btnNavLanding.setTooltip(new Tooltip("Bắt đầu"));
-            btnNavOverview.setTooltip(new Tooltip("Tổng quan"));
-            btnNavGraph.setTooltip(new Tooltip("Đường đi ngắn nhất"));
-            btnNavCpu.setTooltip(new Tooltip("Lập lịch CPU"));
-            btnNavDatasets.setTooltip(new Tooltip("Bộ dữ liệu"));
-            btnNavAccount.setTooltip(new Tooltip("Tài khoản"));
-        } else {
-            btnNavLanding.setTooltip(null);
-            btnNavOverview.setTooltip(null);
-            btnNavGraph.setTooltip(null);
-            btnNavCpu.setTooltip(null);
-            btnNavDatasets.setTooltip(null);
-            btnNavAccount.setTooltip(null);
+    private void updateNavButton(Button btn, String text, boolean collapsed) {
+        if (btn != null) {
+            if (collapsed) {
+                btn.setText("");
+                btn.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+            } else {
+                btn.setText(text);
+                btn.setContentDisplay(ContentDisplay.LEFT);
+            }
         }
     }
 
     private void syncAccountTrigger(User user) {
-        if (user != null) {
-            accountAvatarText.setText(user.getInitials());
-            accountName.setText(user.getFullName() != null && !user.getFullName().isBlank() ? user.getFullName() : user.getUsername());
-            accountRole.setText("User workspace");
-        } else {
-            accountAvatarText.setText("?");
-            accountName.setText("Chưa đăng nhập");
-            accountRole.setText("Guest");
-        }
+        String initials = user != null ? user.getInitials() : "?";
+        String displayName = user != null && user.getFullName() != null && !user.getFullName().isBlank()
+                ? user.getFullName()
+                : (user != null ? user.getUsername() : "Chưa đăng nhập");
+        String role = user != null ? "User workspace" : "Guest";
+
+        if (accountAvatarText != null) accountAvatarText.setText(initials);
+        if (accountName != null) accountName.setText(displayName);
+        if (accountRole != null) accountRole.setText(role);
+
+        if (sidebarAvatarText != null) sidebarAvatarText.setText(initials);
+        if (sidebarAccountName != null) sidebarAccountName.setText(displayName);
+        if (sidebarAccountRole != null) sidebarAccountRole.setText(role);
     }
 
     private void showAccountMenu() {
@@ -399,6 +548,6 @@ public class MainController implements Initializable {
             menu.getItems().add(itemRegister);
         }
 
-        menu.show(accountTrigger, Side.TOP, 0, -8);
+        menu.show(accountTrigger, Side.BOTTOM, 0, 8);
     }
 }

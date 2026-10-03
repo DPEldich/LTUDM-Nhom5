@@ -5,6 +5,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextArea;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.StackPane;
 
 import java.net.URL;
@@ -27,6 +28,8 @@ public class ApiModalController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         iconModalHead.getChildren().add(IconHelper.createIcon("plug", 18, "icon-accent"));
         btnCloseModal.setGraphic(IconHelper.createIcon("x", 16, "icon"));
+        btnCloseModal.setTooltip(new Tooltip("Đóng cửa sổ (Escape)"));
+        btnCloseModal.setAccessibleText("Đóng cửa sổ");
 
         txtGraphContract.setText("""
                 POST /api/graph/shortest-path

@@ -1,0 +1,281 @@
+/* =============================================================================
+   ALGORITHM STUDIO — GRAPH WORKSPACE (GRAPH.CSS)
+   Architecture: Screen Layer — Graph Analysis Workspace View
+   Language: JavaFX 17 CSS (Design Tokens & Semantic Components)
+   ============================================================================= */
+
+/* -----------------------------------------------------------------------------
+   1. Workspace Layout
+   ----------------------------------------------------------------------------- */
+.graph-workspace {
+    -fx-padding: 20px 24px 28px 24px;
+    -fx-spacing: 16px;
+    -fx-background-color: transparent;
+}
+
+/* -----------------------------------------------------------------------------
+   2. Page Header & KPI Chips
+   ----------------------------------------------------------------------------- */
+.graph-header {
+    -fx-spacing: 24px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.graph-kpi-chip {
+    -fx-background-color: -color-bg-surface;
+    -fx-border-color: -color-separator;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 6px 12px;
+    -fx-spacing: 8px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.graph-kpi-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.graph-kpi-val {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-strong;
+}
+
+/* -----------------------------------------------------------------------------
+   3. Split Layout (Inspector + Visualization)
+   ----------------------------------------------------------------------------- */
+.graph-main-split {
+    -fx-spacing: 16px;
+    -fx-alignment: TOP_LEFT;
+}
+
+/* -----------------------------------------------------------------------------
+   4. Left Configuration Inspector
+   ----------------------------------------------------------------------------- */
+.graph-inspector-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+.graph-inspector-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.graph-inspector {
+    -fx-background-color: -color-bg-surface;
+    -fx-border-color: -color-separator;
+    -fx-border-width: 1px;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+    -fx-padding: 16px;
+    -fx-spacing: 14px;
+}
+
+.graph-inspector-section {
+    -fx-spacing: 8px;
+}
+
+.graph-field-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+/* Compact Upload Dropzone */
+.graph-upload-box {
+    -fx-background-color: -color-bg-base;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 12px 14px;
+    -fx-spacing: 8px;
+    -fx-alignment: CENTER;
+}
+.graph-upload-box:hover {
+    -fx-border-color: -color-accent-fill;
+    -fx-background-color: -color-bg-control-hover;
+}
+
+/* Advanced JSON TitledPane */
+.graph-advanced-pane {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-fg-default;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+.graph-advanced-pane > .title {
+    -fx-background-color: -color-bg-control;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-padding: 6px 10px;
+}
+.graph-advanced-pane > .title:hover {
+    -fx-background-color: -color-bg-control-hover;
+}
+.graph-advanced-pane > .content {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 8px 0 0 0;
+}
+
+.graph-payload-input {
+    -fx-font-family: "Consolas", "JetBrains Mono", monospace;
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-default;
+    -fx-background-color: -color-bg-base;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+}
+.graph-payload-input:focused {
+    -fx-border-color: -color-accent-fill;
+}
+
+.graph-notice-box {
+    -fx-background-color: -color-warning-bg;
+    -fx-border-color: -color-warning;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 8px 10px;
+    -fx-spacing: 8px;
+}
+
+/* -----------------------------------------------------------------------------
+   5. Center/Right Visualization Pane
+   ----------------------------------------------------------------------------- */
+.graph-visualization {
+    -fx-background-color: -color-bg-surface;
+    -fx-border-color: -color-separator;
+    -fx-border-width: 1px;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+    -fx-padding: 14px 18px;
+    -fx-spacing: 12px;
+}
+
+.graph-canvas-toolbar {
+    -fx-spacing: 12px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.graph-legend-box {
+    -fx-spacing: 14px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.graph-legend-item {
+    -fx-spacing: 6px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.graph-legend-line-default {
+    -fx-stroke: -color-border;
+    -fx-stroke-width: 2px;
+}
+
+.graph-legend-line-path {
+    -fx-stroke: -color-accent-fill;
+    -fx-stroke-width: 3.5px;
+}
+
+/* Canvas viewport frame */
+.graph-canvas-frame {
+    -fx-background-color: -color-bg-base;
+    -fx-border-color: -color-separator;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-alignment: CENTER;
+}
+
+/* -----------------------------------------------------------------------------
+   6. Result Strip
+   ----------------------------------------------------------------------------- */
+.graph-result-strip {
+    -fx-background-color: -color-bg-control;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 10px 14px;
+    -fx-spacing: 12px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.graph-path-chip {
+    -fx-background-color: -color-bg-surface;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-padding: 4px 10px;
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-strong;
+    -fx-font-weight: bold;
+}
+
+/* -----------------------------------------------------------------------------
+   7. Graph Canvas Presentation Elements (Refined for Theme Adaptability)
+   ----------------------------------------------------------------------------- */
+.graph-canvas-pane {
+    -fx-background-color: transparent;
+}
+
+.graph-edge {
+    -fx-stroke: -color-border;
+    -fx-stroke-width: 2px;
+}
+
+.graph-edge-path {
+    -fx-stroke: -color-accent-fill;
+    -fx-stroke-width: 4px;
+}
+
+.graph-weight-badge {
+    -fx-background-color: -color-bg-surface;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-alignment: CENTER;
+}
+
+.graph-weight-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.graph-node {
+    -fx-background-color: -color-bg-surface;
+    -fx-border-color: -color-border;
+    -fx-border-width: 2px;
+    -fx-border-radius: 22px;
+    -fx-background-radius: 22px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.06), 6, 0, 0, 2);
+}
+
+.graph-node-path {
+    -fx-background-color: -fx-color-accent-soft;
+    -fx-border-color: -color-accent-fill;
+    -fx-border-width: 2.5px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 113, 227, 0.22), 8, 0, 0, 2);
+}
+
+.graph-node-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-strong;
+}
+
+.graph-node-path .graph-node-label {
+    -fx-text-fill: -color-accent-fg;
+}

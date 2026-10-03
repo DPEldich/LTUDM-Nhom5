@@ -1,34 +1,89 @@
-/* Dark Theme Tokens */
-.root {
-    -fx-color-bg: #0c1622;
-    -fx-color-surface: #101e2c;
-    -fx-color-surface-2: #152535;
-    -fx-color-surface-hover: #182a3b;
-    -fx-color-surface-pressed: #203347;
-    -fx-color-text: #e6eef5;
-    -fx-color-muted: #91a5b8;
-    -fx-color-border: #26394b;
-    -fx-color-border-strong: #385166;
-    -fx-color-accent: #56a8e2;
-    -fx-color-accent-strong: #7bc1ed;
-    -fx-color-accent-soft: #18364e;
-    -fx-color-accent-ink: #8bcef3;
-    -fx-color-info: #43c1c8;
-    -fx-color-info-soft: #14383c;
-    -fx-color-info-ink: #79d5da;
-    -fx-color-success: #53b993;
-    -fx-color-success-soft: #15382e;
-    -fx-color-success-ink: #86d5b6;
-    -fx-color-warning: #d89b49;
-    -fx-color-warning-soft: #3b2d1d;
-    -fx-color-warning-ink: #e7b76d;
-    -fx-color-danger: #bd4d5d;
-    -fx-color-danger-soft: #3b1e25;
-    -fx-color-icon-surface: #17293a;
-    -fx-focus-ring: rgba(86, 168, 226, 0.28);
-    -fx-graph-canvas-bg: #0f1d2b;
+/* =============================================================================
+   ALGORITHM STUDIO — DARK THEME TOKENS (THEME-DARK.CSS)
+   Architecture: Layer 2A — Dark Mode Specific Overrides
+   Language: JavaFX 17 CSS
+   ============================================================================= */
 
-    /* Base text colors for dark mode */
-    -fx-text-base-color: #e6eef5;
-    -fx-text-background-color: #e6eef5;
+.root,
+.root.theme-dark {
+    /* -------------------------------------------------------------------------
+       1. Dark Tonal Backgrounds
+       ------------------------------------------------------------------------- */
+    -color-bg-window:          #1C1C1E;
+    -color-bg-surface:         #252526;
+    -color-bg-base:            #1E1E1E;
+    -color-bg-raised:          #2D2D30;
+    -color-bg-control:         #333336;
+    -color-bg-control-hover:   #3C3C40;
+    -color-bg-selection:       #0E639C;
+
+    /* -------------------------------------------------------------------------
+       2. Dark Borders & Separators
+       ------------------------------------------------------------------------- */
+    -color-border:             #3C3C3C;
+    -color-separator:          rgba(255, 255, 255, 0.08);
+    -color-focus:              #007FD4;
+    -color-focus-soft:         rgba(0, 127, 212, 0.35);
+
+    /* -------------------------------------------------------------------------
+       3. Dark Typography
+       ------------------------------------------------------------------------- */
+    -color-fg-strong:          #FFFFFF;
+    -color-fg-default:         #D4D4D4;
+    -color-fg-muted:           #9DA0A6;
+    -color-fg-disabled:        #5A5D62;
+    -color-fg-on-accent:       #FFFFFF;
+
+    /* -------------------------------------------------------------------------
+       4. Dark Accent
+       ------------------------------------------------------------------------- */
+    -color-accent-fill:        #0E639C;
+    -color-accent-hover:       #1177BB;
+    -color-accent-pressed:     #094770;
+    -color-accent-fg:          #3794FF;
+
+    /* -------------------------------------------------------------------------
+       5. Dark Status Colors
+       ------------------------------------------------------------------------- */
+    -color-success:            #89D185;
+    -color-success-bg:         #15382E;
+    -color-warning:            #CCA700;
+    -color-warning-bg:         #3B2D1D;
+    -color-danger:             #F48771;
+    -color-danger-bg:          #3B1E25;
+    -color-info:               #79D5DA;
+    -color-info-bg:            #14383C;
+
+    /* -------------------------------------------------------------------------
+       6. Legacy Compatibility Tokens for Dark Mode
+       ------------------------------------------------------------------------- */
+    -fx-color-bg:              #1E1E1E;
+    -fx-color-surface:         #252526;
+    -fx-color-surface-2:       #2D2D30;
+    -fx-color-surface-hover:   #333336;
+    -fx-color-surface-pressed: #3A3A3E;
+    -fx-color-text:            #D4D4D4;
+    -fx-color-muted:           #9DA0A6;
+    -fx-color-border:          #3C3C3C;
+    -fx-color-border-strong:   #4F4F54;
+    -fx-color-accent:          #0E639C;
+    -fx-color-accent-strong:   #1177BB;
+    -fx-color-accent-soft:     #14354D;
+    -fx-color-accent-ink:      #3794FF;
+    -fx-color-info:            #43C1C8;
+    -fx-color-info-soft:       #14383C;
+    -fx-color-info-ink:        #79D5DA;
+    -fx-color-success:         #89D185;
+    -fx-color-success-soft:    #15382E;
+    -fx-color-success-ink:     #86D5B6;
+    -fx-color-warning:         #CCA700;
+    -fx-color-warning-soft:    #3B2D1D;
+    -fx-color-warning-ink:     #E7B76D;
+    -fx-color-danger:          #F48771;
+    -fx-color-danger-soft:     #3B1E25;
+    -fx-color-icon-surface:    #2D2D30;
+    -fx-focus-ring:            rgba(0, 127, 212, 0.35);
+    -fx-graph-canvas-bg:       #1E1E1E;
+    -fx-text-base-color:       #D4D4D4;
+    -fx-text-background-color: #D4D4D4;
 }

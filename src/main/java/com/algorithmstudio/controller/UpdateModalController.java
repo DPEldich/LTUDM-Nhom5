@@ -6,6 +6,7 @@ import com.algorithmstudio.util.IconHelper;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.StackPane;
 
 import java.net.URL;
@@ -23,6 +24,7 @@ public class UpdateModalController implements Initializable {
     @FXML private ComboBox<String> cmbGender;
     @FXML private DatePicker dpDob;
 
+    @FXML private Button btnCancel;
     @FXML private Button btnReset;
     @FXML private Button btnSave;
     @FXML private Label msgStatus;
@@ -35,68 +37,128 @@ public class UpdateModalController implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        iconModalHead.getChildren().add(IconHelper.createIcon("pencil", 18, "icon-accent"));
-        btnCloseModal.setGraphic(IconHelper.createIcon("x", 16, "icon"));
+        if (iconModalHead != null) {
+            iconModalHead.getChildren().add(IconHelper.createIcon("pencil", 18, "icon-accent"));
+        }
+        if (btnCloseModal != null) {
+            btnCloseModal.setGraphic(IconHelper.createIcon("x", 14, "icon"));
+            btnCloseModal.setOnAction(e -> close());
+        }
 
-        btnReset.setGraphic(IconHelper.createIcon("rotate-ccw", 14, "icon"));
-        btnSave.setGraphic(IconHelper.createIcon("save", 14, "icon-white"));
+        if (btnCancel != null) {
+            btnCancel.setOnAction(e -> close());
+        }
+        if (btnReset != null) {
+            btnReset.setGraphic(IconHelper.createIcon("rotate-ccw", 14, "icon"));
+            btnReset.setOnAction(e -> loadCurrentUser());
+        }
+        if (btnSave != null) {
+            btnSave.setGraphic(IconHelper.createIcon("check", 14, "icon-white"));
+            btnSave.setOnAction(e -> handleSave());
+        }
 
-        cmbGender.getItems().addAll("Chưa cập nhật", "Nam", "Nữ", "Khác");
+        if (cmbGender != null) {
+            cmbGender.getItems().addAll("Chưa cập nhật", "Nam", "Nữ", "Khác");
+        }
 
-        btnCloseModal.setOnAction(e -> close());
-        btnReset.setOnAction(e -> loadCurrentUser());
-        btnSave.setOnAction(e -> handleSave());
+        // Live reset validation errors on typing
+        if (txtUsername != null) {
+            txtUsername.textProperty().addListener((obs, oldVal, newVal) -> {
+                txtUsername.getStyleClass().remove("field-error");
+                if (msgStatus != null && msgStatus.getStyleClass().contains("field-helper-error")) {
+                    msgStatus.setText("");
+                    msgStatus.getStyleClass().clear();
+                }
+            });
+        }
+        if (txtFullName != null) {
+            txtFullName.textProperty().addListener((obs, oldVal, newVal) -> {
+                txtFullName.getStyleClass().remove("field-error");
+                if (msgStatus != null && msgStatus.getStyleClass().contains("field-helper-error")) {
+                    msgStatus.setText("");
+                    msgStatus.getStyleClass().clear();
+                }
+            });
+        }
+
+        // Accessible Keyboard: Enter key submits the form
+        if (txtUsername != null) {
+            txtUsername.setOnKeyPressed(e -> {
+                if (e.getCode() == KeyCode.ENTER) handleSave();
+            });
+        }
+        if (txtPassword != null) {
+            txtPassword.setOnKeyPressed(e -> {
+                if (e.getCode() == KeyCode.ENTER) handleSave();
+            });
+        }
+        if (txtFullName != null) {
+            txtFullName.setOnKeyPressed(e -> {
+                if (e.getCode() == KeyCode.ENTER) handleSave();
+            });
+        }
     }
 
     public void loadCurrentUser() {
-        msgStatus.setText("");
+        clearFeedback();
         User user = AppState.getInstance().getCurrentUser();
         if (user != null) {
-            txtUsername.setText(user.getUsername());
-            txtPassword.setText("");
-            txtFullName.setText(user.getFullName() != null ? user.getFullName() : "");
-            cmbGender.setValue(user.getGender() != null && !user.getGender().isBlank() ? user.getGender() : "Chưa cập nhật");
-            try {
-                if (user.getDob() != null && !user.getDob().isBlank()) {
-                    dpDob.setValue(LocalDate.parse(user.getDob()));
-                } else {
+            if (txtUsername != null) txtUsername.setText(user.getUsername());
+            if (txtPassword != null) txtPassword.setText("");
+            if (txtFullName != null) txtFullName.setText(user.getFullName() != null ? user.getFullName() : "");
+            if (cmbGender != null) {
+                cmbGender.setValue(user.getGender() != null && !user.getGender().isBlank() ? user.getGender() : "Chưa cập nhật");
+            }
+            if (dpDob != null) {
+                try {
+                    if (user.getDob() != null && !user.getDob().isBlank()) {
+                        dpDob.setValue(LocalDate.parse(user.getDob()));
+                    } else {
+                        dpDob.setValue(null);
+                    }
+                } catch (Exception e) {
                     dpDob.setValue(null);
                 }
-            } catch (Exception e) {
-                dpDob.setValue(null);
             }
         }
     }
 
     private void handleSave() {
+        clearFeedback();
         User current = AppState.getInstance().getCurrentUser();
         if (current == null) {
-            msgStatus.setText("Chưa đăng nhập.");
-            msgStatus.setStyle("-fx-text-fill: -fx-color-danger;");
+            showError("Chưa đăng nhập.");
             return;
         }
 
-        String u = txtUsername.getText().trim();
-        String p = txtPassword.getText();
-        String name = txtFullName.getText().trim();
-        String gender = cmbGender.getValue();
-        String dob = dpDob.getValue() != null ? dpDob.getValue().toString() : "";
+        String u = txtUsername != null ? txtUsername.getText().trim() : "";
+        String p = txtPassword != null ? txtPassword.getText() : "";
+        String name = txtFullName != null ? txtFullName.getText().trim() : "";
+        String gender = cmbGender != null ? cmbGender.getValue() : "Chưa cập nhật";
+        String dob = (dpDob != null && dpDob.getValue() != null) ? dpDob.getValue().toString() : "";
 
         if (u.isBlank() || name.isBlank()) {
-            msgStatus.setText("Username và họ tên là bắt buộc.");
-            msgStatus.setStyle("-fx-text-fill: -fx-color-danger;");
+            if (u.isBlank() && txtUsername != null) {
+                txtUsername.getStyleClass().add("field-error");
+            }
+            if (name.isBlank() && txtFullName != null) {
+                txtFullName.getStyleClass().add("field-error");
+            }
+            showError("Username và họ tên là bắt buộc.");
             return;
         }
 
         // Check duplicate if username changed
         if (!u.equalsIgnoreCase(current.getUsername()) && AppState.getInstance().findUser(u) != null) {
-            msgStatus.setText("Username đã tồn tại. Hãy chọn username khác.");
-            msgStatus.setStyle("-fx-text-fill: -fx-color-danger;");
+            if (txtUsername != null) {
+                txtUsername.getStyleClass().add("field-error");
+            }
+            showError("Username đã tồn tại. Hãy chọn username khác.");
             return;
         }
 
         current.setUsername(u);
-        if (!p.isBlank()) {
+        if (p != null && !p.isBlank()) {
             current.setPassword(p);
         }
         current.setFullName(name);
@@ -105,12 +167,34 @@ public class UpdateModalController implements Initializable {
 
         AppState.getInstance().notifyUserListeners();
 
-        msgStatus.setText("Thông tin tài khoản đã được cập nhật.");
-        msgStatus.setStyle("-fx-text-fill: -fx-color-success-ink;");
+        showSuccess("Thông tin tài khoản đã được cập nhật thành công.");
+    }
+
+    private void showError(String message) {
+        if (msgStatus != null) {
+            msgStatus.setText(message);
+            msgStatus.getStyleClass().setAll("field-helper-error");
+        }
+    }
+
+    private void showSuccess(String message) {
+        if (msgStatus != null) {
+            msgStatus.setText(message);
+            msgStatus.getStyleClass().setAll("field-helper-success");
+        }
+    }
+
+    private void clearFeedback() {
+        if (msgStatus != null) {
+            msgStatus.setText("");
+            msgStatus.getStyleClass().clear();
+        }
+        if (txtUsername != null) txtUsername.getStyleClass().remove("field-error");
+        if (txtFullName != null) txtFullName.getStyleClass().remove("field-error");
     }
 
     public void close() {
-        msgStatus.setText("");
+        clearFeedback();
         if (onCloseCallback != null) {
             onCloseCallback.run();
         }

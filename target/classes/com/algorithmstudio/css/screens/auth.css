@@ -1,0 +1,186 @@
+/* =============================================================================
+   ALGORITHM STUDIO — AUTHENTICATION & LOGIN (AUTH.CSS)
+   Architecture: Screen Layer — Login, Register, Auth Modal
+   Language: JavaFX 17 CSS (Design Tokens & Semantic Components)
+   ============================================================================= */
+
+/* -----------------------------------------------------------------------------
+   1. Standalone Login Root & Panel
+   ----------------------------------------------------------------------------- */
+.auth-root {
+    -fx-background-color: -color-bg-window;
+    -fx-alignment: CENTER;
+}
+
+.auth-container {
+    -fx-padding: 16px 12px;
+    -fx-alignment: CENTER;
+}
+
+.auth-panel {
+    -fx-background-color: -color-bg-base;
+    -fx-border-color: -color-separator;
+    -fx-border-width: 1px;
+    -fx-border-radius: 16px;
+    -fx-background-radius: 16px;
+    -fx-padding: 28px 32px 24px 32px;
+    -fx-spacing: 16px;
+    -fx-alignment: TOP_CENTER;
+    -fx-pref-width: 440px;
+    -fx-max-width: 460px;
+}
+
+/* -----------------------------------------------------------------------------
+   2. Brand Header
+   ----------------------------------------------------------------------------- */
+.auth-brand {
+    -fx-alignment: CENTER;
+    -fx-spacing: 8px;
+    -fx-padding: 0 0 4px 0;
+}
+
+.auth-brand-mark {
+    -fx-pref-width: 40px;
+    -fx-pref-height: 40px;
+    -fx-min-width: 40px;
+    -fx-min-height: 40px;
+    -fx-max-width: 40px;
+    -fx-max-height: 40px;
+    -fx-background-color: -color-accent-fill;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-alignment: CENTER;
+}
+
+.auth-brand-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-strong;
+}
+
+.auth-brand-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+/* -----------------------------------------------------------------------------
+   3. Segmented Switcher
+   ----------------------------------------------------------------------------- */
+.auth-segmented-box {
+    -fx-background-color: -color-bg-control;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+    -fx-padding: 2px;
+    -fx-spacing: 2px;
+}
+
+.auth-segment-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 6px 14px;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-muted;
+    -fx-alignment: CENTER;
+}
+
+.auth-segment-btn:hover {
+    -fx-text-fill: -color-fg-strong;
+    -fx-background-color: -color-bg-control-hover;
+}
+
+.auth-segment-btn-active {
+    -fx-background-color: -color-bg-base;
+    -fx-text-fill: -color-fg-strong;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+}
+
+/* -----------------------------------------------------------------------------
+   4. Form Hierarchy & Labels
+   ----------------------------------------------------------------------------- */
+.auth-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-strong;
+}
+
+.auth-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.auth-field-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-strong;
+}
+
+/* -----------------------------------------------------------------------------
+   5. Messages & Feedback
+   ----------------------------------------------------------------------------- */
+.auth-error-msg {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-danger;
+    -fx-wrap-text: true;
+}
+
+.auth-success-msg {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-success-ink;
+    -fx-wrap-text: true;
+}
+
+.auth-hint-box {
+    -fx-background-color: -color-bg-control;
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+    -fx-padding: 6px 10px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.auth-hint-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+/* -----------------------------------------------------------------------------
+   6. Footer
+   ----------------------------------------------------------------------------- */
+.auth-footer {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-alignment: CENTER;
+}
+
+/* -----------------------------------------------------------------------------
+   7. Auth Modal Dialog Container
+   ----------------------------------------------------------------------------- */
+.auth-modal {
+    -fx-background-color: -color-bg-base;
+    -fx-border-color: -color-separator;
+    -fx-border-width: 1px;
+    -fx-border-radius: 16px;
+    -fx-background-radius: 16px;
+    -fx-padding: 24px 28px 20px 28px;
+    -fx-spacing: 16px;
+    -fx-pref-width: 460px;
+    -fx-max-width: 480px;
+}
+
+.auth-modal-header {
+    -fx-alignment: CENTER_LEFT;
+    -fx-spacing: 12px;
+    -fx-padding: 0 0 10px 0;
+    -fx-border-color: transparent transparent -color-separator transparent;
+    -fx-border-width: 0 0 1px 0;
+}

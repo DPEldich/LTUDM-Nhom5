@@ -19,6 +19,7 @@ public class App extends Application {
     @Override
     public void start(Stage stage) {
         primaryStage = stage;
+        loadAppIcons(primaryStage);
 
         if (AppState.getInstance().isLoggedIn()) {
             showMainView();
@@ -29,6 +30,20 @@ public class App extends Application {
         primaryStage.show();
     }
 
+    private static void loadAppIcons(Stage stage) {
+        try {
+            int[] sizes = {16, 32, 48, 64, 128, 256};
+            for (int size : sizes) {
+                var stream = App.class.getResourceAsStream("/com/algorithmstudio/images/app-icon-" + size + ".png");
+                if (stream != null) {
+                    stage.getIcons().add(new javafx.scene.image.Image(stream));
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Warning: Could not load application icons: " + e.getMessage());
+        }
+    }
+
     /**
      * Shows the standalone Login/Register screen with NO dashboard behind it.
      */
@@ -37,14 +52,14 @@ public class App extends Application {
             FXMLLoader loader = new FXMLLoader(App.class.getResource("/com/algorithmstudio/view/login.fxml"));
             Parent root = loader.load();
 
-            Scene scene = new Scene(root, 560, 720);
+            Scene scene = new Scene(root, 440, 580);
             ThemeManager.setScene(scene);
 
             primaryStage.setTitle("Đăng nhập — Thuật toán Studio");
-            primaryStage.setMinWidth(500);
-            primaryStage.setMinHeight(600);
-            primaryStage.setWidth(560);
-            primaryStage.setHeight(720);
+            primaryStage.setMinWidth(420);
+            primaryStage.setMinHeight(520);
+            primaryStage.setWidth(440);
+            primaryStage.setHeight(580);
             primaryStage.setScene(scene);
             primaryStage.centerOnScreen();
         } catch (Exception e) {

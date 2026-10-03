@@ -24,6 +24,7 @@ public class IconHelper {
         ICON_PATHS.put("layout-dashboard", "M3 3h7v9H3zm11 0h7v5h-7zm0 9h7v9h-7zm-11 4h7v5H3z");
         ICON_PATHS.put("route", "M6 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm12-8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 13V7a2 2 0 0 1 2-2h7m3 6v6a2 2 0 0 1-2 2H9");
         ICON_PATHS.put("bar-chart-3", "M3 3v18h18M18 17V9m-5 8V5m-5 12v-3");
+        ICON_PATHS.put("chart-no-axes-gantt", "M8 6h10M6 12h9M11 18h7M3 3v18h18");
         ICON_PATHS.put("database", "M12 2C6.5 2 2 3.8 2 6v12c0 2.2 4.5 4 10 4s10-1.8 10-4V6c0-2.2-4.5-4-10-4zM2 12c0 2.2 4.5 4 10 4s10-1.8 10-4M2 6c0 2.2 4.5 4 10 4s10-1.8 10-4");
         ICON_PATHS.put("user-round", "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m8-14a4 4 0 1 0 0 8 4 4 0 0 0 0-8z");
         ICON_PATHS.put("user", "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m8-14a4 4 0 1 0 0 8 4 4 0 0 0 0-8z");
