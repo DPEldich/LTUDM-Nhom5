@@ -202,3 +202,46 @@
     -fx-border-color: transparent transparent -color-separator transparent;
     -fx-border-width: 0 0 1px 0;
 }
+
+/* -----------------------------------------------------------------------------
+   8. Form Content Structures
+   ----------------------------------------------------------------------------- */
+.auth-panel-content {
+    -fx-spacing: 20px;
+}
+.auth-header-box {
+    -fx-spacing: 4px;
+}
+.auth-fields-box {
+    -fx-spacing: 16px;
+}
+.auth-field-group {
+    -fx-spacing: 4px;
+}
+.auth-action-box {
+    -fx-spacing: 12px;
+}
+.auth-gender-dob-box {
+    -fx-spacing: 10px;
+}
+
+/* -----------------------------------------------------------------------------
+   9. Compact Height Mode (AUTH-03)
+   ----------------------------------------------------------------------------- */
+.compact-height .auth-panel,
+.compact-height .auth-modal {
+    -fx-padding: 16px;
+    -fx-spacing: 12px;
+}
+.compact-height .auth-panel-content {
+    -fx-spacing: 12px;
+}
+.compact-height .auth-fields-box {
+    -fx-spacing: 10px;
+}
+.compact-height .auth-action-box {
+    -fx-spacing: 8px;
+}
+.compact-height .auth-header-box {
+    -fx-spacing: 2px;
+}

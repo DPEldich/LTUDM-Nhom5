@@ -405,7 +405,7 @@ The application shell establishes an Apple-inspired desktop productivity workspa
 
 ---
 
-## 16. Authentication & Login Desktop System (UI-04)
+## 16. Authentication & Login Desktop System (AUTH Rebuild)
 
 The authentication system provides a unified, desktop-first visual language across both the standalone Login window and the in-app Auth Modal.
 
@@ -435,9 +435,11 @@ The authentication system provides a unified, desktop-first visual language acro
 └──────────────────────────────────────────────┘
 ```
 
-### 16.1 Geometry & Form Hierarchy
-- **Window Dimensions**: 450px wide by 620px high (minimum bounds: 420 × 560px), perfectly proportioned for optical balance without vertical void or unwanted scrollbars.
-- **Panel Surface**: `.auth-panel` uses a 12px corner radius, 24px padding, `-color-bg-base` fill, and a delicate 1px `-color-separator` border conforming to the Soft Profile.
+### 16.1 Geometry, Window Bounds & Form Hierarchy
+- **Responsive Window Sizing (2/3 Rule)**: The authentication window dynamically bounds itself to a maximum of 2/3 of the active display's visual area (max 1040x680), with safe floor constraints (720x480).
+- **True Centering**: Window position (`x`/`y`) is calculated explicitly against the selected screen's visual bounds (omitting the taskbar).
+- **Compact Height Mode**: Below `560px` in scene height, the `.compact-height` trigger activates, fluidly reducing internal VBox spacing and padding to prevent form truncation.
+- **Panel Surface**: `.auth-panel` uses a 12px corner radius, standard 24px padding (16px in compact mode), `-color-bg-base` fill, and a delicate 1px `-color-separator` border.
 - **Brand Deference**: Compact 32×32px brand badge with vector SVG icon, 14px Semibold title. Avoids oversized hero images or decorative glass.
 - **Form Typography**: Page Title at 24px Bold, succinct 13px muted subtitle. Field labels at 12px Bold with 4px gap to inputs. Button height fixed at 36px.
 

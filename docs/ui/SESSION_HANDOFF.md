@@ -2,6 +2,12 @@
 
 ## Current Status
 
+### AUTH-04 (Final Auth Rebuild Verification & Release Closure)
+COMPLETE + REVIEW PASS
+
+### AUTH-03 (Responsive / Compact / Window Polish)
+COMPLETE + REVIEW PASS
+
 ### AUTH-02 (Visual / Typography / Form Refinement)
 COMPLETE + REVIEW PASS
 
@@ -35,7 +41,14 @@ COMPLETE + REVIEW PASS
 ---
 
 ## Current Status
-**AUTH-02 COMPLETE + REVIEW PASS**
+**AUTH REBUILD COMPLETE — READY FOR RELEASE/DEMO**
+
+## What AUTH-03 Changed
+1. **Window Sizing Formula**: Enforced 2/3 window rule for `showLoginView()` safely reconciling max allowed size with min constraints (720x480).
+2. **True Centering & Multi-Monitor**: Window explicitly centered on active visual bounds rather than relying on brittle `centerOnScreen()`.
+3. **Compact Height Mode**: Added `.compact-height` trigger at < 560px scene height. Shrinks auth card padding and spacing vertically to avoid viewport truncation.
+4. **Structural Spacing Cleanup**: Removed hardcoded `spacing="..."` attributes in FXML and centralized layout variables within `auth.css` classes for flawless transitions between normal and compact height states.
+5. **Runtime Validation**: Validated via `Auth03ValidationRunner` generating snapshots up to 2560x1440 and compact scale, proving scale resilience and scroll safety.
 
 ## What AUTH-02 Changed
 1. **Typography Polish**: App Identity name size reduced to 14px Semibold, Field labels decreased to 12px for better visual hierarchy against 13px inputs. Title kept at 24px Bold.

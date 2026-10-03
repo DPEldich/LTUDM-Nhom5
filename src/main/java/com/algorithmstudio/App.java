@@ -44,6 +44,12 @@ public class App extends Application {
         }
     }
 
+    public static final double AUTH_TARGET_WIDTH_MAX = 1040;
+    public static final double AUTH_TARGET_HEIGHT_MAX = 680;
+    public static final double AUTH_MIN_WIDTH_MAX = 720;
+    public static final double AUTH_MIN_HEIGHT_MAX = 480;
+    public static final double AUTH_COMPACT_HEIGHT_THRESHOLD = 560;
+
     /**
      * Shows the standalone Login/Register screen with NO dashboard behind it.
      */
@@ -52,16 +58,61 @@ public class App extends Application {
             FXMLLoader loader = new FXMLLoader(App.class.getResource("/com/algorithmstudio/view/login.fxml"));
             Parent root = loader.load();
 
-            Scene scene = new Scene(root, 440, 580);
+            // Multi-monitor policy: selected screen
+            javafx.stage.Screen selectedScreen = javafx.stage.Screen.getPrimary();
+            if (primaryStage.isShowing()) {
+                double centerX = primaryStage.getX() + primaryStage.getWidth() / 2;
+                double centerY = primaryStage.getY() + primaryStage.getHeight() / 2;
+                for (javafx.stage.Screen screen : javafx.stage.Screen.getScreens()) {
+                    if (screen.getBounds().contains(centerX, centerY)) {
+                        selectedScreen = screen;
+                        break;
+                    }
+                }
+            }
+
+            javafx.geometry.Rectangle2D visualBounds = selectedScreen.getVisualBounds();
+            double visualWidth = visualBounds.getWidth();
+            double visualHeight = visualBounds.getHeight();
+
+            double maxAllowedWidth = visualWidth * 2.0 / 3.0;
+            double maxAllowedHeight = visualHeight * 2.0 / 3.0;
+
+            double targetWidth = Math.min(maxAllowedWidth, AUTH_TARGET_WIDTH_MAX);
+            double targetHeight = Math.min(maxAllowedHeight, AUTH_TARGET_HEIGHT_MAX);
+
+            double effectiveMinWidth = Math.min(AUTH_MIN_WIDTH_MAX, maxAllowedWidth);
+            double effectiveMinHeight = Math.min(AUTH_MIN_HEIGHT_MAX, maxAllowedHeight);
+
+            Scene scene = new Scene(root, targetWidth, targetHeight);
             ThemeManager.setScene(scene);
 
+            // Compact mode listener
+            scene.heightProperty().addListener((obs, oldVal, newVal) -> {
+                if (newVal.doubleValue() < AUTH_COMPACT_HEIGHT_THRESHOLD) {
+                    if (!root.getStyleClass().contains("compact-height")) {
+                        root.getStyleClass().add("compact-height");
+                    }
+                } else {
+                    root.getStyleClass().remove("compact-height");
+                }
+            });
+            if (targetHeight < AUTH_COMPACT_HEIGHT_THRESHOLD) {
+                root.getStyleClass().add("compact-height");
+            }
+
             primaryStage.setTitle("Đăng nhập — Thuật toán Studio");
-            primaryStage.setMinWidth(420);
-            primaryStage.setMinHeight(520);
-            primaryStage.setWidth(440);
-            primaryStage.setHeight(580);
+            primaryStage.setMinWidth(effectiveMinWidth);
+            primaryStage.setMinHeight(effectiveMinHeight);
+            primaryStage.setWidth(targetWidth);
+            primaryStage.setHeight(targetHeight);
             primaryStage.setScene(scene);
-            primaryStage.centerOnScreen();
+
+            // True centering
+            double x = visualBounds.getMinX() + (visualWidth - targetWidth) / 2.0;
+            double y = visualBounds.getMinY() + (visualHeight - targetHeight) / 2.0;
+            primaryStage.setX(x);
+            primaryStage.setY(y);
         } catch (Exception e) {
             e.printStackTrace();
         }
