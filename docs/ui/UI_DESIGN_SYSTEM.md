@@ -17,16 +17,17 @@
 
 ## 2. Theme Architecture
 
-The system transitions from an unorganized set of CSS files (`variables.css`, `theme-light.css`, `theme-dark.css`, `app.css`) to a strict **5-layer cascade** governed by JavaFX looked-up colors.
+The system utilizes a strict **6-tier cascade** governed by JavaFX looked-up colors. Legacy `variables.css` has been completely deleted.
 
 ```
 src/main/resources/com/algorithmstudio/css/
 ├── theme.css             (Layer 1: Design tokens, looked-up colors, typography fallbacks, focus reset)
-├── theme-light.css       (Layer 2a: Light mode token values & legacy bridges)
-├── theme-dark.css        (Layer 2b: Dark mode token values & legacy bridges)
-├── components.css        (Layer 3: Semantic component classes & 5-state interactive styles)
-├── layout.css            (Layer 4: Shell containers, topbar, sidebar, workspace layout)
-└── app.css               (Layer 5: Transitional legacy compatibility layer)
+├── theme-light.css       (Layer 2a: Light mode token values & bridge fallbacks)
+├── theme-dark.css        (Layer 2b: Dark mode token values & bridge fallbacks)
+├── components.css        (Layer 3: Semantic component classes, typography utilities, 5-state controls)
+├── layout.css            (Layer 4: Shell containers, single sidebar, topbar, responsive workspace layout)
+├── screens/              (Layer 5: Modular screen stylesheets: auth, home, graph, cpu, datasets, account)
+└── app.css               (Layer 6: Universal JavaFX control defaults and transparency)
 ```
 
 ---
@@ -39,9 +40,10 @@ Managed deterministically and atomically in [ThemeManager.java](file:///d:/AlgoV
 |:---:|:---|:---|:---|
 | 1 | `theme.css` | Foundation Tokens & Defaults | Declares all `-color-*` tokens on `.root`, disables Modena faint focus, sets Segoe UI typography fallback, provides bridge aliases. |
 | 2 | `theme-light.css` OR `theme-dark.css` | Active Theme Palette | Overrides `-color-*` tokens with concrete theme colors. Synchronizes `.theme-light` / `.theme-dark` and `.profile-soft` on root. |
-| 3 | `components.css` | Semantic Component Classes | Reusable styles for buttons, text fields, combos, segmented controls, badges, cards, data tables. |
-| 4 | `layout.css` | Structural Shell Layout | Standard styles for `.app-shell`, `.sidebar`, `.topbar`, `.workspace-container`, and breadcrumbs. |
-| 5 | `app.css` | Legacy Compatibility Layer | Preserves existing unmigrated screen styling during transitional waves. |
+| 3 | `components.css` | Semantic Component Classes | Reusable styles for buttons, text fields, combos, segmented controls, badges, cards, data tables, typography scale. |
+| 4 | `layout.css` | Structural Shell Layout | Standard styles for `.app-shell`, single sidebar (`.sidebar-modern`), `.topbar`, `.workspace-container`, and breadcrumbs. |
+| 5 | `screens/*.css` | Modular Screen Styles | Screen-specific rules for `auth.css`, `home.css`, `graph.css`, `cpu.css`, `datasets.css`, `account.css`. |
+| 6 | `app.css` | Global Control Defaults | ScrollPane/ScrollBar transparency and ContextMenu/MenuItem defaults. |
 
 ---
 
@@ -59,6 +61,7 @@ All color tokens are declared on `.root` and resolved dynamically by JavaFX CSS.
 | `-color-bg-raised` | `#FFFFFF` | `#22262C` | Floating popovers, tooltips, dialogs, active modals |
 | `-color-bg-control` | `#FFFFFF` | `#22262C` | Default input fields, unselected buttons, combo boxes |
 | `-color-bg-control-hover` | `#F0F2F5` | `#2C3138` | Hover background for secondary/icon controls |
+| `-color-bg-control-pressed` | `#D4D4D4` | `#28282B` | Pressed tactile background for controls |
 | `-color-bg-selection` | `#E3EDFD` | `#1B3252` | Selected list/table item background |
 | `-color-border` | `#D6DAE1` | `#2D323B` | Control borders, input strokes, panel outlines |
 | `-color-separator` | `#E5E8ED` | `#22262C` | Subtle dividers, horizontal rules, table grid lines |
@@ -95,21 +98,32 @@ To prevent unmigrated screens from breaking, legacy token names are aliased dire
 
 ---
 
-## 5. Typography Roles
+## 5. Typography Roles (UI-12.2 Standardized)
 
 System font stack adheres to:
 ```css
--fx-font-family: "Segoe UI", "SF Pro Text", -apple-system, "Helvetica Neue", sans-serif;
+/* UI Sans-Serif Stack */
+-fx-font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", "SF Pro Text", -apple-system, sans-serif;
+
+/* Technical Monospace Stack (Graph/CPU editors) */
+.mono-font, .graph-payload-input, .cpu-payload-input {
+    -fx-font-family: "Cascadia Code", "Consolas", "JetBrains Mono", monospace;
+    -fx-font-size: 13px;
+    -fx-font-weight: normal;
+}
 ```
-*Note*: No external font dependencies or webfont downloads are bundled. Segoe UI provides first-class support on Windows with complete coverage for Vietnamese diacritics (`Ử Ệ Ẫ Nguyễn Đặng Trường Đại học Sài Gòn`).
+*Note*: No external font dependencies or webfont downloads are bundled. The stack uses native system fonts. Segoe UI provides first-class support on Windows with complete coverage for Vietnamese diacritics.
 
 | Role | CSS Selector | Font Size | Weight | Line Height / Tracking | Usage |
 |:---|:---|:---:|:---:|:---|:---|
-| **Page Title** | `.page-title` | `20px` | Bold (`700`) | Strong tonal contrast (`-color-fg-strong`) | Screen header, top-level view name |
-| **Section Title** | `.section-title` | `14px` | Semi-bold (`600`) | Medium contrast (`-color-fg-strong`) | Card headers, panel sections, inspector groups |
-| **Body Text** | `.body-text` | `13px` | Normal (`400`) | Standard readable contrast (`-color-fg-default`) | Labels, descriptions, table cells, form instructions |
-| **Caption** | `.caption` | `12px` | Normal (`400`) | Subtle secondary contrast (`-color-fg-muted`) | Timestamps, status hints, secondary metadata |
-| **Muted Text** | `.text-muted` | `inherit` | Normal (`400`) | `-color-fg-muted` | De-emphasized inline text |
+| **Page Title** | `.page-title`, `.h1`, `.auth-title` | `24px` | Bold (`700`) | Strong tonal contrast (`-color-fg-strong`) | Screen header, top-level view name |
+| **Section Title** | `.section-title`, `.h2` | `16px` | Semi-bold (`600–700`) | Medium contrast (`-color-fg-strong`) | Card headers, panel sections, inspector groups |
+| **Body / Input / Label** | `.body-text`, `.field`, `.text-field`, `.nav-button`, `.auth-field-label` | `13px` | Normal/Medium (`400–500`) | Standard readable contrast (`-color-fg-default`) | Standard form controls, descriptions, sidebar items, table rows |
+| **Caption / Meta / Badge** | `.caption`, `.badge`, `.breadcrumb-label`, `.nav-section-label` | `12px` | Normal/Semi-bold (`400–600`) | Subtle secondary contrast (`-color-fg-muted`) | Timestamps, status hints, badges, breadcrumbs |
+| **Technical Code Input** | `.graph-payload-input`, `.cpu-payload-input` | `13px` | Normal (`400`) | Monospace, padding 10px 12px | Graph and CPU JSON structured inputs |
+
+> [!NOTE]
+> **Zero 11px Rule**: All active 11px typography has been replaced with the 12px minimum floor across the entire codebase.
 
 ---
 
@@ -821,4 +835,75 @@ A screen or component is certified release-ready only when:
 - Contains 0 inline styles.
 - Emits 0 CSS lookup/type conversion warnings at runtime.
 - Maintains verified visual parity and accessibility compliance across Light and Dark themes.
+
+---
+
+## 26. Result Hierarchy & Analytical Workspace Clarity (UX-01)
+
+### 26.1 "Result First, Configuration Second" Principle
+In analytical workspaces (Graph, CPU Scheduling), the user's primary goal upon triggering an execution is to perceive and evaluate computation results within 2–3 seconds:
+- **Inspector (Left)**: Input surface. Remained secondary and quiet; does not visually compete with visualization canvas or primary outputs.
+- **Visualization (Center/Right)**: Dominant visual surface. Takes the majority of screen area and leads user attention.
+- **Result Strip / KPI Outputs**: Immediate prominent results displayed in clear visual grouping directly bound to the visualization.
+
+### 26.2 Graph Workspace Result Architecture
+- **Visual Priority**:
+  1. Shortest path visualization (Dominant canvas with highlighted path)
+  2. Path + Total Cost (Primary prominent result)
+  3. Algorithm / Source / Destination (Quiet supporting metadata)
+  4. Secondary utilities (Export PNG, Reset)
+  5. Advanced JSON / structured payload (Subordinate disclosure)
+- **Two-Tier Result Strip**:
+  - **Tier 1 (Prominent Output)**: `.graph-result-primary-label` + `.graph-path-chip` (13px bold monospace path) on the left, paired with `Tổng chi phí: [val]` (16px bold accent value) on the right.
+  - **Tier 2 (Quiet Metadata)**: `.graph-result-meta-row` with 11-12px muted labels and clean bullet separators (`Thuật toán: Dijkstra • Nguồn: A • Đích: L`).
+
+### 26.3 CPU Scheduling Workspace Result Architecture
+- **Visual Priority**:
+  1. Gantt Timeline Card (Dominant visual surface)
+  2. Key Metrics Strip (Horizontal compact strip)
+  3. Process Result Table (Secondary analytical detail)
+  4. Scheduling Inspector (Configuration on the left)
+  5. Secondary utilities (Export CSV, Reset)
+- **Horizontal Metric Strip Pattern**:
+  - `TG chờ TB  6.8   |   Hoàn tất TB  17.7   |   Thông lượng  0.24   |   Makespan  25`
+  - Values (`.cpu-metric-value`) are prominent 15px bold text; labels (`.cpu-metric-label`) are quiet 12px muted text without trailing colons.
+  - Separators (`.cpu-metric-sep`) are subtle 16px vertical tonal dividers.
+  - Items configured with `minWidth="-Infinity"` to guarantee zero text truncation across responsive breakpoints.
+
+### 26.4 Responsive Bounds at 960×600
+- In compact 960x600 viewports, both workspaces maintain full usability:
+  - Inspector widths (`268px` for Graph, `320px` for CPU) leave ample room for visualization.
+  - Canvas and Gantt timeline remain fully visible with reduced minimum heights (`minHeight="180"` for canvas, `minHeight="120"` for process table).
+  - Result and metric strips display all values without ellipsis truncation or overlapping cards.
+
+---
+
+## 27. Interaction States & Affordances (UX-02)
+
+### 27.1 Core Interaction Questions
+Every interactive element visually answers 4 fundamental questions:
+1. **Can I click this?** (Affordance: surface contrast, clear border or glyph, non-disabled cursor).
+2. **Where am I hovering/focusing?** (Immediate feedback: `-color-bg-control-hover`, 2px `-color-focus` ring).
+3. **What have I selected?** (Prominent tonal surface `-fx-color-accent-soft`, bold typography, accent icon).
+4. **Is this control disabled?** (Reduced contrast, opacity 0.45–0.55, `-color-separator` border, unmistakable non-clickable appearance).
+
+### 27.2 Hover Restraint & Desktop Native Feel
+- No scaling animations, no decorative bounce, no glows, no layout shifts.
+- Hover states provide immediate, quiet visual confirmation (`-color-bg-control-hover`, `-color-fg-muted` border).
+- Never allow hover styling to override or look stronger than active/selected states.
+
+### 27.3 Tactile Pressed State
+- Pressed controls transition to `-color-bg-control-pressed` (or `-color-accent-pressed` for primary actions).
+- Padding and border dimensions remain invariant during pressed/armed states to eliminate all inner content jitter.
+
+### 27.4 Universal 2px Focus Treatment (UI-11 Contract)
+- All focusable elements receive an unbroken 2px `-color-focus` ring.
+- Focus borders are either pre-allocated via 2px transparent borders (e.g. `.btn-primary`, `.nav-button`, `.btn-icon`) or mathematically compensated with matching 1px padding reduction (e.g. `.field`, `.btn-secondary`), completely eliminating layout jump when tabbing.
+- Focus is never hidden by hover or active states.
+
+### 27.5 Tonal Selection & Row Treatment
+- Selected table and list rows strictly utilize soft tonal accent (`-fx-color-accent-soft`), 1px accent border, and bold accent text (`-fx-color-accent-ink`).
+- Solid heavy blue fills are strictly forbidden on data tables and lists.
+
+
 

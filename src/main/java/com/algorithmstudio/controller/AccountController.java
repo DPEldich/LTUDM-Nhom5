@@ -8,7 +8,6 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.net.URL;
@@ -47,28 +46,6 @@ public class AccountController implements Initializable {
     // Callout / Note
     @FXML private HBox accountNoteBox;
 
-    // Legacy / Compatibility bindings (nullable for backward safety)
-    @FXML private HBox metricTop1;
-    @FXML private HBox metricTop2;
-    @FXML private HBox metricTop3;
-    @FXML private Label accountStatusMetric;
-    @FXML private Label accountUsernameMetric;
-    @FXML private StackPane iconProfileCard;
-    @FXML private StackPane detailIconUser;
-    @FXML private StackPane detailIconId;
-    @FXML private StackPane detailIconGender;
-    @FXML private StackPane detailIconDob;
-    @FXML private StackPane iconManagerCard;
-    @FXML private VBox actionCardUpdate;
-    @FXML private VBox actionCardLogin;
-    @FXML private VBox actionCardRegister;
-    @FXML private StackPane actionIconUpdate;
-    @FXML private StackPane actionIconLogin;
-    @FXML private StackPane actionIconRegister;
-    @FXML private StackPane arrowUpdate;
-    @FXML private StackPane arrowLogin;
-    @FXML private StackPane arrowRegister;
-
     private MainController mainController;
 
     public void setMainController(MainController mainController) {
@@ -102,36 +79,7 @@ public class AccountController implements Initializable {
             accountNoteBox.getChildren().add(0, IconHelper.createIcon("info", 16, "icon-info"));
         }
 
-        // 2. Legacy icons (if legacy FXML nodes are present)
-        if (metricTop1 != null) metricTop1.getChildren().add(0, IconHelper.createIcon("shield-check", 14, "icon-accent"));
-        if (metricTop2 != null) metricTop2.getChildren().add(0, IconHelper.createIcon("user-round", 14, "icon-info"));
-        if (metricTop3 != null) metricTop3.getChildren().add(0, IconHelper.createIcon("check-circle-2", 14, "icon-success"));
-        if (iconProfileCard != null) iconProfileCard.getChildren().add(IconHelper.createIcon("user-round", 18, "icon-info"));
-        if (detailIconUser != null) detailIconUser.getChildren().add(IconHelper.createIcon("user", 16, "icon-accent"));
-        if (detailIconId != null) detailIconId.getChildren().add(IconHelper.createIcon("id-card", 16, "icon-accent"));
-        if (detailIconGender != null) detailIconGender.getChildren().add(IconHelper.createIcon("venus-and-mars", 16, "icon-accent"));
-        if (detailIconDob != null) detailIconDob.getChildren().add(IconHelper.createIcon("calendar-days", 16, "icon-accent"));
-        if (iconManagerCard != null) iconManagerCard.getChildren().add(IconHelper.createIcon("settings-2", 18, "icon"));
-        if (actionIconUpdate != null) actionIconUpdate.getChildren().add(IconHelper.createIcon("pencil", 18, "icon-accent"));
-        if (actionIconLogin != null) actionIconLogin.getChildren().add(IconHelper.createIcon("log-in", 18, "icon-info"));
-        if (actionIconRegister != null) actionIconRegister.getChildren().add(IconHelper.createIcon("user-plus", 18, "icon-success"));
-        if (arrowUpdate != null) arrowUpdate.getChildren().add(IconHelper.createIcon("arrow-right", 14, "icon-accent"));
-        if (arrowLogin != null) arrowLogin.getChildren().add(IconHelper.createIcon("arrow-right", 14, "icon-muted"));
-        if (arrowRegister != null) arrowRegister.getChildren().add(IconHelper.createIcon("arrow-right", 14, "icon-muted"));
-
-        if (actionCardUpdate != null) {
-            actionCardUpdate.setOnMouseClicked(e -> {
-                if (mainController != null) mainController.openUpdateModal();
-            });
-        }
-        if (actionCardLogin != null) {
-            actionCardLogin.setOnMouseClicked(e -> com.algorithmstudio.App.logout());
-        }
-        if (actionCardRegister != null) {
-            actionCardRegister.setOnMouseClicked(e -> com.algorithmstudio.App.logout());
-        }
-
-        // 3. Setup responsive composition (2-column on desktop >= 1180px, stacked on < 1180px)
+        // 2. Setup responsive composition (2-column on desktop >= 1180px, stacked on < 1180px)
         if (accountContainer != null) {
             accountContainer.widthProperty().addListener((obs, oldVal, newVal) -> {
                 if (newVal != null) {
@@ -140,7 +88,7 @@ public class AccountController implements Initializable {
             });
         }
 
-        // 4. Sync with AppState active user
+        // 3. Sync with AppState active user
         AppState.getInstance().addUserListener(this::syncUserData);
         syncUserData(AppState.getInstance().getCurrentUser());
     }
@@ -205,10 +153,6 @@ public class AccountController implements Initializable {
 
             if (accountSessionType != null) accountSessionType.setText("Phiên cục bộ trên thiết bị này");
             if (accountSessionState != null) accountSessionState.setText("Đang hoạt động");
-
-            // Legacy sync
-            if (accountStatusMetric != null) accountStatusMetric.setText("Đang dùng");
-            if (accountUsernameMetric != null) accountUsernameMetric.setText(user.getUsername());
         } else {
             if (lblAccountBadge != null) lblAccountBadge.setText("Khách (Guest)");
             if (badgeAccountState != null) {
@@ -229,10 +173,6 @@ public class AccountController implements Initializable {
 
             if (accountSessionType != null) accountSessionType.setText("Không có phiên");
             if (accountSessionState != null) accountSessionState.setText("Chưa xác thực");
-
-            // Legacy sync
-            if (accountStatusMetric != null) accountStatusMetric.setText("Chưa đăng nhập");
-            if (accountUsernameMetric != null) accountUsernameMetric.setText("guest");
         }
     }
 }

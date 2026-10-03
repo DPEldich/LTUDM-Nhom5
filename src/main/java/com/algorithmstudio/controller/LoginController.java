@@ -18,7 +18,6 @@ import java.util.ResourceBundle;
 public class LoginController implements Initializable {
 
     @FXML private StackPane brandMark;
-    @FXML private StackPane iconModalHead;
 
     @FXML private Button tabLogin;
     @FXML private Button tabRegister;
@@ -47,9 +46,6 @@ public class LoginController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         if (brandMark != null && brandMark.getChildren().isEmpty()) {
             brandMark.getChildren().add(IconHelper.createIcon("waypoints", 20, "icon-white"));
-        }
-        if (iconModalHead != null && iconModalHead.getChildren().isEmpty()) {
-            iconModalHead.getChildren().add(IconHelper.createIcon("shield-check", 18, "icon-info"));
         }
 
         if (noteLogin != null && noteLogin.getChildren().size() <= 1) {

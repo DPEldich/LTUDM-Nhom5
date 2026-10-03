@@ -12,12 +12,8 @@
     <VBox spacing="6" styleClass="datasets-header">
         <HBox alignment="CENTER_LEFT" spacing="12">
             <VBox spacing="4" HBox.hgrow="ALWAYS">
-                <HBox alignment="CENTER_LEFT" spacing="8">
-                    <Label text="THƯ VIỆN &amp; MẪU KIỂM THỬ" styleClass="datasets-eyebrow" />
-                    <Label text="LIVE SAMPLES" styleClass="badge, badge-neutral" />
-                </HBox>
                 <Label text="Kho dữ liệu giải thuật" styleClass="page-title" />
-                <Label text="Khu vực chuẩn bị cho chức năng nạp nhanh, lưu và chia sẻ dataset theo tài liệu dự án."
+                <Label text="Bộ dữ liệu đồ thị và lập lịch CPU nạp sẵn."
                        styleClass="datasets-subtitle" wrapText="true" />
             </VBox>
 
@@ -67,7 +63,7 @@
             <!-- Section Header -->
             <HBox alignment="CENTER_LEFT" spacing="10" styleClass="dataset-section-header">
                 <StackPane fx:id="iconGraphDatasets" styleClass="dataset-section-icon" />
-                <Label text="Graph datasets" styleClass="section-title" />
+                <Label text="Đồ thị" styleClass="section-title" />
                 <Label text="2 mẫu" styleClass="badge, badge-neutral" />
             </HBox>
 
@@ -98,7 +94,7 @@
                         <Label text="Weighted Network" styleClass="dataset-name" />
                         <Label text="Đồ thị" styleClass="badge, badge-neutral" />
                     </HBox>
-                    <Label text="Dữ liệu mẫu cho kiểm thử weight" styleClass="dataset-description" />
+                    <Label text="Dữ liệu trọng số kiểm thử" styleClass="dataset-description" />
                 </VBox>
 
                 <HBox alignment="CENTER_RIGHT" spacing="8" styleClass="dataset-actions">
@@ -113,7 +109,7 @@
             <!-- Section Header -->
             <HBox alignment="CENTER_LEFT" spacing="10" styleClass="dataset-section-header">
                 <StackPane fx:id="iconCpuDatasets" styleClass="dataset-section-icon" />
-                <Label text="CPU datasets" styleClass="section-title" />
+                <Label text="Lập lịch CPU" styleClass="section-title" />
                 <Label text="2 mẫu" styleClass="badge, badge-neutral" />
             </HBox>
 
@@ -144,7 +140,7 @@
                         <Label text="Priority Stress Test" styleClass="dataset-name" />
                         <Label text="Priority" styleClass="badge, badge-warning" />
                     </HBox>
-                    <Label text="5 processes • varied priority" styleClass="dataset-description" />
+                    <Label text="5 processes • đa mức ưu tiên" styleClass="dataset-description" />
                 </VBox>
 
                 <HBox alignment="CENTER_RIGHT" spacing="8" styleClass="dataset-actions">

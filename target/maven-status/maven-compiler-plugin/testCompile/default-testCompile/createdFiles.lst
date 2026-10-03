@@ -1,6 +1,9 @@
 com\algorithmstudio\Ui10ResponsiveHiDpiValidationRunner.class
+com\algorithmstudio\Ux01ValidationRunner.class
 com\algorithmstudio\Ui12_1ValidationRunner.class
+com\algorithmstudio\Ux02ValidationRunner.class
 com\algorithmstudio\Ui08DatasetsValidationRunner.class
+com\algorithmstudio\Ui12_2ValidationRunner.class
 com\algorithmstudio\Ui11AccessibilityValidationRunner.class
 com\algorithmstudio\GenerateIcons.class
 com\algorithmstudio\Ui10SidebarBreakpointTest.class

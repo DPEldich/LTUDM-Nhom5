@@ -12,7 +12,6 @@
     <VBox fx:id="accountContainer" styleClass="account-container" maxWidth="1120" spacing="20">
         <!-- Header -->
         <VBox styleClass="account-header" spacing="6" maxWidth="Infinity">
-            <Label text="THIẾT LẬP TÀI KHOẢN" styleClass="eyebrow" />
             <HBox styleClass="account-header-row" alignment="CENTER_LEFT" spacing="12">
                 <Label text="Tài khoản" styleClass="h1" />
                 <Region HBox.hgrow="ALWAYS" />
@@ -20,7 +19,7 @@
                     <Label fx:id="lblAccountBadge" text="Đang hoạt động" />
                 </HBox>
             </HBox>
-            <Label text="Quản lý thông tin hồ sơ và phiên làm việc trong Algorithm Studio."
+            <Label text="Quản lý hồ sơ và phiên làm việc."
                    styleClass="subtitle" wrapText="true" />
         </VBox>
 
@@ -30,7 +29,6 @@
             <VBox fx:id="profileColumn" styleClass="account-section" spacing="10" HBox.hgrow="ALWAYS">
                 <VBox styleClass="account-section-header" spacing="2">
                     <Label text="Hồ sơ cá nhân" styleClass="account-section-title" />
-                    <Label text="Thông tin định danh và hiển thị trên không gian làm việc" styleClass="account-section-desc" />
                 </VBox>
 
                 <VBox styleClass="account-surface" spacing="14" VBox.vgrow="ALWAYS">
@@ -76,31 +74,21 @@
             <VBox fx:id="securityColumn" styleClass="account-section" spacing="10" prefWidth="460" minWidth="400" maxWidth="480">
                 <VBox styleClass="account-section-header" spacing="2">
                     <Label text="Phiên làm việc &amp; Bảo mật" styleClass="account-section-title" />
-                    <Label text="Quản lý phiên đăng nhập hiện tại và bảo mật cục bộ" styleClass="account-section-desc" />
                 </VBox>
 
                 <VBox styleClass="account-surface" spacing="0">
                     <HBox styleClass="account-session-row" alignment="CENTER_LEFT" spacing="12">
-                        <VBox styleClass="account-session-desc-box" HBox.hgrow="ALWAYS" minWidth="0">
-                            <Label text="Phiên làm việc" styleClass="account-session-title" />
-                            <Label text="Phiên đăng nhập trên máy khách" styleClass="account-session-desc" />
-                        </VBox>
+                        <Label text="Loại phiên" styleClass="account-session-title" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
                         <Label fx:id="accountSessionType" text="Phiên cục bộ trên thiết bị này" styleClass="account-field-value" minWidth="-Infinity" />
                     </HBox>
 
                     <HBox styleClass="account-session-row" alignment="CENTER_LEFT" spacing="12">
-                        <VBox styleClass="account-session-desc-box" HBox.hgrow="ALWAYS" minWidth="0">
-                            <Label text="Trạng thái xác thực" styleClass="account-session-title" />
-                            <Label text="Được quản lý trên phiên máy khách" styleClass="account-session-desc" />
-                        </VBox>
+                        <Label text="Trạng thái xác thực" styleClass="account-session-title" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
                         <Label fx:id="accountSessionState" text="Đang hoạt động" styleClass="account-field-value" minWidth="-Infinity" />
                     </HBox>
 
                     <HBox styleClass="account-session-row" alignment="CENTER_LEFT" spacing="12">
-                        <VBox styleClass="account-session-desc-box" HBox.hgrow="ALWAYS" minWidth="0">
-                            <Label text="Đăng xuất tài khoản" styleClass="account-session-title" />
-                            <Label text="Đóng phiên làm việc hiện tại" styleClass="account-session-desc" />
-                        </VBox>
+                        <Label text="Đăng xuất" styleClass="account-session-title" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
                         <Button fx:id="btnLogout" text="Đăng xuất" styleClass="btn-danger" minWidth="-Infinity" accessibleText="Đăng xuất khỏi phiên làm việc">
                             <tooltip>
                                 <Tooltip text="Đăng xuất và kết thúc phiên hiện tại" />
@@ -111,7 +99,7 @@
 
                 <!-- System Notice / Note Box -->
                 <HBox fx:id="accountNoteBox" styleClass="account-note-box" alignment="CENTER_LEFT" spacing="12">
-                    <Label text="Tài khoản trong bản giao diện này hoạt động trên bộ nhớ máy khách. Dữ liệu hồ sơ thay đổi sẽ được duy trì và đồng bộ trong suốt phiên làm việc."
+                    <Label text="Dữ liệu tài khoản được duy trì và đồng bộ trong suốt phiên làm việc."
                            styleClass="account-note-text" wrapText="true" HBox.hgrow="ALWAYS" />
                 </HBox>
             </VBox>

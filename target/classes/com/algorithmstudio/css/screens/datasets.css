@@ -90,7 +90,17 @@
 
 .dataset-row:hover {
     -fx-background-color: -color-bg-control-hover;
-    -fx-border-color: -color-border;
+    -fx-border-color: -color-fg-muted;
+}
+
+.dataset-row:pressed {
+    -fx-background-color: -color-bg-control-pressed;
+}
+
+.dataset-row:focused {
+    -fx-border-color: -color-focus;
+    -fx-border-width: 2px;
+    -fx-padding: 11px 15px;
 }
 
 .dataset-row-icon {

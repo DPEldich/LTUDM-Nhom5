@@ -8,8 +8,8 @@
    1. Workspace Layout
    ----------------------------------------------------------------------------- */
 .cpu-workspace {
-    -fx-padding: 14px 20px 24px 20px;
-    -fx-spacing: 14px;
+    -fx-padding: 12px 18px 14px 18px;
+    -fx-spacing: 10px;
     -fx-background-color: transparent;
 }
 
@@ -17,7 +17,7 @@
    2. Page Header & KPI Chips
    ----------------------------------------------------------------------------- */
 .cpu-header {
-    -fx-spacing: 24px;
+    -fx-spacing: 16px;
     -fx-alignment: CENTER_LEFT;
 }
 
@@ -25,10 +25,10 @@
     -fx-background-color: -color-bg-surface;
     -fx-border-color: -color-separator;
     -fx-border-width: 1px;
-    -fx-border-radius: 8px;
-    -fx-background-radius: 8px;
-    -fx-padding: 6px 12px;
-    -fx-spacing: 8px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-padding: 3px 10px;
+    -fx-spacing: 6px;
     -fx-alignment: CENTER_LEFT;
 }
 
@@ -38,7 +38,7 @@
 }
 
 .cpu-kpi-val {
-    -fx-font-size: 13px;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-fg-strong;
 }
@@ -123,6 +123,11 @@
 .cpu-advanced-pane > .title:hover {
     -fx-background-color: -color-bg-control-hover;
 }
+.cpu-advanced-pane > .title:focused {
+    -fx-border-color: -color-focus;
+    -fx-border-width: 2px;
+    -fx-padding: 5px 9px;
+}
 .cpu-advanced-pane > .content {
     -fx-background-color: transparent;
     -fx-border-color: transparent;
@@ -130,17 +135,30 @@
 }
 
 .cpu-payload-input {
-    -fx-font-family: "Consolas", "JetBrains Mono", monospace;
-    -fx-font-size: 12px;
+    -fx-font-family: "Cascadia Code", "Consolas", "JetBrains Mono", monospace;
+    -fx-font-size: 13px;
+    -fx-font-weight: normal;
     -fx-text-fill: -color-fg-default;
     -fx-background-color: -color-bg-base;
     -fx-border-color: -color-border;
     -fx-border-width: 1px;
     -fx-border-radius: 6px;
     -fx-background-radius: 6px;
+    -fx-padding: 10px 12px;
+}
+.cpu-payload-input:hover {
+    -fx-border-color: -color-fg-muted;
 }
 .cpu-payload-input:focused {
-    -fx-border-color: -color-accent-fill;
+    -fx-border-color: -color-focus;
+    -fx-border-width: 2px;
+    -fx-padding: 9px 11px;
+}
+.cpu-payload-input:disabled {
+    -fx-opacity: 0.55;
+    -fx-background-color: -color-bg-control;
+    -fx-border-color: -color-separator;
+    -fx-text-fill: -color-fg-muted;
 }
 
 .cpu-notice-box {
@@ -157,18 +175,18 @@
    5. Center/Right Main Analytical Region
    ----------------------------------------------------------------------------- */
 .cpu-visualization {
-    -fx-spacing: 14px;
+    -fx-spacing: 10px;
 }
 
-/* Section: Gantt Timeline */
+/* Section: Gantt Timeline (Dominant Surface) */
 .cpu-gantt-section {
     -fx-background-color: -color-bg-surface;
     -fx-border-color: -color-separator;
     -fx-border-width: 1px;
     -fx-border-radius: 12px;
     -fx-background-radius: 12px;
-    -fx-padding: 14px 18px;
-    -fx-spacing: 10px;
+    -fx-padding: 10px 14px;
+    -fx-spacing: 8px;
 }
 
 .cpu-gantt-frame {
@@ -177,23 +195,23 @@
     -fx-border-width: 1px;
     -fx-border-radius: 8px;
     -fx-background-radius: 8px;
-    -fx-padding: 10px 14px;
+    -fx-padding: 8px 12px;
 }
 
-/* Section: Metrics Strip */
+/* Section: Metrics Strip (UX-01 Compact Horizontal Hierarchy) */
 .cpu-metrics-strip {
     -fx-background-color: -color-bg-surface;
     -fx-border-color: -color-separator;
     -fx-border-width: 1px;
-    -fx-border-radius: 10px;
-    -fx-background-radius: 10px;
-    -fx-padding: 10px 18px;
-    -fx-spacing: 20px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 6px 14px;
+    -fx-spacing: 18px;
     -fx-alignment: CENTER_LEFT;
 }
 
 .cpu-metric-item {
-    -fx-spacing: 4px;
+    -fx-spacing: 6px;
     -fx-alignment: CENTER_LEFT;
 }
 
@@ -203,7 +221,7 @@
 }
 
 .cpu-metric-value {
-    -fx-font-size: 14px;
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-fg-strong;
 }
@@ -213,9 +231,9 @@
     -fx-pref-width: 1px;
     -fx-min-width: 1px;
     -fx-max-width: 1px;
-    -fx-pref-height: 24px;
-    -fx-min-height: 24px;
-    -fx-max-height: 24px;
+    -fx-pref-height: 16px;
+    -fx-min-height: 16px;
+    -fx-max-height: 16px;
 }
 
 /* Section: Process Result Table */
@@ -225,8 +243,8 @@
     -fx-border-width: 1px;
     -fx-border-radius: 12px;
     -fx-background-radius: 12px;
-    -fx-padding: 14px 18px;
-    -fx-spacing: 10px;
+    -fx-padding: 10px 14px;
+    -fx-spacing: 8px;
 }
 
 .cpu-table-region {

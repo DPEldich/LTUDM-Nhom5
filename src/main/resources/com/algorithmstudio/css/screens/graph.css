@@ -8,8 +8,8 @@
    1. Workspace Layout
    ----------------------------------------------------------------------------- */
 .graph-workspace {
-    -fx-padding: 20px 24px 28px 24px;
-    -fx-spacing: 16px;
+    -fx-padding: 10px 14px 12px 14px;
+    -fx-spacing: 10px;
     -fx-background-color: transparent;
 }
 
@@ -17,7 +17,7 @@
    2. Page Header & KPI Chips
    ----------------------------------------------------------------------------- */
 .graph-header {
-    -fx-spacing: 24px;
+    -fx-spacing: 16px;
     -fx-alignment: CENTER_LEFT;
 }
 
@@ -25,10 +25,10 @@
     -fx-background-color: -color-bg-surface;
     -fx-border-color: -color-separator;
     -fx-border-width: 1px;
-    -fx-border-radius: 8px;
-    -fx-background-radius: 8px;
-    -fx-padding: 6px 12px;
-    -fx-spacing: 8px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-padding: 3px 10px;
+    -fx-spacing: 6px;
     -fx-alignment: CENTER_LEFT;
 }
 
@@ -38,7 +38,7 @@
 }
 
 .graph-kpi-val {
-    -fx-font-size: 13px;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-fg-strong;
 }
@@ -47,7 +47,7 @@
    3. Split Layout (Inspector + Visualization)
    ----------------------------------------------------------------------------- */
 .graph-main-split {
-    -fx-spacing: 16px;
+    -fx-spacing: 14px;
     -fx-alignment: TOP_LEFT;
 }
 
@@ -70,8 +70,8 @@
     -fx-border-width: 1px;
     -fx-border-radius: 12px;
     -fx-background-radius: 12px;
-    -fx-padding: 16px;
-    -fx-spacing: 14px;
+    -fx-padding: 14px;
+    -fx-spacing: 12px;
 }
 
 .graph-inspector-section {
@@ -99,6 +99,14 @@
     -fx-border-color: -color-accent-fill;
     -fx-background-color: -color-bg-control-hover;
 }
+.graph-upload-box:pressed {
+    -fx-background-color: -color-bg-control-pressed;
+}
+.graph-upload-box:focused {
+    -fx-border-color: -color-focus;
+    -fx-border-width: 2px;
+    -fx-padding: 11px 13px;
+}
 
 /* Advanced JSON TitledPane */
 .graph-advanced-pane {
@@ -118,6 +126,11 @@
 .graph-advanced-pane > .title:hover {
     -fx-background-color: -color-bg-control-hover;
 }
+.graph-advanced-pane > .title:focused {
+    -fx-border-color: -color-focus;
+    -fx-border-width: 2px;
+    -fx-padding: 5px 9px;
+}
 .graph-advanced-pane > .content {
     -fx-background-color: transparent;
     -fx-border-color: transparent;
@@ -125,27 +138,44 @@
 }
 
 .graph-payload-input {
-    -fx-font-family: "Consolas", "JetBrains Mono", monospace;
-    -fx-font-size: 12px;
+    -fx-font-family: "Cascadia Code", "Consolas", "JetBrains Mono", monospace;
+    -fx-font-size: 13px;
+    -fx-font-weight: normal;
     -fx-text-fill: -color-fg-default;
     -fx-background-color: -color-bg-base;
     -fx-border-color: -color-border;
     -fx-border-width: 1px;
     -fx-border-radius: 6px;
     -fx-background-radius: 6px;
+    -fx-padding: 10px 12px;
+}
+.graph-payload-input:hover {
+    -fx-border-color: -color-fg-muted;
 }
 .graph-payload-input:focused {
-    -fx-border-color: -color-accent-fill;
+    -fx-border-color: -color-focus;
+    -fx-border-width: 2px;
+    -fx-padding: 9px 11px;
+}
+.graph-payload-input:disabled {
+    -fx-opacity: 0.55;
+    -fx-background-color: -color-bg-control;
+    -fx-border-color: -color-separator;
+    -fx-text-fill: -color-fg-muted;
 }
 
 .graph-notice-box {
-    -fx-background-color: -color-warning-bg;
-    -fx-border-color: -color-warning;
+    -fx-background-color: -color-bg-base;
+    -fx-border-color: -color-separator;
     -fx-border-width: 1px;
-    -fx-border-radius: 8px;
-    -fx-background-radius: 8px;
-    -fx-padding: 8px 10px;
-    -fx-spacing: 8px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-padding: 6px 10px;
+    -fx-spacing: 6px;
+}
+.graph-notice-box .label {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 11px;
 }
 
 /* -----------------------------------------------------------------------------
@@ -157,17 +187,17 @@
     -fx-border-width: 1px;
     -fx-border-radius: 12px;
     -fx-background-radius: 12px;
-    -fx-padding: 14px 18px;
-    -fx-spacing: 12px;
+    -fx-padding: 10px 14px;
+    -fx-spacing: 10px;
 }
 
 .graph-canvas-toolbar {
-    -fx-spacing: 12px;
+    -fx-spacing: 10px;
     -fx-alignment: CENTER_LEFT;
 }
 
 .graph-legend-box {
-    -fx-spacing: 14px;
+    -fx-spacing: 10px;
     -fx-alignment: CENTER_LEFT;
 }
 
@@ -197,7 +227,7 @@
 }
 
 /* -----------------------------------------------------------------------------
-   6. Result Strip
+   6. Result Strip (UX-01 Hierarchy: Result First, Metadata Quiet)
    ----------------------------------------------------------------------------- */
 .graph-result-strip {
     -fx-background-color: -color-bg-control;
@@ -205,9 +235,20 @@
     -fx-border-width: 1px;
     -fx-border-radius: 8px;
     -fx-background-radius: 8px;
-    -fx-padding: 10px 14px;
-    -fx-spacing: 12px;
-    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 6px 12px;
+    -fx-spacing: 5px;
+}
+
+.graph-result-primary-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.graph-result-cost-val {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-accent-fill;
 }
 
 .graph-path-chip {
@@ -217,9 +258,31 @@
     -fx-border-radius: 6px;
     -fx-background-radius: 6px;
     -fx-padding: 4px 10px;
-    -fx-font-size: 12px;
+    -fx-font-size: 13px;
     -fx-text-fill: -color-fg-strong;
     -fx-font-weight: bold;
+}
+
+.graph-result-meta-row {
+    -fx-spacing: 6px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.graph-meta-label {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.graph-meta-val {
+    -fx-font-size: 12px;
+    -fx-font-weight: normal;
+    -fx-text-fill: -color-fg-default;
+}
+
+.graph-meta-sep {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-separator;
+    -fx-padding: 0 4px;
 }
 
 /* -----------------------------------------------------------------------------

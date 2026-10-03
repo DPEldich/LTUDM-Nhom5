@@ -15,7 +15,7 @@
 ## 1. Left Navigation — Single Modern Sidebar Redesign
 - **Previous 2-Tier Architecture**: 52px Activity Rail + 230px Contextual Sidebar created visual fragmentation, heavy borders, tool-like visual clutter, and redundant icons next to labels.
 - **New Single Unified Sidebar**:
-  - **Desktop (>= 1100px)**:
+  - **Desktop (>= 1080px)**:
     - Width: 248px.
     - Hierarchy:
       1. Brand / App Identity at top: 32x32 rounded icon container (`-color-accent-fill`) + "Thuật toán Studio" / "VISUAL ANALYTICS".
@@ -25,7 +25,7 @@
       5. Navigation row: Tài khoản.
       6. Bottom Fixed Profile Row: User avatar circle with initials, Display Name ("Tài khoản Demo"), Role ("User workspace"), and dropdown chevron.
     - Selected row styling: Rounded 8px tonal surface (`-fx-color-accent-soft`), accent text (`-color-accent-fg`), bold font weight. **Removed thick 3px left indicator and strong border**.
-  - **Compact (< 1100px or `Ctrl+B`)**:
+  - **Compact (< 1080px or `Ctrl+B`)**:
     - Automatically collapses into a single 56px icon-only rail.
     - Labels cleanly hidden without text truncation ellipsis; `ContentDisplay.GRAPHIC_ONLY`.
     - Icons centered (18px) with native `Tooltip` and `accessibleText` preserved.

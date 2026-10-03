@@ -17,10 +17,51 @@
 .scroll-bar:vertical, 
 .scroll-bar:horizontal {
     -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-pref-width: 8px;
+    -fx-pref-height: 8px;
 }
+.scroll-bar .track {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-pref-width: 0;
+    -fx-pref-height: 0;
+}
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-shape: " ";
+    -fx-padding: 0;
+}
+
+/* Default state: subtle / very faint thumb (near-invisible footprint) */
 .scroll-bar .thumb {
     -fx-background-color: -color-border;
-    -fx-background-radius: 6px;
+    -fx-background-radius: 4px;
+    -fx-opacity: 0.12;
+}
+
+/* Revealed when hovering or focusing near the scrollable area */
+.scroll-pane:hover .scroll-bar .thumb,
+.scroll-pane:focused .scroll-bar .thumb,
+.text-area:hover .scroll-bar .thumb,
+.text-area:focused .scroll-bar .thumb,
+.table-view:hover .scroll-bar .thumb,
+.table-view:focused .scroll-bar .thumb,
+.scroll-bar:hover .thumb,
+.scroll-bar:focused .thumb {
+    -fx-opacity: 0.65;
+}
+
+/* Direct hover / pressed on the thumb */
+.scroll-bar .thumb:hover,
+.scroll-bar .thumb:pressed {
+    -fx-background-color: -color-fg-muted;
+    -fx-opacity: 1.0;
 }
 
 /* -----------------------------------------------------------------------------
@@ -49,14 +90,3 @@
     -fx-font-size: 13px;
 }
 
-/* -----------------------------------------------------------------------------
-   3. Transitional Utility Fallbacks
-   ----------------------------------------------------------------------------- */
-.card-muted {
-    -fx-font-size: 13px;
-    -fx-text-fill: -color-fg-muted;
-}
-
-.mono-font {
-    -fx-font-family: "Consolas", "Courier New", monospace;
-}

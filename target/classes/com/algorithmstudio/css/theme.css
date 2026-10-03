@@ -15,6 +15,7 @@
     -color-bg-raised:          #2D2D30; /* Thẻ Card, Menu nổi, Dialog Popup */
     -color-bg-control:         #333336; /* Nền của button secondary, segmented box */
     -color-bg-control-hover:   #3C3C40; /* Nền khi hover control */
+    -color-bg-control-pressed: #28282B; /* Nền khi pressed control */
     -color-bg-selection:       #0E639C; /* Nền selection trong bảng / danh sách */
 
     /* -------------------------------------------------------------------------
@@ -63,7 +64,7 @@
     /* -------------------------------------------------------------------------
        7. Root Defaults & Typography
        ------------------------------------------------------------------------- */
-    -fx-font-family:           "Segoe UI", "SF Pro Text", "Helvetica Neue", sans-serif;
+    -fx-font-family:           "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", "SF Pro Text", -apple-system, sans-serif;
     -fx-font-size:             13px;
     -fx-background-color:      -color-bg-base;
     -fx-text-fill:             -color-fg-default;
@@ -107,5 +108,6 @@
    Monospace Font Utility (Dành cho JSON payload, mã nguồn, bảng số liệu)
    ----------------------------------------------------------------------------- */
 .mono-font {
-    -fx-font-family: "Consolas", "JetBrains Mono", monospace;
+    -fx-font-family: "Cascadia Code", "Consolas", "JetBrains Mono", monospace;
+    -fx-font-size: 13px;
 }

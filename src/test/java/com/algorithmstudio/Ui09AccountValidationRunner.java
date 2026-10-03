@@ -148,7 +148,7 @@ public class Ui09AccountValidationRunner extends Application {
 
             // Step 6: 06_account_popup.png (Show shell account popup / menu)
             Platform.runLater(() -> {
-                Button accountTrigger = (Button) scene.lookup("#accountTrigger");
+                Button accountTrigger = (Button) scene.lookup("#sidebarAccountRow");
                 if (accountTrigger != null) {
                     accountTrigger.fire();
                 }
@@ -188,13 +188,13 @@ public class Ui09AccountValidationRunner extends Application {
             for (Window window : Window.getWindows()) {
                 if (window instanceof PopupWindow pw && pw.isShowing() && pw.getScene() != null) {
                     BufferedImage popupImage = SwingFXUtils.fromFXImage(pw.getScene().snapshot(null), null);
-                    Button accountTrigger = (Button) scene.lookup("#accountTrigger");
-                    int x = 700;
-                    int y = 50;
+                    Button accountTrigger = (Button) scene.lookup("#sidebarAccountRow");
+                    int x = 20;
+                    int y = 500;
                     if (accountTrigger != null) {
-                        Point2D p = accountTrigger.localToScene(0, accountTrigger.getHeight());
+                        Point2D p = accountTrigger.localToScene(0, 0);
                         x = (int) p.getX();
-                        y = (int) p.getY() + 4;
+                        y = Math.max(50, (int) p.getY() - 160);
                     }
                     g2d.drawImage(popupImage, x, y, null);
                 }

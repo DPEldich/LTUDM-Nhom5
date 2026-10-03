@@ -46,25 +46,6 @@
                             <Tooltip text="Chuyển đổi giao diện sáng / tối" />
                         </tooltip>
                     </Button>
-                    <Separator orientation="VERTICAL" maxHeight="18" />
-                    <!-- Account Trigger -->
-                    <Button fx:id="accountTrigger" styleClass="btn-tertiary" accessibleText="Tùy chọn tài khoản cá nhân">
-                        <tooltip>
-                            <Tooltip text="Tùy chọn tài khoản cá nhân" />
-                        </tooltip>
-                        <graphic>
-                            <HBox spacing="8" alignment="CENTER_LEFT">
-                                <StackPane styleClass="account-avatar">
-                                    <Label fx:id="accountAvatarText" text="D" styleClass="account-avatar-text" />
-                                </StackPane>
-                                <VBox fx:id="accountCopy" spacing="0" alignment="CENTER_LEFT">
-                                    <Label fx:id="accountName" text="Tài khoản demo" styleClass="account-name" />
-                                    <Label fx:id="accountRole" text="User workspace" styleClass="account-role" />
-                                </VBox>
-                                <StackPane fx:id="accountChevron" />
-                            </HBox>
-                        </graphic>
-                    </Button>
                 </HBox>
             </HBox>
         </top>
@@ -88,9 +69,6 @@
 
                 <!-- Navigation Items -->
                 <VBox spacing="3">
-                    <Button fx:id="btnNavLanding" text="Bắt đầu" styleClass="nav-button" maxWidth="Infinity" accessibleText="Bắt đầu (Home)">
-                        <tooltip><Tooltip text="Bắt đầu (Home)" /></tooltip>
-                    </Button>
                     <Button fx:id="btnNavOverview" text="Tổng quan" styleClass="nav-button" maxWidth="Infinity" accessibleText="Tổng quan hệ thống">
                         <tooltip><Tooltip text="Tổng quan hệ thống" /></tooltip>
                     </Button>

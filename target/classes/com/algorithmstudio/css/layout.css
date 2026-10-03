@@ -57,13 +57,13 @@
 }
 
 .brand-caption {
-    -fx-font-size: 11px;
+    -fx-font-size: 12px;
     -fx-text-fill: -color-fg-muted;
 }
 
 .nav-label,
 .nav-section-label {
-    -fx-font-size: 11px;
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-fg-muted;
     -fx-padding: 10px 8px 4px 8px;
@@ -78,12 +78,11 @@
     -fx-pref-height: 40px;
     -fx-min-height: 40px;
     -fx-max-height: 40px;
-    -fx-padding: 0 12px;
+    -fx-padding: 0 10px;
     -fx-graphic-text-gap: 12px;
     -fx-alignment: CENTER_LEFT;
     -fx-border-color: transparent;
-    -fx-border-width: 0;
-    -fx-cursor: hand;
+    -fx-border-width: 2px;
 }
 
 .sidebar-collapsed .nav-button {
@@ -103,13 +102,18 @@
     -fx-stroke: -color-fg-strong;
 }
 
+.nav-button:pressed,
+.nav-button:armed {
+    -fx-background-color: -color-bg-control-pressed;
+}
+
 /* Selected row: rounded 8px tonal surface, typography emphasis, NO thick left bar, NO strong border */
 .nav-button-active {
     -fx-background-color: -fx-color-accent-soft;
     -fx-text-fill: -color-accent-fg;
     -fx-font-weight: bold;
     -fx-border-color: transparent;
-    -fx-border-width: 0;
+    -fx-border-width: 2px;
     -fx-border-radius: 8px;
     -fx-background-radius: 8px;
 }
@@ -118,10 +122,28 @@
     -fx-stroke: -color-accent-fg;
 }
 
+.nav-button-active:hover {
+    -fx-background-color: derive(-fx-color-accent-soft, 5%);
+    -fx-text-fill: -color-accent-fg;
+}
+
+.nav-button-active:hover .icon-svg {
+    -fx-stroke: -color-accent-fg;
+}
+
+.nav-button-active:pressed,
+.nav-button-active:armed {
+    -fx-background-color: derive(-fx-color-accent-soft, -5%);
+}
+
 .nav-button:focused {
     -fx-border-color: -color-focus;
     -fx-border-width: 2px;
     -fx-border-radius: 8px;
+}
+
+.nav-button:disabled {
+    -fx-opacity: 0.45;
 }
 
 /* Bottom Profile Row */
@@ -131,15 +153,19 @@
     -fx-border-radius: 8px;
     -fx-pref-height: 44px;
     -fx-min-height: 44px;
-    -fx-padding: 4px 8px;
+    -fx-padding: 2px 6px;
     -fx-border-color: transparent;
-    -fx-border-width: 0;
+    -fx-border-width: 2px;
     -fx-alignment: CENTER_LEFT;
-    -fx-cursor: hand;
 }
 
 .sidebar-profile-btn:hover {
     -fx-background-color: -color-bg-control-hover;
+}
+
+.sidebar-profile-btn:pressed,
+.sidebar-profile-btn:armed {
+    -fx-background-color: -color-bg-control-pressed;
 }
 
 .sidebar-profile-btn:focused {
@@ -148,8 +174,12 @@
     -fx-border-radius: 8px;
 }
 
+.sidebar-profile-btn:disabled {
+    -fx-opacity: 0.45;
+}
+
 .sidebar-collapsed .sidebar-profile-btn {
-    -fx-padding: 4px 0;
+    -fx-padding: 2px 0;
     -fx-alignment: CENTER;
     -fx-pref-width: 44px;
     -fx-min-width: 44px;
@@ -163,7 +193,7 @@
 }
 
 .sidebar-account-role {
-    -fx-font-size: 11px;
+    -fx-font-size: 12px;
     -fx-text-fill: -color-fg-muted;
 }
 
@@ -258,19 +288,8 @@
 }
 
 /* -----------------------------------------------------------------------------
-   7. Topbar Account Button & Shell Profile Labels
+   7. Sidebar Bottom Profile Avatar
    ----------------------------------------------------------------------------- */
-.account-name {
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
-    -fx-text-fill: -color-fg-strong;
-}
-
-.account-role {
-    -fx-font-size: 12px;
-    -fx-text-fill: -color-fg-muted;
-}
-
 .account-avatar {
     -fx-background-color: -color-accent-fill;
     -fx-background-radius: 8px;

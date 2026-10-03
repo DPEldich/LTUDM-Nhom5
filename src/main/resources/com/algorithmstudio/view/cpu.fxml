@@ -11,23 +11,22 @@
     <!-- COMPACT PAGE HEADER & SUMMARY KPI STRIP -->
     <HBox styleClass="cpu-header">
         <VBox spacing="3" HBox.hgrow="ALWAYS">
-            <Label text="PHÂN TÍCH ĐIỀU PHỐI TIẾN TRÌNH" styleClass="caption, mono-font" />
             <Label text="Lập lịch CPU" styleClass="page-title" />
-            <Label text="Không gian phân tích và tối ưu hóa giải thuật điều phối tiến trình." styleClass="subtitle" maxWidth="800" wrapText="true" />
+            <Label text="Mô phỏng và phân tích điều phối tiến trình." styleClass="subtitle" maxWidth="800" wrapText="true" />
         </VBox>
 
         <HBox spacing="8" alignment="CENTER_RIGHT">
-            <HBox styleClass="cpu-kpi-chip">
+            <HBox styleClass="cpu-kpi-chip" minWidth="-Infinity">
                 <Label text="Tiến trình:" styleClass="cpu-kpi-label" />
                 <Label fx:id="cpuProcessCount" text="6" styleClass="cpu-kpi-val" />
             </HBox>
 
-            <HBox styleClass="cpu-kpi-chip">
+            <HBox styleClass="cpu-kpi-chip" minWidth="-Infinity">
                 <Label text="Quantum:" styleClass="cpu-kpi-label" />
                 <Label fx:id="cpuQuantumMetric" text="3" styleClass="cpu-kpi-val" />
             </HBox>
 
-            <HBox styleClass="cpu-kpi-chip">
+            <HBox styleClass="cpu-kpi-chip" minWidth="-Infinity">
                 <Label text="Chờ TB:" styleClass="cpu-kpi-label" />
                 <Label fx:id="avgWaitMetric" text="6.8" styleClass="cpu-kpi-val" />
             </HBox>
@@ -39,14 +38,14 @@
         
         <!-- LEFT: SCHEDULING INSPECTOR -->
         <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="cpu-inspector-scroll"
-                    minWidth="310" prefWidth="352" maxWidth="376">
-            <VBox styleClass="cpu-inspector" prefWidth="352" minWidth="310" maxWidth="376">
+                    minWidth="280" prefWidth="320" maxWidth="350">
+            <VBox styleClass="cpu-inspector" prefWidth="320" minWidth="280" maxWidth="350">
                 
                 <!-- Section 1: Algorithm Selection -->
                 <VBox styleClass="cpu-inspector-section">
                     <HBox alignment="CENTER_LEFT" spacing="8">
                         <StackPane fx:id="iconScheduleCard" styleClass="section-icon-box" />
-                        <Label text="Thuật toán điều phối" styleClass="h4" />
+                        <Label text="Thuật toán" styleClass="section-title" />
                     </HBox>
 
                     <GridPane styleClass="segmented-box, segmented-control, cpu-segmented-box" prefHeight="32" minHeight="32">
@@ -76,16 +75,16 @@
 
                 <!-- Section 2: Parameters -->
                 <VBox styleClass="cpu-inspector-section">
-                    <Label text="Tham số điều phối" styleClass="cpu-field-label" />
+                    <Label text="Tham số" styleClass="section-title" />
                     
                     <VBox spacing="6">
-                        <Label text="Quantum time (RR)" styleClass="caption" />
+                        <Label text="Quantum (RR)" styleClass="caption" />
                         <TextField fx:id="txtQuantum" text="3" styleClass="field"
                                    accessibleText="Tham số lượng tử thời gian Quantum cho Round Robin" />
                     </VBox>
 
                     <VBox spacing="6">
-                        <Label text="Chế độ ưu tiên (Priority)" styleClass="caption" />
+                        <Label text="Chế độ ưu tiên" styleClass="caption" />
                         <ComboBox fx:id="cmbPriorityMode" maxWidth="Infinity" styleClass="combo-field"
                                   accessibleText="Chế độ ưu tiên tiến trình" />
                     </VBox>
@@ -93,7 +92,7 @@
 
                 <!-- Section 3: Processes Input -->
                 <VBox styleClass="cpu-inspector-section">
-                    <Label text="Dữ liệu tiến trình (JSON)" styleClass="cpu-field-label" />
+                    <Label text="Danh sách tiến trình" styleClass="section-title" />
                     <TextArea fx:id="cpuPayload" prefRowCount="8" prefHeight="160" minHeight="120" wrapText="true"
                               styleClass="cpu-payload-input"
                               accessibleText="Nội dung JSON dữ liệu danh sách tiến trình CPU" />
@@ -120,42 +119,42 @@
                 <HBox alignment="CENTER_LEFT" spacing="10">
                     <StackPane fx:id="iconGanttCard" styleClass="section-icon-box" />
                     <VBox spacing="1" HBox.hgrow="ALWAYS">
-                        <Label text="Giản đồ Gantt (Timeline)" styleClass="h4" />
-                        <Label text="Trực quan hóa phân bổ thời gian thực thi của các tiến trình CPU" styleClass="caption" />
+                        <Label text="Giản đồ Gantt" styleClass="section-title" />
+                        <Label text="Phân bổ thời gian thực thi của tiến trình." styleClass="caption" />
                     </VBox>
-                    <Label fx:id="badgeCpuAlg" text="Round Robin" styleClass="badge, success" />
+                    <Label fx:id="badgeCpuAlg" text="Round Robin" styleClass="badge, success" minWidth="-Infinity" />
                 </HBox>
 
                 <!-- Gantt Chart Container -->
                 <StackPane fx:id="ganttContainer" styleClass="cpu-gantt-frame" />
             </VBox>
 
-            <!-- 2. Compact Metrics Strip -->
+            <!-- 2. Compact Metrics Strip (UX-01 Hierarchy: Values Stronger Than Labels) -->
             <HBox styleClass="cpu-metrics-strip">
-                <HBox styleClass="cpu-metric-item">
-                    <Label text="TG chờ TB:" styleClass="cpu-metric-label" />
-                    <Label fx:id="valAvgWait" text="6.8" styleClass="cpu-metric-value" />
+                <HBox styleClass="cpu-metric-item" minWidth="-Infinity">
+                    <Label text="TG chờ TB" styleClass="cpu-metric-label" minWidth="-Infinity" />
+                    <Label fx:id="valAvgWait" text="6.8" styleClass="cpu-metric-value" minWidth="-Infinity" />
                 </HBox>
 
                 <Region styleClass="cpu-metric-sep" />
 
-                <HBox styleClass="cpu-metric-item">
-                    <Label text="Hoàn tất TB:" styleClass="cpu-metric-label" />
-                    <Label fx:id="valAvgCompletion" text="17.7" styleClass="cpu-metric-value" />
+                <HBox styleClass="cpu-metric-item" minWidth="-Infinity">
+                    <Label text="Hoàn tất TB" styleClass="cpu-metric-label" minWidth="-Infinity" />
+                    <Label fx:id="valAvgCompletion" text="17.7" styleClass="cpu-metric-value" minWidth="-Infinity" />
                 </HBox>
 
                 <Region styleClass="cpu-metric-sep" />
 
-                <HBox styleClass="cpu-metric-item">
-                    <Label text="Thông lượng:" styleClass="cpu-metric-label" />
-                    <Label fx:id="valThroughput" text="0.24" styleClass="cpu-metric-value" />
+                <HBox styleClass="cpu-metric-item" minWidth="-Infinity">
+                    <Label text="Thông lượng" styleClass="cpu-metric-label" minWidth="-Infinity" />
+                    <Label fx:id="valThroughput" text="0.24" styleClass="cpu-metric-value" minWidth="-Infinity" />
                 </HBox>
 
                 <Region styleClass="cpu-metric-sep" />
 
-                <HBox styleClass="cpu-metric-item">
-                    <Label text="Makespan:" styleClass="cpu-metric-label" />
-                    <Label fx:id="valMakespan" text="25" styleClass="cpu-metric-value" />
+                <HBox styleClass="cpu-metric-item" minWidth="-Infinity">
+                    <Label text="Makespan" styleClass="cpu-metric-label" minWidth="-Infinity" />
+                    <Label fx:id="valMakespan" text="25" styleClass="cpu-metric-value" minWidth="-Infinity" />
                 </HBox>
             </HBox>
 
@@ -164,8 +163,8 @@
                 <HBox alignment="CENTER_LEFT" spacing="10">
                     <StackPane fx:id="iconTableCard" styleClass="section-icon-box" />
                     <VBox spacing="1" HBox.hgrow="ALWAYS">
-                        <Label text="Bảng phân tích tiến trình" styleClass="h4" />
-                        <Label text="Chi tiết thời gian chờ, thời gian hoàn tất và thời lượng thực thi" styleClass="caption" />
+                        <Label text="Bảng tiến trình" styleClass="section-title" />
+                        <Label text="Chi tiết thời gian chờ, hoàn tất và thực thi." styleClass="caption" />
                     </VBox>
                     <Button fx:id="btnExportCpu" text="Xuất CSV" styleClass="btn, btn-secondary"
                             accessibleText="Xuất kết quả bảng tiến trình ra file CSV">
@@ -175,7 +174,7 @@
                     </Button>
                 </HBox>
 
-                <TableView fx:id="tableCpu" styleClass="data-table" minHeight="160" VBox.vgrow="ALWAYS">
+                <TableView fx:id="tableCpu" styleClass="data-table" minHeight="120" VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="colProcess" text="PROCESS" prefWidth="120" />
                         <TableColumn fx:id="colArrival" text="ARRIVAL" prefWidth="90" />

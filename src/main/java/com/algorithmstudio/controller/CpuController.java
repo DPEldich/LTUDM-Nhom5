@@ -8,7 +8,6 @@ import com.algorithmstudio.model.ProcessTask;
 import com.algorithmstudio.service.AlgorithmClient;
 import com.algorithmstudio.service.DemoAlgorithmAdapter;
 import com.algorithmstudio.util.IconHelper;
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -20,7 +19,6 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.stage.FileChooser;
 

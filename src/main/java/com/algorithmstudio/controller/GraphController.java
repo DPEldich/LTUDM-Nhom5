@@ -6,7 +6,6 @@ import com.algorithmstudio.model.GraphResponse;
 import com.algorithmstudio.service.AlgorithmClient;
 import com.algorithmstudio.service.DemoAlgorithmAdapter;
 import com.algorithmstudio.util.IconHelper;
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -206,7 +205,7 @@ public class GraphController implements Initializable {
                 showAlert(Alert.AlertType.ERROR, "Lỗi dữ liệu", ex.getMessage());
             } finally {
                 btnGraphRun.setDisable(false);
-                btnGraphRun.setText("Gửi yêu cầu");
+                btnGraphRun.setText("Phân tích");
                 btnGraphRun.setGraphic(IconHelper.createIcon("send", 14, "icon-white"));
             }
         });

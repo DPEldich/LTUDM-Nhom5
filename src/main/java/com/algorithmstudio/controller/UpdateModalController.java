@@ -25,7 +25,6 @@ public class UpdateModalController implements Initializable {
     @FXML private DatePicker dpDob;
 
     @FXML private Button btnCancel;
-    @FXML private Button btnReset;
     @FXML private Button btnSave;
     @FXML private Label msgStatus;
 
@@ -47,10 +46,6 @@ public class UpdateModalController implements Initializable {
 
         if (btnCancel != null) {
             btnCancel.setOnAction(e -> close());
-        }
-        if (btnReset != null) {
-            btnReset.setGraphic(IconHelper.createIcon("rotate-ccw", 14, "icon"));
-            btnReset.setOnAction(e -> loadCurrentUser());
         }
         if (btnSave != null) {
             btnSave.setGraphic(IconHelper.createIcon("check", 14, "icon-white"));

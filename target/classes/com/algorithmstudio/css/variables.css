@@ -1,9 +1,0 @@
-/* Common JavaFX Constants and Typography */
-.root {
-    -fx-font-family: "Segoe UI", "IBM Plex Sans", "Be Vietnam Pro", system-ui, sans-serif;
-    -fx-font-size: 14px;
-}
-
-.mono-font {
-    -fx-font-family: "Consolas", "JetBrains Mono", monospace;
-}

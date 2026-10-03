@@ -34,7 +34,6 @@ public class MainController implements Initializable {
     @FXML private Label navSectionWorkspaces;
     @FXML private Label navSectionPersonal;
 
-    @FXML private Button btnNavLanding;
     @FXML private Button btnNavOverview;
     @FXML private Button btnNavGraph;
     @FXML private Button btnNavCpu;
@@ -53,14 +52,6 @@ public class MainController implements Initializable {
     @FXML private Circle serverStatusDot;
     @FXML private Label serverStatusText;
     @FXML private HBox serverStatusBox;
-
-    // Topbar Account Trigger
-    @FXML private Button accountTrigger;
-    @FXML private Label accountAvatarText;
-    @FXML private VBox accountCopy;
-    @FXML private Label accountName;
-    @FXML private Label accountRole;
-    @FXML private StackPane accountChevron;
 
     // Topbar
     @FXML private Label breadcrumbCurrent;
@@ -112,11 +103,6 @@ public class MainController implements Initializable {
             sidebarAccountChevron.getChildren().add(IconHelper.createIcon("chevron-down", 14, "icon-muted"));
         }
 
-        // Topbar Account Chevron Icon
-        if (accountChevron != null) {
-            accountChevron.getChildren().add(IconHelper.createIcon("chevron-down", 14, "icon-muted"));
-        }
-
         // Topbar Actions
         if (btnThemeToggle != null) {
             boolean isDark = "dark".equalsIgnoreCase(AppState.getInstance().getCurrentTheme());
@@ -132,10 +118,6 @@ public class MainController implements Initializable {
         if (btnApiContract != null) {
             btnApiContract.setGraphic(IconHelper.createIcon("plug", 15, "icon"));
             btnApiContract.setOnAction(e -> openApiModal());
-        }
-
-        if (accountTrigger != null) {
-            accountTrigger.setOnAction(e -> showAccountMenu());
         }
 
         // Modal overlay click outside to close (only if logged in!)
@@ -170,14 +152,10 @@ public class MainController implements Initializable {
         initModals();
 
         // Show default initial view
-        showView("landing");
+        showView("overview");
     }
 
     private void initSidebarNav() {
-        if (btnNavLanding != null) {
-            btnNavLanding.setGraphic(IconHelper.createIcon("house", 18, "icon"));
-            btnNavLanding.setOnAction(e -> AppState.getInstance().navigateTo("landing"));
-        }
         if (btnNavOverview != null) {
             btnNavOverview.setGraphic(IconHelper.createIcon("layout-dashboard", 18, "icon"));
             btnNavOverview.setOnAction(e -> AppState.getInstance().navigateTo("overview"));
@@ -284,7 +262,6 @@ public class MainController implements Initializable {
 
     public void showView(String viewId) {
         // Reset sidebar nav button active states
-        if (btnNavLanding != null) btnNavLanding.getStyleClass().remove("nav-button-active");
         if (btnNavOverview != null) btnNavOverview.getStyleClass().remove("nav-button-active");
         if (btnNavGraph != null) btnNavGraph.getStyleClass().remove("nav-button-active");
         if (btnNavCpu != null) btnNavCpu.getStyleClass().remove("nav-button-active");
@@ -295,10 +272,9 @@ public class MainController implements Initializable {
         String currentBreadcrumb;
 
         switch (viewId.toLowerCase()) {
-            case "overview" -> {
-                if (btnNavOverview != null) btnNavOverview.getStyleClass().add("nav-button-active");
-                currentNavTitle = "Trực quan thuật toán";
-                currentBreadcrumb = "Tổng quan";
+            case "landing" -> {
+                currentNavTitle = "Chào mừng đến Algorithm Studio";
+                currentBreadcrumb = "Bắt đầu";
             }
             case "graph" -> {
                 if (btnNavGraph != null) btnNavGraph.getStyleClass().add("nav-button-active");
@@ -320,10 +296,15 @@ public class MainController implements Initializable {
                 currentNavTitle = "Quản lý tài khoản";
                 currentBreadcrumb = "Tài khoản";
             }
+            case "overview" -> {
+                if (btnNavOverview != null) btnNavOverview.getStyleClass().add("nav-button-active");
+                currentNavTitle = "Trực quan thuật toán";
+                currentBreadcrumb = "Tổng quan";
+            }
             default -> {
-                if (btnNavLanding != null) btnNavLanding.getStyleClass().add("nav-button-active");
-                currentNavTitle = "Chào mừng đến Algorithm Studio";
-                currentBreadcrumb = "Bắt đầu";
+                if (btnNavOverview != null) btnNavOverview.getStyleClass().add("nav-button-active");
+                currentNavTitle = "Trực quan thuật toán";
+                currentBreadcrumb = "Tổng quan";
             }
         }
 
@@ -467,7 +448,6 @@ public class MainController implements Initializable {
             sidebarAccountChevron.setManaged(visibleText);
         }
 
-        updateNavButton(btnNavLanding, "Bắt đầu", collapsed);
         updateNavButton(btnNavOverview, "Tổng quan", collapsed);
         updateNavButton(btnNavGraph, "Đường đi ngắn nhất", collapsed);
         updateNavButton(btnNavCpu, "Lập lịch CPU", collapsed);
@@ -498,10 +478,6 @@ public class MainController implements Initializable {
                 ? user.getFullName()
                 : (user != null ? user.getUsername() : "Chưa đăng nhập");
         String role = user != null ? "User workspace" : "Guest";
-
-        if (accountAvatarText != null) accountAvatarText.setText(initials);
-        if (accountName != null) accountName.setText(displayName);
-        if (accountRole != null) accountRole.setText(role);
 
         if (sidebarAvatarText != null) sidebarAvatarText.setText(initials);
         if (sidebarAccountName != null) sidebarAccountName.setText(displayName);
@@ -548,6 +524,13 @@ public class MainController implements Initializable {
             menu.getItems().add(itemRegister);
         }
 
-        menu.show(accountTrigger, Side.BOTTOM, 0, 8);
+        if (sidebarAccountRow != null) {
+            boolean collapsed = AppState.getInstance().isSidebarCollapsed();
+            if (collapsed) {
+                menu.show(sidebarAccountRow, Side.RIGHT, 8, -40);
+            } else {
+                menu.show(sidebarAccountRow, Side.TOP, 0, -8);
+            }
+        }
     }
 }

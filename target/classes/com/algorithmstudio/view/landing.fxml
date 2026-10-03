@@ -13,9 +13,8 @@
 
     <!-- 1. Header: Brand / Workspace Welcome -->
     <VBox spacing="4">
-        <Label text="LỚP TRỰC QUAN CLIENT" styleClass="caption, mono-font" />
-        <Label text="Không gian làm việc Algorithm Studio" styleClass="page-title" />
-        <Label text="Khởi tạo phiên phân tích thuật toán đồ thị hoặc mô phỏng lập lịch điều phối CPU."
+        <Label text="Không gian làm việc" styleClass="page-title" />
+        <Label text="Phân tích thuật toán đồ thị và mô phỏng lập lịch CPU."
                styleClass="body-text, text-muted" wrapText="true" maxWidth="720" />
     </VBox>
 
@@ -24,7 +23,7 @@
         <!-- Left Column: Quick Actions & Recent Work -->
         <VBox spacing="16" HBox.hgrow="ALWAYS" maxWidth="760">
             <!-- Section Header -->
-            <Label text="BẮT ĐẦU NHANH" styleClass="caption, mono-font" />
+            <Label text="Bắt đầu nhanh" styleClass="section-title" />
 
             <!-- Quick Action Cards Grid/HBox -->
             <HBox spacing="12">
@@ -37,9 +36,9 @@
                             <Label text="Dijkstra • Bellman-Ford • Floyd" styleClass="caption" />
                         </VBox>
                     </HBox>
-                    <Label text="Trực quan hóa đồ thị tương tác, nạp ma trận kề và phân tích chi phí đường đi tối ưu theo từng bước thực thi."
+                    <Label text="Trực quan hóa đồ thị tương tác và phân tích đường đi tối ưu theo từng bước."
                            styleClass="body-text, text-muted" wrapText="true" VBox.vgrow="ALWAYS" />
-                    <Button fx:id="btnQuickGraph" text="Bắt đầu phân tích đồ thị" styleClass="btn-primary" maxWidth="Infinity"
+                    <Button fx:id="btnQuickGraph" text="Phân tích đồ thị" styleClass="btn-primary" maxWidth="Infinity"
                             accessibleText="Bắt đầu phân tích thuật toán đồ thị" />
                 </VBox>
 
@@ -52,9 +51,9 @@
                             <Label text="FCFS • SJF • Round Robin • Priority" styleClass="caption" />
                         </VBox>
                     </HBox>
-                    <Label text="Mô phỏng hàng đợi tiến trình, biểu đồ Gantt tương tác và tính toán các chỉ số thời gian chờ trung bình."
+                    <Label text="Mô phỏng hàng đợi tiến trình, biểu đồ Gantt và tính toán thời gian chờ."
                            styleClass="body-text, text-muted" wrapText="true" VBox.vgrow="ALWAYS" />
-                    <Button fx:id="btnQuickCpu" text="Bắt đầu lập lịch CPU" styleClass="btn-secondary" maxWidth="Infinity"
+                    <Button fx:id="btnQuickCpu" text="Mở lập lịch" styleClass="btn-secondary" maxWidth="Infinity"
                             accessibleText="Bắt đầu mô phỏng lập lịch điều phối CPU" />
                 </VBox>
             </HBox>
@@ -62,7 +61,7 @@
             <!-- Recent Work / System Guidance Section -->
             <VBox styleClass="landing-recent-card" spacing="12">
                 <HBox alignment="CENTER_LEFT" spacing="8">
-                    <Label text="PHIÊN LÀM VIỆC GẦN ĐÂY" styleClass="caption, mono-font" />
+                    <Label text="Phiên gần đây" styleClass="section-title" />
                     <Region HBox.hgrow="ALWAYS" />
                     <Button fx:id="btnOpenDatasets" text="Kho dữ liệu mẫu" styleClass="btn-tertiary"
                             accessibleText="Mở kho dữ liệu mẫu giải thuật" />
@@ -71,8 +70,8 @@
                 <!-- Clean Empty State -->
                 <VBox styleClass="state-container, landing-empty-box" spacing="6">
                     <StackPane fx:id="iconRecentState" />
-                    <Label text="Chưa có phiên làm việc gần đây" styleClass="state-title" />
-                    <Label text="Chọn một bài toán ở trên hoặc mở kho dữ liệu mẫu để bắt đầu phiên phân tích mới."
+                    <Label text="Chưa có phiên gần đây" styleClass="state-title" />
+                    <Label text="Chọn bài toán ở trên hoặc mở kho dữ liệu mẫu để bắt đầu."
                            styleClass="state-message" wrapText="true" />
                 </VBox>
             </VBox>
@@ -80,7 +79,7 @@
 
         <!-- Right Column: Visual Accent Card (Image preview, <=30-35% width, clean Soft Profile) -->
         <VBox styleClass="landing-artwork-card" alignment="TOP_CENTER" maxWidth="320" minWidth="240" prefWidth="280" HBox.hgrow="NEVER" spacing="10">
-            <Label text="MÔ HÌNH TRỰC QUAN HỆ THỐNG" styleClass="caption, mono-font" />
+            <Label text="Mô hình trực quan" styleClass="caption" />
             <StackPane styleClass="landing-artwork-frame" alignment="CENTER">
                 <ImageView fx:id="heroImageView" preserveRatio="true" smooth="true" fitWidth="250">
                     <image>

@@ -10,13 +10,13 @@
    1. Typography Semantic Classes
    ----------------------------------------------------------------------------- */
 .page-title {
-    -fx-font-size: 20px;
+    -fx-font-size: 24px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-fg-strong;
 }
 
 .section-title {
-    -fx-font-size: 14px;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-fg-strong;
 }
@@ -34,6 +34,11 @@
 }
 
 .text-muted {
+    -fx-text-fill: -color-fg-muted;
+}
+
+.card-muted {
+    -fx-font-size: 13px;
     -fx-text-fill: -color-fg-muted;
 }
 
@@ -69,6 +74,15 @@
    2. Button System (Standard Height: 32px | Compact: 28px | Radius: MD=8px)
    ----------------------------------------------------------------------------- */
 
+/* --- Base Button Rules --- */
+.btn {
+    -fx-font-size: 13px;
+    -fx-alignment: CENTER;
+    -fx-graphic-text-gap: 8px;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+}
+
 /* --- Primary Button (Accent Action) --- */
 .btn-primary {
     -fx-background-color: -color-accent-fill;
@@ -81,7 +95,8 @@
     -fx-background-radius: 8px;
     -fx-border-radius: 8px;
     -fx-border-color: transparent;
-    -fx-border-width: 0;
+    -fx-border-width: 2px;
+    -fx-background-insets: 0;
     -fx-alignment: CENTER;
     -fx-graphic-text-gap: 8px;
 }
@@ -99,7 +114,7 @@
     -fx-background-insets: 2;
 }
 .btn-primary:disabled {
-    -fx-opacity: 0.4;
+    -fx-opacity: 0.45;
 }
 
 /* --- Secondary Button (Neutral / Tonal Action) --- */
@@ -120,11 +135,13 @@
 }
 .btn-secondary:hover {
     -fx-background-color: -color-bg-control-hover;
+    -fx-border-color: -color-fg-muted;
     -fx-text-fill: -color-fg-strong;
 }
 .btn-secondary:pressed,
 .btn-secondary:armed {
     -fx-background-color: derive(-color-bg-control, -8%);
+    -fx-border-color: -color-border;
 }
 .btn-secondary:focused {
     -fx-border-color: -color-focus;
@@ -133,7 +150,8 @@
     -fx-background-insets: 1;
 }
 .btn-secondary:disabled {
-    -fx-opacity: 0.4;
+    -fx-opacity: 0.45;
+    -fx-border-color: -color-separator;
 }
 
 /* --- Tertiary Button (Ghost / Flat Action) --- */
@@ -148,7 +166,7 @@
     -fx-background-radius: 8px;
     -fx-border-radius: 8px;
     -fx-border-color: transparent;
-    -fx-border-width: 0;
+    -fx-border-width: 1px;
     -fx-alignment: CENTER;
     -fx-graphic-text-gap: 8px;
 }
@@ -166,7 +184,7 @@
     -fx-border-radius: 8px;
 }
 .btn-tertiary:disabled {
-    -fx-opacity: 0.4;
+    -fx-opacity: 0.45;
 }
 
 /* --- Danger Button (Destructive Action) --- */
@@ -181,7 +199,7 @@
     -fx-background-radius: 8px;
     -fx-border-radius: 8px;
     -fx-border-color: transparent;
-    -fx-border-width: 0;
+    -fx-border-width: 2px;
     -fx-alignment: CENTER;
     -fx-graphic-text-gap: 8px;
 }
@@ -199,7 +217,43 @@
     -fx-background-insets: 2;
 }
 .btn-danger:disabled {
-    -fx-opacity: 0.4;
+    -fx-opacity: 0.45;
+}
+
+/* --- Compact Button (28px Toolbars & Utility) --- */
+.btn-compact {
+    -fx-background-color: -color-bg-surface;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+    -fx-pref-height: 28px;
+    -fx-min-height: 28px;
+    -fx-max-height: 28px;
+    -fx-padding: 0 10px;
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-default;
+    -fx-alignment: CENTER;
+}
+.btn-compact:hover {
+    -fx-background-color: -color-bg-control-hover;
+    -fx-border-color: -color-fg-muted;
+    -fx-text-fill: -color-fg-strong;
+}
+.btn-compact:pressed,
+.btn-compact:armed {
+    -fx-background-color: -color-bg-control-pressed;
+}
+.btn-compact:focused {
+    -fx-border-color: -color-focus;
+    -fx-border-width: 2px;
+    -fx-padding: 0 9px;
+}
+.btn-compact:disabled {
+    -fx-opacity: 0.45;
+    -fx-background-color: -color-bg-control;
+    -fx-border-color: -color-separator;
+    -fx-text-fill: -color-fg-muted;
 }
 
 /* --- Icon-Only Button (Standard 32px / Min 28px) --- */
@@ -208,12 +262,12 @@
     -fx-background-radius: 6px;
     -fx-border-radius: 6px;
     -fx-border-color: transparent;
-    -fx-border-width: 0;
+    -fx-border-width: 2px;
     -fx-pref-width: 32px;
     -fx-pref-height: 32px;
     -fx-min-width: 28px;
     -fx-min-height: 28px;
-    -fx-padding: 6px;
+    -fx-padding: 4px;
     -fx-alignment: CENTER;
 }
 .btn-icon:hover {
@@ -221,7 +275,7 @@
 }
 .btn-icon:pressed,
 .btn-icon:armed {
-    -fx-background-color: derive(-color-bg-control, -8%);
+    -fx-background-color: -color-bg-control-pressed;
 }
 .btn-icon:focused {
     -fx-border-color: -color-focus;
@@ -229,7 +283,7 @@
     -fx-border-radius: 6px;
 }
 .btn-icon:disabled {
-    -fx-opacity: 0.4;
+    -fx-opacity: 0.45;
 }
 
 /* --- Subtle Icon Button (Compact 28px) --- */
@@ -238,12 +292,12 @@
     -fx-background-radius: 6px;
     -fx-border-radius: 6px;
     -fx-border-color: transparent;
-    -fx-border-width: 0;
+    -fx-border-width: 2px;
     -fx-pref-width: 28px;
     -fx-pref-height: 28px;
     -fx-min-width: 28px;
     -fx-min-height: 28px;
-    -fx-padding: 4px;
+    -fx-padding: 3px;
     -fx-alignment: CENTER;
 }
 .btn-icon-subtle:hover {
@@ -251,15 +305,15 @@
 }
 .btn-icon-subtle:pressed,
 .btn-icon-subtle:armed {
-    -fx-background-color: derive(-color-bg-control, -8%);
+    -fx-background-color: -color-bg-control-pressed;
 }
 .btn-icon-subtle:focused {
     -fx-border-color: -color-focus;
-    -fx-border-width: 1.5px;
+    -fx-border-width: 2px;
     -fx-border-radius: 6px;
 }
 .btn-icon-subtle:disabled {
-    -fx-opacity: 0.4;
+    -fx-opacity: 0.45;
 }
 
 /* -----------------------------------------------------------------------------
@@ -269,7 +323,8 @@
 /* --- Standard Text Field --- */
 .field,
 .field.text-field,
-.text-field.field {
+.text-field.field,
+.text-field {
     -fx-background-color: -color-bg-surface;
     -fx-text-fill: -color-fg-default;
     -fx-prompt-text-fill: -color-fg-muted;
@@ -282,17 +337,29 @@
     -fx-border-color: -color-border;
     -fx-border-width: 1px;
 }
+.field:hover,
+.field.text-field:hover,
+.text-field.field:hover,
+.text-field:hover {
+    -fx-border-color: -color-fg-muted;
+}
 .field:focused,
 .field.text-field:focused,
-.text-field.field:focused {
+.text-field.field:focused,
+.text-field:focused {
     -fx-border-color: -color-focus;
-    -fx-border-width: 1.5px;
+    -fx-border-width: 2px;
+    -fx-padding: 0 9px;
     -fx-background-color: -color-bg-base;
 }
 .field:disabled,
 .field.text-field:disabled,
-.text-field.field:disabled {
-    -fx-opacity: 0.45;
+.text-field.field:disabled,
+.text-field:disabled {
+    -fx-opacity: 0.55;
+    -fx-background-color: -color-bg-control;
+    -fx-text-fill: -color-fg-muted;
+    -fx-border-color: -color-separator;
 }
 
 /* --- Field with Validation Error --- */
@@ -310,6 +377,11 @@
     -fx-border-radius: 8px;
     -fx-border-color: -color-danger;
     -fx-border-width: 1.5px;
+}
+.field-error:hover,
+.field-error.text-field:hover,
+.text-field.error:hover {
+    -fx-border-color: derive(-color-danger, -12%);
 }
 .field-error:focused,
 .field-error.text-field:focused,
@@ -344,15 +416,23 @@
     -fx-border-color: -color-border;
     -fx-border-width: 1px;
 }
+.password-field:hover,
+.password-field.text-field:hover {
+    -fx-border-color: -color-fg-muted;
+}
 .password-field:focused,
 .password-field.text-field:focused {
     -fx-border-color: -color-focus;
-    -fx-border-width: 1.5px;
+    -fx-border-width: 2px;
+    -fx-padding: 0 9px;
     -fx-background-color: -color-bg-base;
 }
 .password-field:disabled,
 .password-field.text-field:disabled {
-    -fx-opacity: 0.45;
+    -fx-opacity: 0.55;
+    -fx-background-color: -color-bg-control;
+    -fx-text-fill: -color-fg-muted;
+    -fx-border-color: -color-separator;
 }
 
 /* --- Search Field (Pill: Full=999px) --- */
@@ -370,20 +450,29 @@
     -fx-border-color: -color-border;
     -fx-border-width: 1px;
 }
+.search-field:hover,
+.search-field.text-field:hover {
+    -fx-border-color: -color-fg-muted;
+}
 .search-field:focused,
 .search-field.text-field:focused {
     -fx-border-color: -color-focus;
-    -fx-border-width: 1.5px;
+    -fx-border-width: 2px;
+    -fx-padding: 0 13px;
     -fx-background-color: -color-bg-base;
 }
 .search-field:disabled,
 .search-field.text-field:disabled {
-    -fx-opacity: 0.45;
+    -fx-opacity: 0.55;
+    -fx-background-color: -color-bg-control;
+    -fx-text-fill: -color-fg-muted;
+    -fx-border-color: -color-separator;
 }
 
 /* --- Text Area Control --- */
 .text-area-field,
-.text-area-field.text-area {
+.text-area-field.text-area,
+.text-area {
     -fx-background-color: transparent;
     -fx-background-radius: 8px;
     -fx-border-radius: 8px;
@@ -391,10 +480,16 @@
     -fx-border-width: 1px;
     -fx-font-size: 13px;
 }
+.text-area-field:hover,
+.text-area-field.text-area:hover,
+.text-area:hover {
+    -fx-border-color: -color-fg-muted;
+}
 .text-area-field:focused,
-.text-area-field.text-area:focused {
+.text-area-field.text-area:focused,
+.text-area:focused {
     -fx-border-color: -color-focus;
-    -fx-border-width: 1.5px;
+    -fx-border-width: 2px;
 }
 .text-area-field .content,
 .text-area .content {
@@ -408,12 +503,20 @@
 }
 .text-area-field:disabled,
 .text-area:disabled {
-    -fx-opacity: 0.45;
+    -fx-opacity: 0.55;
+    -fx-border-color: -color-separator;
+}
+.text-area:disabled .content {
+    -fx-background-color: -color-bg-control;
+}
+.text-area:disabled .text {
+    -fx-fill: -color-fg-muted;
 }
 
 /* --- Combo Box Control --- */
 .combo-field,
-.combo-field.combo-box {
+.combo-field.combo-box,
+.combo-box {
     -fx-background-color: -color-bg-surface;
     -fx-background-radius: 8px;
     -fx-border-radius: 8px;
@@ -422,10 +525,29 @@
     -fx-pref-height: 32px;
     -fx-min-height: 32px;
 }
+.combo-field:hover,
+.combo-field.combo-box:hover,
+.combo-box:hover {
+    -fx-border-color: -color-fg-muted;
+}
 .combo-field:focused,
-.combo-field.combo-box:focused {
+.combo-field.combo-box:focused,
+.combo-box:focused {
     -fx-border-color: -color-focus;
-    -fx-border-width: 1.5px;
+    -fx-border-width: 2px;
+}
+.combo-field:disabled,
+.combo-field.combo-box:disabled,
+.combo-box:disabled {
+    -fx-opacity: 0.55;
+    -fx-background-color: -color-bg-control;
+    -fx-border-color: -color-separator;
+}
+.combo-box:disabled > .list-cell {
+    -fx-text-fill: -color-fg-muted;
+}
+.combo-box:disabled .arrow {
+    -fx-background-color: -color-fg-disabled;
 }
 .combo-box > .list-cell {
     -fx-text-fill: -color-fg-default;
@@ -458,8 +580,55 @@
     -fx-text-fill: -color-fg-strong;
 }
 .combo-box-popup .list-cell:selected {
-    -fx-background-color: -color-accent-fill;
-    -fx-text-fill: -color-fg-on-accent;
+    -fx-background-color: -fx-color-accent-soft;
+    -fx-text-fill: -color-accent-fg;
+    -fx-font-weight: bold;
+}
+
+/* --- Date Picker Control --- */
+.date-picker {
+    -fx-background-color: -color-bg-surface;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+    -fx-pref-height: 32px;
+    -fx-min-height: 32px;
+}
+.date-picker:hover {
+    -fx-border-color: -color-fg-muted;
+}
+.date-picker:focused {
+    -fx-border-color: -color-focus;
+    -fx-border-width: 2px;
+}
+.date-picker > .arrow-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 8px;
+}
+.date-picker > .arrow-button > .arrow {
+    -fx-background-color: -color-fg-muted;
+}
+.date-picker > .arrow-button:hover > .arrow {
+    -fx-background-color: -color-fg-strong;
+}
+.date-picker > .text-field {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-fg-default;
+    -fx-font-size: 13px;
+    -fx-padding: 0 8px;
+    -fx-border-width: 0;
+}
+.date-picker:disabled {
+    -fx-opacity: 0.55;
+    -fx-background-color: -color-bg-control;
+    -fx-border-color: -color-separator;
+}
+.date-picker:disabled > .text-field {
+    -fx-text-fill: -color-fg-muted;
+}
+.date-picker:disabled > .arrow-button > .arrow {
+    -fx-background-color: -color-fg-disabled;
 }
 
 /* -----------------------------------------------------------------------------
@@ -485,18 +654,33 @@
     -fx-background-radius: 6px;
     -fx-border-radius: 6px;
     -fx-border-color: transparent;
+    -fx-border-width: 1px;
     -fx-alignment: CENTER;
 }
 .segmented-item:hover,
 .segmented-btn:hover {
-    -fx-text-fill: -color-fg-default;
+    -fx-text-fill: -color-fg-strong;
+    -fx-background-color: -color-bg-control-hover;
+}
+.segmented-item:pressed,
+.segmented-btn:pressed,
+.segmented-item:armed,
+.segmented-btn:armed {
+    -fx-background-color: derive(-color-bg-control, -8%);
 }
 .segmented-item:selected,
 .segmented-btn:selected {
     -fx-background-color: -color-bg-base;
     -fx-text-fill: -color-fg-strong;
     -fx-font-weight: bold;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.12), 4, 0, 0, 1);
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.08), 3, 0, 0, 1);
+}
+.segmented-item:selected:hover,
+.segmented-btn:selected:hover {
+    -fx-background-color: -color-bg-base;
+    -fx-text-fill: -color-fg-strong;
 }
 .segmented-item:focused,
 .segmented-btn:focused {
@@ -506,7 +690,7 @@
 }
 .segmented-item:disabled,
 .segmented-btn:disabled {
-    -fx-opacity: 0.4;
+    -fx-opacity: 0.45;
 }
 
 /* -----------------------------------------------------------------------------
@@ -676,14 +860,22 @@
 }
 .data-table .table-row-cell:selected,
 .data-table.table-view .table-row-cell:selected {
-    -fx-background-color: -color-accent-fill;
-    -fx-background-insets: 1 6;
+    -fx-background-color: -fx-color-accent-soft;
+    -fx-background-insets: 1 4;
     -fx-background-radius: 6px;
+    -fx-border-color: -fx-color-accent;
+    -fx-border-insets: 1 4;
     -fx-border-radius: 6px;
+    -fx-border-width: 1px;
 }
 .data-table .table-row-cell:selected .text,
 .data-table .table-row-cell:selected .label {
-    -fx-text-fill: -color-fg-on-accent;
+    -fx-text-fill: -fx-color-accent-ink;
+    -fx-font-weight: bold;
+}
+.data-table .table-row-cell:selected:hover,
+.data-table.table-view .table-row-cell:selected:hover {
+    -fx-background-color: derive(-fx-color-accent-soft, 5%);
 }
 .data-table .placeholder .label {
     -fx-font-size: 13px;
@@ -700,15 +892,29 @@
     -fx-background-color: transparent;
     -fx-background-radius: 8px;
     -fx-border-radius: 8px;
+    -fx-border-color: transparent;
+    -fx-border-width: 1px;
     -fx-padding: 8px 12px;
     -fx-spacing: 12px;
     -fx-alignment: CENTER_LEFT;
 }
 .list-row:hover {
     -fx-background-color: -color-bg-control-hover;
+    -fx-border-color: transparent;
 }
-.list-row-selected {
-    -fx-background-color: -color-bg-control;
+.list-row:pressed {
+    -fx-background-color: -color-bg-control-pressed;
+}
+.list-row:focused {
+    -fx-border-color: -color-focus;
+    -fx-border-width: 2px;
+    -fx-padding: 7px 11px;
+}
+.list-row-selected,
+.list-row:selected {
+    -fx-background-color: -fx-color-accent-soft;
+    -fx-border-color: -fx-color-accent;
+    -fx-border-width: 1px;
 }
 .list-row-leading {
     -fx-alignment: CENTER_LEFT;
