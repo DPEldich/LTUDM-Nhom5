@@ -429,7 +429,7 @@ The authentication system provides a unified, desktop-first visual language acro
 │                                              │
 │  [               →] Đăng nhập             ]  │
 │                                              │
-│  ⓘ Tài khoản demo mặc định: demo / demo123  │
+│  ⓘ Tài khoản demo: demo / demo123           │
 │                                              │
 │   Algorithm Studio v1.0 • Desktop Client     │
 └──────────────────────────────────────────────┘
@@ -437,17 +437,19 @@ The authentication system provides a unified, desktop-first visual language acro
 
 ### 16.1 Geometry & Form Hierarchy
 - **Window Dimensions**: 450px wide by 620px high (minimum bounds: 420 × 560px), perfectly proportioned for optical balance without vertical void or unwanted scrollbars.
-- **Panel Surface**: `.auth-panel` uses a 16px corner radius, `-color-bg-base` fill, and a delicate 1px `-color-separator` border conforming to the Soft Profile.
-- **Brand Deference**: Compact 40×40px brand badge with vector SVG icon, bold 20px title, and 12px uppercase subtitle. Avoids oversized hero images or decorative glass.
+- **Panel Surface**: `.auth-panel` uses a 12px corner radius, 24px padding, `-color-bg-base` fill, and a delicate 1px `-color-separator` border conforming to the Soft Profile.
+- **Brand Deference**: Compact 32×32px brand badge with vector SVG icon, 14px Semibold title. Avoids oversized hero images or decorative glass.
+- **Form Typography**: Page Title at 24px Bold, succinct 13px muted subtitle. Field labels at 12px Bold with 4px gap to inputs. Button height fixed at 36px.
 
 ### 16.2 Segmented Mode Switching
-- **Mechanism**: A unified `.auth-segmented-box` houses `tabLogin` and `tabRegister`.
+- **Mechanism**: A unified `.auth-segmented-box` houses `tabLogin` and `tabRegister`. Styled as a tonal pad (padding 3px, `-color-bg-control` fill). Active segments rely on subtle shadow and bold typography rather than heavy borders.
 - **Minimal Layout Shift**: Register mode places Username and Password side-by-side in a 2-column grid, matching the row count of the Login form and preventing layout jumping.
 - **Focus Management**: Switching to Login automatically focuses `loginUsername`; switching to Register focuses `regUsername`.
 
 ### 16.3 Field System & Validation
-- **Field Height**: 32px height on TextFields, PasswordFields, ComboBoxes, and DatePickers with 8px corner radius.
-- **Labels**: High-contrast 12px bold labels positioned above each field.
+- **Field Height**: 36px height on TextFields, PasswordFields, ComboBoxes, and DatePickers with 8px corner radius.
+- **Spacing Grid**: 16px between field groups, 20px margin before the primary action button.
+- **Labels**: High-contrast 12px bold labels positioned 4px above each field. Stripped of unnecessary asterisks.
 - **Feedback**: Inline feedback utilizes `.auth-error-msg` (`-color-danger`) and `.auth-success-msg` (`-color-success-ink`), completely eliminating inline CSS mutations.
 
 ### 16.4 Keyboard Navigation Flow

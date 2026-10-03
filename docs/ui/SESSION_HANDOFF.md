@@ -2,6 +2,15 @@
 
 ## Current Status
 
+### AUTH-02 (Visual / Typography / Form Refinement)
+COMPLETE + REVIEW PASS
+
+### AUTH-01 (Structural Rebuild of Login/Register)
+COMPLETE + REVIEW PASS
+
+### AUTH-00 (Current Auth Audit & Contract Lock)
+COMPLETE + REVIEW PASS
+
 ### UI-00 → UI-12
 COMPLETE + REVIEW PASS
 
@@ -26,7 +35,27 @@ COMPLETE + REVIEW PASS
 ---
 
 ## Current Status
-**UX-02 COMPLETE + REVIEW PASS — UX REFINEMENT COMPLETE**
+**AUTH-02 COMPLETE + REVIEW PASS**
+
+## What AUTH-02 Changed
+1. **Typography Polish**: App Identity name size reduced to 14px Semibold, Field labels decreased to 12px for better visual hierarchy against 13px inputs. Title kept at 24px Bold.
+2. **Spacing Rhythm**: Adjusted card padding to 24px and radius to 12px. Tuned spacing gaps systematically (16px between field groups, 4px between label/input, 20px before primary actions) using Grid 4 methodology.
+3. **Copy Pruning**: Streamlined titles/subtitles and field labels (e.g., "Username *" -> "Tên đăng nhập") to improve form density and remove clutter without affecting semantics.
+4. **Segmented Polish**: Converted auth segment container to a tonal pad (`-color-bg-control` with 3px padding). Selected segment is strictly identifiable via bold text, base background, and subtle shadow (`dropshadow`) instead of heavy borders.
+5. **Runtime Validation**: Generated 6 real runtime screenshots in `docs/ui/screenshots/auth02/` demonstrating Light/Dark parity, interaction states, and focus styles seamlessly inherited from UX-02 components framework.
+
+## What AUTH-01 Changed
+1. **One-Column Structured Form Shell**:
+   - Rebuilt `login.fxml` and `auth_modal.fxml` into a clear one-column hierarchy.
+   - Form fields (Username, Password, Name) are strictly single-column.
+   - Constrained widths via `auth.css` (`pref-width: 380px`, `min-width: 360px`, `max-width: 400px`).
+2. **Stable Mode Switching**:
+   - Utilized `StackPane` wrapping `panelLogin` and `panelRegister`.
+   - Ensures the form grows naturally from the top without layout jumps when switching between Login and Register.
+3. **Contract Preservation**:
+   - Maintained all existing `fx:id` bindings perfectly.
+   - Preserved tab-indexing and enter-key submission behavior.
+   - Guaranteed full compatibility with existing `LoginController` and `AuthModalController` without business logic alterations.
 
 ## What UX-02 Changed
 1. **Universal 5-State Button Affordance (`components.css`)**:

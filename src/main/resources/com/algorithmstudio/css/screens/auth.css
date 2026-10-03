@@ -21,13 +21,14 @@
     -fx-background-color: -color-bg-base;
     -fx-border-color: -color-separator;
     -fx-border-width: 1px;
-    -fx-border-radius: 16px;
-    -fx-background-radius: 16px;
-    -fx-padding: 28px 32px 24px 32px;
-    -fx-spacing: 16px;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+    -fx-padding: 24px;
+    -fx-spacing: 20px;
     -fx-alignment: TOP_CENTER;
-    -fx-pref-width: 440px;
-    -fx-max-width: 460px;
+    -fx-min-width: 360px;
+    -fx-pref-width: 380px;
+    -fx-max-width: 400px;
 }
 
 /* -----------------------------------------------------------------------------
@@ -35,32 +36,27 @@
    ----------------------------------------------------------------------------- */
 .auth-brand {
     -fx-alignment: CENTER;
-    -fx-spacing: 8px;
+    -fx-spacing: 12px;
     -fx-padding: 0 0 4px 0;
 }
 
 .auth-brand-mark {
-    -fx-pref-width: 40px;
-    -fx-pref-height: 40px;
-    -fx-min-width: 40px;
-    -fx-min-height: 40px;
-    -fx-max-width: 40px;
-    -fx-max-height: 40px;
+    -fx-pref-width: 32px;
+    -fx-pref-height: 32px;
+    -fx-min-width: 32px;
+    -fx-min-height: 32px;
+    -fx-max-width: 32px;
+    -fx-max-height: 32px;
     -fx-background-color: -color-accent-fill;
-    -fx-background-radius: 10px;
-    -fx-border-radius: 10px;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
     -fx-alignment: CENTER;
 }
 
-.auth-brand-title {
-    -fx-font-size: 20px;
+.auth-brand-name {
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-fg-strong;
-}
-
-.auth-brand-subtitle {
-    -fx-font-size: 12px;
-    -fx-text-fill: -color-fg-muted;
 }
 
 /* -----------------------------------------------------------------------------
@@ -70,9 +66,8 @@
     -fx-background-color: -color-bg-control;
     -fx-background-radius: 8px;
     -fx-border-radius: 8px;
-    -fx-border-color: -color-border;
-    -fx-border-width: 1px;
-    -fx-padding: 2px;
+    -fx-border-width: 0;
+    -fx-padding: 3px;
     -fx-spacing: 2px;
 }
 
@@ -83,8 +78,8 @@
     -fx-border-color: transparent;
     -fx-border-width: 1px;
     -fx-padding: 6px 14px;
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+    -fx-font-weight: normal;
     -fx-text-fill: -color-fg-muted;
     -fx-alignment: CENTER;
 }
@@ -112,14 +107,14 @@
 .auth-segment-btn-active {
     -fx-background-color: -color-bg-base;
     -fx-text-fill: -color-fg-strong;
-    -fx-border-color: -color-border;
-    -fx-border-width: 1px;
+    -fx-font-weight: bold;
+    -fx-border-color: transparent;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.08), 2, 0, 0, 1);
 }
 
 .auth-segment-btn-active:hover {
     -fx-background-color: -color-bg-base;
     -fx-text-fill: -color-fg-strong;
-    -fx-border-color: -color-fg-muted;
 }
 
 /* -----------------------------------------------------------------------------
@@ -137,7 +132,7 @@
 }
 
 .auth-field-label {
-    -fx-font-size: 13px;
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-fg-strong;
 }
@@ -190,12 +185,14 @@
     -fx-background-color: -color-bg-base;
     -fx-border-color: -color-separator;
     -fx-border-width: 1px;
-    -fx-border-radius: 16px;
-    -fx-background-radius: 16px;
-    -fx-padding: 24px 28px 20px 28px;
-    -fx-spacing: 16px;
-    -fx-pref-width: 460px;
-    -fx-max-width: 480px;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+    -fx-padding: 24px;
+    -fx-spacing: 20px;
+    -fx-alignment: TOP_CENTER;
+    -fx-min-width: 360px;
+    -fx-pref-width: 380px;
+    -fx-max-width: 400px;
 }
 
 .auth-modal-header {
