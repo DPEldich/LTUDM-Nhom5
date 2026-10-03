@@ -5,4 +5,5 @@ Thành viên:
   2. Nguyễn Anh Sỹ - 3124410306
   3. Nguyễn Viết Khải - 3124410139
 
-#các bước chạy đồ án: clone về -> open w/ VSC -> bấm tổ hợp ('ctrl' + '~') để cở terminal -> nhập lệnh '.\mvn.cmd javafx:run' 
+#status: Hoàn thành giao diện của chương trình (Đăng nhập/ đăng ký/ thay đổi thông tin/ trang chính/ trang bài toán/ trang đồ thị/ trang xử lý đồ thị và cpu)
+date: 3/10/2026 - 20:01

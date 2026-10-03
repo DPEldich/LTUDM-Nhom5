@@ -1,0 +1,21 @@
+# 14: Roadmap & Work History
+
+## ACTIVE
+*(No active implementation roadmap currently open. Project is ready for release/demo or next major feature cycle).*
+
+## COMPLETE
+- **AUTH-04** (Final Auth Rebuild Verification & Release Closure)
+- **AUTH-03** (Responsive / Compact / Window Polish)
+- **AUTH-02** (Visual / Typography / Form Refinement)
+- **AUTH-01** (Structural Rebuild of Login/Register)
+- **AUTH-00** (Current Auth Audit & Contract Lock)
+- **ATX-00.1** (AtlantaFX Version Compatibility Correction)
+- **UX-02** (Interaction States & Affordance Polish)
+- **UX-01** (Result Hierarchy & Core Workspace Clarity)
+- **UI-00 → UI-13.1** (Complete UI redesign from Legacy to Modern 248px Sidebar architecture)
+
+## CANCELLED
+- **ATX-01+ (AtlantaFX / LAF Integration)**: Attempted to replace the native `theme.css` with AtlantaFX Primer. **CANCELLED/BLOCKED**. Do not resume this roadmap; the current custom JavaFX CSS is the absolute source of truth.
+
+## HISTORICAL
+- Legacy FXML and messy inline CSS have been entirely purged in the UI-13 phase. Do not attempt to revert to absolute `layoutX/Y` positioning.
