@@ -91,14 +91,11 @@
                 </VBox>
 
                 <!-- Section 3: Processes Input -->
-                <VBox styleClass="cpu-inspector-section">
-                    <Label text="Danh sách tiến trình" styleClass="section-title" />
-                    <TextArea fx:id="cpuPayload" prefRowCount="8" prefHeight="160" minHeight="120" wrapText="true"
-                              styleClass="cpu-payload-input"
-                              accessibleText="Nội dung JSON dữ liệu danh sách tiến trình CPU" />
-                    <Label text="Cấu trúc: [{name, arrival, burst, priority}]" styleClass="caption" />
+                <VBox styleClass="cpu-inspector-section" spacing="8">
+                    <Label text="Dữ liệu tiến trình" styleClass="section-title" />
+                    <Label fx:id="cpuDataSummary" text="6 tiến trình • JSON" styleClass="caption" wrapText="true" />
+                    <Button fx:id="btnAdvancedCpu" text="Mở nhập liệu nâng cao" styleClass="btn-secondary" maxWidth="Infinity" accessibleText="Mở cửa sổ nhập dữ liệu tiến trình" />
                 </VBox>
-
                 <!-- Section 4: Actions -->
                 <VBox spacing="8" styleClass="cpu-inspector-section">
                     <Button fx:id="btnCpuRun" text="Chạy lập lịch" styleClass="btn, btn-primary"

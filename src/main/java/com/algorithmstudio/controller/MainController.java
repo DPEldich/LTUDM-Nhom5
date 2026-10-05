@@ -79,6 +79,11 @@ public class MainController implements Initializable {
     private ApiModalController apiModalController;
     private Node apiModalNode;
 
+    private SharedInputModalController sharedInputModalController;
+    private Node sharedInputModalNode;
+    private Node lastModalTriggerNode;
+    private final java.util.List<Button> suspendedDefaultButtons = new java.util.ArrayList<>();
+
     private boolean userManualSidebarToggle = false;
 
     @Override
@@ -199,12 +204,14 @@ public class MainController implements Initializable {
                 newScene.focusOwnerProperty().addListener((fObs, oldNode, newNode) -> {
                     if (modalOverlay != null && modalOverlay.isVisible() && newNode != null) {
                         if (!modalCardContainer.getChildren().isEmpty() && !isDescendant(newNode, modalCardContainer)) {
-                            Platform.runLater(() -> focusFirstControl(modalCardContainer));
+                            Platform.runLater(() -> {
+                                if (modalOverlay.isVisible()) focusFirstControl(modalCardContainer);
+                            });
                         }
                     }
                 });
 
-                // Responsive auto-collapse (below 1080px)
+                // Responsive auto-collapse (below 1080px) & modal dynamic resize
                 newScene.widthProperty().addListener((wObs, oldW, newW) -> {
                     if (!userManualSidebarToggle && newW != null) {
                         double width = newW.doubleValue();
@@ -213,6 +220,14 @@ public class MainController implements Initializable {
                         } else if (width >= 1080 && AppState.getInstance().isSidebarCollapsed()) {
                             setSidebarState(false);
                         }
+                    }
+                    if (modalOverlay != null && modalOverlay.isVisible() && sharedInputModalController != null && newScene != null) {
+                        sharedInputModalController.updateModalDimensions(newScene.getWidth(), newScene.getHeight());
+                    }
+                });
+                newScene.heightProperty().addListener((hObs, oldH, newH) -> {
+                    if (modalOverlay != null && modalOverlay.isVisible() && sharedInputModalController != null && newScene != null) {
+                        sharedInputModalController.updateModalDimensions(newScene.getWidth(), newScene.getHeight());
                     }
                 });
             }
@@ -227,16 +242,17 @@ public class MainController implements Initializable {
         return false;
     }
 
-    private void focusFirstControl(Parent parent) {
+    private boolean focusFirstControl(Parent parent) {
         for (Node child : parent.getChildrenUnmodifiable()) {
             if (child.isFocusTraversable() && !child.isDisable() && (child instanceof Control)) {
                 child.requestFocus();
-                return;
+                return true;
             }
             if (child instanceof Parent p) {
-                focusFirstControl(p);
+                if (focusFirstControl(p)) return true;
             }
         }
+        return false;
     }
 
     private void initModals() {
@@ -255,6 +271,11 @@ public class MainController implements Initializable {
             apiModalNode = apiLoader.load();
             apiModalController = apiLoader.getController();
             apiModalController.setOnCloseCallback(this::closeModal);
+
+            FXMLLoader sharedInputLoader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/shared_input_modal_shell.fxml"));
+            sharedInputModalNode = sharedInputLoader.load();
+            sharedInputModalController = sharedInputLoader.getController();
+            sharedInputModalController.setOnCloseCallback(this::closeModal);
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -329,6 +350,8 @@ public class MainController implements Initializable {
             if (controller instanceof AccountController ac) {
                 ac.setMainController(this);
             }
+            if (controller instanceof GraphController gc) gc.setMainController(this);
+            if (controller instanceof CpuController cc) cc.setMainController(this);
             return node;
         } catch (IOException e) {
             e.printStackTrace();
@@ -393,6 +416,47 @@ public class MainController implements Initializable {
         });
     }
 
+    public SharedInputModalController openSharedInputModal(String title, String subtitle, Node triggerNode) {
+        if (!AppState.getInstance().isLoggedIn()) {
+            openAuthModal("login");
+            return null;
+        }
+        if (sharedInputModalNode == null) {
+            initModals();
+        }
+        if (sharedInputModalNode == null) return null;
+
+        this.lastModalTriggerNode = triggerNode;
+        restoreDefaultButtons();
+        suspendDefaultButtons(contentArea);
+
+        // Reset controller state first to prevent cross-domain callback or payload contamination
+        sharedInputModalController.resetState();
+        sharedInputModalController.setTitle(title);
+        sharedInputModalController.setSubtitle(subtitle);
+        sharedInputModalController.setOnCloseCallback(this::closeModal);
+
+        modalOverlay.getStyleClass().remove("modal-overlay-solid");
+        modalCardContainer.getChildren().setAll(sharedInputModalNode);
+        modalOverlay.setVisible(true);
+        modalOverlay.setManaged(true);
+        modalOverlay.requestFocus();
+
+        if (modalOverlay.getScene() != null) {
+            sharedInputModalController.updateModalDimensions(
+                modalOverlay.getScene().getWidth(),
+                modalOverlay.getScene().getHeight()
+            );
+        }
+
+        Platform.runLater(() -> sharedInputModalController.requestFocusInitial());
+        return sharedInputModalController;
+    }
+
+    public SharedInputModalController getSharedInputModalController() {
+        return sharedInputModalController;
+    }
+
     public void closeModal() {
         if (!AppState.getInstance().isLoggedIn()) {
             // Cannot dismiss login screen if unauthenticated!
@@ -402,6 +466,27 @@ public class MainController implements Initializable {
         modalOverlay.setManaged(false);
         modalOverlay.getStyleClass().remove("modal-overlay-solid");
         modalCardContainer.getChildren().clear();
+        restoreDefaultButtons();
+
+        if (lastModalTriggerNode != null) {
+            Node toFocus = lastModalTriggerNode;
+            lastModalTriggerNode = null;
+            Platform.runLater(toFocus::requestFocus);
+        }
+    }
+
+    private void suspendDefaultButtons(Parent parent) {
+        for (Node child : parent.getChildrenUnmodifiable()) {
+            if (child instanceof Button button && button.isDefaultButton()) {
+                suspendedDefaultButtons.add(button); button.setDefaultButton(false);
+            }
+            if (child instanceof Parent nested) suspendDefaultButtons(nested);
+        }
+    }
+
+    private void restoreDefaultButtons() {
+        for (Button button : suspendedDefaultButtons) button.setDefaultButton(true);
+        suspendedDefaultButtons.clear();
     }
 
     public void toggleSidebar() {

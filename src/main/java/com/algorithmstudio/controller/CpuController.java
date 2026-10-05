@@ -45,7 +45,10 @@ public class CpuController implements Initializable {
 
     @FXML private TextField txtQuantum;
     @FXML private ComboBox<String> cmbPriorityMode;
-    @FXML private TextArea cpuPayload;
+    @FXML private Label cpuDataSummary;
+    @FXML private Button btnAdvancedCpu;
+    private String cpuPayload = DEFAULT_PAYLOAD;
+    private MainController mainController;
 
     @FXML private Button btnCpuReset;
     @FXML private Button btnCpuRun;
@@ -148,6 +151,7 @@ public class CpuController implements Initializable {
         btnCpuRun.setOnAction(e -> handleRun());
         btnExportCpu.setOnAction(e -> handleExportCsv());
 
+        btnAdvancedCpu.setOnAction(e -> openAdvancedInput());
         // Default run
         handleReset();
     }
@@ -167,7 +171,8 @@ public class CpuController implements Initializable {
     }
 
     private void handleReset() {
-        cpuPayload.setText(DEFAULT_PAYLOAD);
+        cpuPayload = DEFAULT_PAYLOAD;
+        updateDataSummary();
         txtQuantum.setText("3");
         setSelectedAlgorithm("RR");
         cmbPriorityMode.setValue("Lower number = higher priority");
@@ -200,38 +205,34 @@ public class CpuController implements Initializable {
         });
     }
 
-    private CpuRequest parsePayload() throws Exception {
-        String raw = cpuPayload.getText().trim();
-        JsonArray array;
-        try {
-            array = JsonParser.parseString(raw).getAsJsonArray();
-        } catch (Exception e) {
-            throw new IllegalArgumentException("Danh sách tiến trình phải là mảng JSON hợp lệ.");
-        }
+    public void setMainController(MainController controller) { this.mainController = controller; }
 
-        List<ProcessTask> tasks = new ArrayList<>();
-        for (JsonElement el : array) {
-            if (el.isJsonObject()) {
-                JsonObject obj = el.getAsJsonObject();
-                String name = obj.has("name") ? obj.get("name").getAsString() : "P" + (tasks.size() + 1);
-                int arrival = obj.has("arrival") ? obj.get("arrival").getAsInt() : 0;
-                int burst = obj.has("burst") ? obj.get("burst").getAsInt() : 1;
-                int priority = obj.has("priority") ? obj.get("priority").getAsInt() : 1;
-                tasks.add(new ProcessTask(name, arrival, burst, priority));
-            }
-        }
-
-        int quantum = 3;
-        try {
-            quantum = Integer.parseInt(txtQuantum.getText().trim());
-        } catch (Exception ignored) {}
-
-        String alg = getSelectedAlgorithm();
-        String priorityMode = cmbPriorityMode.getValue();
-
-        return new CpuRequest(alg, quantum, priorityMode, tasks);
+    public void openAdvancedInput() {
+        if (mainController == null) return;
+        SharedInputModalController shell = mainController.openSharedInputModal("Nhập dữ liệu tiến trình",
+                "Nạp, chuẩn hóa và kiểm tra danh sách tiến trình trước khi lập lịch.", btnAdvancedCpu);
+        if (shell == null) return;
+        new CpuInputModalController(shell, cpuPayload, DEFAULT_PAYLOAD, getSelectedAlgorithm(), txtQuantum.getText(),
+                cmbPriorityMode.getValue(), (request, run) -> {
+            cpuPayload = new com.algorithmstudio.service.input.CpuInputParser().canonical(request);
+            if ("RR".equals(request.getAlgorithm())) txtQuantum.setText(String.valueOf(request.getQuantum()));
+            cmbPriorityMode.setValue(request.getPriorityMode()); updateDataSummary();
+            if (run) handleRun();
+        });
     }
 
+    private void updateDataSummary() {
+        cpuDataSummary.setText(JsonParser.parseString(cpuPayload).getAsJsonArray().size() + " tiến trình • JSON");
+    }
+
+    private CpuRequest parsePayload() throws Exception {
+        var request = new com.algorithmstudio.service.input.CpuInputParser().parse(cpuPayload, "JSON",
+                getSelectedAlgorithm(), txtQuantum.getText(), cmbPriorityMode.getValue());
+        var errors = new com.algorithmstudio.service.input.CpuInputValidator().validate(request).stream()
+                .filter(d -> d.severity() != com.algorithmstudio.service.input.InputDiagnostic.Severity.WARNING).toList();
+        if (!errors.isEmpty()) throw new IllegalArgumentException(errors.get(0).display());
+        return request;
+    }
     private void applyResponse(CpuResponse res) {
         this.currentResponse = res;
 
@@ -266,7 +267,7 @@ public class CpuController implements Initializable {
             StringBuilder sb = new StringBuilder();
             sb.append("Process,Arrival,Burst,Priority,Completion,Waiting\n");
             for (ProcessMetric m : currentResponse.getMetrics()) {
-                sb.append(m.getProcessName()).append(",")
+                sb.append(com.algorithmstudio.service.input.InputSupport.csvField(m.getProcessName())).append(",")
                   .append(m.getArrival()).append(",")
                   .append(m.getBurst()).append(",")
                   .append(m.getPriority()).append(",")

@@ -13,10 +13,12 @@ The CPU Scheduling workspace operates identically in structure to the Graph work
 - **Validation Rules**:
   - Minimum 4 processes required.
   - `burst > 0` and `arrival >= 0`.
+  - Unique nonblank names and signed 32-bit integer fields; priority is required for Priority, defaults to 1 when missing outside Priority. Timeline overflow is rejected.
+  - Advanced input accepts JSON/plaintext/CSV through the shared overlay modal; only Apply commits canonical JSON. File input is UTF-8 and bounded to 2 MB. CPU XML is not advertised.
 
 ## 3. Execution Flow
 ```text
-[JSON Text] ──> CpuController.doSchedule()
+[Validated canonical JSON] ──> CpuController.handleRun()
                  │
                  ├─> Parse JSON to CpuRequest
                  ├─> Call AlgorithmClient.scheduleCpu(request)
@@ -24,7 +26,7 @@ The CPU Scheduling workspace operates identically in structure to the Graph work
                  └─< Return CpuResponse
                      ├─> Update KPI Metrics (Avg Wait, Avg Comp, Throughput, Makespan)
                      ├─> Populate TableView with ProcessMetric rows
-                     └─> Call GanttChartPane.drawChart(segments)
+                     └─> Call GanttChartPane.renderGantt(response)
 ```
 
 ## 4. Visual Result Hierarchy

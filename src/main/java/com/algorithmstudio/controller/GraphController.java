@@ -37,15 +37,15 @@ public class GraphController implements Initializable {
     @FXML private Label graphCost;
 
     @FXML private StackPane iconRequestCard;
-    @FXML private VBox uploadDropzone;
-    @FXML private StackPane uploadIconBox;
-    @FXML private Button btnChooseFile;
 
     @FXML private TextField sourceNode;
     @FXML private TextField destinationNode;
     @FXML private ComboBox<String> graphAlgorithm;
     @FXML private ComboBox<String> graphMode;
-    @FXML private TextArea graphPayload;
+    @FXML private Label graphDataSummary;
+    @FXML private Button btnAdvancedGraph;
+    private String graphPayload = DEFAULT_PAYLOAD;
+    private MainController mainController;
 
     @FXML private Button btnGraphReset;
     @FXML private Button btnGraphRun;
@@ -108,13 +108,6 @@ public class GraphController implements Initializable {
         if (iconRequestCard != null && iconRequestCard.getChildren().isEmpty()) {
             iconRequestCard.getChildren().add(IconHelper.createIcon("file-input", 18, "icon-info"));
         }
-        if (uploadIconBox != null && uploadIconBox.getChildren().isEmpty()) {
-            uploadIconBox.getChildren().add(IconHelper.createIcon("upload", 20, "icon-muted"));
-        }
-        if (btnChooseFile != null) {
-            btnChooseFile.setGraphic(IconHelper.createIcon("folder-open", 14, "icon"));
-        }
-
         if (btnGraphReset != null) {
             btnGraphReset.setGraphic(IconHelper.createIcon("rotate-ccw", 14, "icon"));
         }
@@ -137,13 +130,6 @@ public class GraphController implements Initializable {
         }
 
         // Setup handlers
-        if (btnChooseFile != null) {
-            btnChooseFile.setOnAction(e -> handleChooseFile());
-        }
-        if (uploadDropzone != null) {
-            uploadDropzone.setOnMouseClicked(e -> handleChooseFile());
-        }
-
         if (btnGraphReset != null) {
             btnGraphReset.setOnAction(e -> handleReset());
         }
@@ -154,30 +140,14 @@ public class GraphController implements Initializable {
             btnExportGraph.setOnAction(e -> handleExport());
         }
 
+        btnAdvancedGraph.setOnAction(e -> openAdvancedInput());
         // Initial default state rendering
         handleReset();
     }
 
-    private void handleChooseFile() {
-        FileChooser chooser = new FileChooser();
-        chooser.setTitle("Chọn file dữ liệu đồ thị");
-        chooser.getExtensionFilters().addAll(
-                new FileChooser.ExtensionFilter("Hỗ trợ (.txt, .json, .xml)", "*.txt", "*.json", "*.xml"),
-                new FileChooser.ExtensionFilter("Tất cả file", "*.*")
-        );
-        File file = chooser.showOpenDialog(btnChooseFile.getScene().getWindow());
-        if (file != null) {
-            try {
-                String content = Files.readString(file.toPath());
-                graphPayload.setText(content);
-            } catch (IOException ex) {
-                showAlert(Alert.AlertType.ERROR, "Lỗi đọc file", "Không thể đọc file: " + ex.getMessage());
-            }
-        }
-    }
-
     private void handleReset() {
-        graphPayload.setText(DEFAULT_PAYLOAD);
+        graphPayload = DEFAULT_PAYLOAD;
+        updateDataSummary();
         sourceNode.setText("A");
         destinationNode.setText("L");
         graphAlgorithm.setValue("Dijkstra");
@@ -211,45 +181,35 @@ public class GraphController implements Initializable {
         });
     }
 
-    private GraphRequest parsePayload() throws Exception {
-        String raw = graphPayload.getText().trim();
-        JsonObject json;
-        try {
-            json = JsonParser.parseString(raw).getAsJsonObject();
-        } catch (Exception e) {
-            throw new IllegalArgumentException("Payload đồ thị phải là định dạng JSON hợp lệ.");
-        }
+    public void setMainController(MainController controller) { this.mainController = controller; }
 
-        List<String> nodes = new ArrayList<>();
-        if (json.has("nodes") && json.get("nodes").isJsonArray()) {
-            for (JsonElement el : json.getAsJsonArray("nodes")) {
-                nodes.add(el.getAsString());
-            }
-        }
-
-        List<Object[]> edges = new ArrayList<>();
-        if (json.has("edges") && json.get("edges").isJsonArray()) {
-            for (JsonElement el : json.getAsJsonArray("edges")) {
-                if (el.isJsonArray()) {
-                    JsonArray arr = el.getAsJsonArray();
-                    if (arr.size() >= 3) {
-                        String u = arr.get(0).getAsString();
-                        String v = arr.get(1).getAsString();
-                        int w = arr.get(2).getAsInt();
-                        edges.add(new Object[]{u, v, w});
-                    }
-                }
-            }
-        }
-
-        String src = sourceNode.getText().trim();
-        String dst = destinationNode.getText().trim();
-        String alg = graphAlgorithm.getValue();
-        String mode = graphMode.getValue();
-
-        return new GraphRequest(alg, mode, src, dst, nodes, edges);
+    public void openAdvancedInput() {
+        if (mainController == null) return;
+        SharedInputModalController shell = mainController.openSharedInputModal("Nhập liệu đồ thị",
+                "Nạp file, nhập tay và chuẩn hóa dữ liệu trước khi phân tích.", btnAdvancedGraph);
+        if (shell == null) return;
+        new GraphInputModalController(shell, graphPayload, DEFAULT_PAYLOAD, graphAlgorithm.getValue(),
+                graphMode.getValue(), sourceNode.getText(), destinationNode.getText(), (request, run) -> {
+            graphPayload = new com.algorithmstudio.service.input.GraphInputParser().canonical(request);
+            sourceNode.setText(request.getSource()); destinationNode.setText(request.getDestination());
+            graphMode.setValue(request.getMode()); updateDataSummary();
+            if (run) handleRun();
+        });
     }
 
+    private void updateDataSummary() {
+        var json = JsonParser.parseString(graphPayload).getAsJsonObject();
+        graphDataSummary.setText(json.getAsJsonArray("nodes").size() + " đỉnh • " + json.getAsJsonArray("edges").size() + " cạnh • JSON");
+    }
+
+    private GraphRequest parsePayload() throws Exception {
+        var request = new com.algorithmstudio.service.input.GraphInputParser().parse(graphPayload, "JSON",
+                graphAlgorithm.getValue(), graphMode.getValue(), sourceNode.getText(), destinationNode.getText());
+        var errors = new com.algorithmstudio.service.input.GraphInputValidator().validate(request).stream()
+                .filter(d -> d.severity() != com.algorithmstudio.service.input.InputDiagnostic.Severity.WARNING).toList();
+        if (!errors.isEmpty()) throw new IllegalArgumentException(errors.get(0).display());
+        return request;
+    }
     private void applyResponse(GraphResponse res) {
         graphNodeCount.setText(String.valueOf(res.getNodes().size()));
         graphEdgeCount.setText(String.valueOf(res.getEdges().size()));

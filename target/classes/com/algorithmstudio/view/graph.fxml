@@ -50,18 +50,12 @@
                     </VBox>
                 </HBox>
 
-                <!-- Section: Data Import -->
-                <VBox styleClass="graph-inspector-section">
-                    <Label text="Tập dữ liệu" styleClass="section-title" />
-                    <VBox fx:id="uploadDropzone" styleClass="graph-upload-box">
-                        <StackPane fx:id="uploadIconBox" />
-                        <Label text="Kéo thả hoặc chọn tệp" styleClass="caption, font-weight-bold" />
-                        <Label text="Hỗ trợ .txt, .json" styleClass="caption" />
-                        <Button fx:id="btnChooseFile" text="Chọn file" styleClass="btn-secondary"
-                                accessibleText="Chọn tệp dữ liệu đồ thị từ máy tính" />
-                    </VBox>
+                <!-- Section: Data -->
+                <VBox styleClass="graph-inspector-section" spacing="8">
+                    <Label text="Dữ liệu" styleClass="section-title" />
+                    <Label fx:id="graphDataSummary" text="12 đỉnh • 18 cạnh • JSON" styleClass="caption" wrapText="true" />
+                    <Button fx:id="btnAdvancedGraph" text="Mở nhập liệu nâng cao" styleClass="btn-secondary" maxWidth="Infinity" accessibleText="Mở cửa sổ nhập liệu đồ thị" />
                 </VBox>
-
                 <!-- Section: Query Parameters -->
                 <VBox styleClass="graph-inspector-section">
                     <Label text="Tham số truy vấn" styleClass="section-title" />
@@ -96,14 +90,6 @@
                                   accessibleText="Chế độ phân tích đồ thị" />
                     </VBox>
                 </VBox>
-
-                <!-- Section: Advanced JSON Disclosure -->
-                <TitledPane text="Dữ liệu JSON nâng cao" expanded="false" styleClass="graph-advanced-pane">
-                    <VBox spacing="6">
-                        <TextArea fx:id="graphPayload" prefRowCount="6" wrapText="true" styleClass="graph-payload-input"
-                                  accessibleText="Nội dung JSON cấu trúc đồ thị nâng cao" />
-                    </VBox>
-                </TitledPane>
 
                 <!-- Section: Actions -->
                 <VBox spacing="8">

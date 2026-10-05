@@ -8,23 +8,25 @@ The Graph workspace separates UI logic from algorithm execution.
 - **`DemoAlgorithmAdapter` (Implementation)**: Currently simulates the server algorithm locally. Scheduled for replacement with `Socket` integration.
 
 ## 2. Input Contract
-- **Algorithm Options**: Dijkstra, Bellman-Ford, A*, Floyd-Warshall.
+- **Algorithm Options**: Dijkstra, A* (current UI).
 - **Payload Format**: JSON containing `nodes` (String Array), `edges` (Array of `[source, dest, weight]`).
 - **Validation Rules**:
   - Minimum 10 nodes required.
   - Source and Destination must exist in the nodes list.
   - Edges must have non-negative weights (`weight >= 0`).
+  - Integer 32-bit weights, unique nonblank vertex IDs, valid edge endpoints and no isolated vertices are enforced by `GraphInputValidator`.
+  - Advanced input accepts JSON/plaintext/XML through the shared overlay modal; only Apply commits canonical JSON. File input is UTF-8 and bounded to 2 MB. XML external content is disabled. Source/destination controls own query parameters.
 
 ## 3. Execution Flow
 ```text
-[JSON Text] ──> GraphController.doAnalyze()
+[Validated canonical JSON] ──> GraphController.handleRun()
                  │
                  ├─> Parse JSON to GraphRequest
                  ├─> Call AlgorithmClient.solveShortestPath(request)
                  │
                  └─< Return GraphResponse
                      ├─> Update UI Metrics (Cost, Path Array)
-                     └─> Call GraphCanvas.drawGraph(response)
+                     └─> Call GraphCanvas.renderGraph(response)
 ```
 
 ## 4. Visual Result Hierarchy

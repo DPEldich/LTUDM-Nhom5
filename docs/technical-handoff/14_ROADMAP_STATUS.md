@@ -4,6 +4,7 @@
 *(No active implementation roadmap currently open. Project is ready for release/demo or next major feature cycle).*
 
 ## COMPLETE
+- **INPUT-00 → INPUT-06** (Advanced Graph/CPU input modals; reviewed 2026-10-05; see `../ui/input/INPUT_06_FINAL_REVIEW.md`).
 - **AUTH-04** (Final Auth Rebuild Verification & Release Closure)
 - **AUTH-03** (Responsive / Compact / Window Polish)
 - **AUTH-02** (Visual / Typography / Form Refinement)

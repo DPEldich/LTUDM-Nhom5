@@ -1,0 +1,519 @@
+package com.algorithmstudio.controller;
+
+import com.algorithmstudio.util.IconHelper;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.scene.Node;
+import javafx.scene.control.*;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.Parent;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+
+import java.net.URL;
+import java.util.List;
+import java.util.ResourceBundle;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+
+/**
+ * Shared Modal Shell Controller for Advanced Input Workspace (INPUT-01 / INPUT-05-FIX1).
+ * Reusable shell across Graph and CPU domains with 2-column workspace layout.
+ */
+public class SharedInputModalController implements Initializable {
+
+    // FXML Bindings - Header
+    @FXML private VBox modalRoot;
+    @FXML private StackPane iconModalHead;
+    @FXML private Label lblModalTitle;
+    @FXML private Label lblModalSubtitle;
+    @FXML private Label lblModalStatus;
+    @FXML private StackPane statusBadgeContainer;
+    @FXML private Button btnCloseModal;
+
+    // FXML Bindings - Left Column Config Slot
+    @FXML private VBox vboxLeftConfig;
+    @FXML private StackPane iconConfigSection;
+    @FXML private VBox configSlot;
+
+    // FXML Bindings - Right Workspace & Tabs
+    @FXML private TabPane tabPaneWorkspace;
+    @FXML private Tab tabSource;
+    @FXML private Tab tabNormalized;
+    @FXML private Tab tabValidation;
+    @FXML private Tab tabSummary;
+
+    // FXML Bindings - Editor Controls
+    @FXML private ComboBox<String> cmbFormatSelector;
+    @FXML private Button btnLoadFile;
+    @FXML private Button btnPasteClipboard;
+    @FXML private TextArea txtRawEditor;
+    @FXML private Label lblEditorHint;
+    @FXML private StackPane iconFileHint;
+
+    // FXML Bindings - Tab Views
+    @FXML private Label lblConversionInfo;
+    @FXML private TextArea txtNormalizedPreview;
+    @FXML private Label lblValidationCount;
+    @FXML private ListView<String> lstValidationDiagnostics;
+    @FXML private Label lblSummaryOverview;
+    @FXML private Label lblSummaryExecution;
+    @FXML private VBox summaryCardsContainer;
+
+    // FXML Bindings - Footer Controls
+    @FXML private Button btnClear;
+    @FXML private Button btnSample;
+    @FXML private Button btnCancel;
+    @FXML private Button btnApply;
+    @FXML private Button btnApplyRun;
+
+    // Domain Event Callbacks
+    private Runnable onCloseCallback;
+    private Runnable onCancelCallback;
+    private Consumer<String> onApplyCallback;
+    private Consumer<String> onApplyRunCallback;
+    private Runnable onSampleCallback;
+    private Runnable onClearCallback;
+    private Runnable onLoadFileCallback;
+    private Consumer<String> editorChangeListener;
+    private Consumer<String> formatChangeListener;
+    private Predicate<Boolean> applyGuard;
+
+    private boolean isUpdatingProgrammatically = false;
+    private final ObservableList<String> validationListItems = FXCollections.observableArrayList();
+
+    @Override
+    public void initialize(URL location, ResourceBundle resources) {
+        modalRoot.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.TAB && !event.isControlDown() && !event.isAltDown() && !event.isMetaDown()) {
+                java.util.ArrayList<Node> controls = new java.util.ArrayList<>();
+                controls.add(btnCloseModal); collectConfigControls(configSlot, controls); controls.add(tabPaneWorkspace);
+                int selected = tabPaneWorkspace.getSelectionModel().getSelectedIndex();
+                if (selected == 0) { controls.add(btnLoadFile); controls.add(btnPasteClipboard); controls.add(txtRawEditor); }
+                else if (selected == 1) controls.add(txtNormalizedPreview);
+                else if (selected == 2) controls.add(lstValidationDiagnostics);
+                controls.addAll(List.of(btnClear, btnSample, btnCancel, btnApply, btnApplyRun));
+                controls.removeIf(node -> node.isDisabled() || !node.isVisible() || !node.isFocusTraversable());
+                Node focus = modalRoot.getScene().getFocusOwner();
+                int index = controls.indexOf(focus);
+                if (!controls.isEmpty()) controls.get(Math.floorMod(index + (event.isShiftDown() ? -1 : 1), controls.size())).requestFocus();
+                event.consume();
+            }
+        });
+
+        // Robust equal width tab calculations subtracting header area overhead (16px) to eliminate overflow dropdown and tab clipping
+        if (tabPaneWorkspace != null) {
+            tabPaneWorkspace.widthProperty().addListener((obs, oldVal, newVal) -> {
+                double w = newVal.doubleValue();
+                if (w > 0) {
+                    double tabW = Math.max(60, Math.floor((w - 16.0) / 4.0));
+                    tabPaneWorkspace.setTabMinWidth(tabW);
+                    tabPaneWorkspace.setTabMaxWidth(tabW);
+                }
+            });
+        }
+
+        // Render Header & Section Icons using Lucide helper
+        if (iconModalHead != null) {
+            iconModalHead.getChildren().setAll(IconHelper.createIcon("file-input", 18, "icon-accent"));
+        }
+        if (btnCloseModal != null) {
+            btnCloseModal.setGraphic(IconHelper.createIcon("x", 16, "icon"));
+            btnCloseModal.setDefaultButton(false);
+            btnCloseModal.setOnAction(e -> handleClose());
+        }
+        if (iconConfigSection != null) {
+            iconConfigSection.getChildren().setAll(IconHelper.createIcon("sliders-horizontal", 16, "icon"));
+        }
+        if (iconFileHint != null) {
+            iconFileHint.getChildren().setAll(IconHelper.createIcon("info", 14, "icon-muted"));
+        }
+
+        // Initialize Format Selector Defaults (neutral JSON until domain sets options)
+        if (cmbFormatSelector != null) {
+            cmbFormatSelector.getItems().setAll("JSON (Canonical)");
+            cmbFormatSelector.getSelectionModel().selectFirst();
+            cmbFormatSelector.valueProperty().addListener((obs, oldVal, newVal) -> {
+                if (!isUpdatingProgrammatically && formatChangeListener != null && newVal != null) {
+                    formatChangeListener.accept(newVal);
+                }
+            });
+        }
+
+        // Bind Diagnostics List
+        if (lstValidationDiagnostics != null) {
+            lstValidationDiagnostics.setItems(validationListItems);
+            lstValidationDiagnostics.setCellFactory(list -> new ListCell<>() {
+                private final Label label = new Label();
+                { label.setWrapText(true); label.maxWidthProperty().bind(list.widthProperty().subtract(40)); }
+                @Override protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty); label.setText(item); setText(null); setGraphic(empty ? null : label);
+                }
+            });
+        }
+
+        // Listen for raw editor text changes
+        if (txtRawEditor != null) {
+            txtRawEditor.textProperty().addListener((obs, oldVal, newVal) -> {
+                if (!isUpdatingProgrammatically && editorChangeListener != null) {
+                    editorChangeListener.accept(newVal != null ? newVal : "");
+                }
+            });
+        }
+
+        // Ensure all action buttons are defaultButton=false
+        if (btnLoadFile != null) btnLoadFile.setDefaultButton(false);
+        if (btnPasteClipboard != null) btnPasteClipboard.setDefaultButton(false);
+        if (btnClear != null) btnClear.setDefaultButton(false);
+        if (btnSample != null) btnSample.setDefaultButton(false);
+        if (btnCancel != null) btnCancel.setDefaultButton(false);
+        if (btnApply != null) btnApply.setDefaultButton(false);
+        if (btnApplyRun != null) btnApplyRun.setDefaultButton(false);
+
+        // Toolbar Buttons
+        if (btnPasteClipboard != null) {
+            btnPasteClipboard.setOnAction(e -> handlePasteClipboard());
+        }
+        if (btnLoadFile != null) {
+            btnLoadFile.setOnAction(e -> {
+                if (onLoadFileCallback != null) {
+                    onLoadFileCallback.run();
+                }
+            });
+        }
+
+        // Footer Actions
+        if (btnClear != null) {
+            btnClear.setOnAction(e -> handleClear());
+        }
+        if (btnSample != null) {
+            btnSample.setOnAction(e -> handleSample());
+        }
+        if (btnCancel != null) {
+            btnCancel.setOnAction(e -> handleCancel());
+        }
+        if (btnApply != null) {
+            btnApply.setOnAction(e -> handleApply());
+        }
+        if (btnApplyRun != null) {
+            btnApplyRun.setOnAction(e -> handleApplyRun());
+        }
+
+        // Initial state: disabled apply buttons, status "Chưa kiểm tra"
+        resetState();
+    }
+
+    private void collectConfigControls(Parent parent, java.util.List<Node> controls) {
+        for (Node child : parent.getChildrenUnmodifiable()) {
+            if (child instanceof Control control && !(control instanceof Label)) {
+                if (control.isFocusTraversable()) controls.add(control);
+            } else if (child instanceof Parent nested) collectConfigControls(nested, controls);
+        }
+    }
+
+    // --- Clean Slate Reset for Every Opening ---
+    public void resetState() {
+        isUpdatingProgrammatically = true;
+        try {
+            setTitle("Nhập liệu nâng cao");
+            setSubtitle("Cấu hình tham số, chỉnh sửa dữ liệu thô và kiểm tra ràng buộc trước khi phân tích");
+            setStatus("Chưa kiểm tra", "badge-neutral");
+            setApplyEnabled(false);
+            setApplyRunEnabled(false);
+            setApplyRunLabel("Áp dụng & Chạy");
+
+            if (txtRawEditor != null) txtRawEditor.setText("");
+            if (txtNormalizedPreview != null) txtNormalizedPreview.setText("");
+            if (lblConversionInfo != null) lblConversionInfo.setText("");
+
+            validationListItems.clear();
+            if (lblValidationCount != null) lblValidationCount.setText("0 lỗi • 0 cảnh báo");
+
+            setSummary("Chưa có dữ liệu nhập.", "Mặc định hệ thống.");
+            selectTab(0);
+
+            if (configSlot != null) {
+                configSlot.getChildren().clear();
+                VBox placeholder = new VBox(8);
+                placeholder.getStyleClass().add("config-placeholder-card");
+                Label title = new Label("Cấu hình miền");
+                title.getStyleClass().addAll("caption", "font-weight-bold");
+                Label desc = new Label("Khung cấu hình dành cho các tham số riêng của thuật toán.");
+                desc.getStyleClass().addAll("caption", "text-muted");
+                desc.setWrapText(true);
+                placeholder.getChildren().addAll(title, desc);
+                configSlot.getChildren().add(placeholder);
+            }
+
+            // Clear callbacks to prevent cross-domain contamination
+            onCloseCallback = null;
+            onCancelCallback = null;
+            onApplyCallback = null;
+            onApplyRunCallback = null;
+            onSampleCallback = null;
+            onClearCallback = null;
+            onLoadFileCallback = null;
+            editorChangeListener = null;
+            formatChangeListener = null;
+            applyGuard = null;
+            setFormatOptions(List.of("JSON (Canonical)"), "JSON (Canonical)");
+            txtRawEditor.setEditable(true);
+            txtRawEditor.setOnDragOver(null);
+            txtRawEditor.setOnDragDropped(null);
+        } finally {
+            isUpdatingProgrammatically = false;
+        }
+    }
+
+    // --- Public Configuration & Data APIs ---
+
+    public void setTitle(String title) {
+        if (lblModalTitle != null && title != null) {
+            lblModalTitle.setText(title);
+        }
+    }
+
+    public void setSubtitle(String subtitle) {
+        if (lblModalSubtitle != null && subtitle != null) {
+            lblModalSubtitle.setText(subtitle);
+        }
+    }
+
+    public void setStatus(String statusText, String badgeStyleClass) {
+        if (lblModalStatus != null) {
+            lblModalStatus.setText(statusText);
+            lblModalStatus.getStyleClass().clear();
+            lblModalStatus.getStyleClass().add("status-badge");
+            if (badgeStyleClass != null && !badgeStyleClass.isBlank()) {
+                lblModalStatus.getStyleClass().add(badgeStyleClass);
+            } else {
+                lblModalStatus.getStyleClass().add("badge-neutral");
+            }
+        }
+    }
+
+    public void setConfigContent(Node configNode) {
+        if (configSlot != null && configNode != null) {
+            configSlot.getChildren().setAll(configNode);
+        }
+    }
+
+    public VBox getConfigSlot() {
+        return configSlot;
+    }
+
+    public void setEditorText(String text) {
+        isUpdatingProgrammatically = true;
+        try {
+            if (txtRawEditor != null) {
+                txtRawEditor.setText(text != null ? text : "");
+            }
+        } finally {
+            isUpdatingProgrammatically = false;
+        }
+    }
+
+    public String getEditorText() {
+        return txtRawEditor != null ? txtRawEditor.getText() : "";
+    }
+
+    public TextArea getEditorControl() {
+        return txtRawEditor;
+    }
+
+    public void setEditorHint(String hint) { lblEditorHint.setText(hint); btnLoadFile.setTooltip(new Tooltip(hint)); }
+    public ComboBox<String> getFormatControl() { return cmbFormatSelector; }
+    public void setApplyGuard(Predicate<Boolean> guard) { applyGuard = guard; }
+
+    public void setNormalizedPreview(String text) {
+        if (txtNormalizedPreview != null) {
+            txtNormalizedPreview.setText(text != null ? text : "");
+        }
+    }
+
+    public void setConversionInfo(String text) {
+        if (lblConversionInfo != null) {
+            lblConversionInfo.setText(text != null ? text : "");
+        }
+    }
+
+    public void setValidationDiagnostics(List<String> items, int errorCount, int warningCount) {
+        validationListItems.clear();
+        if (items != null) {
+            validationListItems.addAll(items);
+        }
+        if (lblValidationCount != null) {
+            lblValidationCount.setText(errorCount + " lỗi • " + warningCount + " cảnh báo");
+        }
+    }
+
+    public void setSummary(String overviewText, String executionText) {
+        if (lblSummaryOverview != null) {
+            lblSummaryOverview.setText(overviewText != null ? overviewText : "");
+        }
+        if (lblSummaryExecution != null) {
+            lblSummaryExecution.setText(executionText != null ? executionText : "");
+        }
+    }
+
+    public void setFormatOptions(List<String> formats, String defaultFormat) {
+        if (cmbFormatSelector != null && formats != null && !formats.isEmpty()) {
+            isUpdatingProgrammatically = true;
+            try {
+                cmbFormatSelector.getItems().setAll(formats);
+                if (defaultFormat != null && formats.contains(defaultFormat)) {
+                    cmbFormatSelector.getSelectionModel().select(defaultFormat);
+                } else {
+                    cmbFormatSelector.getSelectionModel().selectFirst();
+                }
+            } finally {
+                isUpdatingProgrammatically = false;
+            }
+        }
+    }
+
+    public String getSelectedFormat() {
+        return cmbFormatSelector != null ? cmbFormatSelector.getValue() : "JSON (Canonical)";
+    }
+
+    public void setApplyEnabled(boolean enabled) {
+        if (btnApply != null) {
+            btnApply.setDisable(!enabled);
+        }
+    }
+
+    public void setApplyRunEnabled(boolean enabled) {
+        if (btnApplyRun != null) {
+            btnApplyRun.setDisable(!enabled);
+        }
+    }
+
+    public void setApplyRunLabel(String label) {
+        if (btnApplyRun != null && label != null) {
+            btnApplyRun.setText(label);
+        }
+    }
+
+    public void selectTab(int index) {
+        if (tabPaneWorkspace != null && index >= 0 && index < tabPaneWorkspace.getTabs().size()) {
+            tabPaneWorkspace.getSelectionModel().select(index);
+        }
+    }
+
+    public void requestFocusInitial() {
+        if (txtRawEditor != null) {
+            txtRawEditor.requestFocus();
+        } else if (btnCloseModal != null) {
+            btnCloseModal.requestFocus();
+        }
+    }
+
+    public void updateModalDimensions(double windowWidth, double windowHeight) {
+        if (modalRoot == null) return;
+
+        double targetWidth;
+        if (windowWidth <= 1024) {
+            targetWidth = windowWidth * 0.92;
+        } else {
+            targetWidth = Math.max(940, Math.min(1180, windowWidth * 0.74));
+        }
+        targetWidth = Math.min(targetWidth, windowWidth * 0.96);
+
+        double targetHeight;
+        if (windowHeight <= 720) {
+            targetHeight = windowHeight * 0.92;
+        } else {
+            targetHeight = Math.max(640, Math.min(820, windowHeight * 0.80));
+        }
+        targetHeight = Math.min(targetHeight, windowHeight * 0.96);
+
+        modalRoot.setMinWidth(targetWidth);
+        modalRoot.setPrefWidth(targetWidth);
+        modalRoot.setMaxWidth(targetWidth);
+
+        modalRoot.setMinHeight(targetHeight);
+        modalRoot.setPrefHeight(targetHeight);
+        modalRoot.setMaxHeight(targetHeight);
+    }
+
+    // --- Callbacks Wiring ---
+    public void setOnCloseCallback(Runnable onClose) { this.onCloseCallback = onClose; }
+    public void setOnCancelCallback(Runnable onCancel) { this.onCancelCallback = onCancel; }
+    public void setOnApplyCallback(Consumer<String> onApply) { this.onApplyCallback = onApply; }
+    public void setOnApplyAndRunCallback(Consumer<String> onApplyRun) { this.onApplyRunCallback = onApplyRun; }
+    public void setOnSampleCallback(Runnable onSample) { this.onSampleCallback = onSample; }
+    public void setOnClearCallback(Runnable onClear) { this.onClearCallback = onClear; }
+    public void setOnLoadFileCallback(Runnable onLoadFile) { this.onLoadFileCallback = onLoadFile; }
+    public void setEditorChangeListener(Consumer<String> listener) { this.editorChangeListener = listener; }
+    public void setFormatChangeListener(Consumer<String> listener) { this.formatChangeListener = listener; }
+
+    // --- Private Handlers ---
+    private void handleClose() {
+        if (onCancelCallback != null) {
+            onCancelCallback.run();
+        }
+        if (onCloseCallback != null) {
+            onCloseCallback.run();
+        }
+    }
+
+    private void handleCancel() {
+        handleClose();
+    }
+
+    private void handlePasteClipboard() {
+        try {
+            Clipboard clipboard = Clipboard.getSystemClipboard();
+            if (clipboard.hasString() && txtRawEditor != null && txtRawEditor.isEditable()) {
+                txtRawEditor.setText(clipboard.getString());
+            }
+        } catch (Exception e) {
+            // System clipboard empty or fallback
+        }
+    }
+
+    private void handleClear() {
+        setEditorText("");
+        setNormalizedPreview("");
+        setConversionInfo("");
+        setValidationDiagnostics(List.of("Chưa có dữ liệu kiểm tra."), 0, 0);
+        setStatus("Chưa kiểm tra", "badge-neutral");
+        setApplyEnabled(false);
+        setApplyRunEnabled(false);
+        if (onClearCallback != null) {
+            onClearCallback.run();
+        }
+    }
+
+    private void handleSample() {
+        if (onSampleCallback != null) {
+            onSampleCallback.run();
+        }
+    }
+
+    private void handleApply() {
+        if (applyGuard != null && !applyGuard.test(false)) return;
+        if (onApplyCallback != null) {
+            onApplyCallback.accept(getEditorText());
+        }
+        if (onCloseCallback != null) {
+            onCloseCallback.run();
+        }
+    }
+
+    private void handleApplyRun() {
+        if (applyGuard != null && !applyGuard.test(true)) return;
+        if (onApplyRunCallback != null) {
+            onApplyRunCallback.accept(getEditorText());
+        } else if (onApplyCallback != null) {
+            onApplyCallback.accept(getEditorText());
+        }
+        if (onCloseCallback != null) {
+            onCloseCallback.run();
+        }
+    }
+}

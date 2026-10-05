@@ -1,4 +1,4 @@
-# Created at 2026-10-03T19:57:05.018
+# Created at 2026-10-05T22:05:09.365
 Boot Manifest-JAR contains absolute paths in classpath 'D:\AlgoVisual\target\test-classes'
 Hint: <argLine>-Djdk.net.URLClassPath.disableClassPathURLCheck=true</argLine>
 'other' has different root

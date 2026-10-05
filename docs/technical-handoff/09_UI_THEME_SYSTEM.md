@@ -8,6 +8,7 @@ Styles are applied atomically in a strict 6-layer cascade:
 3. `components.css` (Universal `.btn-primary`, `.field`, `.badge`).
 4. `layout.css` (Sidebar, Topbar, Modals).
 5. `screens/*.css` (View-specific grids and overrides).
+   Includes `advanced-input.css` for the shared Graph/CPU overlay workspace; it is registered through ThemeManager's atomic cascade.
 6. `app.css` (Legacy fallbacks).
 
 ## 2. Design System Tokens

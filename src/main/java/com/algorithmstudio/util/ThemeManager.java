@@ -70,6 +70,10 @@ public class ThemeManager {
         if (accountCss != null) {
             sheets.add(accountCss.toExternalForm());
         }
+        java.net.URL advancedInputCss = ThemeManager.class.getResource("/com/algorithmstudio/css/screens/advanced-input.css");
+        if (advancedInputCss != null) {
+            sheets.add(advancedInputCss.toExternalForm());
+        }
 
         // 6. Transitional legacy compatibility layer
         sheets.add(ThemeManager.class.getResource("/com/algorithmstudio/css/app.css").toExternalForm());

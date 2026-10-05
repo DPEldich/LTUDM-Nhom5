@@ -17,6 +17,8 @@ Monolithic Desktop MVC. `App.java` boots either a separate `Login` scene or the 
 ## Active Roadmap
 **No active implementation roadmap.** (Project is awaiting the next feature cycle or backend socket integration).
 
+Advanced Input Modal roadmap `docs/TODO.md` (INPUT-00–06) completed and reviewed 2026-10-05. Current input/UI evidence and preserved demo limitations: `docs/ui/input/INPUT_06_FINAL_REVIEW.md`. Explicit validation runners execute 220 checks plus five shell assertion batches; Maven Surefire alone discovers 0 tests.
+
 ## Cancelled Roadmap
 **LAF / AtlantaFX Experiment**: Cancelled due to high risk against the Java 17 baseline. The project is committed to its current native JavaFX CSS ecosystem.
 
