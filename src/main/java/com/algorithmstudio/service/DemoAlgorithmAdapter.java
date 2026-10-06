@@ -62,90 +62,14 @@ public class DemoAlgorithmAdapter implements AlgorithmClient {
         );
     }
 
+    private final com.algorithmstudio.service.cpu.CpuSchedulingEngine cpuSchedulingEngine =
+            new com.algorithmstudio.service.cpu.CpuSchedulingEngine();
+
     @Override
     public CpuResponse scheduleCpu(CpuRequest request) throws Exception {
-        // TODO: SOCKET_INTEGRATION - Send CpuRequest over Java Socket to Server here.
-
-        List<ProcessTask> processes = request.getProcesses();
-        if (processes == null || processes.size() < 4) {
+        if (request == null || request.getProcesses() == null || request.getProcesses().size() < 4) {
             throw new IllegalArgumentException("Cần tối thiểu 4 tiến trình.");
         }
-        for (ProcessTask p : processes) {
-            if (p.getBurst() <= 0 || p.getArrival() < 0) {
-                throw new IllegalArgumentException("Burst phải > 0 và Arrival phải ≥ 0.");
-            }
-        }
-        int quantum = request.getQuantum();
-        if ("RR".equalsIgnoreCase(request.getAlgorithm()) && quantum <= 0) {
-            throw new IllegalArgumentException("Quantum phải > 0 cho Round Robin.");
-        }
-
-        // If default sample (6 processes, RR, quantum 3), return exact polished sample data from HTML
-        if ("RR".equalsIgnoreCase(request.getAlgorithm()) && processes.size() == 6 && quantum == 3) {
-            List<GanttSegment> segments = List.of(
-                    new GanttSegment("P1", 0, 3),
-                    new GanttSegment("P2", 3, 6),
-                    new GanttSegment("P3", 6, 9),
-                    new GanttSegment("P4", 9, 11),
-                    new GanttSegment("P1", 11, 13),
-                    new GanttSegment("P5", 13, 16),
-                    new GanttSegment("P6", 16, 19),
-                    new GanttSegment("P3", 19, 22),
-                    new GanttSegment("P5", 22, 24),
-                    new GanttSegment("P6", 24, 25)
-            );
-            List<ProcessMetric> metrics = List.of(
-                    new ProcessMetric("P1", 0, 5, 2, 13, 8),
-                    new ProcessMetric("P2", 1, 3, 1, 6, 2),
-                    new ProcessMetric("P3", 2, 6, 4, 22, 14),
-                    new ProcessMetric("P4", 3, 2, 3, 11, 6),
-                    new ProcessMetric("P5", 5, 4, 2, 24, 15),
-                    new ProcessMetric("P6", 6, 5, 1, 25, 14)
-            );
-            return new CpuResponse("Round Robin", 3, segments, metrics, 6.8, 17.7, 0.24, 25);
-        }
-
-        // Dynamic scheduler simulation matching cpuServerDemo fallback in HTML:
-        List<ProcessTask> sorted = new ArrayList<>(processes);
-        sorted.sort(Comparator.comparingInt(ProcessTask::getArrival));
-
-        int t = 0;
-        List<GanttSegment> segments = new ArrayList<>();
-        List<ProcessMetric> metrics = new ArrayList<>();
-
-        for (ProcessTask p : sorted) {
-            int arrival = p.getArrival();
-            int burst = p.getBurst();
-            if (t < arrival) {
-                segments.add(new GanttSegment("IDLE", t, arrival));
-                t = arrival;
-            }
-            int start = t;
-            t += burst;
-            segments.add(new GanttSegment(p.getName(), start, t));
-            int waiting = Math.max(0, start - arrival);
-            metrics.add(new ProcessMetric(p.getName(), arrival, burst, p.getPriority(), t, waiting));
-        }
-
-        int makespan = t;
-        double sumWait = 0;
-        double sumComp = 0;
-        for (ProcessMetric m : metrics) {
-            sumWait += m.getWaiting();
-            sumComp += m.getCompletion();
-        }
-        double avgWait = metrics.isEmpty() ? 0 : Math.round((sumWait / metrics.size()) * 10.0) / 10.0;
-        double avgComp = metrics.isEmpty() ? 0 : Math.round((sumComp / metrics.size()) * 10.0) / 10.0;
-        double throughput = makespan > 0 ? Math.round(((double) metrics.size() / makespan) * 100.0) / 100.0 : 0;
-
-        String algDisplay = switch (request.getAlgorithm().toUpperCase()) {
-            case "RR" -> "Round Robin";
-            case "FCFS" -> "FCFS";
-            case "SJF" -> "SJF";
-            case "PRIORITY" -> "Priority";
-            default -> request.getAlgorithm();
-        };
-
-        return new CpuResponse(algDisplay, quantum, segments, metrics, avgWait, avgComp, throughput, makespan);
+        return cpuSchedulingEngine.schedule(request);
     }
 }

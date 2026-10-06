@@ -12,17 +12,27 @@ public class ProcessMetric implements Serializable {
     private int priority;
     private int completion;
     private int waiting;
+    private int firstStart;
+    private int turnaround;
+    private int response;
 
     public ProcessMetric() {
     }
 
     public ProcessMetric(String processName, int arrival, int burst, int priority, int completion, int waiting) {
+        this(processName, arrival, burst, priority, completion, waiting, arrival + waiting, completion - arrival, waiting);
+    }
+
+    public ProcessMetric(String processName, int arrival, int burst, int priority, int completion, int waiting, int firstStart, int turnaround, int response) {
         this.processName = processName;
         this.arrival = arrival;
         this.burst = burst;
         this.priority = priority;
         this.completion = completion;
         this.waiting = waiting;
+        this.firstStart = firstStart;
+        this.turnaround = turnaround;
+        this.response = response;
     }
 
     public String getProcessName() {
@@ -71,5 +81,29 @@ public class ProcessMetric implements Serializable {
 
     public void setWaiting(int waiting) {
         this.waiting = waiting;
+    }
+
+    public int getFirstStart() {
+        return firstStart;
+    }
+
+    public void setFirstStart(int firstStart) {
+        this.firstStart = firstStart;
+    }
+
+    public int getTurnaround() {
+        return turnaround;
+    }
+
+    public void setTurnaround(int turnaround) {
+        this.turnaround = turnaround;
+    }
+
+    public int getResponse() {
+        return response;
+    }
+
+    public void setResponse(int response) {
+        this.response = response;
     }
 }

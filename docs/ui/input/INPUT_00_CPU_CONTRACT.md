@@ -1,5 +1,7 @@
 # INPUT-00: CPU Scheduling Current Contract Audit (Refactored)
 
+> Historical INPUT-00 baseline. ADV-01/ADV-02 superseded CPU scheduling/demo assumptions on 2026-10-06 with six real algorithms and comparison. Current behavior is documented in [07_CPU_CONTRACT](../../technical-handoff/07_CPU_CONTRACT.md), [ADV_01_REVIEW](ADV_01_REVIEW.md) and [ADV_02_REVIEW](ADV_02_REVIEW.md). The original audit below is retained as evidence of its time.
+
 ## 1. Executive Summary & Audit Scope
 This document locks the CPU Scheduling input contract for **Algorithm Studio (AlgoVisual)** following an empirical code audit of `CpuController.java`, `cpu.fxml`, `CpuRequest.java`, `CpuResponse.java`, `ProcessTask.java`, `ProcessMetric.java`, `GanttSegment.java`, `GanttChartPane.java`, `AlgorithmClient.java`, and `DemoAlgorithmAdapter.java`.
 

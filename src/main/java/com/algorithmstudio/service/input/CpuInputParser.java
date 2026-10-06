@@ -6,7 +6,17 @@ import java.util.*;
 
 public final class CpuInputParser {
     public CpuRequest parse(String raw, String format, String algorithm, String quantum, String priorityMode) {
+        return parse(raw, format, algorithm, quantum, priorityMode, "2", "4", "8", "20");
+    }
+
+    public CpuRequest parse(String raw, String format, String algorithm, String quantum, String priorityMode,
+                            String mlfqQ0, String mlfqQ1, String mlfqQ2, String mlfqBoost) {
         InputSupport.checkSize(raw);
+        String normAlg = CpuInputValidator.normalizeAlgorithm(algorithm);
+        if (normAlg == null) {
+            throw new InputValidationException("Thuật toán không được hỗ trợ: " + algorithm);
+        }
+
         List<ProcessTask> tasks = new ArrayList<>();
         if ("JSON".equals(format)) {
             JsonElement root = InputSupport.parseJson(raw);
@@ -19,7 +29,7 @@ public final class CpuInputParser {
                 String name = InputSupport.string(o.get("name"), field + ".name");
                 int arrival = InputSupport.integer(o.get("arrival"), field + ".arrival");
                 int burst = InputSupport.integer(o.get("burst"), field + ".burst");
-                int priority = o.has("priority") ? InputSupport.integer(o.get("priority"), field + ".priority") : defaultPriority(algorithm, field);
+                int priority = o.has("priority") ? InputSupport.integer(o.get("priority"), field + ".priority") : defaultPriority(normAlg, field);
                 tasks.add(new ProcessTask(name, arrival, burst, priority));
             }
         } else if ("CSV".equals(format) || "Plaintext".equals(format)) {
@@ -33,16 +43,40 @@ public final class CpuInputParser {
                 if (fields.size() < 3 || fields.size() > 4) throw new InputValidationException("Dòng " + lineNumber + ": cần name, arrival, burst[, priority].");
                 String field = "Dòng " + lineNumber;
                 tasks.add(new ProcessTask(fields.get(0), InputSupport.integer(fields.get(1), field + ".arrival"),
-                        InputSupport.integer(fields.get(2), field + ".burst"), fields.size() == 4 ? InputSupport.integer(fields.get(3), field + ".priority") : defaultPriority(algorithm, field)));
+                        InputSupport.integer(fields.get(2), field + ".burst"), fields.size() == 4 ? InputSupport.integer(fields.get(3), field + ".priority") : defaultPriority(normAlg, field)));
             }
         } else throw new InputValidationException("Định dạng CPU không được hỗ trợ: " + format);
+
         int q;
-        if ("RR".equals(algorithm)) q = InputSupport.integer(quantum, "quantum");
-        else {
+        if ("RR".equals(normAlg)) {
+            q = InputSupport.integer(quantum, "quantum");
+        } else {
             try { q = InputSupport.integer(quantum, "quantum"); }
             catch (InputValidationException ex) { q = 3; }
         }
-        return new CpuRequest(algorithm, q, priorityMode, tasks);
+
+        int q0 = 2, q1 = 4, q2 = 8, boost = 20;
+        if ("MLFQ".equals(normAlg)) {
+            q0 = InputSupport.integer(mlfqQ0 != null ? mlfqQ0 : "2", "mlfqQ0");
+            if (q0 <= 0) throw new InputValidationException("mlfqQ0 phải > 0.");
+            q1 = InputSupport.integer(mlfqQ1 != null ? mlfqQ1 : "4", "mlfqQ1");
+            if (q1 <= 0) throw new InputValidationException("mlfqQ1 phải > 0.");
+            q2 = InputSupport.integer(mlfqQ2 != null ? mlfqQ2 : "8", "mlfqQ2");
+            if (q2 <= 0) throw new InputValidationException("mlfqQ2 phải > 0.");
+            boost = InputSupport.integer(mlfqBoost != null ? mlfqBoost : "20", "mlfqBoost");
+            if (boost <= 0) throw new InputValidationException("mlfqBoost phải > 0.");
+        } else {
+            try { if (mlfqQ0 != null) q0 = InputSupport.integer(mlfqQ0, "mlfqQ0"); } catch (Exception ignored) {}
+            try { if (mlfqQ1 != null) q1 = InputSupport.integer(mlfqQ1, "mlfqQ1"); } catch (Exception ignored) {}
+            try { if (mlfqQ2 != null) q2 = InputSupport.integer(mlfqQ2, "mlfqQ2"); } catch (Exception ignored) {}
+            try { if (mlfqBoost != null) boost = InputSupport.integer(mlfqBoost, "mlfqBoost"); } catch (Exception ignored) {}
+            if (q0 <= 0) q0 = 2;
+            if (q1 <= 0) q1 = 4;
+            if (q2 <= 0) q2 = 8;
+            if (boost <= 0) boost = 20;
+        }
+
+        return new CpuRequest(algorithm, q, priorityMode, tasks, q0, q1, q2, boost);
     }
     private int defaultPriority(String algorithm, String field) {
         if ("Priority".equals(algorithm)) throw new InputValidationException(field + ".priority là bắt buộc với Priority.");

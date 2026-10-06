@@ -75,13 +75,16 @@ public final class AdvancedInputUiValidationRunner extends Application {
             button("inputNormalize").fire(); require(!button("btnApplyRun").isDisabled(), "CSV CPU validates");
             require(((TextArea)scene.lookup("#txtNormalizedPreview")).getText().contains("\"arrival\""), "CPU canonical field names");
             button("btnApplyRun").fire();
-        }); pause();
+        });
+        awaitCondition(() -> !((CpuController) main.getController("cpu")).isBusy() && label("valAvgWait") != null && !label("valAvgWait").getText().isEmpty());
         fx(() -> {
-            require(label("valAvgWait").getText().equals("6.8"), "CPU RR wait unchanged");
+            // Handtrace math proof: P1-P6 q=3: WT = [8, 2, 14, 6, 14, 14], sum = 58, avg = 58/6 = 9.666... -> formatted 9.67
+            require(label("valAvgWait").getText().equals("9.67"), "CPU RR wait true math proof");
             require(label("valMakespan").getText().equals("25"), "CPU RR makespan unchanged");
             require(((TableView<?>)scene.lookup("#tableCpu")).getItems().size()==6, "CPU metrics table unchanged");
             button("btnCpuReset").fire();
         });
+        awaitCondition(() -> !((CpuController) main.getController("cpu")).isBusy());
         fx(() -> button("btnAdvancedCpu").fire()); pause();
         fx(() -> {
             var shell = main.getSharedInputModalController();
@@ -153,8 +156,11 @@ public final class AdvancedInputUiValidationRunner extends Application {
                 require(ImageIO.write(SwingFXUtils.fromFXImage(image,null),"png",dir.resolve("graph_png_export.png").toFile()),"PNG encoder available");
             } catch(Exception e) { throw new RuntimeException(e); }
             main.showView("cpu"); button("btnCpuReset").fire();
+        });
+        awaitCondition(() -> !((CpuController) main.getController("cpu")).isBusy());
+        fx(() -> {
             var gantt = (com.algorithmstudio.component.GanttChartPane)((javafx.scene.layout.StackPane)scene.lookup("#ganttContainer")).getChildren().get(0);
-            require(((javafx.scene.layout.HBox)gantt.getChildren().get(0)).getChildren().size()==10,"RR Gantt sample segments unchanged");
+            require(gantt.getTrack().getChildren().size()==10,"RR Gantt sample segments unchanged");
             var table = (TableView<com.algorithmstudio.model.ProcessMetric>)scene.lookup("#tableCpu");
             StringBuilder csv = new StringBuilder("Process,Arrival,Burst,Priority,Completion,Waiting\n");
             for(var m : table.getItems()) csv.append(com.algorithmstudio.service.input.InputSupport.csvField(m.getProcessName())).append(',').append(m.getArrival()).append(',').append(m.getBurst()).append(',').append(m.getPriority()).append(',').append(m.getCompletion()).append(',').append(m.getWaiting()).append('\n');
@@ -205,6 +211,22 @@ public final class AdvancedInputUiValidationRunner extends Application {
         catch(Exception e) { throw new RuntimeException(e); }
     }
     private void pause() throws InterruptedException { Thread.sleep(300); }
+    private void awaitCondition(java.util.concurrent.Callable<Boolean> condition) throws Exception {
+        long deadline = System.currentTimeMillis() + 8000;
+        while (System.currentTimeMillis() < deadline) {
+            final boolean[] result = new boolean[1];
+            fx(() -> {
+                try {
+                    result[0] = Boolean.TRUE.equals(condition.call());
+                } catch (Exception e) {
+                    result[0] = false;
+                }
+            });
+            if (result[0]) return;
+            Thread.sleep(30);
+        }
+        throw new AssertionError("Condition timed out after 8000ms");
+    }
     private void fx(Runnable work) throws Exception {
         FutureTask<Void> task = new FutureTask<>(work, null); Platform.runLater(task); task.get(15,TimeUnit.SECONDS);
     }

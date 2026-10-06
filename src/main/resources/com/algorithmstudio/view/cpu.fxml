@@ -28,7 +28,7 @@
 
             <HBox styleClass="cpu-kpi-chip" minWidth="-Infinity">
                 <Label text="Chờ TB:" styleClass="cpu-kpi-label" />
-                <Label fx:id="avgWaitMetric" text="6.8" styleClass="cpu-kpi-val" />
+                <Label fx:id="avgWaitMetric" text="9.67" styleClass="cpu-kpi-val" />
             </HBox>
         </HBox>
     </HBox>
@@ -37,56 +37,115 @@
     <HBox styleClass="cpu-main-split" VBox.vgrow="ALWAYS">
         
         <!-- LEFT: SCHEDULING INSPECTOR -->
-        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="cpu-inspector-scroll"
-                    minWidth="280" prefWidth="320" maxWidth="350">
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                    styleClass="cpu-inspector-scroll"
+                    minWidth="280" prefWidth="320" maxWidth="350" minHeight="0">
             <VBox styleClass="cpu-inspector" prefWidth="320" minWidth="280" maxWidth="350">
                 
-                <!-- Section 1: Algorithm Selection -->
+                <!-- Section 1: Algorithm Selection (2 rows x 3 columns) -->
                 <VBox styleClass="cpu-inspector-section">
                     <HBox alignment="CENTER_LEFT" spacing="8">
                         <StackPane fx:id="iconScheduleCard" styleClass="section-icon-box" />
                         <Label text="Thuật toán" styleClass="section-title" />
                     </HBox>
 
-                    <GridPane styleClass="segmented-box, segmented-control, cpu-segmented-box" prefHeight="32" minHeight="32">
+                    <GridPane fx:id="gridCpuAlgorithms" styleClass="cpu-alg-grid" hgap="8" vgap="8">
                         <columnConstraints>
-                            <ColumnConstraints percentWidth="25" />
-                            <ColumnConstraints percentWidth="25" />
-                            <ColumnConstraints percentWidth="25" />
-                            <ColumnConstraints percentWidth="25" />
+                            <ColumnConstraints percentWidth="33.333333" hgrow="ALWAYS" />
+                            <ColumnConstraints percentWidth="33.333333" hgrow="ALWAYS" />
+                            <ColumnConstraints percentWidth="33.333333" hgrow="ALWAYS" />
                         </columnConstraints>
+                        <rowConstraints>
+                            <RowConstraints minHeight="36" prefHeight="36" maxHeight="36" vgrow="NEVER" />
+                            <RowConstraints minHeight="36" prefHeight="36" maxHeight="36" vgrow="NEVER" />
+                        </rowConstraints>
                         <fx:define>
                             <ToggleGroup fx:id="algToggleGroup" />
                         </fx:define>
+                        <!-- Row 0: FCFS, SJF, Priority -->
                         <ToggleButton fx:id="btnAlgFcfs" text="FCFS" toggleGroup="$algToggleGroup"
-                                      styleClass="segmented-btn, segmented-item" maxWidth="Infinity" GridPane.columnIndex="0"
+                                      styleClass="cpu-alg-toggle" maxWidth="Infinity" maxHeight="Infinity"
+                                      GridPane.columnIndex="0" GridPane.rowIndex="0"
                                       accessibleText="Thuật toán điều phối FCFS (First Come First Served)" />
                         <ToggleButton fx:id="btnAlgSjf" text="SJF" toggleGroup="$algToggleGroup"
-                                      styleClass="segmented-btn, segmented-item" maxWidth="Infinity" GridPane.columnIndex="1"
+                                      styleClass="cpu-alg-toggle" maxWidth="Infinity" maxHeight="Infinity"
+                                      GridPane.columnIndex="1" GridPane.rowIndex="0"
                                       accessibleText="Thuật toán điều phối SJF (Shortest Job First)" />
                         <ToggleButton fx:id="btnAlgPriority" text="Priority" toggleGroup="$algToggleGroup"
-                                      styleClass="segmented-btn, segmented-item" maxWidth="Infinity" GridPane.columnIndex="2"
+                                      styleClass="cpu-alg-toggle" maxWidth="Infinity" maxHeight="Infinity"
+                                      GridPane.columnIndex="2" GridPane.rowIndex="0"
                                       accessibleText="Thuật toán điều phối theo Độ ưu tiên (Priority)" />
+                        <!-- Row 1: RR, SRTF, MLFQ -->
                         <ToggleButton fx:id="btnAlgRr" text="RR" toggleGroup="$algToggleGroup" selected="true"
-                                      styleClass="segmented-btn, segmented-item" maxWidth="Infinity" GridPane.columnIndex="3"
+                                      styleClass="cpu-alg-toggle" maxWidth="Infinity" maxHeight="Infinity"
+                                      GridPane.columnIndex="0" GridPane.rowIndex="1"
                                       accessibleText="Thuật toán điều phối Round Robin (RR)" />
+                        <ToggleButton fx:id="btnAlgSrtf" text="SRTF" toggleGroup="$algToggleGroup"
+                                      styleClass="cpu-alg-toggle" maxWidth="Infinity" maxHeight="Infinity"
+                                      GridPane.columnIndex="1" GridPane.rowIndex="1"
+                                      accessibleText="Thuật toán điều phối SRTF (Shortest Remaining Time First)" />
+                        <ToggleButton fx:id="btnAlgMlfq" text="MLFQ" toggleGroup="$algToggleGroup"
+                                      styleClass="cpu-alg-toggle" maxWidth="Infinity" maxHeight="Infinity"
+                                      GridPane.columnIndex="2" GridPane.rowIndex="1"
+                                      accessibleText="Thuật toán điều phối MLFQ (Multi-Level Feedback Queue)" />
                     </GridPane>
                 </VBox>
 
                 <!-- Section 2: Parameters -->
-                <VBox styleClass="cpu-inspector-section">
+                <VBox fx:id="sectionParameters" styleClass="cpu-inspector-section">
                     <Label text="Tham số" styleClass="section-title" />
                     
-                    <VBox spacing="6">
+                    <!-- RR: Quantum Container -->
+                    <VBox fx:id="containerQuantum" spacing="6">
                         <Label text="Quantum (RR)" styleClass="caption" />
                         <TextField fx:id="txtQuantum" text="3" styleClass="field"
                                    accessibleText="Tham số lượng tử thời gian Quantum cho Round Robin" />
                     </VBox>
 
-                    <VBox spacing="6">
+                    <!-- Priority: Priority Mode Container -->
+                    <VBox fx:id="containerPriority" spacing="6" visible="false" managed="false">
                         <Label text="Chế độ ưu tiên" styleClass="caption" />
                         <ComboBox fx:id="cmbPriorityMode" maxWidth="Infinity" styleClass="combo-field"
                                   accessibleText="Chế độ ưu tiên tiến trình" />
+                    </VBox>
+
+                    <!-- MLFQ: 4 Fields Container -->
+                    <VBox fx:id="containerMlfq" spacing="8" visible="false" managed="false">
+                        <Label text="Multi-Level Feedback Queue (3 hàng)" styleClass="caption" />
+                        <GridPane hgap="8" vgap="6">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="33.333333" hgrow="ALWAYS" />
+                                <ColumnConstraints percentWidth="33.333333" hgrow="ALWAYS" />
+                                <ColumnConstraints percentWidth="33.333333" hgrow="ALWAYS" />
+                            </columnConstraints>
+                            <VBox spacing="4" GridPane.columnIndex="0">
+                                <Label text="Q0 (RR)" styleClass="caption-subtle" />
+                                <TextField fx:id="txtMlfqQ0" text="2" styleClass="field"
+                                           accessibleText="Quantum cho hàng đợi Q0 (ưu tiên cao nhất)" />
+                            </VBox>
+                            <VBox spacing="4" GridPane.columnIndex="1">
+                                <Label text="Q1 (RR)" styleClass="caption-subtle" />
+                                <TextField fx:id="txtMlfqQ1" text="4" styleClass="field"
+                                           accessibleText="Quantum cho hàng đợi Q1" />
+                            </VBox>
+                            <VBox spacing="4" GridPane.columnIndex="2">
+                                <Label text="Q2 (RR)" styleClass="caption-subtle" />
+                                <TextField fx:id="txtMlfqQ2" text="8" styleClass="field"
+                                           accessibleText="Quantum cho hàng đợi Q2 (ưu tiên thấp nhất)" />
+                            </VBox>
+                        </GridPane>
+                        <VBox spacing="4">
+                            <Label text="Chu kỳ Priority Boost" styleClass="caption" />
+                            <TextField fx:id="txtMlfqBoost" text="20" styleClass="field"
+                                       accessibleText="Chu kỳ nâng độ ưu tiên định kỳ cho MLFQ" />
+                        </VBox>
+                        <Label text="3 hàng đợi; RR ở từng hàng; nâng ưu tiên định kỳ; không mô phỏng I/O."
+                               styleClass="caption-subtle" wrapText="true" />
+                    </VBox>
+
+                    <!-- Non-parametric info container (FCFS, SJF, SRTF) -->
+                    <VBox fx:id="containerNoParams" spacing="6" visible="false" managed="false">
+                        <Label text="Không có tham số cần cấu hình cho thuật toán này." styleClass="caption-subtle" wrapText="true" />
                     </VBox>
                 </VBox>
 
@@ -101,6 +160,9 @@
                     <Button fx:id="btnCpuRun" text="Chạy lập lịch" styleClass="btn, btn-primary"
                             maxWidth="Infinity" defaultButton="true"
                             accessibleText="Chạy mô phỏng lập lịch CPU" />
+                    <Button fx:id="btnCpuCompare" text="Compare Algorithms" styleClass="btn, btn-secondary"
+                            maxWidth="Infinity"
+                            accessibleText="So sánh 6 thuật toán lập lịch CPU" />
                     <Button fx:id="btnCpuReset" text="Khôi phục mặc định" styleClass="btn, btn-secondary"
                             maxWidth="Infinity"
                             accessibleText="Khôi phục dữ liệu tiến trình mặc định" />
@@ -123,21 +185,21 @@
                 </HBox>
 
                 <!-- Gantt Chart Container -->
-                <StackPane fx:id="ganttContainer" styleClass="cpu-gantt-frame" />
+                <StackPane fx:id="ganttContainer" styleClass="cpu-gantt-frame" minHeight="145" prefHeight="150" />
             </VBox>
 
             <!-- 2. Compact Metrics Strip (UX-01 Hierarchy: Values Stronger Than Labels) -->
             <HBox styleClass="cpu-metrics-strip">
                 <HBox styleClass="cpu-metric-item" minWidth="-Infinity">
                     <Label text="TG chờ TB" styleClass="cpu-metric-label" minWidth="-Infinity" />
-                    <Label fx:id="valAvgWait" text="6.8" styleClass="cpu-metric-value" minWidth="-Infinity" />
+                    <Label fx:id="valAvgWait" text="9.67" styleClass="cpu-metric-value" minWidth="-Infinity" />
                 </HBox>
 
                 <Region styleClass="cpu-metric-sep" />
 
                 <HBox styleClass="cpu-metric-item" minWidth="-Infinity">
                     <Label text="Hoàn tất TB" styleClass="cpu-metric-label" minWidth="-Infinity" />
-                    <Label fx:id="valAvgCompletion" text="17.7" styleClass="cpu-metric-value" minWidth="-Infinity" />
+                    <Label fx:id="valAvgCompletion" text="16.67" styleClass="cpu-metric-value" minWidth="-Infinity" />
                 </HBox>
 
                 <Region styleClass="cpu-metric-sep" />

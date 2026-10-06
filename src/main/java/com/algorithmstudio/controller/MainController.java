@@ -81,6 +81,9 @@ public class MainController implements Initializable {
 
     private SharedInputModalController sharedInputModalController;
     private Node sharedInputModalNode;
+    private CpuComparisonModalController cpuComparisonModalController;
+    private Node cpuComparisonModalNode;
+    private boolean isCpuComparisonModalActive = false;
     private Node lastModalTriggerNode;
     private final java.util.List<Button> suspendedDefaultButtons = new java.util.ArrayList<>();
 
@@ -221,13 +224,23 @@ public class MainController implements Initializable {
                             setSidebarState(false);
                         }
                     }
-                    if (modalOverlay != null && modalOverlay.isVisible() && sharedInputModalController != null && newScene != null) {
-                        sharedInputModalController.updateModalDimensions(newScene.getWidth(), newScene.getHeight());
+                    if (modalOverlay != null && modalOverlay.isVisible() && newScene != null) {
+                        if (sharedInputModalController != null) {
+                            sharedInputModalController.updateModalDimensions(newScene.getWidth(), newScene.getHeight());
+                        }
+                        if (cpuComparisonModalController != null && isCpuComparisonModalActive) {
+                            cpuComparisonModalController.updateModalDimensions(newScene.getWidth(), newScene.getHeight());
+                        }
                     }
                 });
                 newScene.heightProperty().addListener((hObs, oldH, newH) -> {
-                    if (modalOverlay != null && modalOverlay.isVisible() && sharedInputModalController != null && newScene != null) {
-                        sharedInputModalController.updateModalDimensions(newScene.getWidth(), newScene.getHeight());
+                    if (modalOverlay != null && modalOverlay.isVisible() && newScene != null) {
+                        if (sharedInputModalController != null) {
+                            sharedInputModalController.updateModalDimensions(newScene.getWidth(), newScene.getHeight());
+                        }
+                        if (cpuComparisonModalController != null && isCpuComparisonModalActive) {
+                            cpuComparisonModalController.updateModalDimensions(newScene.getWidth(), newScene.getHeight());
+                        }
                     }
                 });
             }
@@ -282,6 +295,10 @@ public class MainController implements Initializable {
     }
 
     public void showView(String viewId) {
+        if (isCpuComparisonModalActive) {
+            closeModal();
+        }
+
         // Reset sidebar nav button active states
         if (btnNavOverview != null) btnNavOverview.getStyleClass().remove("nav-button-active");
         if (btnNavGraph != null) btnNavGraph.getStyleClass().remove("nav-button-active");
@@ -361,7 +378,12 @@ public class MainController implements Initializable {
         }
     }
 
+    public Object getController(String viewId) {
+        return viewId != null ? controllerCache.get(viewId.toLowerCase()) : null;
+    }
+
     public void openAuthModal(String tab) {
+        if (isCpuComparisonModalActive) closeModal();
         if (authModalNode == null) return;
         authModalController.setTab(tab);
         authModalController.updateCloseButtonVisibility();
@@ -389,6 +411,7 @@ public class MainController implements Initializable {
             openAuthModal("login");
             return;
         }
+        if (isCpuComparisonModalActive) closeModal();
         if (updateModalNode == null) return;
         updateModalController.loadCurrentUser();
 
@@ -404,6 +427,7 @@ public class MainController implements Initializable {
     }
 
     public void openApiModal() {
+        if (isCpuComparisonModalActive) closeModal();
         if (apiModalNode == null) return;
         modalOverlay.getStyleClass().remove("modal-overlay-solid");
         modalCardContainer.getChildren().setAll(apiModalNode);
@@ -421,6 +445,7 @@ public class MainController implements Initializable {
             openAuthModal("login");
             return null;
         }
+        if (isCpuComparisonModalActive) closeModal();
         if (sharedInputModalNode == null) {
             initModals();
         }
@@ -462,6 +487,10 @@ public class MainController implements Initializable {
             // Cannot dismiss login screen if unauthenticated!
             return;
         }
+        if (cpuComparisonModalController != null && isCpuComparisonModalActive) {
+            cpuComparisonModalController.cancelAndClose();
+            isCpuComparisonModalActive = false;
+        }
         modalOverlay.setVisible(false);
         modalOverlay.setManaged(false);
         modalOverlay.getStyleClass().remove("modal-overlay-solid");
@@ -473,6 +502,51 @@ public class MainController implements Initializable {
             lastModalTriggerNode = null;
             Platform.runLater(toFocus::requestFocus);
         }
+    }
+
+    public CpuComparisonModalController openCpuComparisonModal(Node triggerNode) {
+        if (!AppState.getInstance().isLoggedIn()) {
+            openAuthModal("login");
+            return null;
+        }
+        if (cpuComparisonModalNode == null) {
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/cpu_comparison_modal.fxml"));
+                cpuComparisonModalNode = loader.load();
+                cpuComparisonModalController = loader.getController();
+                cpuComparisonModalController.setOnCloseCallback(this::closeModal);
+            } catch (IOException e) {
+                e.printStackTrace();
+                return null;
+            }
+        }
+        this.lastModalTriggerNode = triggerNode;
+        restoreDefaultButtons();
+        suspendDefaultButtons(contentArea);
+
+        isCpuComparisonModalActive = true;
+        modalOverlay.getStyleClass().remove("modal-overlay-solid");
+        modalCardContainer.getChildren().setAll(cpuComparisonModalNode);
+        modalOverlay.setVisible(true);
+        modalOverlay.setManaged(true);
+        modalOverlay.requestFocus();
+
+        if (modalOverlay.getScene() != null) {
+            cpuComparisonModalController.updateModalDimensions(
+                    modalOverlay.getScene().getWidth(),
+                    modalOverlay.getScene().getHeight()
+            );
+        }
+        Platform.runLater(() -> cpuComparisonModalController.requestFocusInitial());
+        return cpuComparisonModalController;
+    }
+
+    public boolean isCpuComparisonModalActive() {
+        return isCpuComparisonModalActive;
+    }
+
+    public CpuComparisonModalController getCpuComparisonModalController() {
+        return cpuComparisonModalController;
     }
 
     private void suspendDefaultButtons(Parent parent) {

@@ -5,6 +5,8 @@ D:\AlgoVisual\src\main\java\com\algorithmstudio\controller\DatasetsController.ja
 D:\AlgoVisual\src\main\java\com\algorithmstudio\model\CpuResponse.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\service\DemoAlgorithmAdapter.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\controller\ApiModalController.java
+D:\AlgoVisual\src\main\java\com\algorithmstudio\controller\CpuComparisonModalController.java
+D:\AlgoVisual\src\main\java\com\algorithmstudio\service\cpu\CpuSchedulingEngine.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\service\input\InputDiagnostic.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\App.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\util\AppState.java
@@ -17,6 +19,9 @@ D:\AlgoVisual\src\main\java\com\algorithmstudio\model\CpuRequest.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\model\GraphRequest.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\util\IconHelper.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\controller\LoginController.java
+D:\AlgoVisual\src\main\java\com\algorithmstudio\service\cpu\CpuComparisonService.java
+D:\AlgoVisual\src\main\java\com\algorithmstudio\service\cpu\ProcessWorkingState.java
+D:\AlgoVisual\src\main\java\com\algorithmstudio\model\CpuAlgorithmMetricEntry.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\controller\InputWorkspaceController.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\controller\SharedInputModalController.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\service\input\InputSupport.java
@@ -24,6 +29,9 @@ D:\AlgoVisual\src\main\java\com\algorithmstudio\Launcher.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\model\ProcessTask.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\component\GanttChartPane.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\service\input\GraphInputValidator.java
+D:\AlgoVisual\src\main\java\com\algorithmstudio\service\cpu\CpuComparisonException.java
+D:\AlgoVisual\src\main\java\com\algorithmstudio\model\CpuComparisonResult.java
+D:\AlgoVisual\src\main\java\com\algorithmstudio\service\cpu\CpuSchedulingBudget.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\controller\GraphInputModalController.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\service\input\CpuInputValidator.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\service\input\GraphInputParser.java
@@ -33,6 +41,7 @@ D:\AlgoVisual\src\main\java\com\algorithmstudio\controller\GraphController.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\controller\LandingController.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\model\GanttSegment.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\service\AlgorithmClient.java
+D:\AlgoVisual\src\main\java\com\algorithmstudio\service\cpu\CpuComparisonSnapshot.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\util\ThemeManager.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\controller\AccountController.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\controller\CpuController.java

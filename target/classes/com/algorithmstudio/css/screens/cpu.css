@@ -84,7 +84,59 @@
     -fx-text-fill: -color-fg-default;
 }
 
-/* Segmented Control for CPU Algorithms */
+/* 6-Algorithm 2x3 Grid & Toggles (Equal percent columns, 8px gaps, 36px fixed height) */
+.cpu-alg-grid {
+    -fx-hgap: 8px;
+    -fx-vgap: 8px;
+    -fx-alignment: CENTER;
+}
+
+.cpu-alg-toggle {
+    -fx-background-color: -color-bg-control;
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 12px;
+    -fx-font-weight: normal;
+    -fx-padding: 0 4px;
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+    -fx-alignment: CENTER;
+    -fx-pref-height: 36px;
+    -fx-min-height: 36px;
+    -fx-max-height: 36px;
+}
+
+.cpu-alg-toggle:hover {
+    -fx-text-fill: -color-fg-strong;
+    -fx-background-color: -color-bg-control-hover;
+}
+
+.cpu-alg-toggle:selected {
+    -fx-background-color: -color-bg-base;
+    -fx-text-fill: -color-fg-strong;
+    -fx-font-weight: bold;
+    -fx-border-color: -color-accent-fill;
+    -fx-border-width: 1px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.08), 3, 0, 0, 1);
+}
+
+.cpu-alg-toggle:selected:hover {
+    -fx-background-color: -color-bg-base;
+    -fx-text-fill: -color-fg-strong;
+}
+
+.cpu-alg-toggle:focused {
+    -fx-border-color: -color-focus;
+    -fx-border-width: 1px;
+}
+
+.caption-subtle {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+/* Legacy segmented box preserved for other callers if any */
 .cpu-segmented-box {
     -fx-background-color: -color-bg-control;
     -fx-border-color: -color-border;
@@ -258,6 +310,21 @@
     -fx-spacing: 6px;
 }
 
+.gantt-scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+.gantt-scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.gantt-chart-content {
+    -fx-spacing: 6px;
+    -fx-background-color: transparent;
+}
+
 .gantt-track {
     -fx-background-color: -color-bg-control;
     -fx-border-color: -color-border;
@@ -274,7 +341,7 @@
     -fx-border-color: transparent -color-separator transparent transparent;
     -fx-border-width: 0 1px 0 0;
     -fx-alignment: CENTER;
-    -fx-padding: 6px;
+    -fx-padding: 4px 3px;
 }
 
 .gantt-block-idle {

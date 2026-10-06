@@ -16,11 +16,17 @@ public class CpuResponse implements Serializable {
     private double avgCompletion = 0.0;
     private double throughput = 0.0;
     private int makespan = 0;
+    private double avgTurnaround = 0.0;
+    private double avgResponse = 0.0;
 
     public CpuResponse() {
     }
 
     public CpuResponse(String algorithm, int quantum, List<GanttSegment> segments, List<ProcessMetric> metrics, double avgWait, double avgCompletion, double throughput, int makespan) {
+        this(algorithm, quantum, segments, metrics, avgWait, avgCompletion, throughput, makespan, 0.0, 0.0);
+    }
+
+    public CpuResponse(String algorithm, int quantum, List<GanttSegment> segments, List<ProcessMetric> metrics, double avgWait, double avgCompletion, double throughput, int makespan, double avgTurnaround, double avgResponse) {
         this.algorithm = algorithm;
         this.quantum = quantum;
         this.segments = segments != null ? segments : new ArrayList<>();
@@ -29,6 +35,8 @@ public class CpuResponse implements Serializable {
         this.avgCompletion = avgCompletion;
         this.throughput = throughput;
         this.makespan = makespan;
+        this.avgTurnaround = avgTurnaround;
+        this.avgResponse = avgResponse;
     }
 
     public String getAlgorithm() {
@@ -93,5 +101,21 @@ public class CpuResponse implements Serializable {
 
     public void setMakespan(int makespan) {
         this.makespan = makespan;
+    }
+
+    public double getAvgTurnaround() {
+        return avgTurnaround;
+    }
+
+    public void setAvgTurnaround(double avgTurnaround) {
+        this.avgTurnaround = avgTurnaround;
+    }
+
+    public double getAvgResponse() {
+        return avgResponse;
+    }
+
+    public void setAvgResponse(double avgResponse) {
+        this.avgResponse = avgResponse;
     }
 }

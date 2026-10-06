@@ -20,6 +20,8 @@ Styles are applied atomically in a strict 6-layer cascade:
 - **Fonts**: `Segoe UI Variable Text`, `SF Pro Text`, fallback to system sans-serif. Monospace for JSON inputs (`Cascadia Code`).
 - **Radii**: 12px for prominent cards/modals, 6px/4px for buttons and fields.
 - **States**: Buttons and fields possess robust 5-state designs (default, hover, pressed, focused, disabled) via `.css` pseudo-classes. Focus uses a 2px `-color-focus` inset ring.
+- **CPU ADV-01**: `.cpu-alg-grid` uses three equal columns and two 36px rows, with 8px gaps. Selection/focus preserves layout bounds. Scoped `cpu.css` styles the inspector and Gantt scroll panes. Gantt custom layout places data coordinates and ruler ticks together; it does not position application page controls absolutely.
+- **CPU ADV-02**: `cpu-comparison.css` is registered once in ThemeManager's screen-stylesheet layer. Rules are scoped to `.comparison-modal-root`; six algorithm color tokens stay consistent between bars and table dots in both themes. Header/footer remain fixed, body scrolls, and chart cards use equal 50% columns only when actual inner width reaches 900px. Titles/scales and long configuration values wrap; numeric lanes keep equal width. Table header/filler and the X button use theme tokens, including dark mode. Column alignment is assigned through style classes rather than inline styles.
 
 ## 4. Cancelled ATX / LAF Roadmap
 **CRITICAL**: The `AtlantaFX` theme redesign (ATX roadmap) was blocked and evaluated as high-risk. The native, custom JavaFX CSS theme system described above remains the absolute source of truth. Do not attempt to re-integrate AtlantaFX unless specifically authorized.

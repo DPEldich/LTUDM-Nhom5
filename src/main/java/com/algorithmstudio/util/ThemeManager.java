@@ -74,6 +74,10 @@ public class ThemeManager {
         if (advancedInputCss != null) {
             sheets.add(advancedInputCss.toExternalForm());
         }
+        java.net.URL cpuComparisonCss = ThemeManager.class.getResource("/com/algorithmstudio/css/screens/cpu-comparison.css");
+        if (cpuComparisonCss != null) {
+            sheets.add(cpuComparisonCss.toExternalForm());
+        }
 
         // 6. Transitional legacy compatibility layer
         sheets.add(ThemeManager.class.getResource("/com/algorithmstudio/css/app.css").toExternalForm());
