@@ -35,3 +35,38 @@ Build using `.\mvn.cmd clean compile test test-compile`; explicitly execute each
 | `GraphInputValidationRunner`, `InputHardeningValidationRunner` | Graph parser regression and hostile/malformed input boundaries |
 
 Actual commands/counts, visual review and limitations are recorded in `docs/ui/input/ADV_01_REVIEW.md` and `ADV_02_REVIEW.md`. A native CSV Save dialog is not covered by automated UI traversal; CSV field escaping and its controller/export contract are inspected separately. Assertions plus image review provide evidence; successful screenshot creation alone is not a layout pass.
+
+## 4. CPU simulation assertion runners — ANIM-CPU
+
+As of2026-10-06, the phase04 matrix below provides **18,040 unique assertions across22 runners**, plus all5 `Input01ValidationRunner` batches. Repeated executions are not added to this total. Separate phase03 regression coverage is retained in its historical report. Build `.\mvn.cmd clean compile test test-compile` passes; Surefire executes0 tests, so execute the runners explicitly using the command in section3. FX runners must run one JVM at a time to avoid physical focus interference.
+
+| Runner | Assertions | Coverage |
+| --- | ---: | --- |
+| `CpuSimulationTraceValidationRunner` | 1,205 | Six real scheduler traces, boundary reasons, sparse storage, budgets, final parity |
+| `CpuSimulationTraceOwnerRunner` | 9,345 | Independent conservation/state/queue invariants, immutability and adversarial traces |
+| `CpuSimulationReplayValidationRunner` | 572 | Clock, stepping, speed, pause/resume/reset and checkpoints |
+| `CpuSimulationReplayOwnerRunner` | 3,604 | Independent playhead, conservation, final gating and replay invariants |
+| `CpuSimulationUiValidationRunner` | 169 | Six algorithms, controls and popup rendering |
+| `CpuSimulationLifecycleValidationRunner` | 111 | Close/interruption/reopen lifecycle |
+| `CpuSimulationUiOwnerRunner` | 426 | Independent six-algorithm controls, exact viewport matrix, Vietnamese states and MLFQ semantic captures |
+| `CpuSimulationLifecycleOwnerRunner` | 170 | True backdrop/replacement dismissals, uncooperative late-ready/error workers and active timer cleanup |
+| `CpuSimulationStressOwnerRunner` | 118 | 1,000-process trace sizes/seek invariants and extreme idle/burst |
+| `CpuSimulationQa04FixtureRunner` | 111 | Hand-calculated SRTF/RR/MLFQ collision fixtures and bidirectional replay |
+| `CpuSimulationQa04LifecycleRunner` | 151 | Loading/playing close routes, duplicate requests, late callbacks,10 reopen cycles and keyboard |
+| `CpuSimulationQa04StressRunner` | 130 | Real virtualized cell counts,2,000-segment layout/tick and actual worker budget-error/valid reopen |
+| `CpuSimulationQa04UiRunner` | 144 | Real button/worker MLFQ playback and28 semantic/matrix screenshots |
+| `CpuEngineValidationRunner` | 300 | Ordinary engine regression |
+| `CpuSrtfMlfqValidationRunner` | 699 | Existing SRTF/MLFQ policies and independent oracle |
+| `CpuInputValidationRunner` | 39 | Selected algorithm parsing/validation |
+| `CpuComparisonValidationRunner` | 320 | Six-algorithm comparison/ranking |
+| `CpuComparisonOwnerValidationRunner` | 21 | Comparison immutable/export contracts |
+| `AdvancedInputUiValidationRunner` | 162 | Shared input overlay |
+| `Input05Fix1ValidationRunner` | 213 | Prior input fixes |
+| `GraphInputValidationRunner` | 14 | Graph input isolation |
+| `InputHardeningValidationRunner` | 16 | Malformed/hostile input boundaries |
+
+Owner independently ran trace9,345, replay3,604, comparison21, fixtures111, UI426, lifecycle170 and stress118. [Owner review](../ui/input/ANIM_CPU_REVIEW.md) records commands, scope checks, hand fixtures, audit and inspected images. [QA04 report](../ui/input/ANIM_CPU_04_REPORT.md) contains the full phase04 matrix and measured timings.
+
+Screenshot evidence uses actual `Scene.snapshot` after layout and window-decoration adjustment, not filename dimensions alone. Viewport matrices cover1366×768/1440×900/1920×1080/1100×720/960×600/940×640 in both themes. Additional owner images show all three queues at boost, actual arrival→boost→dispatch explanations, completed rows/totals and the horizontally scrolled final IDLE/P4 segment. Matrix `-mid` files depict FINISHED at the top scroll position; they are not mid-playback evidence.
+
+Serialized byte counts are not heap measurements. Cleared references/stopped Timelines and stable node counts do not prove zero heap leaks or constant render cost. The native CSV Save dialog was not automated. Regression runners may regenerate historical screenshots; owner restored those tracked outputs to their baseline and retained new animation evidence only.

@@ -25,3 +25,15 @@ Styles are applied atomically in a strict 6-layer cascade:
 
 ## 4. Cancelled ATX / LAF Roadmap
 **CRITICAL**: The `AtlantaFX` theme redesign (ATX roadmap) was blocked and evaluated as high-risk. The native, custom JavaFX CSS theme system described above remains the absolute source of truth. Do not attempt to re-integrate AtlantaFX unless specifically authorized.
+
+## 5. CPU replay overlay — ANIM-CPU
+
+`cpu-simulation.css` is registered once in the screen-stylesheet layer of `ThemeManager`. Rules are scoped to the simulation modal and reuse light/dark tokens. Main Gantt entry styles remain scoped in `cpu.css`; Compare/advanced-input styles are preserved. Status badges display Vietnamese labels with English CSS suffixes (`state-ready`, `state-playing`, `state-paused`, `state-finished`).
+
+Header/footer stay fixed while body scrolls. Queue/table cards use38%/62% widths only when the measured `cardsContainer` width reaches900px; below that they stack. There is one actual-width listener, not a scene-width proxy. Verified actual widths:1366×768→959px,1440×900→1014px,1920×1080→1128px,1100×720→888px,960×600→832px,940×640→813px, in both themes.
+
+Prev/Next/Reset each use96px width, Play120px, speed84px; controls are36px high with8px group gaps. Captions change without changing those dimensions. The footer note wraps in remaining space. Do not replace these constraints with label-dependent sizing or adjacent unequal buttons.
+
+Persistent ListViews and TableView virtualize long datasets; do not create a static label/card for every process on each tick. Explanations update at event milestones and table rows keep identity. Gantt's data-coordinate geometry is a custom chart layout, not absolute positioning of page controls; blocks are cached and render width is capped at24,000px. Extreme segment counts have measured layout costs, so stable node counts must not be described as constant-cost or guaranteed smooth animation.
+
+Exact Scene snapshots after layout/decoration adjustment are under `docs/ui/screenshots/animation-cpu/`. `owner-*` initial matrices, `qa04-*` top/bottom FINISHED matrices and separate middle/boost/final semantic captures have different purposes. Historical phase03 files named narrow/dark do not all match their nominal viewport sizes; the owner and QA04 exact matrices provide current evidence. See [review](../ui/input/ANIM_CPU_REVIEW.md) for inspected captures and limitations.

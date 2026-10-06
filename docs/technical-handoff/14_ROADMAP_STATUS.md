@@ -4,6 +4,8 @@
 *(No active implementation roadmap currently open. Project is ready for release/demo or next major feature cycle).*
 
 ## COMPLETE
+- **ANIM-CPU-01 → ANIM-CPU-05** (Six-algorithm step-by-step replay; reviewed2026-10-06; [roadmap](../TODO_AnimationCPU.md), [owner review](../ui/input/ANIM_CPU_REVIEW.md)).
+- **ADV-01 / ADV-02** (SRTF/MLFQ and six-algorithm comparison; reviewed2026-10-06; [roadmap](../TODO_ADV.md), [comparison review](../ui/input/ADV_02_REVIEW.md)).
 - **INPUT-00 → INPUT-06** (Advanced Graph/CPU input modals; reviewed 2026-10-05; see `../ui/input/INPUT_06_FINAL_REVIEW.md`).
 - **AUTH-04** (Final Auth Rebuild Verification & Release Closure)
 - **AUTH-03** (Responsive / Compact / Window Polish)

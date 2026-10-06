@@ -175,14 +175,21 @@
             
             <!-- 1. Gantt Timeline Card -->
             <VBox styleClass="cpu-gantt-section">
-                <HBox alignment="CENTER_LEFT" spacing="10">
-                    <StackPane fx:id="iconGanttCard" styleClass="section-icon-box" />
-                    <VBox spacing="1" HBox.hgrow="ALWAYS">
-                        <Label text="Giản đồ Gantt" styleClass="section-title" />
-                        <Label text="Phân bổ thời gian thực thi của tiến trình." styleClass="caption" />
-                    </VBox>
-                    <Label fx:id="badgeCpuAlg" text="Round Robin" styleClass="badge, success" minWidth="-Infinity" />
-                </HBox>
+                <FlowPane fx:id="ganttHeaderBox" alignment="CENTER_LEFT" hgap="10" vgap="6" styleClass="cpu-gantt-header">
+                    <HBox fx:id="ganttHeaderTitleBox" alignment="CENTER_LEFT" spacing="10">
+                        <StackPane fx:id="iconGanttCard" styleClass="section-icon-box" />
+                        <VBox spacing="1">
+                            <Label text="Giản đồ Gantt" styleClass="section-title" />
+                            <Label text="Phân bổ thời gian thực thi của tiến trình." styleClass="caption" />
+                        </VBox>
+                    </HBox>
+                    <Region fx:id="ganttHeaderSpacer" />
+                    <HBox fx:id="ganttHeaderActions" alignment="CENTER_RIGHT" spacing="8">
+                        <Label fx:id="badgeCpuAlg" text="Round Robin" styleClass="badge, success" minWidth="-Infinity" />
+                        <Button fx:id="btnCpuSimulate" text="Mô phỏng từng bước" styleClass="btn, btn-secondary, cpu-btn-simulate"
+                                accessibleText="Mở cửa sổ mô phỏng từng bước thuật toán CPU" />
+                    </HBox>
+                </FlowPane>
 
                 <!-- Gantt Chart Container -->
                 <StackPane fx:id="ganttContainer" styleClass="cpu-gantt-frame" minHeight="145" prefHeight="150" />

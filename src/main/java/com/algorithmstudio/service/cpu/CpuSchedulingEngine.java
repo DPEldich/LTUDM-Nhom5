@@ -11,11 +11,35 @@ import java.util.*;
 /**
  * Pure Java CPU Scheduling Engine.
  * Implements FCFS, non-preemptive SJF, non-preemptive Priority (both modes),
- * and event-driven Round Robin with deterministic tie-breaking and resource bounds.
+ * event-driven Round Robin, SRTF, and 3-queue MLFQ with deterministic tie-breaking.
+ * Uses a single unified scheduling loop per algorithm for both normal execution
+ * and optional step-by-step trace simulation.
  */
 public class CpuSchedulingEngine {
 
     public CpuResponse schedule(CpuRequest request) throws Exception {
+        return scheduleInternal(request, null);
+    }
+
+    public CpuSimulationTrace scheduleWithTrace(CpuRequest request) throws Exception {
+        if (request == null) {
+            throw new IllegalArgumentException("CpuRequest không được null.");
+        }
+        CpuSimulationSnapshot snapshot = CpuSimulationSnapshot.fromRequest(request);
+        return scheduleWithTrace(snapshot);
+    }
+
+    public CpuSimulationTrace scheduleWithTrace(CpuSimulationSnapshot snapshot) throws Exception {
+        if (snapshot == null) {
+            throw new IllegalArgumentException("CpuSimulationSnapshot không được null.");
+        }
+        CpuRequest request = snapshot.toCpuRequest();
+        CpuTraceRecorder recorder = new CpuTraceRecorder(snapshot);
+        CpuResponse response = scheduleInternal(request, recorder);
+        return recorder.buildTrace(response);
+    }
+
+    private CpuResponse scheduleInternal(CpuRequest request, CpuTraceRecorder recorder) throws Exception {
         if (request == null) {
             throw new IllegalArgumentException("CpuRequest không được null.");
         }
@@ -94,34 +118,54 @@ public class CpuSchedulingEngine {
             workingProcesses.add(new ProcessWorkingState(inputTasks.get(i), i));
         }
 
+        if (recorder != null) {
+            recorder.initFrame0(workingProcesses);
+        }
+
         List<GanttSegment> segments;
         String displayAlg;
 
         switch (algUpper) {
             case "FCFS" -> {
                 displayAlg = "FCFS";
-                segments = runFcfs(workingProcesses);
+                Comparator<ProcessWorkingState> comp = Comparator
+                        .comparingInt(ProcessWorkingState::getArrival)
+                        .thenComparingInt(ProcessWorkingState::getInputIndex);
+                segments = runNonPreemptive(workingProcesses, comp, "FCFS", false, recorder);
             }
             case "SJF" -> {
                 displayAlg = "SJF";
-                segments = runSjf(workingProcesses);
+                Comparator<ProcessWorkingState> comp = Comparator
+                        .comparingInt(ProcessWorkingState::getBurst)
+                        .thenComparingInt(ProcessWorkingState::getArrival)
+                        .thenComparingInt(ProcessWorkingState::getInputIndex);
+                segments = runNonPreemptive(workingProcesses, comp, "SJF", false, recorder);
             }
             case "PRIORITY" -> {
                 displayAlg = "Priority";
                 boolean isLowerHigher = !"Higher number = higher priority".equalsIgnoreCase(request.getPriorityMode());
-                segments = runPriority(workingProcesses, isLowerHigher);
+                Comparator<ProcessWorkingState> comp = (a, b) -> {
+                    int c = isLowerHigher
+                            ? Integer.compare(a.getPriority(), b.getPriority())
+                            : Integer.compare(b.getPriority(), a.getPriority());
+                    if (c != 0) return c;
+                    c = Integer.compare(a.getArrival(), b.getArrival());
+                    if (c != 0) return c;
+                    return Integer.compare(a.getInputIndex(), b.getInputIndex());
+                };
+                segments = runNonPreemptive(workingProcesses, comp, "Priority", isLowerHigher, recorder);
             }
             case "RR", "ROUND ROBIN", "ROUND_ROBIN" -> {
                 displayAlg = "Round Robin";
-                segments = runRoundRobin(workingProcesses, request.getQuantum());
+                segments = runRoundRobin(workingProcesses, request.getQuantum(), recorder);
             }
             case "SRTF" -> {
                 displayAlg = "SRTF";
-                segments = runSrtf(workingProcesses);
+                segments = runSrtf(workingProcesses, recorder);
             }
             case "MLFQ" -> {
                 displayAlg = "MLFQ";
-                segments = runMlfq(workingProcesses, request.getMlfqQ0(), request.getMlfqQ1(), request.getMlfqQ2(), request.getMlfqBoost());
+                segments = runMlfq(workingProcesses, request.getMlfqQ0(), request.getMlfqQ1(), request.getMlfqQ2(), request.getMlfqBoost(), recorder);
             }
             default -> throw new IllegalArgumentException("Thuật toán không được hỗ trợ: " + rawAlg);
         }
@@ -165,57 +209,45 @@ public class CpuSchedulingEngine {
         );
     }
 
-    private List<GanttSegment> runFcfs(List<ProcessWorkingState> processes) throws Exception {
-        List<ProcessWorkingState> sorted = new ArrayList<>(processes);
-        sorted.sort(Comparator
+    /**
+     * Unified single scheduling loop for non-preemptive algorithms (FCFS, SJF, Priority).
+     * Shared selection, dispatch, execution, and completion logic across both normal and trace runs.
+     */
+    private List<GanttSegment> runNonPreemptive(
+            List<ProcessWorkingState> processes,
+            Comparator<ProcessWorkingState> comparator,
+            String policyName,
+            boolean isLowerNumberHigher,
+            CpuTraceRecorder recorder) throws Exception {
+
+        List<ProcessWorkingState> unarrived = new ArrayList<>(processes);
+        unarrived.sort(Comparator
                 .comparingInt(ProcessWorkingState::getArrival)
                 .thenComparingInt(ProcessWorkingState::getInputIndex)
         );
 
+        List<ProcessWorkingState> ready = new ArrayList<>();
         List<GanttSegment> segments = new ArrayList<>();
         int currentTime = 0;
+        int unarrivedIdx = 0;
         int eventCount = 0;
 
-        for (ProcessWorkingState p : sorted) {
-            if (Thread.currentThread().isInterrupted()) {
-                throw new InterruptedException("Lập lịch CPU bị hủy.");
-            }
-            if (++eventCount > CpuSchedulingBudget.MAX_EVENTS) {
-                throw new IllegalStateException("Số lượng sự kiện mô phỏng vượt ngân sách cho phép (" + CpuSchedulingBudget.MAX_EVENTS + ").");
-            }
-
-            if (currentTime < p.getArrival()) {
-                segments.add(new GanttSegment("IDLE", currentTime, p.getArrival()));
-                currentTime = p.getArrival();
-            }
-
-            p.recordStart(currentTime);
-            long nextTime = (long) currentTime + p.getBurst();
-            if (nextTime > CpuSchedulingBudget.MAX_TIMELINE) {
-                throw new IllegalArgumentException("Tổng thời gian mô phỏng vượt giới hạn 32-bit.");
-            }
-
-            int start = currentTime;
-            int end = (int) nextTime;
-            currentTime = end;
-            p.recordCompletion(currentTime);
-            segments.add(new GanttSegment(p.getName(), start, end));
-
-            if (segments.size() > CpuSchedulingBudget.MAX_SEGMENTS) {
-                throw new IllegalStateException("Số lượng đoạn Gantt vượt ngân sách cho phép (" + CpuSchedulingBudget.MAX_SEGMENTS + ").");
+        // Collect arrivals at t = 0
+        while (unarrivedIdx < unarrived.size() && unarrived.get(unarrivedIdx).getArrival() <= currentTime) {
+            ProcessWorkingState arrP = unarrived.get(unarrivedIdx++);
+            ready.add(arrP);
+            if (recorder != null) {
+                recorder.recordQueueAddTail(-1, arrP.getName());
+                recorder.addEvent(new CpuSimulationEvent(
+                        currentTime,
+                        CpuSimulationEventType.ARRIVAL,
+                        arrP.getName(),
+                        CpuSimulationReason.arrival(arrP.getName(), currentTime, arrP.getBurst(), arrP.getPriority(), -1)
+                ));
             }
         }
 
-        return segments;
-    }
-
-    private List<GanttSegment> runSjf(List<ProcessWorkingState> processes) throws Exception {
-        List<ProcessWorkingState> remaining = new ArrayList<>(processes);
-        List<GanttSegment> segments = new ArrayList<>();
-        int currentTime = 0;
-        int eventCount = 0;
-
-        while (!remaining.isEmpty()) {
+        while (unarrivedIdx < unarrived.size() || !ready.isEmpty()) {
             if (Thread.currentThread().isInterrupted()) {
                 throw new InterruptedException("Lập lịch CPU bị hủy.");
             }
@@ -223,105 +255,173 @@ public class CpuSchedulingEngine {
                 throw new IllegalStateException("Số lượng sự kiện mô phỏng vượt ngân sách cho phép (" + CpuSchedulingBudget.MAX_EVENTS + ").");
             }
 
-            final int now = currentTime;
-            List<ProcessWorkingState> available = remaining.stream()
-                    .filter(p -> p.getArrival() <= now)
-                    .toList();
-
-            if (available.isEmpty()) {
-                int minArrival = remaining.stream().mapToInt(ProcessWorkingState::getArrival).min().getAsInt();
-                segments.add(new GanttSegment("IDLE", currentTime, minArrival));
-                currentTime = minArrival;
-                continue;
+            // 1. Idle jump if ready queue is empty
+            if (ready.isEmpty()) {
+                ProcessWorkingState nextArrival = unarrived.get(unarrivedIdx);
+                if (currentTime < nextArrival.getArrival()) {
+                    if (recorder != null) {
+                        recorder.addEvent(new CpuSimulationEvent(
+                                currentTime,
+                                CpuSimulationEventType.IDLE_START,
+                                null,
+                                CpuSimulationReason.idleStart(currentTime, nextArrival.getArrival())
+                        ));
+                        recorder.commitFrame(currentTime, null, processes);
+                    }
+                    segments.add(new GanttSegment("IDLE", currentTime, nextArrival.getArrival()));
+                    if (segments.size() > CpuSchedulingBudget.MAX_SEGMENTS) {
+                        throw new IllegalStateException("Số lượng đoạn Gantt vượt ngân sách cho phép (" + CpuSchedulingBudget.MAX_SEGMENTS + ").");
+                    }
+                    currentTime = nextArrival.getArrival();
+                    if (recorder != null) {
+                        recorder.addEvent(new CpuSimulationEvent(
+                                currentTime,
+                                CpuSimulationEventType.IDLE_END,
+                                null,
+                                CpuSimulationReason.idleEnd(currentTime)
+                        ));
+                    }
+                }
+                while (unarrivedIdx < unarrived.size() && unarrived.get(unarrivedIdx).getArrival() <= currentTime) {
+                    ProcessWorkingState arrP = unarrived.get(unarrivedIdx++);
+                    ready.add(arrP);
+                    if (recorder != null) {
+                        recorder.recordQueueAddTail(-1, arrP.getName());
+                        recorder.addEvent(new CpuSimulationEvent(
+                                currentTime,
+                                CpuSimulationEventType.ARRIVAL,
+                                arrP.getName(),
+                                CpuSimulationReason.arrival(arrP.getName(), currentTime, arrP.getBurst(), arrP.getPriority(), -1)
+                        ));
+                    }
+                }
             }
 
-            ProcessWorkingState best = available.stream().min(
-                    Comparator.comparingInt(ProcessWorkingState::getBurst)
-                            .thenComparingInt(ProcessWorkingState::getArrival)
-                            .thenComparingInt(ProcessWorkingState::getInputIndex)
-            ).get();
-
+            // 2. Select next process by policy comparator
+            ProcessWorkingState best = ready.stream().min(comparator).get();
+            ready.remove(best);
             best.recordStart(currentTime);
-            long nextTime = (long) currentTime + best.getBurst();
-            if (nextTime > CpuSchedulingBudget.MAX_TIMELINE) {
-                throw new IllegalArgumentException("Tổng thời gian mô phỏng vượt giới hạn 32-bit.");
+
+            if (recorder != null) {
+                recorder.recordQueueRemove(-1, best.getName());
+                CpuSimulationReason dispatchReason = buildNonPreemptiveDispatchReason(
+                        policyName, best, ready, isLowerNumberHigher
+                );
+                recorder.addEvent(new CpuSimulationEvent(
+                        currentTime,
+                        CpuSimulationEventType.DISPATCH,
+                        best.getName(),
+                        dispatchReason
+                ));
+                recorder.commitFrame(currentTime, best.getName(), processes);
             }
 
             int start = currentTime;
-            int end = (int) nextTime;
-            currentTime = end;
-            best.recordCompletion(currentTime);
-            segments.add(new GanttSegment(best.getName(), start, end));
-            remaining.remove(best);
+            int burstTarget = currentTime + best.getRemainingBurst();
+            if (burstTarget > CpuSchedulingBudget.MAX_TIMELINE) {
+                throw new IllegalArgumentException("Tổng thời gian mô phỏng vượt giới hạn 32-bit.");
+            }
 
+            // 3. Execution: Optional chronological arrival recording during burst if recorder is active
+            if (recorder != null) {
+                while (unarrivedIdx < unarrived.size() && unarrived.get(unarrivedIdx).getArrival() < burstTarget) {
+                    int nextArrTime = unarrived.get(unarrivedIdx).getArrival();
+                    int elapsed = nextArrTime - currentTime;
+                    best.setRemainingBurst(best.getRemainingBurst() - elapsed);
+                    currentTime = nextArrTime;
+
+                    while (unarrivedIdx < unarrived.size() && unarrived.get(unarrivedIdx).getArrival() <= currentTime) {
+                        ProcessWorkingState arrP = unarrived.get(unarrivedIdx++);
+                        ready.add(arrP);
+                        recorder.recordQueueAddTail(-1, arrP.getName());
+                        recorder.addEvent(new CpuSimulationEvent(
+                                currentTime,
+                                CpuSimulationEventType.ARRIVAL,
+                                arrP.getName(),
+                                CpuSimulationReason.arrival(arrP.getName(), currentTime, arrP.getBurst(), arrP.getPriority(), -1)
+                        ));
+                    }
+                    recorder.addEvent(new CpuSimulationEvent(
+                            currentTime,
+                            CpuSimulationEventType.RETAIN,
+                            best.getName(),
+                            CpuSimulationReason.nonPreemptiveRetain(policyName, best.getName(), best.getRemainingBurst(), best.getPriority(), isLowerNumberHigher)
+                    ));
+                    recorder.commitFrame(currentTime, best.getName(), processes);
+                }
+            }
+
+            // 4. Completion
+            best.setRemainingBurst(0);
+            currentTime = burstTarget;
+            best.recordCompletion(currentTime);
+            segments.add(new GanttSegment(best.getName(), start, currentTime));
             if (segments.size() > CpuSchedulingBudget.MAX_SEGMENTS) {
                 throw new IllegalStateException("Số lượng đoạn Gantt vượt ngân sách cho phép (" + CpuSchedulingBudget.MAX_SEGMENTS + ").");
+            }
+
+            if (recorder != null) {
+                recorder.addEvent(new CpuSimulationEvent(
+                        currentTime,
+                        CpuSimulationEventType.COMPLETE,
+                        best.getName(),
+                        CpuSimulationReason.complete(best.getName(), currentTime, best.getTurnaroundTime(), best.getWaitingTime())
+                ));
+            }
+
+            // Collect arrivals at exactly currentTime
+            while (unarrivedIdx < unarrived.size() && unarrived.get(unarrivedIdx).getArrival() <= currentTime) {
+                ProcessWorkingState arrP = unarrived.get(unarrivedIdx++);
+                ready.add(arrP);
+                if (recorder != null) {
+                    recorder.recordQueueAddTail(-1, arrP.getName());
+                    recorder.addEvent(new CpuSimulationEvent(
+                            currentTime,
+                            CpuSimulationEventType.ARRIVAL,
+                            arrP.getName(),
+                            CpuSimulationReason.arrival(arrP.getName(), currentTime, arrP.getBurst(), arrP.getPriority(), -1)
+                    ));
+                }
+            }
+
+            if (recorder != null && ready.isEmpty() && unarrivedIdx >= unarrived.size()) {
+                recorder.commitFrame(currentTime, null, processes);
             }
         }
 
         return segments;
     }
 
-    private List<GanttSegment> runPriority(List<ProcessWorkingState> processes, boolean isLowerNumberHigher) throws Exception {
-        List<ProcessWorkingState> remaining = new ArrayList<>(processes);
-        List<GanttSegment> segments = new ArrayList<>();
-        int currentTime = 0;
-        int eventCount = 0;
+    private static CpuSimulationReason buildNonPreemptiveDispatchReason(
+            String policyName,
+            ProcessWorkingState best,
+            List<ProcessWorkingState> ready,
+            boolean isLowerNumberHigher) {
 
-        Comparator<ProcessWorkingState> priorityComparator = (a, b) -> {
-            int cmp = isLowerNumberHigher
-                    ? Integer.compare(a.getPriority(), b.getPriority())
-                    : Integer.compare(b.getPriority(), a.getPriority());
-            if (cmp != 0) return cmp;
-            cmp = Integer.compare(a.getArrival(), b.getArrival());
-            if (cmp != 0) return cmp;
-            return Integer.compare(a.getInputIndex(), b.getInputIndex());
+        return switch (policyName) {
+            case "FCFS" -> CpuSimulationReason.fcfsDispatch(best.getName(), best.getArrival(), best.getInputIndex());
+            case "SJF" -> {
+                boolean tieBroken = ready.stream().anyMatch(o -> o.getBurst() == best.getBurst());
+                yield CpuSimulationReason.sjfDispatch(best.getName(), best.getBurst(), best.getArrival(), best.getInputIndex(), tieBroken);
+            }
+            case "Priority" -> {
+                boolean tieBroken = ready.stream().anyMatch(o -> o.getPriority() == best.getPriority());
+                String modeStr = isLowerNumberHigher ? "Lower number = higher priority" : "Higher number = higher priority";
+                yield CpuSimulationReason.priorityDispatch(best.getName(), best.getPriority(), modeStr, best.getArrival(), best.getInputIndex(), tieBroken);
+            }
+            default -> CpuSimulationReason.fcfsDispatch(best.getName(), best.getArrival(), best.getInputIndex());
         };
-
-        while (!remaining.isEmpty()) {
-            if (Thread.currentThread().isInterrupted()) {
-                throw new InterruptedException("Lập lịch CPU bị hủy.");
-            }
-            if (++eventCount > CpuSchedulingBudget.MAX_EVENTS) {
-                throw new IllegalStateException("Số lượng sự kiện mô phỏng vượt ngân sách cho phép (" + CpuSchedulingBudget.MAX_EVENTS + ").");
-            }
-
-            final int now = currentTime;
-            List<ProcessWorkingState> available = remaining.stream()
-                    .filter(p -> p.getArrival() <= now)
-                    .toList();
-
-            if (available.isEmpty()) {
-                int minArrival = remaining.stream().mapToInt(ProcessWorkingState::getArrival).min().getAsInt();
-                segments.add(new GanttSegment("IDLE", currentTime, minArrival));
-                currentTime = minArrival;
-                continue;
-            }
-
-            ProcessWorkingState best = available.stream().min(priorityComparator).get();
-
-            best.recordStart(currentTime);
-            long nextTime = (long) currentTime + best.getBurst();
-            if (nextTime > CpuSchedulingBudget.MAX_TIMELINE) {
-                throw new IllegalArgumentException("Tổng thời gian mô phỏng vượt giới hạn 32-bit.");
-            }
-
-            int start = currentTime;
-            int end = (int) nextTime;
-            currentTime = end;
-            best.recordCompletion(currentTime);
-            segments.add(new GanttSegment(best.getName(), start, end));
-            remaining.remove(best);
-
-            if (segments.size() > CpuSchedulingBudget.MAX_SEGMENTS) {
-                throw new IllegalStateException("Số lượng đoạn Gantt vượt ngân sách cho phép (" + CpuSchedulingBudget.MAX_SEGMENTS + ").");
-            }
-        }
-
-        return segments;
     }
 
-    private List<GanttSegment> runRoundRobin(List<ProcessWorkingState> processes, int quantum) throws Exception {
+    /**
+     * Unified single scheduling loop for Round Robin.
+     * Shared selection, quantum execution, arrival enqueue, and requeue logic.
+     */
+    private List<GanttSegment> runRoundRobin(
+            List<ProcessWorkingState> processes,
+            int quantum,
+            CpuTraceRecorder recorder) throws Exception {
+
         List<ProcessWorkingState> unarrived = new ArrayList<>(processes);
         unarrived.sort(Comparator
                 .comparingInt(ProcessWorkingState::getArrival)
@@ -334,6 +434,20 @@ public class CpuSchedulingEngine {
         int unarrivedIdx = 0;
         int eventCount = 0;
 
+        while (unarrivedIdx < unarrived.size() && unarrived.get(unarrivedIdx).getArrival() <= currentTime) {
+            ProcessWorkingState arrP = unarrived.get(unarrivedIdx++);
+            readyQueue.addLast(arrP);
+            if (recorder != null) {
+                recorder.recordQueueAddTail(-1, arrP.getName());
+                recorder.addEvent(new CpuSimulationEvent(
+                        currentTime,
+                        CpuSimulationEventType.ARRIVAL,
+                        arrP.getName(),
+                        CpuSimulationReason.arrival(arrP.getName(), currentTime, arrP.getBurst(), arrP.getPriority(), -1)
+                ));
+            }
+        }
+
         while (unarrivedIdx < unarrived.size() || !readyQueue.isEmpty()) {
             if (Thread.currentThread().isInterrupted()) {
                 throw new InterruptedException("Lập lịch CPU bị hủy.");
@@ -345,51 +459,177 @@ public class CpuSchedulingEngine {
             if (readyQueue.isEmpty()) {
                 ProcessWorkingState nextArrival = unarrived.get(unarrivedIdx);
                 if (currentTime < nextArrival.getArrival()) {
+                    if (recorder != null) {
+                        recorder.addEvent(new CpuSimulationEvent(
+                                currentTime,
+                                CpuSimulationEventType.IDLE_START,
+                                null,
+                                CpuSimulationReason.idleStart(currentTime, nextArrival.getArrival())
+                        ));
+                        recorder.commitFrame(currentTime, null, processes);
+                    }
                     segments.add(new GanttSegment("IDLE", currentTime, nextArrival.getArrival()));
+                    if (segments.size() > CpuSchedulingBudget.MAX_SEGMENTS) {
+                        throw new IllegalStateException("Số lượng đoạn Gantt vượt ngân sách cho phép (" + CpuSchedulingBudget.MAX_SEGMENTS + ").");
+                    }
                     currentTime = nextArrival.getArrival();
+                    if (recorder != null) {
+                        recorder.addEvent(new CpuSimulationEvent(
+                                currentTime,
+                                CpuSimulationEventType.IDLE_END,
+                                null,
+                                CpuSimulationReason.idleEnd(currentTime)
+                        ));
+                    }
                 }
                 while (unarrivedIdx < unarrived.size() && unarrived.get(unarrivedIdx).getArrival() <= currentTime) {
-                    readyQueue.addLast(unarrived.get(unarrivedIdx++));
+                    ProcessWorkingState arrP = unarrived.get(unarrivedIdx++);
+                    readyQueue.addLast(arrP);
+                    if (recorder != null) {
+                        recorder.recordQueueAddTail(-1, arrP.getName());
+                        recorder.addEvent(new CpuSimulationEvent(
+                                currentTime,
+                                CpuSimulationEventType.ARRIVAL,
+                                arrP.getName(),
+                                CpuSimulationReason.arrival(arrP.getName(), currentTime, arrP.getBurst(), arrP.getPriority(), -1)
+                        ));
+                    }
                 }
             }
 
             ProcessWorkingState current = readyQueue.pollFirst();
             current.recordStart(currentTime);
+            current.setRemainingQuantum(quantum);
 
             int slice = Math.min(current.getRemainingBurst(), quantum);
-            long nextTime = (long) currentTime + slice;
-            if (nextTime > CpuSchedulingBudget.MAX_TIMELINE) {
+            if (recorder != null) {
+                recorder.recordQueuePollHead(-1, current.getName());
+                recorder.addEvent(new CpuSimulationEvent(
+                        currentTime,
+                        CpuSimulationEventType.DISPATCH,
+                        current.getName(),
+                        CpuSimulationReason.rrDispatch(current.getName(), slice, current.getRemainingBurst())
+                ));
+                recorder.commitFrame(currentTime, current.getName(), processes);
+            }
+
+            int sliceStart = currentTime;
+            int targetEnd = currentTime + slice;
+            if (targetEnd > CpuSchedulingBudget.MAX_TIMELINE) {
                 throw new IllegalArgumentException("Tổng thời gian mô phỏng vượt giới hạn 32-bit.");
             }
 
-            int start = currentTime;
-            int end = (int) nextTime;
-            currentTime = end;
-            current.setRemainingBurst(current.getRemainingBurst() - slice);
+            // Optional intermediate arrival recording during slice if recorder is active
+            if (recorder != null) {
+                while (unarrivedIdx < unarrived.size() && unarrived.get(unarrivedIdx).getArrival() < targetEnd) {
+                    int nextArrTime = unarrived.get(unarrivedIdx).getArrival();
+                    int elapsed = nextArrTime - currentTime;
+                    current.setRemainingBurst(current.getRemainingBurst() - elapsed);
+                    current.setRemainingQuantum(current.getRemainingQuantum() - elapsed);
+                    currentTime = nextArrTime;
 
-            segments.add(new GanttSegment(current.getName(), start, end));
+                    while (unarrivedIdx < unarrived.size() && unarrived.get(unarrivedIdx).getArrival() <= currentTime) {
+                        ProcessWorkingState arrP = unarrived.get(unarrivedIdx++);
+                        readyQueue.addLast(arrP);
+                        recorder.recordQueueAddTail(-1, arrP.getName());
+                        recorder.addEvent(new CpuSimulationEvent(
+                                currentTime,
+                                CpuSimulationEventType.ARRIVAL,
+                                arrP.getName(),
+                                CpuSimulationReason.arrival(arrP.getName(), currentTime, arrP.getBurst(), arrP.getPriority(), -1)
+                        ));
+                    }
+                    recorder.addEvent(new CpuSimulationEvent(
+                            currentTime,
+                            CpuSimulationEventType.RETAIN,
+                            current.getName(),
+                            CpuSimulationReason.rrRetain(current.getName(), current.getRemainingQuantum(), current.getRemainingBurst())
+                    ));
+                    recorder.commitFrame(currentTime, current.getName(), processes);
+                }
+            }
+
+            int finalElapsed = targetEnd - currentTime;
+            current.setRemainingBurst(current.getRemainingBurst() - finalElapsed);
+            current.setRemainingQuantum(current.getRemainingQuantum() - finalElapsed);
+            currentTime = targetEnd;
+            segments.add(new GanttSegment(current.getName(), sliceStart, targetEnd));
             if (segments.size() > CpuSchedulingBudget.MAX_SEGMENTS) {
                 throw new IllegalStateException("Số lượng đoạn Gantt vượt ngân sách cho phép (" + CpuSchedulingBudget.MAX_SEGMENTS + ").");
             }
 
-            // Order of events at t = end:
-            // 1. Enqueue all newly arrived processes up to and including currentTime
-            while (unarrivedIdx < unarrived.size() && unarrived.get(unarrivedIdx).getArrival() <= currentTime) {
-                readyQueue.addLast(unarrived.get(unarrivedIdx++));
+            // Order of events at t = targetEnd:
+            // 1. Completion (if burst reached 0) MUST precede arrivals at the same timestamp
+            if (current.getRemainingBurst() == 0) {
+                current.recordCompletion(currentTime);
+                current.setRemainingQuantum(0);
+                if (recorder != null) {
+                    recorder.addEvent(new CpuSimulationEvent(
+                            currentTime,
+                            CpuSimulationEventType.COMPLETE,
+                            current.getName(),
+                            CpuSimulationReason.complete(current.getName(), currentTime, current.getTurnaroundTime(), current.getWaitingTime())
+                    ));
+                }
             }
 
-            // 2. Then requeue current process if it has remaining burst
+            // 2. Arrivals at currentTime
+            while (unarrivedIdx < unarrived.size() && unarrived.get(unarrivedIdx).getArrival() <= currentTime) {
+                ProcessWorkingState arrP = unarrived.get(unarrivedIdx++);
+                readyQueue.addLast(arrP);
+                if (recorder != null) {
+                    recorder.recordQueueAddTail(-1, arrP.getName());
+                    recorder.addEvent(new CpuSimulationEvent(
+                            currentTime,
+                            CpuSimulationEventType.ARRIVAL,
+                            arrP.getName(),
+                            CpuSimulationReason.arrival(arrP.getName(), currentTime, arrP.getBurst(), arrP.getPriority(), -1)
+                    ));
+                }
+            }
+
+            // 3. Requeue if not completed (AFTER all new arrivals)
             if (current.getRemainingBurst() > 0) {
+                current.setRemainingQuantum(0);
                 readyQueue.addLast(current);
-            } else {
-                current.recordCompletion(currentTime);
+                if (recorder != null) {
+                    recorder.recordQueueAddTail(-1, current.getName());
+                    recorder.addEvent(new CpuSimulationEvent(
+                            currentTime,
+                            CpuSimulationEventType.QUANTUM_EXPIRED,
+                            current.getName(),
+                            CpuSimulationReason.rrQuantumExpired(current.getName(), current.getRemainingBurst())
+                    ));
+                    recorder.addEvent(new CpuSimulationEvent(
+                            currentTime,
+                            CpuSimulationEventType.REQUEUE,
+                            current.getName(),
+                            CpuSimulationReason.rrRequeue(current.getName(), current.getRemainingBurst())
+                    ));
+                }
+            }
+
+            if (recorder != null && readyQueue.isEmpty() && unarrivedIdx >= unarrived.size()) {
+                recorder.commitFrame(currentTime, null, processes);
             }
         }
 
         return segments;
     }
 
-    private List<GanttSegment> runSrtf(List<ProcessWorkingState> processes) throws Exception {
+    /**
+     * Unified single scheduling loop for Shortest Remaining Time First (SRTF).
+     * Shared selection, preemption check, equal remaining retention, and completion logic.
+     */
+    private List<GanttSegment> runSrtf(
+            List<ProcessWorkingState> processes,
+            CpuTraceRecorder recorder) throws Exception {
+
+        Comparator<ProcessWorkingState> srtfComparator = Comparator
+                .comparingInt(ProcessWorkingState::getRemainingBurst)
+                .thenComparingInt(ProcessWorkingState::getArrival)
+                .thenComparingInt(ProcessWorkingState::getInputIndex);
+
         List<ProcessWorkingState> unarrived = new ArrayList<>(processes);
         unarrived.sort(Comparator
                 .comparingInt(ProcessWorkingState::getArrival)
@@ -404,10 +644,19 @@ public class CpuSchedulingEngine {
         ProcessWorkingState running = null;
         int currentSegmentStart = -1;
 
-        Comparator<ProcessWorkingState> srtfComparator = Comparator
-                .comparingInt(ProcessWorkingState::getRemainingBurst)
-                .thenComparingInt(ProcessWorkingState::getArrival)
-                .thenComparingInt(ProcessWorkingState::getInputIndex);
+        while (unarrivedIdx < unarrived.size() && unarrived.get(unarrivedIdx).getArrival() <= currentTime) {
+            ProcessWorkingState arrP = unarrived.get(unarrivedIdx++);
+            ready.add(arrP);
+            if (recorder != null) {
+                recorder.recordQueueAddTail(-1, arrP.getName());
+                recorder.addEvent(new CpuSimulationEvent(
+                        currentTime,
+                        CpuSimulationEventType.ARRIVAL,
+                        arrP.getName(),
+                        CpuSimulationReason.arrival(arrP.getName(), currentTime, arrP.getBurst(), arrP.getPriority(), -1)
+                ));
+            }
+        }
 
         while (unarrivedIdx < unarrived.size() || !ready.isEmpty() || running != null) {
             if (Thread.currentThread().isInterrupted()) {
@@ -417,55 +666,103 @@ public class CpuSchedulingEngine {
                 throw new IllegalStateException("Số lượng sự kiện mô phỏng vượt ngân sách cho phép (" + CpuSchedulingBudget.MAX_EVENTS + ").");
             }
 
-            // 1. If CPU is idle (no running process and ready queue empty)
+            // 1. Idle jump if CPU is idle and ready queue is empty
             if (running == null && ready.isEmpty()) {
                 ProcessWorkingState nextArr = unarrived.get(unarrivedIdx);
                 if (currentTime < nextArr.getArrival()) {
+                    if (recorder != null) {
+                        recorder.addEvent(new CpuSimulationEvent(
+                                currentTime,
+                                CpuSimulationEventType.IDLE_START,
+                                null,
+                                CpuSimulationReason.idleStart(currentTime, nextArr.getArrival())
+                        ));
+                        recorder.commitFrame(currentTime, null, processes);
+                    }
                     segments.add(new GanttSegment("IDLE", currentTime, nextArr.getArrival()));
                     if (segments.size() > CpuSchedulingBudget.MAX_SEGMENTS) {
                         throw new IllegalStateException("Số lượng đoạn Gantt vượt ngân sách cho phép (" + CpuSchedulingBudget.MAX_SEGMENTS + ").");
                     }
                     currentTime = nextArr.getArrival();
+                    if (recorder != null) {
+                        recorder.addEvent(new CpuSimulationEvent(
+                                currentTime,
+                                CpuSimulationEventType.IDLE_END,
+                                null,
+                                CpuSimulationReason.idleEnd(currentTime)
+                        ));
+                    }
                 }
                 while (unarrivedIdx < unarrived.size() && unarrived.get(unarrivedIdx).getArrival() <= currentTime) {
-                    ready.add(unarrived.get(unarrivedIdx++));
+                    ProcessWorkingState arrP = unarrived.get(unarrivedIdx++);
+                    ready.add(arrP);
+                    if (recorder != null) {
+                        recorder.recordQueueAddTail(-1, arrP.getName());
+                        recorder.addEvent(new CpuSimulationEvent(
+                                currentTime,
+                                CpuSimulationEventType.ARRIVAL,
+                                arrP.getName(),
+                                CpuSimulationReason.arrival(arrP.getName(), currentTime, arrP.getBurst(), arrP.getPriority(), -1)
+                        ));
+                    }
                 }
             }
 
-            // 2. If no process is running, pick the best from ready queue
+            // 2. Dispatch if no process running
             if (running == null) {
                 running = Collections.min(ready, srtfComparator);
                 ready.remove(running);
                 running.recordStart(currentTime);
                 currentSegmentStart = currentTime;
+
+                if (recorder != null) {
+                    recorder.recordQueueRemove(-1, running.getName());
+                    int runningRem = running.getRemainingBurst();
+                    boolean tieBroken = ready.stream().anyMatch(o -> o.getRemainingBurst() == runningRem);
+                    recorder.addEvent(new CpuSimulationEvent(
+                            currentTime,
+                            CpuSimulationEventType.DISPATCH,
+                            running.getName(),
+                            CpuSimulationReason.srtfDispatch(running.getName(), running.getRemainingBurst(), running.getArrival(), running.getInputIndex(), tieBroken)
+                    ));
+                    recorder.commitFrame(currentTime, running.getName(), processes);
+                }
             }
 
-            // 3. running is now active. Determine how long it can run before the next event.
+            // 3. Running is active: evaluate next milestone
             long finishTime = (long) currentTime + running.getRemainingBurst();
             if (finishTime > CpuSchedulingBudget.MAX_TIMELINE) {
                 throw new IllegalArgumentException("Tổng thời gian mô phỏng vượt giới hạn 32-bit.");
             }
 
-            // Check next arrival
             if (unarrivedIdx < unarrived.size() && unarrived.get(unarrivedIdx).getArrival() < finishTime) {
                 int nextArrTime = unarrived.get(unarrivedIdx).getArrival();
                 int elapsed = nextArrTime - currentTime;
                 running.setRemainingBurst(running.getRemainingBurst() - elapsed);
                 currentTime = nextArrTime;
 
-                // Collect all arrivals at nextArrTime
                 List<ProcessWorkingState> newArrivals = new ArrayList<>();
                 while (unarrivedIdx < unarrived.size() && unarrived.get(unarrivedIdx).getArrival() <= currentTime) {
                     ProcessWorkingState arrP = unarrived.get(unarrivedIdx++);
                     newArrivals.add(arrP);
                     ready.add(arrP);
+                    if (recorder != null) {
+                        recorder.recordQueueAddTail(-1, arrP.getName());
+                        recorder.addEvent(new CpuSimulationEvent(
+                                currentTime,
+                                CpuSimulationEventType.ARRIVAL,
+                                arrP.getName(),
+                                CpuSimulationReason.arrival(arrP.getName(), currentTime, arrP.getBurst(), arrP.getPriority(), -1)
+                        ));
+                    }
                 }
 
-                // Check if any newly arrived process strictly preempts running
                 boolean preempted = false;
+                ProcessWorkingState preemptingP = null;
                 for (ProcessWorkingState arrP : newArrivals) {
                     if (arrP.getRemainingBurst() < running.getRemainingBurst()) {
                         preempted = true;
+                        preemptingP = arrP;
                         break;
                     }
                 }
@@ -476,11 +773,50 @@ public class CpuSchedulingEngine {
                         throw new IllegalStateException("Số lượng đoạn Gantt vượt ngân sách cho phép (" + CpuSchedulingBudget.MAX_SEGMENTS + ").");
                     }
                     ready.add(running);
-                    running = null;
+                    if (recorder != null) {
+                        recorder.recordQueueAddTail(-1, running.getName());
+                        recorder.addEvent(new CpuSimulationEvent(
+                                currentTime,
+                                CpuSimulationEventType.PREEMPT,
+                                running.getName(),
+                                CpuSimulationReason.srtfPreempt(running.getName(), running.getRemainingBurst(), preemptingP.getName(), preemptingP.getRemainingBurst())
+                        ));
+                    }
+
+                    running = Collections.min(ready, srtfComparator);
+                    ready.remove(running);
+                    running.recordStart(currentTime);
+                    currentSegmentStart = currentTime;
+
+                    if (recorder != null) {
+                        recorder.recordQueueRemove(-1, running.getName());
+                        int runningRem = running.getRemainingBurst();
+                        boolean tieBroken = ready.stream().anyMatch(o -> o.getRemainingBurst() == runningRem);
+                        recorder.addEvent(new CpuSimulationEvent(
+                                currentTime,
+                                CpuSimulationEventType.DISPATCH,
+                                running.getName(),
+                                CpuSimulationReason.srtfDispatch(running.getName(), running.getRemainingBurst(), running.getArrival(), running.getInputIndex(), tieBroken)
+                        ));
+                        recorder.commitFrame(currentTime, running.getName(), processes);
+                    }
+                } else {
+                    if (recorder != null) {
+                        for (ProcessWorkingState arrP : newArrivals) {
+                            if (arrP.getRemainingBurst() == running.getRemainingBurst()) {
+                                recorder.addEvent(new CpuSimulationEvent(
+                                        currentTime,
+                                        CpuSimulationEventType.DISPATCH,
+                                        running.getName(),
+                                        CpuSimulationReason.srtfEqualRetain(running.getName(), running.getRemainingBurst(), arrP.getName(), arrP.getRemainingBurst())
+                                ));
+                            }
+                        }
+                        recorder.commitFrame(currentTime, running.getName(), processes);
+                    }
                 }
-                // If not preempted, running continues and currentSegmentStart stays unchanged.
             } else {
-                // No arrival before finishTime. running completes!
+                // No arrival before finishTime: running completes!
                 currentTime = (int) finishTime;
                 running.setRemainingBurst(0);
                 running.recordCompletion(currentTime);
@@ -488,11 +824,51 @@ public class CpuSchedulingEngine {
                 if (segments.size() > CpuSchedulingBudget.MAX_SEGMENTS) {
                     throw new IllegalStateException("Số lượng đoạn Gantt vượt ngân sách cho phép (" + CpuSchedulingBudget.MAX_SEGMENTS + ").");
                 }
+
+                if (recorder != null) {
+                    recorder.addEvent(new CpuSimulationEvent(
+                            currentTime,
+                            CpuSimulationEventType.COMPLETE,
+                            running.getName(),
+                            CpuSimulationReason.complete(running.getName(), currentTime, running.getTurnaroundTime(), running.getWaitingTime())
+                    ));
+                }
                 running = null;
 
-                // Also admit any processes arriving exactly at finishTime
                 while (unarrivedIdx < unarrived.size() && unarrived.get(unarrivedIdx).getArrival() <= currentTime) {
-                    ready.add(unarrived.get(unarrivedIdx++));
+                    ProcessWorkingState arrP = unarrived.get(unarrivedIdx++);
+                    ready.add(arrP);
+                    if (recorder != null) {
+                        recorder.recordQueueAddTail(-1, arrP.getName());
+                        recorder.addEvent(new CpuSimulationEvent(
+                                currentTime,
+                                CpuSimulationEventType.ARRIVAL,
+                                arrP.getName(),
+                                CpuSimulationReason.arrival(arrP.getName(), currentTime, arrP.getBurst(), arrP.getPriority(), -1)
+                        ));
+                    }
+                }
+
+                if (!ready.isEmpty()) {
+                    running = Collections.min(ready, srtfComparator);
+                    ready.remove(running);
+                    running.recordStart(currentTime);
+                    currentSegmentStart = currentTime;
+
+                    if (recorder != null) {
+                        recorder.recordQueueRemove(-1, running.getName());
+                        int runningRem = running.getRemainingBurst();
+                        boolean tieBroken = ready.stream().anyMatch(o -> o.getRemainingBurst() == runningRem);
+                        recorder.addEvent(new CpuSimulationEvent(
+                                currentTime,
+                                CpuSimulationEventType.DISPATCH,
+                                running.getName(),
+                                CpuSimulationReason.srtfDispatch(running.getName(), running.getRemainingBurst(), running.getArrival(), running.getInputIndex(), tieBroken)
+                        ));
+                        recorder.commitFrame(currentTime, running.getName(), processes);
+                    }
+                } else if (recorder != null && unarrivedIdx >= unarrived.size()) {
+                    recorder.commitFrame(currentTime, null, processes);
                 }
             }
         }
@@ -500,7 +876,19 @@ public class CpuSchedulingEngine {
         return segments;
     }
 
-    private List<GanttSegment> runMlfq(List<ProcessWorkingState> processes, int q0, int q1, int q2, int boost) throws Exception {
+    /**
+     * Unified single scheduling loop for Multi-Level Feedback Queue (MLFQ).
+     * Shared 3-queue round robin, higher queue preemption with quantum carry,
+     * priority boost, and demotion logic.
+     */
+    private List<GanttSegment> runMlfq(
+            List<ProcessWorkingState> processes,
+            int q0,
+            int q1,
+            int q2,
+            int boost,
+            CpuTraceRecorder recorder) throws Exception {
+
         if (q0 <= 0 || q1 <= 0 || q2 <= 0 || boost <= 0) {
             throw new IllegalArgumentException("Cấu hình MLFQ không hợp lệ (tất cả quantum và boost phải > 0).");
         }
@@ -522,6 +910,22 @@ public class CpuSchedulingEngine {
         int eventCount = 0;
         List<GanttSegment> segments = new ArrayList<>();
 
+        while (unarrivedIdx < unarrived.size() && unarrived.get(unarrivedIdx).getArrival() <= currentTime) {
+            ProcessWorkingState p = unarrived.get(unarrivedIdx++);
+            p.setCurrentQueue(0);
+            p.setRemainingQuantum(q0);
+            queues[0].addLast(p);
+            if (recorder != null) {
+                recorder.recordQueueAddTail(0, p.getName());
+                recorder.addEvent(new CpuSimulationEvent(
+                        currentTime,
+                        CpuSimulationEventType.ARRIVAL,
+                        p.getName(),
+                        CpuSimulationReason.arrival(p.getName(), currentTime, p.getBurst(), p.getPriority(), 0)
+                ));
+            }
+        }
+
         while (unarrivedIdx < unarrived.size() || !queues[0].isEmpty() || !queues[1].isEmpty() || !queues[2].isEmpty()) {
             if (Thread.currentThread().isInterrupted()) {
                 throw new InterruptedException("Lập lịch CPU bị hủy.");
@@ -534,19 +938,44 @@ public class CpuSchedulingEngine {
             if (queues[0].isEmpty() && queues[1].isEmpty() && queues[2].isEmpty()) {
                 ProcessWorkingState nextArrival = unarrived.get(unarrivedIdx);
                 if (currentTime < nextArrival.getArrival()) {
+                    if (recorder != null) {
+                        recorder.addEvent(new CpuSimulationEvent(
+                                currentTime,
+                                CpuSimulationEventType.IDLE_START,
+                                null,
+                                CpuSimulationReason.idleStart(currentTime, nextArrival.getArrival())
+                        ));
+                        recorder.commitFrame(currentTime, null, processes);
+                    }
                     segments.add(new GanttSegment("IDLE", currentTime, nextArrival.getArrival()));
                     if (segments.size() > CpuSchedulingBudget.MAX_SEGMENTS) {
                         throw new IllegalStateException("Số lượng đoạn Gantt vượt ngân sách cho phép (" + CpuSchedulingBudget.MAX_SEGMENTS + ").");
                     }
                     currentTime = nextArrival.getArrival();
+                    if (recorder != null) {
+                        recorder.addEvent(new CpuSimulationEvent(
+                                currentTime,
+                                CpuSimulationEventType.IDLE_END,
+                                null,
+                                CpuSimulationReason.idleEnd(currentTime)
+                        ));
+                    }
                 }
 
-                // Collect arrivals at currentTime into Q0
                 while (unarrivedIdx < unarrived.size() && unarrived.get(unarrivedIdx).getArrival() <= currentTime) {
                     ProcessWorkingState p = unarrived.get(unarrivedIdx++);
                     p.setCurrentQueue(0);
                     p.setRemainingQuantum(q0);
                     queues[0].addLast(p);
+                    if (recorder != null) {
+                        recorder.recordQueueAddTail(0, p.getName());
+                        recorder.addEvent(new CpuSimulationEvent(
+                                currentTime,
+                                CpuSimulationEventType.ARRIVAL,
+                                p.getName(),
+                                CpuSimulationReason.arrival(p.getName(), currentTime, p.getBurst(), p.getPriority(), 0)
+                        ));
+                    }
                 }
                 continue;
             }
@@ -566,11 +995,7 @@ public class CpuSchedulingEngine {
                 throw new IllegalArgumentException("Tổng thời gian mô phỏng vượt giới hạn 32-bit.");
             }
 
-            // 3. Determine next potential interruption events
-            // 3. Determine next potential interruption events
-            // (a) Priority boost milestone: strictly greater than currentTime
             long nextBoost = (((long) currentTime / boost) + 1L) * boost;
-
             long sliceEnd = nominalEnd;
             boolean interruptedByHigherArrival = false;
 
@@ -578,7 +1003,6 @@ public class CpuSchedulingEngine {
                 sliceEnd = nextBoost;
             }
 
-            // (b) Higher queue arrival (only preempts if running is in Q1 or Q2)
             if (level > 0 && unarrivedIdx < unarrived.size()) {
                 long arrTime = unarrived.get(unarrivedIdx).getArrival();
                 if (arrTime < sliceEnd) {
@@ -587,38 +1011,96 @@ public class CpuSchedulingEngine {
                 }
             }
 
+            int sliceStart = currentTime;
+
+            if (recorder != null) {
+                recorder.recordQueuePollHead(level, running.getName());
+                int plannedSlice = (int) (sliceEnd - currentTime);
+                recorder.addEvent(new CpuSimulationEvent(
+                        currentTime,
+                        CpuSimulationEventType.DISPATCH,
+                        running.getName(),
+                        CpuSimulationReason.mlfqDispatch(running.getName(), level, plannedSlice, running.getRemainingBurst())
+                ));
+                recorder.commitFrame(currentTime, running.getName(), processes);
+
+                // Optional intermediate arrivals during Q0 execution
+                while (level == 0 && unarrivedIdx < unarrived.size() && unarrived.get(unarrivedIdx).getArrival() < sliceEnd) {
+                    int nextArrTime = unarrived.get(unarrivedIdx).getArrival();
+                    int elapsed = nextArrTime - currentTime;
+                    running.setRemainingBurst(running.getRemainingBurst() - elapsed);
+                    running.setRemainingQuantum(running.getRemainingQuantum() - elapsed);
+                    currentTime = nextArrTime;
+
+                    while (unarrivedIdx < unarrived.size() && unarrived.get(unarrivedIdx).getArrival() <= currentTime) {
+                        ProcessWorkingState arrP = unarrived.get(unarrivedIdx++);
+                        arrP.setCurrentQueue(0);
+                        arrP.setRemainingQuantum(q0);
+                        queues[0].addLast(arrP);
+                        recorder.recordQueueAddTail(0, arrP.getName());
+                        recorder.addEvent(new CpuSimulationEvent(
+                                currentTime,
+                                CpuSimulationEventType.ARRIVAL,
+                                arrP.getName(),
+                                CpuSimulationReason.arrival(arrP.getName(), currentTime, arrP.getBurst(), arrP.getPriority(), 0)
+                        ));
+                    }
+                    recorder.commitFrame(currentTime, running.getName(), processes);
+                }
+            }
+
             int runDuration = (int) (sliceEnd - currentTime);
             running.setRemainingBurst(running.getRemainingBurst() - runDuration);
             running.setRemainingQuantum(running.getRemainingQuantum() - runDuration);
 
-            segments.add(new GanttSegment(running.getName(), currentTime, (int) sliceEnd));
+            segments.add(new GanttSegment(running.getName(), sliceStart, (int) sliceEnd));
             if (segments.size() > CpuSchedulingBudget.MAX_SEGMENTS) {
                 throw new IllegalStateException("Số lượng đoạn Gantt vượt ngân sách cho phép (" + CpuSchedulingBudget.MAX_SEGMENTS + ").");
             }
             currentTime = (int) sliceEnd;
 
-            // 4. End-of-slice event sequence at currentTime:
             // Step A: Completion check
             boolean runningCompleted = running.getRemainingBurst() == 0;
             if (runningCompleted) {
                 running.recordCompletion(currentTime);
+                if (recorder != null) {
+                    recorder.addEvent(new CpuSimulationEvent(
+                            currentTime,
+                            CpuSimulationEventType.COMPLETE,
+                            running.getName(),
+                            CpuSimulationReason.complete(running.getName(), currentTime, running.getTurnaroundTime(), running.getWaitingTime())
+                    ));
+                }
             }
 
             // Step B: Arrivals at currentTime
             List<ProcessWorkingState> newArrivals = new ArrayList<>();
             while (unarrivedIdx < unarrived.size() && unarrived.get(unarrivedIdx).getArrival() <= currentTime) {
-                newArrivals.add(unarrived.get(unarrivedIdx++));
+                ProcessWorkingState arrP = unarrived.get(unarrivedIdx++);
+                newArrivals.add(arrP);
+                if (recorder != null) {
+                    recorder.addEvent(new CpuSimulationEvent(
+                            currentTime,
+                            CpuSimulationEventType.ARRIVAL,
+                            arrP.getName(),
+                            CpuSimulationReason.arrival(arrP.getName(), currentTime, arrP.getBurst(), arrP.getPriority(), 0)
+                    ));
+                }
             }
 
             // Step C: Priority boost check
             if (currentTime > 0 && currentTime % boost == 0) {
                 Deque<ProcessWorkingState> newQ0 = new ArrayDeque<>();
+                List<String> newQ0Names = new ArrayList<>();
+                int boostedCount = 0;
 
-                // 1. Unfinished running if level 0 (treated as head of Q0)
+                // 1. Unfinished running if level 0
                 if (!runningCompleted && level == 0) {
                     running.setCurrentQueue(0);
                     running.setRemainingQuantum(q0);
                     newQ0.addLast(running);
+                    newQ0Names.add(running.getName());
+                    boostedCount++;
                 }
 
                 // 2. Existing Q0 FIFO
@@ -627,13 +1109,17 @@ public class CpuSchedulingEngine {
                     p.setCurrentQueue(0);
                     p.setRemainingQuantum(q0);
                     newQ0.addLast(p);
+                    newQ0Names.add(p.getName());
+                    boostedCount++;
                 }
 
-                // 3. New arrivals at milestone t FIFO (admitted to tail of Q0 before lower queues are boosted)
+                // 3. New arrivals at milestone t FIFO
                 for (ProcessWorkingState p : newArrivals) {
                     p.setCurrentQueue(0);
                     p.setRemainingQuantum(q0);
                     newQ0.addLast(p);
+                    newQ0Names.add(p.getName());
+                    boostedCount++;
                 }
 
                 // 4. Running if level 1, then existing Q1 FIFO
@@ -641,12 +1127,16 @@ public class CpuSchedulingEngine {
                     running.setCurrentQueue(0);
                     running.setRemainingQuantum(q0);
                     newQ0.addLast(running);
+                    newQ0Names.add(running.getName());
+                    boostedCount++;
                 }
                 while (!queues[1].isEmpty()) {
                     ProcessWorkingState p = queues[1].pollFirst();
                     p.setCurrentQueue(0);
                     p.setRemainingQuantum(q0);
                     newQ0.addLast(p);
+                    newQ0Names.add(p.getName());
+                    boostedCount++;
                 }
 
                 // 5. Running if level 2, then existing Q2 FIFO
@@ -654,46 +1144,110 @@ public class CpuSchedulingEngine {
                     running.setCurrentQueue(0);
                     running.setRemainingQuantum(q0);
                     newQ0.addLast(running);
+                    newQ0Names.add(running.getName());
+                    boostedCount++;
                 }
                 while (!queues[2].isEmpty()) {
                     ProcessWorkingState p = queues[2].pollFirst();
                     p.setCurrentQueue(0);
                     p.setRemainingQuantum(q0);
                     newQ0.addLast(p);
+                    newQ0Names.add(p.getName());
+                    boostedCount++;
                 }
 
                 queues[0] = newQ0;
-                // queues[1] and queues[2] are now empty
+
+                if (recorder != null) {
+                    recorder.recordQueueClearAndSet(0, newQ0Names);
+                    recorder.recordQueueClearAndSet(1, Collections.emptyList());
+                    recorder.recordQueueClearAndSet(2, Collections.emptyList());
+                    recorder.addEvent(new CpuSimulationEvent(
+                            currentTime,
+                            CpuSimulationEventType.BOOST,
+                            null,
+                            CpuSimulationReason.mlfqBoost(boostedCount, currentTime)
+                    ));
+                }
             } else {
                 // Step D: Requeue / demote (if NOT boost)
-                // Add new arrivals to tail of Q0
                 for (ProcessWorkingState p : newArrivals) {
                     p.setCurrentQueue(0);
                     p.setRemainingQuantum(q0);
                     queues[0].addLast(p);
+                    if (recorder != null) {
+                        recorder.recordQueueAddTail(0, p.getName());
+                    }
                 }
 
                 if (!runningCompleted) {
                     if (interruptedByHigherArrival) {
-                        // Quantum carry on higher queue preempt: return to FRONT of current level
                         queues[level].addFirst(running);
+                        if (recorder != null) {
+                            recorder.recordQueueAddHead(level, running.getName());
+                            String incName = !queues[0].isEmpty() ? queues[0].peekFirst().getName() : "Q0";
+                            recorder.addEvent(new CpuSimulationEvent(
+                                    currentTime,
+                                    CpuSimulationEventType.PREEMPT,
+                                    running.getName(),
+                                    CpuSimulationReason.mlfqPreemptHigherArrival(running.getName(), level, running.getRemainingQuantum(), incName)
+                            ));
+                        }
                     } else {
-                        // Quantum expired! Demote to lower queue (or requeue at tail of Q2)
+                        if (recorder != null) {
+                            recorder.addEvent(new CpuSimulationEvent(
+                                    currentTime,
+                                    CpuSimulationEventType.QUANTUM_EXPIRED,
+                                    running.getName(),
+                                    CpuSimulationReason.mlfqQuantumExpired(running.getName(), level, running.getRemainingBurst())
+                            ));
+                        }
                         if (level == 0) {
                             running.setCurrentQueue(1);
                             running.setRemainingQuantum(q1);
                             queues[1].addLast(running);
+                            if (recorder != null) {
+                                recorder.recordQueueAddTail(1, running.getName());
+                                recorder.addEvent(new CpuSimulationEvent(
+                                        currentTime,
+                                        CpuSimulationEventType.DEMOTE,
+                                        running.getName(),
+                                        CpuSimulationReason.mlfqDemote(running.getName(), 0, 1, q1)
+                            ));
+                            }
                         } else if (level == 1) {
                             running.setCurrentQueue(2);
                             running.setRemainingQuantum(q2);
                             queues[2].addLast(running);
+                            if (recorder != null) {
+                                recorder.recordQueueAddTail(2, running.getName());
+                                recorder.addEvent(new CpuSimulationEvent(
+                                        currentTime,
+                                        CpuSimulationEventType.DEMOTE,
+                                        running.getName(),
+                                        CpuSimulationReason.mlfqDemote(running.getName(), 1, 2, q2)
+                            ));
+                            }
                         } else {
                             running.setCurrentQueue(2);
                             running.setRemainingQuantum(q2);
                             queues[2].addLast(running);
+                            if (recorder != null) {
+                                recorder.recordQueueAddTail(2, running.getName());
+                                recorder.addEvent(new CpuSimulationEvent(
+                                        currentTime,
+                                        CpuSimulationEventType.REQUEUE,
+                                        running.getName(),
+                                        CpuSimulationReason.mlfqQ2Requeue(running.getName(), running.getRemainingBurst(), q2)
+                            ));
+                            }
                         }
                     }
                 }
+            }
+
+            if (recorder != null && queues[0].isEmpty() && queues[1].isEmpty() && queues[2].isEmpty() && unarrivedIdx >= unarrived.size()) {
+                recorder.commitFrame(currentTime, null, processes);
             }
         }
 

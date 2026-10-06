@@ -31,6 +31,13 @@ import com.algorithmstudio.model.CpuComparisonResult;
 import com.algorithmstudio.service.cpu.CpuComparisonException;
 import com.algorithmstudio.service.cpu.CpuComparisonService;
 import com.algorithmstudio.service.cpu.CpuComparisonSnapshot;
+import com.algorithmstudio.service.cpu.CpuSchedulingEngine;
+import com.algorithmstudio.service.cpu.CpuSimulationException;
+import com.algorithmstudio.service.cpu.CpuSimulationSnapshot;
+import com.algorithmstudio.service.cpu.CpuSimulationTrace;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 
 import java.io.File;
 import java.io.IOException;
@@ -81,6 +88,12 @@ public class CpuController implements Initializable {
     @FXML private Button btnCpuRun;
     @FXML private Button btnCpuCompare;
 
+    @FXML private FlowPane ganttHeaderBox;
+    @FXML private HBox ganttHeaderTitleBox;
+    @FXML private Region ganttHeaderSpacer;
+    @FXML private HBox ganttHeaderActions;
+    @FXML private Button btnCpuSimulate;
+
     @FXML private StackPane iconGanttCard;
     @FXML private Label badgeCpuAlg;
     @FXML private StackPane ganttContainer;
@@ -101,6 +114,16 @@ public class CpuController implements Initializable {
     @FXML private TableColumn<ProcessMetric, Integer> colCompletion;
     @FXML private TableColumn<ProcessMetric, Integer> colWaiting;
 
+    @FunctionalInterface
+    public interface SimulationTraceProvider {
+        CpuSimulationTrace generateTrace(CpuSimulationSnapshot snapshot) throws Exception;
+    }
+
+    private SimulationTraceProvider simulationTraceProvider = snapshot -> {
+        CpuSchedulingEngine engine = new CpuSchedulingEngine();
+        return engine.scheduleWithTrace(snapshot);
+    };
+
     private GanttChartPane ganttChartPane;
     private AlgorithmClient algorithmClient;
     private CpuComparisonService comparisonService = new CpuComparisonService();
@@ -120,11 +143,21 @@ public class CpuController implements Initializable {
     });
     private Future<?> activeComparisonTask = null;
     private final AtomicLong comparisonGeneration = new AtomicLong(0);
+    private final ExecutorService simulationExecutor = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "cpu-simulation-worker");
+        t.setDaemon(true);
+        return t;
+    });
+    private Future<?> activeSimulationTask = null;
+    private final AtomicLong simulationGeneration = new AtomicLong(0);
     private boolean busy = false;
     private Window registeredWindow = null;
     private final EventHandler<WindowEvent> windowHiddenHandler = e -> {
         cancelPendingTasks();
         if (mainController != null && mainController.isCpuComparisonModalActive()) {
+            mainController.closeModal();
+        }
+        if (mainController != null && mainController.isCpuSimulationModalActive()) {
             mainController.closeModal();
         }
     };
@@ -320,6 +353,24 @@ public class CpuController implements Initializable {
         if (btnExportCpu != null) {
             btnExportCpu.setGraphic(IconHelper.createIcon("download", 14, "icon-subtle"));
         }
+        if (btnCpuSimulate != null) {
+            btnCpuSimulate.setGraphic(IconHelper.createIcon("play", 14, "icon-subtle"));
+            btnCpuSimulate.setOnAction(e -> openCpuSimulationModal());
+        }
+
+        // Push actions to right on wide widths, wrap naturally at narrow widths
+        if (ganttHeaderBox != null && ganttHeaderSpacer != null && ganttHeaderTitleBox != null && ganttHeaderActions != null) {
+            ganttHeaderSpacer.prefWidthProperty().bind(
+                javafx.beans.binding.Bindings.createDoubleBinding(() -> {
+                    double boxWidth = ganttHeaderBox.getWidth();
+                    double titleWidth = ganttHeaderTitleBox.getWidth();
+                    double actionsWidth = ganttHeaderActions.getWidth();
+                    double hgap = ganttHeaderBox.getHgap();
+                    double rem = boxWidth - titleWidth - actionsWidth - (hgap * 2) - 24.0;
+                    return Math.max(0.0, rem);
+                }, ganttHeaderBox.widthProperty(), ganttHeaderTitleBox.widthProperty(), ganttHeaderActions.widthProperty())
+            );
+        }
 
         // Setup actions
         if (btnCpuReset != null) btnCpuReset.setOnAction(e -> handleReset());
@@ -376,6 +427,9 @@ public class CpuController implements Initializable {
         if (btnCpuCompare != null) {
             btnCpuCompare.setDisable(busy);
         }
+        if (btnCpuSimulate != null) {
+            btnCpuSimulate.setDisable(busy);
+        }
     }
 
     public String getSelectedAlgorithm() {
@@ -399,6 +453,9 @@ public class CpuController implements Initializable {
 
     private void handleReset() {
         cancelPendingTasks();
+        if (mainController != null && mainController.isCpuSimulationModalActive()) {
+            mainController.closeModal();
+        }
         cpuPayload = DEFAULT_PAYLOAD;
         updateDataSummary();
         if (txtQuantum != null) txtQuantum.setText("3");
@@ -476,6 +533,18 @@ public class CpuController implements Initializable {
             activeTask = null;
         }
         cancelComparisonTask();
+        cancelSimulationTask();
+        if (mainController != null && mainController.isCpuSimulationModalActive()) {
+            if (Platform.isFxApplicationThread()) {
+                mainController.closeModal();
+            } else {
+                Platform.runLater(() -> {
+                    if (mainController != null && mainController.isCpuSimulationModalActive()) {
+                        mainController.closeModal();
+                    }
+                });
+            }
+        }
         if (Platform.isFxApplicationThread()) {
             setBusy(false);
         } else {
@@ -491,6 +560,14 @@ public class CpuController implements Initializable {
         }
     }
 
+    public void cancelSimulationTask() {
+        simulationGeneration.incrementAndGet();
+        if (activeSimulationTask != null) {
+            activeSimulationTask.cancel(true);
+            activeSimulationTask = null;
+        }
+    }
+
     // Testing seams
     public boolean isBusy() { return busy; }
     public long getExecutionVersion() { return executionVersion.get(); }
@@ -499,10 +576,20 @@ public class CpuController implements Initializable {
     public Button getBtnCpuRun() { return btnCpuRun; }
     public Button getBtnCpuReset() { return btnCpuReset; }
     public Button getBtnCpuCompare() { return btnCpuCompare; }
+    public Button getBtnCpuSimulate() { return btnCpuSimulate; }
+    public FlowPane getGanttHeaderBox() { return ganttHeaderBox; }
+    public Region getGanttHeaderSpacer() { return ganttHeaderSpacer; }
+    public HBox getGanttHeaderActions() { return ganttHeaderActions; }
     public void setComparisonServiceForTesting(CpuComparisonService service) { this.comparisonService = service != null ? service : new CpuComparisonService(); }
     public CpuComparisonService getComparisonService() { return comparisonService; }
     public long getComparisonGeneration() { return comparisonGeneration.get(); }
     public Future<?> getActiveComparisonTask() { return activeComparisonTask; }
+    public long getSimulationGeneration() { return simulationGeneration.get(); }
+    public Future<?> getActiveSimulationTask() { return activeSimulationTask; }
+    public void setSimulationTraceProviderForTesting(SimulationTraceProvider provider) {
+        this.simulationTraceProvider = (provider != null) ? provider : (s -> new CpuSchedulingEngine().scheduleWithTrace(s));
+    }
+    public SimulationTraceProvider getSimulationTraceProvider() { return simulationTraceProvider; }
     public Button getBtnAdvancedCpu() { return btnAdvancedCpu; }
     public String getCpuPayload() { return cpuPayload; }
     public TextField getTxtQuantum() { return txtQuantum; }
@@ -530,6 +617,9 @@ public class CpuController implements Initializable {
     public void triggerReset() { handleReset(); }
     public void simulateApplyModal(String canonicalPayload, boolean run) {
         cancelPendingTasks();
+        if (mainController != null && mainController.isCpuSimulationModalActive()) {
+            mainController.closeModal();
+        }
         this.cpuPayload = canonicalPayload;
         updateDataSummary();
         if (run) handleRun();
@@ -552,6 +642,9 @@ public class CpuController implements Initializable {
                 cmbPriorityMode != null ? cmbPriorityMode.getValue() : "Lower number = higher priority",
                 q0, q1, q2, boost, (request, run) -> {
             cancelPendingTasks();
+            if (mainController != null && mainController.isCpuSimulationModalActive()) {
+                mainController.closeModal();
+            }
             cpuPayload = new com.algorithmstudio.service.input.CpuInputParser().canonical(request);
             String alg = getSelectedAlgorithm();
             if ("RR".equals(alg) && txtQuantum != null) {
@@ -647,6 +740,96 @@ public class CpuController implements Initializable {
                 Platform.runLater(() -> {
                     if (gen == comparisonGeneration.get() && !modal.isCancelled()) {
                         modal.setErrorState(new CpuComparisonException(ex.getMessage(), null, ex));
+                    }
+                });
+            }
+        });
+    }
+
+    public void openCpuSimulationModal() {
+        if (this.busy) {
+            return;
+        }
+        if (mainController == null) {
+            return;
+        }
+        if (mainController.isCpuSimulationModalActive()) {
+            return;
+        }
+
+        final String rawPayload = this.cpuPayload;
+        final String selectedAlg = getSelectedAlgorithm();
+        final String rawQuantum = txtQuantum != null ? txtQuantum.getText() : "";
+        final String rawPriorityMode = cmbPriorityMode != null ? cmbPriorityMode.getValue() : "";
+        final String rawQ0 = txtMlfqQ0 != null ? txtMlfqQ0.getText() : "";
+        final String rawQ1 = txtMlfqQ1 != null ? txtMlfqQ1.getText() : "";
+        final String rawQ2 = txtMlfqQ2 != null ? txtMlfqQ2.getText() : "";
+        final String rawBoost = txtMlfqBoost != null ? txtMlfqBoost.getText() : "";
+
+        CpuSimulationModalController modal = mainController.openCpuSimulationModal(btnCpuSimulate);
+        if (modal == null) {
+            return;
+        }
+        modal.setOnCancellationListener(this::cancelSimulationTask);
+        modal.setLoadingState();
+
+        final long gen = simulationGeneration.incrementAndGet();
+        if (activeSimulationTask != null && !activeSimulationTask.isDone()) {
+            activeSimulationTask.cancel(true);
+            activeSimulationTask = null;
+        }
+
+        activeSimulationTask = simulationExecutor.submit(() -> {
+            try {
+                if (gen != simulationGeneration.get() || Thread.currentThread().isInterrupted() || modal.isCancelled()) {
+                    return;
+                }
+
+                CpuSimulationSnapshot snapshot = CpuSimulationSnapshot.capture(
+                        rawPayload,
+                        selectedAlg,
+                        rawQuantum,
+                        rawPriorityMode,
+                        rawQ0,
+                        rawQ1,
+                        rawQ2,
+                        rawBoost
+                );
+
+                if (snapshot.getProcessCount() < 4) {
+                    throw new CpuSimulationException("Cần tối thiểu 4 tiến trình theo contract UI (hiện có: " + snapshot.getProcessCount() + ").", "processes");
+                }
+
+                if (gen != simulationGeneration.get() || Thread.currentThread().isInterrupted() || modal.isCancelled()) {
+                    return;
+                }
+
+                CpuSimulationTrace trace = simulationTraceProvider.generateTrace(snapshot);
+
+                if (gen != simulationGeneration.get() || Thread.currentThread().isInterrupted() || modal.isCancelled()) {
+                    return;
+                }
+
+                Platform.runLater(() -> {
+                    if (gen == simulationGeneration.get() && !modal.isCancelled()) {
+                        modal.setReadyState(snapshot, trace);
+                    }
+                });
+            } catch (InterruptedException ex) {
+                // Interrupted or cancelled, silently ignore
+            } catch (CpuSimulationException ex) {
+                Platform.runLater(() -> {
+                    if (gen == simulationGeneration.get() && !modal.isCancelled()) {
+                        modal.setErrorState(ex);
+                    }
+                });
+            } catch (Exception ex) {
+                if (ex.getCause() instanceof InterruptedException || Thread.currentThread().isInterrupted()) {
+                    return;
+                }
+                Platform.runLater(() -> {
+                    if (gen == simulationGeneration.get() && !modal.isCancelled()) {
+                        modal.setErrorState(new CpuSimulationException(ex.getMessage(), null, ex));
                     }
                 });
             }

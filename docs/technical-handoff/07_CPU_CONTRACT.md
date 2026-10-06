@@ -52,3 +52,32 @@ Compare never applies a scheduling response to the main process table/Gantt, edi
 The modal reuses application light/dark tokens, fixed header/footer and a scrollable body. Two equally sized chart cards sit beside each other when their actual available inner width is at least 900px; otherwise they stack. Each chart has six consistently colored rows, a numeric value and its own scale starting at zero. Zero maxima produce empty finite bars. The table has six rows and WT/TAT/RT/rank columns. Times are simulated units, not assumed milliseconds. Configuration values remain visible through wrapping.
 
 Evidence and execution commands: `docs/ui/input/ADV_02A_REPORT.md`, `ADV_02B_REPORT.md`, `ADV_02_REVIEW.md`; screenshots under `docs/ui/screenshots/advanced-cpu/adv02/`.
+
+## 6. Step-by-step CPU simulation (ANIM-CPU)
+
+The **Mô phỏng từng bước** button in the Gantt header opens a shared overlay for the currently selected algorithm. It captures committed Apply data and relevant configuration at click time, independently of an older main scheduling result. Draft input is excluded. Snapshot parsing/validation and trace generation run on a separate daemon worker; the popup starts at frame0 without autoplay.
+
+`CpuSimulationSnapshot.capture(...)` follows Run applicability: FCFS/SJF/SRTF ignore unrelated hidden configuration, RR validates quantum, Priority validates mode/priority and MLFQ validates Q0/Q1/Q2/boost. This differs deliberately from Compare's validate-all contract. UI requires at least four processes; the pure engine accepts one-process fixtures.
+
+`CpuSchedulingEngine.scheduleWithTrace(request)` or `scheduleWithTrace(snapshot)` records decisions inside the same scheduling loops used by ordinary `schedule(request)`. Normal Run/Compare allocate no recorder. `CpuSimulationTrace` holds immutable frames/events/reasons, sparse process/queue deltas, checkpoints every128 frames including frame0, snapshot and a defensive-copy final response. Restore uses checkpoint+delta rather than calling the scheduler again. Reasons recursively freeze nested collections/scalars; mutable numeric values are copied or rejected.
+
+Frame0 is pre-admission at t=0. Later frames describe the state after all events at their timestamp: execution/completion → arrivals → MLFQ boost → expiry/requeue/demotion if boost did not replace it → dispatch. Event types include arrival, dispatch, retain, preempt, quantum expiry, requeue, demote, boost, complete and idle boundaries. Gantt segment merging never removes a quantum/boost decision from trace. In particular, SRTF equality retains the running process with reason `SRTF_EQUAL_RETAIN`; inspect the reason rather than assuming that this case has event type RETAIN.
+
+Trace-only limits, checked before retained appends:
+
+| Budget | Limit |
+| --- | ---: |
+| Frames, including frame0/final | 10,000 |
+| Events plus process/queue delta operations | 100,000 |
+| Total checkpoint process records plus queue memberships | 200,000 |
+| Retained explanation UTF-16 characters | 4,000,000 |
+
+Ordinary engine limits remain 1,000 processes, 2,000 segments, 50,000 scheduling iterations/events and signed32-bit timeline. Exceeding trace limits produces a guided error with no partial session; valid ordinary Run can still succeed. Large process names can amplify repeated explanations, which is why operation count alone is insufficient. These are retained-data bounds, not a claim that all temporary allocations or JavaFX nodes are constant-size.
+
+`CpuReplaySession` is pure Java, with injectable `LongSupplier` clock and READY/PLAYING/PAUSED/FINISHED states. It supports play/pause, previous/next, reset, tick and speeds0.5×/1×/2×. At1× each positive event interval takes one wall-clock second; simulated time interpolates between timestamps. Long idle intervals are compressed similarly. Same-timestamp admission is atomic during play but remains reachable by individual step controls. Clock handling preserves elapsed overshoot and prevents backward-clock reuse. Reset returns frame0 and keeps snapshot/speed; finishing stops playback and requires Reset before replaying.
+
+`CpuReplayView` exposes immutable queue/process views, playhead and button capabilities. Only the running process consumes burst/quantum during interpolation; executed+remaining=burst. CT/WT/TAT/RT stay unavailable until each process completes. Final averages/throughput/makespan are optional until FINISHED; UI formatting uses `OrThrow` accessors only after that guard. `avgCompletion` and `avgTurnaround` retain their distinct meanings.
+
+The popup uses independent Gantt nodes, a persistent virtualized table and lists for Ready or Q0/Q1/Q2. Queue/explanation items change only at milestones; row identities survive interpolation. Remaining quantum and the growing block update with playhead. Future blocks are hidden; current tooltips report the executed endpoint/duration rather than future final duration. All close routes stop the Timeline, close/clear replay models, interrupt pending work and invalidate generation; late callbacks cannot populate a reopened session. Main canonical data, selection/configuration, response, Gantt/table and CSV source are preserved by replay and dismissal.
+
+Measured limit case: 2,000 Gantt segments retain2,001 track children and take approximately1.87–2.01s initial layout and150–162ms for one measured update/layout on the validation machine. Replay clock catches elapsed time; rendering at this maximum can visibly drop frames. Trace serialization1.41–1.58MB for1,000 simultaneous arrivals is not heap usage. Use the small canonical fixtures in [owner review](../ui/input/ANIM_CPU_REVIEW.md) for classroom demonstration; native CSV Save and heap leak profiling remain outside automated evidence.

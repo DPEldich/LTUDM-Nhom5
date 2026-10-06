@@ -6,7 +6,7 @@
 - **Build Tool**: Maven 3+.
 
 ## 2. Verified Commands (Windows Powershell / CMD)
-To ensure the project compiles correctly and all tests pass without modifying the source:
+To compile the project and run the build checks without modifying the source:
 
 ```powershell
 .\mvn.cmd clean compile
@@ -16,7 +16,7 @@ To ensure the project compiles correctly and all tests pass without modifying th
 ```powershell
 .\mvn.cmd test
 ```
-*(Expects `BUILD SUCCESS` and `Tests run: X, Failures: 0, Errors: 0`). Note: Tests currently only invoke validation runners.*
+*(Expects `BUILD SUCCESS`; Surefire currently executes0 tests. Explicit assertion runners must be invoked separately using the commands and matrix in [11_TEST_AND_VALIDATION_MATRIX.md](11_TEST_AND_VALIDATION_MATRIX.md). `mvn test` does not invoke those runners.)*
 
 ```powershell
 .\mvn.cmd javafx:run

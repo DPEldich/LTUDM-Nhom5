@@ -241,6 +241,18 @@
     -fx-spacing: 8px;
 }
 
+.cpu-gantt-header {
+    -fx-alignment: CENTER_LEFT;
+}
+
+.cpu-btn-simulate {
+    -fx-min-height: 28px;
+    -fx-pref-height: 28px;
+    -fx-max-height: 28px;
+    -fx-font-size: 12px;
+    -fx-padding: 0 10px;
+}
+
 .cpu-gantt-frame {
     -fx-background-color: -color-bg-base;
     -fx-border-color: -color-separator;
