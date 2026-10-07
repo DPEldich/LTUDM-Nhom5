@@ -28,7 +28,6 @@ public final class GraphInputValidator {
             if (!seen.add(key)) issues.add(new InputDiagnostic(WARNING, "Cạnh trùng", "Có nhiều cạnh giữa cùng cặp đỉnh; dữ liệu được giữ nguyên.", "edges[" + i + "]"));
         }
         for (String node : nodes) if (!connected.contains(node)) issues.add(new InputDiagnostic(ERROR, "Đỉnh tách rời", "Đỉnh " + node + " không tham gia cạnh nào.", "nodes"));
-        if (nodes.stream().anyMatch(n -> !n.matches("[A-L]"))) issues.add(new InputDiagnostic(WARNING, "Giới hạn hiển thị đồ thị", "Canvas hiện đặt vị trí cố định cho A–L; các tên khác có thể chồng nhau. Dữ liệu vẫn giữ nguyên.", "nodes"));
         return issues;
     }
 }

@@ -28,7 +28,7 @@
             </HBox>
             <HBox styleClass="graph-kpi-chip" minWidth="-Infinity">
                 <Label text="Chi phí:" styleClass="graph-kpi-label" />
-                <Label fx:id="graphCost" text="16" styleClass="graph-kpi-val, text-accent" />
+                <Label fx:id="graphCost" text="—" styleClass="graph-kpi-val, text-accent" />
             </HBox>
         </HBox>
     </HBox>
@@ -118,7 +118,7 @@
                     <Label text="Sơ đồ đỉnh và cạnh" styleClass="caption" />
                 </VBox>
                 <HBox fx:id="badgeServerResult" styleClass="status-badge, success" spacing="4" alignment="CENTER" minWidth="-Infinity">
-                    <Label text="Kết quả Server" styleClass="caption" />
+                    <Label text="Kết quả tính toán" styleClass="caption" />
                 </HBox>
 
                 <Region HBox.hgrow="ALWAYS" />
@@ -137,6 +137,8 @@
 
                 <Button fx:id="btnExportGraph" text="Xuất PNG" styleClass="btn-secondary" minWidth="-Infinity"
                         accessibleText="Xuất ảnh sơ đồ đồ thị định dạng PNG" />
+                <Button fx:id="btnGraphSimulate" text="Mô phỏng từng bước" styleClass="btn-secondary" minWidth="-Infinity"
+                        accessibleText="Mở cửa sổ mô phỏng từng bước thuật toán tìm đường đi" />
             </HBox>
 
             <!-- Responsive Canvas Viewport Frame -->
@@ -150,11 +152,11 @@
                 <HBox spacing="16" alignment="CENTER_LEFT">
                     <HBox spacing="8" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS" minWidth="0">
                         <Label text="Đường đi ngắn nhất:" styleClass="graph-result-primary-label" minWidth="-Infinity" />
-                        <Label fx:id="resultPath" text="A → C → E → F → H → I → J → L" styleClass="graph-path-chip, mono-font" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+                        <Label fx:id="resultPath" text="—" styleClass="graph-path-chip, mono-font" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
                     </HBox>
                     <HBox spacing="6" alignment="CENTER_RIGHT" minWidth="-Infinity">
                         <Label text="Tổng chi phí:" styleClass="graph-result-primary-label" />
-                        <Label fx:id="resultCost" text="16" styleClass="graph-result-cost-val" />
+                        <Label fx:id="resultCost" text="—" styleClass="graph-result-cost-val" />
                     </HBox>
                 </HBox>
 

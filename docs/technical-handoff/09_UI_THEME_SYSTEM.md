@@ -37,3 +37,9 @@ Prev/Next/Reset each use96px width, Play120px, speed84px; controls are36px high 
 Persistent ListViews and TableView virtualize long datasets; do not create a static label/card for every process on each tick. Explanations update at event milestones and table rows keep identity. Gantt's data-coordinate geometry is a custom chart layout, not absolute positioning of page controls; blocks are cached and render width is capped at24,000px. Extreme segment counts have measured layout costs, so stable node counts must not be described as constant-cost or guaranteed smooth animation.
 
 Exact Scene snapshots after layout/decoration adjustment are under `docs/ui/screenshots/animation-cpu/`. `owner-*` initial matrices, `qa04-*` top/bottom FINISHED matrices and separate middle/boost/final semantic captures have different purposes. Historical phase03 files named narrow/dark do not all match their nominal viewport sizes; the owner and QA04 exact matrices provide current evidence. See [review](../ui/input/ANIM_CPU_REVIEW.md) for inspected captures and limitations.
+
+## Graph simulation styling — SIM-GRAPH
+
+`graph-simulation.css` is registered with ThemeManager; shared-looking simulation selectors are scoped under `.graph-sim-modal-root` to avoid CPU changes. Actual card width ≥900 uses two columns, otherwise stacked cards. Header/footer stay fixed; body and tables scroll. Prev/Next/Reset96px, Play120px, speed84px, height36px, gap8px. Vertex glyph/text size stays constant during graph relayout. Long labels have tooltips; generic layout is deterministic and does not guarantee a clutter-free dense graph.
+
+Owner inspected exact Scene snapshots at 1366×768 light/dark and 940×640, including separate scroll positions for explanation and state table. See [evidence](../ui/input/SIM_GRAPH_OWNER_CLOSEOUT.md); native OS DPI behavior was not certified.

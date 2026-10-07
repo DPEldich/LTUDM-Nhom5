@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox fx:id="modalRoot" styleClass="graph-sim-modal-root" spacing="0"
+      xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.algorithmstudio.controller.GraphSimulationModalController">
+
+    <!-- 1. FIXED HEADER -->
+    <HBox fx:id="modalHeader" styleClass="simulation-header" spacing="12" alignment="CENTER_LEFT">
+        <StackPane fx:id="iconModalHead" styleClass="simulation-header-icon-box" />
+        <VBox spacing="2" HBox.hgrow="ALWAYS" minWidth="0">
+            <Label fx:id="lblModalTitle" text="Mô phỏng từng bước — Đồ thị" styleClass="simulation-title" wrapText="true" />
+            <Label fx:id="lblModalSubtitle" text="Đang chuẩn bị phiên..." styleClass="simulation-subtitle" wrapText="true" />
+        </VBox>
+        <Button fx:id="btnCloseHeader" styleClass="modal-close-btn" accessibleText="Đóng cửa sổ mô phỏng từng bước đồ thị" />
+    </HBox>
+
+    <Separator styleClass="simulation-separator" />
+
+    <!-- 2. CONTENT AREA (STACKPANE: LOADING / ERROR / READY) -->
+    <StackPane fx:id="contentStack" VBox.vgrow="ALWAYS">
+
+        <!-- 2A. Loading View -->
+        <VBox fx:id="loadingView" styleClass="simulation-state-view" alignment="CENTER" spacing="16">
+            <ProgressIndicator fx:id="progressIndicator" prefWidth="48" prefHeight="48" />
+            <Label fx:id="lblLoadingTitle" text="Đang tính toán mô phỏng từng bước..." styleClass="simulation-loading-text"
+                   accessibleText="Đang khởi tạo phiên mô phỏng từng bước đồ thị" />
+            <Label fx:id="lblLoadingSubtitle" text="Đang phân tích dữ liệu đồ thị và ghi nhận các bước thuật toán." styleClass="simulation-loading-subtext" />
+        </VBox>
+
+        <!-- 2B. Error View -->
+        <VBox fx:id="errorView" styleClass="simulation-state-view" alignment="CENTER" spacing="14" visible="false" managed="false">
+            <StackPane fx:id="iconErrorBox" styleClass="simulation-error-icon-box" />
+            <Label fx:id="lblErrorTitle" text="Không thể khởi tạo mô phỏng" styleClass="simulation-error-title" />
+            <Label fx:id="lblErrorMessage" text="" styleClass="simulation-error-message" wrapText="true" maxWidth="640" textAlignment="CENTER" />
+            <Label fx:id="lblErrorGuidance" text="" styleClass="simulation-error-guidance" wrapText="true" maxWidth="640" textAlignment="CENTER" />
+            <Button fx:id="btnErrorClose" text="Đóng" styleClass="btn, btn-secondary" accessibleText="Đóng thông báo lỗi mô phỏng" />
+        </VBox>
+
+        <!-- 2C. Ready Scrollable View -->
+        <ScrollPane fx:id="readyScrollPane" styleClass="simulation-scroll-pane" fitToWidth="true" visible="false" managed="false">
+            <VBox fx:id="readyContent" styleClass="simulation-body" spacing="14">
+
+                <!-- Overview Bar -->
+                <FlowPane fx:id="overviewBar" styleClass="simulation-overview-bar" hgap="12" vgap="8" alignment="CENTER_LEFT">
+                    <HBox styleClass="simulation-pill" alignment="CENTER_LEFT" spacing="6">
+                        <Label text="Bước:" styleClass="simulation-pill-label" />
+                        <Label fx:id="lblStepIndex" text="0 / 0" styleClass="simulation-pill-value" />
+                    </HBox>
+
+                    <HBox styleClass="simulation-pill" alignment="CENTER_LEFT" spacing="6">
+                        <Label text="Cấu hình:" styleClass="simulation-pill-label" />
+                        <Label fx:id="lblAlgorithmMode" text="Dijkstra (Undirected)" styleClass="simulation-pill-value" />
+                    </HBox>
+
+                    <HBox styleClass="simulation-pill" alignment="CENTER_LEFT" spacing="6">
+                        <Label text="Thao tác:" styleClass="simulation-pill-label" />
+                        <Label fx:id="lblCurrentEvent" text="Khởi tạo" styleClass="simulation-pill-value" />
+                    </HBox>
+
+                    <HBox styleClass="simulation-pill" alignment="CENTER_LEFT" spacing="6">
+                        <Label text="Đường đi:" styleClass="simulation-pill-label" />
+                        <Label fx:id="lblPathSummary" text="—" styleClass="simulation-pill-value" />
+                    </HBox>
+
+                    <HBox styleClass="simulation-pill" alignment="CENTER_LEFT" spacing="6">
+                        <Label text="Chi phí:" styleClass="simulation-pill-label" />
+                        <Label fx:id="lblCostSummary" text="—" styleClass="simulation-pill-value" />
+                    </HBox>
+
+                    <Label fx:id="badgePlaybackState" text="SẴN SÀNG" styleClass="simulation-badge-state" />
+                </FlowPane>
+
+                <!-- Responsive Cards Container (Side-by-side if width >= 900px, Stacked if < 900px) -->
+                <VBox fx:id="cardsContainer" spacing="14">
+                    <!-- Left: Graph Card -->
+                    <VBox fx:id="cardGraph" styleClass="simulation-card" spacing="10">
+                        <VBox spacing="2">
+                            <Label text="Sơ đồ trực quan đồ thị" styleClass="simulation-card-title" />
+                            <Label text="Trực quan quá trình tìm kiếm, hàng đợi chờ xét và tái tạo đường đi tối ưu" styleClass="simulation-card-sub" wrapText="true" />
+                        </VBox>
+
+                        <StackPane fx:id="graphReplayContainer" styleClass="graph-replay-canvas-frame" minHeight="260" prefHeight="350" />
+
+                        <!-- Compact Text-Rich Legend -->
+                        <FlowPane fx:id="legendBox" styleClass="graph-sim-legend-box" hgap="14" vgap="6" alignment="CENTER_LEFT">
+                            <HBox styleClass="graph-sim-legend-item">
+                                <StackPane styleClass="graph-sim-legend-dot, dot-unvisited" />
+                                <Label text="Chưa xét" styleClass="graph-sim-legend-label" />
+                            </HBox>
+                            <HBox styleClass="graph-sim-legend-item">
+                                <StackPane styleClass="graph-sim-legend-dot, dot-frontier" />
+                                <Label text="Đang chờ (Frontier)" styleClass="graph-sim-legend-label" />
+                            </HBox>
+                            <HBox styleClass="graph-sim-legend-item">
+                                <StackPane styleClass="graph-sim-legend-dot, dot-current" />
+                                <Label text="Đang xét" styleClass="graph-sim-legend-label" />
+                            </HBox>
+                            <HBox styleClass="graph-sim-legend-item">
+                                <StackPane styleClass="graph-sim-legend-dot, dot-settled" />
+                                <Label text="Đã xét (Settled)" styleClass="graph-sim-legend-label" />
+                            </HBox>
+                            <HBox styleClass="graph-sim-legend-item">
+                                <StackPane styleClass="graph-sim-legend-dot, dot-path" />
+                                <Label text="Đường tối ưu" styleClass="graph-sim-legend-label" />
+                            </HBox>
+                        </FlowPane>
+
+                        <!-- Explanation Box -->
+                        <VBox fx:id="explanationBox" styleClass="graph-sim-explanation-box" spacing="4">
+                            <Label text="Diễn giải bước hiện tại:" styleClass="simulation-card-title" />
+                            <Label fx:id="lblExplanation" text="Chưa bắt đầu tìm kiếm." styleClass="graph-sim-explanation-text" wrapText="true" />
+                        </VBox>
+                    </VBox>
+
+                    <!-- Right: Frontier & Table Card -->
+                    <VBox fx:id="cardDetails" styleClass="simulation-card" spacing="12">
+                        <!-- Frontier List -->
+                        <VBox spacing="6">
+                            <VBox spacing="1">
+                                <Label text="Hàng đợi chờ xét (Frontier)" styleClass="simulation-card-title" />
+                                <Label text="Các đỉnh đang chờ được lấy ra theo thứ tự ưu tiên (không trùng lặp)" styleClass="simulation-card-sub" wrapText="true" />
+                            </VBox>
+                            <ListView fx:id="listFrontier" styleClass="graph-sim-frontier-list" minHeight="85" prefHeight="115" maxHeight="150"
+                                      accessibleText="Danh sách các đỉnh trong hàng đợi ưu tiên" />
+                        </VBox>
+
+                        <!-- Vertex Status Table -->
+                        <VBox spacing="6">
+                            <VBox spacing="1">
+                                <Label fx:id="lblTableTitle" text="Bảng trạng thái các đỉnh" styleClass="simulation-card-title" />
+                                <Label fx:id="lblTableSub" text="Khoảng cách, đỉnh trước và trạng thái của từng đỉnh" styleClass="simulation-card-sub" wrapText="true" />
+                            </VBox>
+                            <TableView fx:id="tableVertices" styleClass="simulation-table" minHeight="180" prefHeight="240"
+                                       accessibleText="Bảng trạng thái chi tiết của tất cả các đỉnh">
+                                <columns>
+                                    <TableColumn fx:id="colVertex" text="Đỉnh" minWidth="65" prefWidth="75" />
+                                    <TableColumn fx:id="colG" text="Khoảng cách" minWidth="85" prefWidth="95" />
+                                    <TableColumn fx:id="colH" text="h (Ước lượng)" minWidth="85" prefWidth="95" />
+                                    <TableColumn fx:id="colF" text="f (Tổng)" minWidth="75" prefWidth="85" />
+                                    <TableColumn fx:id="colParent" text="Đỉnh trước" minWidth="90" prefWidth="105" />
+                                    <TableColumn fx:id="colStatus" text="Trạng thái" minWidth="95" prefWidth="110" />
+                                </columns>
+                            </TableView>
+                        </VBox>
+                    </VBox>
+                </VBox>
+
+            </VBox>
+        </ScrollPane>
+    </StackPane>
+
+    <Separator styleClass="simulation-separator" />
+
+    <!-- 3. FIXED FOOTER -->
+    <HBox fx:id="modalFooter" styleClass="simulation-footer" spacing="12" alignment="CENTER_LEFT">
+        <!-- Playback Controls (36px fixed height, 8px even gaps) -->
+        <HBox alignment="CENTER_LEFT" spacing="8">
+            <Button fx:id="btnPrev" text="Bước trước" styleClass="btn, btn-secondary, simulation-ctrl-btn"
+                    accessibleText="Quay lại bước thuật toán trước đó" />
+            <Button fx:id="btnPlayPause" text="Bắt đầu" styleClass="btn, btn-primary, simulation-play-btn"
+                    accessibleText="Bắt đầu hoặc tạm dừng phát mô phỏng từng bước" />
+            <Button fx:id="btnNext" text="Bước tiếp" styleClass="btn, btn-secondary, simulation-ctrl-btn"
+                    accessibleText="Tiến tới bước thuật toán tiếp theo" />
+            <Button fx:id="btnReset" text="Làm lại" styleClass="btn, btn-secondary, simulation-ctrl-btn"
+                    accessibleText="Khôi phục về bước khởi tạo đầu tiên" />
+            <ComboBox fx:id="cmbSpeed" styleClass="combo-field, simulation-speed-combo"
+                      accessibleText="Lựa chọn tốc độ phát mô phỏng" />
+        </HBox>
+
+        <Label fx:id="lblFooterHint" text="Mô phỏng từng bước quyết định; tốc độ phục vụ minh họa." styleClass="simulation-footer-note"
+               wrapText="true" HBox.hgrow="ALWAYS" minWidth="0" />
+
+        <Region HBox.hgrow="ALWAYS" />
+
+        <Button fx:id="btnModalClose" text="Đóng" styleClass="btn, btn-secondary, simulation-close-btn"
+                accessibleText="Đóng cửa sổ mô phỏng từng bước đồ thị" />
+    </HBox>
+
+</VBox>

@@ -49,3 +49,7 @@ App Start
  └─ Logged In ──────> showMainView() [main.fxml]
                        └─ showView("overview") [overview.fxml]
 ```
+
+## Graph overlay lifecycle — SIM-GRAPH
+
+Navigation and user listeners are dispatched through `List.copyOf`, so constructing a Graph view during navigation cannot mutate the active iteration. Owners retain listener references and remove them on permanent disposal. Opening another overlay, navigation or hiding closes Graph replay; ordinary close allows cached reuse. Window close, logout and shell detachment invoke idempotent permanent disposal, stopping replay and shutting down Graph workers. Applying advanced input cancels old main work before committing and running the new payload. Popup replay preserves the committed input, query and main result.

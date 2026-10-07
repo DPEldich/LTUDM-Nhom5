@@ -45,3 +45,7 @@ App (Entry Point)
 ## 5. Protected Boundaries
 - **No Direct View Coupling**: Sibling controllers (e.g. `GraphController` and `CpuController`) do not reference each other. They communicate strictly via `AppState` or isolated models.
 - **UI Code Separation**: `MainController` handles *shell* logic (sidebar toggle, modals). `GraphController` handles *graph* logic.
+
+## Graph engine and replay — SIM-GRAPH (2026-10-07)
+
+Graph now uses the local `GraphShortestPathEngine`, shared by ordinary solve and optional trace recording through `DemoAlgorithmAdapter`. `GraphSimulationSnapshot` captures committed input; immutable frames feed the pure-Java `GraphReplaySession`, separate from main results. `GraphSimulationModalController` owns worker/cancellation tokens and playback; `GraphReplayCanvas` and the main canvas share `GraphGeometryHelper`. No new dependency or backend is required. See [Graph contract](06_GRAPH_CONTRACT.md).

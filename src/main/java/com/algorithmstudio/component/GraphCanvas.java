@@ -1,42 +1,31 @@
 package com.algorithmstudio.component;
 
 import com.algorithmstudio.model.GraphResponse;
+import com.algorithmstudio.service.graph.GraphEdge;
+import com.algorithmstudio.service.graph.GraphSolveResult;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.image.WritableImage;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
 import javafx.scene.shape.Line;
-
+import javafx.scene.shape.Polygon;
+import javafx.scene.shape.QuadCurve;
 import javafx.scene.transform.Scale;
 
 import java.util.*;
 
 /**
- * Visual Graph rendering component.
- * Reproduces the exact node positions, edge weights, and path highlighting from UI.html.
+ * Visual Graph rendering component for the main workspace view.
+ * Supports metadata-aware rendering for Directed/Undirected modes, exact edge IDs,
+ * self-loops, parallel edges, and deterministic node positions via GraphGeometryHelper.
  */
 public class GraphCanvas extends Pane {
-
-    private static final Map<String, double[]> NODE_POSITIONS = new HashMap<>();
-
-    static {
-        NODE_POSITIONS.put("A", new double[]{90, 120});
-        NODE_POSITIONS.put("B", new double[]{290, 95});
-        NODE_POSITIONS.put("C", new double[]{290, 255});
-        NODE_POSITIONS.put("D", new double[]{510, 85});
-        NODE_POSITIONS.put("E", new double[]{510, 275});
-        NODE_POSITIONS.put("F", new double[]{735, 300});
-        NODE_POSITIONS.put("G", new double[]{720, 100});
-        NODE_POSITIONS.put("H", new double[]{915, 360});
-        NODE_POSITIONS.put("I", new double[]{940, 135});
-        NODE_POSITIONS.put("J", new double[]{1090, 270});
-        NODE_POSITIONS.put("K", new double[]{930, 70});
-        NODE_POSITIONS.put("L", new double[]{1085, 500});
-    }
 
     private final Group contentGroup = new Group();
     private final Scale scaleTransform = new Scale(1.0, 1.0, 0, 0);
@@ -73,81 +62,150 @@ public class GraphCanvas extends Pane {
         }
     }
 
-    public void renderGraph(GraphResponse data) {
+    /**
+     * Primary metadata-aware rendering using the immutable GraphSolveResult model.
+     */
+    public void renderGraph(GraphSolveResult result) {
         contentGroup.getChildren().clear();
 
-        if (data == null || data.getNodes() == null || data.getEdges() == null) {
+        if (result == null || result.nodes() == null || result.edges() == null) {
             return;
         }
 
-        Set<String> pathEdges = new HashSet<>();
-        List<String> path = data.getPath() != null ? data.getPath() : Collections.emptyList();
-        for (int i = 0; i < path.size() - 1; i++) {
-            String u = path.get(i);
-            String v = path.get(i + 1);
-            pathEdges.add(u + "->" + v);
-            pathEdges.add(v + "->" + u);
-        }
+        List<String> nodes = result.nodes();
+        List<GraphEdge> edges = result.edges();
+        String mode = result.mode();
+        Set<Integer> pathEdgeIds = new HashSet<>(result.pathEdgeIds());
+        Set<String> pathNodes = new HashSet<>(result.path());
 
-        Set<String> pathNodes = new HashSet<>(path);
+        Map<String, double[]> positions = GraphGeometryHelper.computeNodePositions(nodes, 1180.0, 580.0);
+        List<GraphGeometryHelper.EdgeGeometry> edgeGeoms = GraphGeometryHelper.computeEdgesGeometry(edges, positions, mode);
 
         // 1. Draw Edges
-        for (Object[] edge : data.getEdges()) {
-            if (edge.length < 3) continue;
-            String u = String.valueOf(edge[0]);
-            String v = String.valueOf(edge[1]);
-            String w = String.valueOf(edge[2]);
+        for (GraphGeometryHelper.EdgeGeometry eg : edgeGeoms) {
+            boolean isPath = pathEdgeIds.contains(eg.edgeId());
 
-            double[] posU = NODE_POSITIONS.getOrDefault(u, new double[]{100, 100});
-            double[] posV = NODE_POSITIONS.getOrDefault(v, new double[]{200, 200});
-
-            boolean isPath = pathEdges.contains(u + "->" + v);
-
-            Line line = new Line(posU[0], posU[1], posV[0], posV[1]);
-            line.getStyleClass().add("graph-edge");
-            if (isPath) {
-                line.getStyleClass().add("graph-edge-path");
+            if (eg.isSelfLoop()) {
+                Circle loop = new Circle(eg.loopCenterX(), eg.loopCenterY(), eg.loopRadius());
+                loop.setFill(Color.TRANSPARENT);
+                loop.getStyleClass().add("graph-edge");
+                if (isPath) {
+                    loop.getStyleClass().add("graph-edge-path");
+                }
+                contentGroup.getChildren().add(loop);
+            } else if (eg.isCurved()) {
+                QuadCurve curve = new QuadCurve(eg.startX(), eg.startY(), eg.controlX(), eg.controlY(), eg.endX(), eg.endY());
+                curve.setFill(Color.TRANSPARENT);
+                curve.getStyleClass().add("graph-edge");
+                if (isPath) {
+                    curve.getStyleClass().add("graph-edge-path");
+                }
+                contentGroup.getChildren().add(curve);
+            } else {
+                Line line = new Line(eg.startX(), eg.startY(), eg.endX(), eg.endY());
+                line.getStyleClass().add("graph-edge");
+                if (isPath) {
+                    line.getStyleClass().add("graph-edge-path");
+                }
+                contentGroup.getChildren().add(line);
             }
-            contentGroup.getChildren().add(line);
 
-            // Weight label pill at edge midpoint
-            double mx = (posU[0] + posV[0]) / 2.0;
-            double my = (posU[1] + posV[1]) / 2.0;
-
+            // Weight badge
             StackPane badge = new StackPane();
-            badge.setLayoutX(mx - 12);
-            badge.setLayoutY(my - 10);
-            badge.setPrefSize(24, 20);
+            badge.setLayoutX(eg.badgeCenterX() - 14);
+            badge.setLayoutY(eg.badgeCenterY() - 10);
+            badge.setMinWidth(28);
+            badge.setPrefHeight(20);
             badge.getStyleClass().add("graph-weight-badge");
 
-            Label lblWeight = new Label(w);
+            Label lblWeight = new Label(String.valueOf(eg.weight()));
             lblWeight.getStyleClass().add("graph-weight-label");
             badge.getChildren().add(lblWeight);
-
             contentGroup.getChildren().add(badge);
+
+            // Directed arrow
+            if (eg.arrowPoints() != null && eg.arrowPoints().length >= 6) {
+                Polygon arrow = new Polygon(eg.arrowPoints());
+                arrow.getStyleClass().add(isPath ? "graph-edge-arrow-path" : "graph-edge-arrow");
+                contentGroup.getChildren().add(arrow);
+            }
         }
 
         // 2. Draw Nodes
-        for (String node : data.getNodes()) {
-            double[] pos = NODE_POSITIONS.getOrDefault(node, new double[]{100, 100});
+        for (String node : nodes) {
+            double[] pos = positions.getOrDefault(node, new double[]{100, 100});
             boolean isPathNode = pathNodes.contains(node);
 
             StackPane nodePane = new StackPane();
-            nodePane.setLayoutX(pos[0] - 22);
-            nodePane.setLayoutY(pos[1] - 22);
-            nodePane.setPrefSize(44, 44);
+            nodePane.setLayoutX(pos[0] - GraphGeometryHelper.NODE_RADIUS);
+            nodePane.setLayoutY(pos[1] - GraphGeometryHelper.NODE_RADIUS);
+            nodePane.setPrefSize(GraphGeometryHelper.NODE_RADIUS * 2, GraphGeometryHelper.NODE_RADIUS * 2);
             nodePane.setAlignment(Pos.CENTER);
             nodePane.getStyleClass().add("graph-node");
             if (isPathNode) {
                 nodePane.getStyleClass().add("graph-node-path");
             }
 
-            Label lblNode = new Label(node);
+            String displayLabel = node.length() > 4 ? node.substring(0, 3) + "…" : node;
+            Label lblNode = new Label(displayLabel);
             lblNode.getStyleClass().add("graph-node-label");
             nodePane.getChildren().add(lblNode);
 
+            Tooltip.install(nodePane, new Tooltip("Đỉnh: " + node));
             contentGroup.getChildren().add(nodePane);
         }
+    }
+
+    /**
+     * Backward-compatible render method for GraphResponse.
+     * Delegates to GraphSolveResult if available; otherwise parses metadata.
+     */
+    public void renderGraph(GraphResponse data) {
+        if (data == null) {
+            contentGroup.getChildren().clear();
+            return;
+        }
+
+        if (data.getSolveResult() != null) {
+            renderGraph(data.getSolveResult());
+            return;
+        }
+
+        contentGroup.getChildren().clear();
+        if (data.getNodes() == null || data.getEdges() == null) {
+            return;
+        }
+
+        List<String> nodes = data.getNodes();
+        List<GraphEdge> edges = new ArrayList<>();
+        List<Object[]> rawEdges = data.getEdges();
+        for (int i = 0; i < rawEdges.size(); i++) {
+            Object[] re = rawEdges.get(i);
+            if (re != null && re.length >= 3) {
+                int w = re[2] instanceof Number num ? num.intValue() : 1;
+                edges.add(new GraphEdge(i, String.valueOf(re[0]), String.valueOf(re[1]), w));
+            }
+        }
+
+        String mode = data.getMode() != null ? data.getMode() : "Undirected";
+        List<Integer> pathEdgeIds = data.getPathEdgeIds() != null ? data.getPathEdgeIds() : Collections.emptyList();
+        List<String> path = data.getPath() != null ? data.getPath() : Collections.emptyList();
+
+        GraphSolveResult res = new GraphSolveResult(
+                data.getTotalCost() >= 0 && !path.isEmpty() ? com.algorithmstudio.service.graph.GraphSolveStatus.FOUND : com.algorithmstudio.service.graph.GraphSolveStatus.NO_PATH,
+                data.getAlgorithm(),
+                mode,
+                data.getSource(),
+                data.getDestination(),
+                nodes,
+                edges,
+                path,
+                pathEdgeIds,
+                data.getTotalCost(),
+                0L,
+                ""
+        );
+        renderGraph(res);
     }
 
     public WritableImage captureImage() {

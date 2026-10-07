@@ -723,3 +723,9 @@ ADVANCED INPUT UX:
 - Verification: Maven test-compile, existing AdvancedInputUiValidationRunner/Input01ValidationRunner and visual review at large/small viewports in light/dark.
 - Blocker/unlock impact: none; original phases remain closed. Lien alone applies closeout after review.
 - Master review: PASS after two refactor loops; independent Maven test-compile + focused 213 checks, Advanced UI 162 checks, Input01 five assertion batches. Reviewed small/large light/dark screenshots. Report: docs/ui/input/INPUT_05_FIX1_REPORT.md. No downstream blockers.
+
+## SIM-GRAPH completion — 2026-10-07
+
+SIM-GRAPH-01 → 05 and follow-up02-FIX1 are DONE, owner review PASS_WITH_LIMITATIONS. Real Dijkstra/A*, directed/undirected edge-aware rendering and the independent step-by-step popup supersede the historical fixed Graph demo limitations recorded earlier in this file. Previous INPUT/CPU acceptance history remains closed.
+
+See [Graph roadmap](TODO_SimulationGraph.md), [owner review](ui/input/SIM_GRAPH_REVIEW.md) and [current Graph contract](technical-handoff/06_GRAPH_CONTRACT.md).

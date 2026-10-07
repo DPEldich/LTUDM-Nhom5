@@ -1,12 +1,19 @@
 # 13: Risks & Limitations
 
-## 1. BLOCKER / HIGH
-- **No Backend / Fake Data**: The application currently has ZERO network connectivity. Auth is fake, data is fake, and algorithm solutions are hardcoded for specific demo paths in `DemoAlgorithmAdapter.java`. Any task attempting to "save to database" will fail unless a backend is explicitly built first.
-- **Automated Regression Gap**: `mvn test` runs 0 assertions. UI regressions are caught manually via screenshot comparison. Modifying core CSS files (`theme.css`) poses a high risk of breaking layout invisibly.
+Updated 2026-10-07.
 
-## 2. MEDIUM
-- **Blocked Ecosystem Upgrades**: The `AtlantaFX` UI dependency spike (ATX-01) failed/was cancelled. The project is strictly anchored to Java 17 and OpenJFX 17, preventing the usage of modern JavaFX 21+ libraries without a major toolchain migration.
-- **State Loss**: Because `AppState` is purely in-memory, navigating away, modifying profile data, and then restarting the app results in total data loss.
+## Integration and verification
 
-## 3. LOW
-- **Simulated DPI**: Some `ValidationRunner` files attempt to simulate HiDPI scaling, which is a close approximation but not a perfect 1:1 match for native Windows OS scaling.
+- Authentication/datasets remain local and in-memory; persistent backend/socket integration has not been implemented or verified. CPU scheduling and Graph shortest-path calculations use real local engines through DemoAlgorithmAdapter; they are no longer hardcoded demo solutions.
+- Maven Surefire discovers 0 tests. Functional checks require explicitly running the repository's main-entry runners. Graph owner review includes real FXML, controlled lifecycle/keyboard checks and inspected screenshots; build success alone is insufficient.
+- Native Windows Save PNG dialog and remote compatibility of additive GraphResponse fields were not tested. Programmatic canvas capture passed.
+
+## UI and scope
+
+- Java17/OpenJFX17 remain the toolchain. The AtlantaFX migration was cancelled; do not revive it as part of Graph work.
+- In-memory AppState does not persist across restarts. Graph snapshots are deliberately isolated from later main input changes.
+- Graph simulation is bounded to40 vertices/120 edges/2000 frames. Medium-or-smaller fixtures satisfy demo acceptance, not a large-graph performance or heap-leak certification. Dense graphs, parallel edges and long names may still create clutter. Narrow popup content/tables require scrolling. A* is not always faster than Dijkstra.
+- Engine arithmetic is checked long internally, but the compatible GraphResponse cost remains int; larger optimal costs return an error.
+- Offscreen Scene images and simulated DPI checks are not a certification of every native OS scaling setting.
+
+See [Graph contract](06_GRAPH_CONTRACT.md) and [owner review](../ui/input/SIM_GRAPH_REVIEW.md).

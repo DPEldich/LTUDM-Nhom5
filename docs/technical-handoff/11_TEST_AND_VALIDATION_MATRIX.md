@@ -70,3 +70,26 @@ Owner independently ran trace9,345, replay3,604, comparison21, fixtures111, UI42
 Screenshot evidence uses actual `Scene.snapshot` after layout and window-decoration adjustment, not filename dimensions alone. Viewport matrices cover1366×768/1440×900/1920×1080/1100×720/960×600/940×640 in both themes. Additional owner images show all three queues at boost, actual arrival→boost→dispatch explanations, completed rows/totals and the horizontally scrolled final IDLE/P4 segment. Matrix `-mid` files depict FINISHED at the top scroll position; they are not mid-playback evidence.
 
 Serialized byte counts are not heap measurements. Cleared references/stopped Timelines and stable node counts do not prove zero heap leaks or constant render cost. The native CSV Save dialog was not automated. Regression runners may regenerate historical screenshots; owner restored those tracked outputs to their baseline and retained new animation evidence only.
+
+## SIM-GRAPH validation — owner reviewed 2026-10-07
+
+QA remained medium or smaller: default12/18 cost15; arbitrary10/12 cost7; purposeful tiny algorithm/oracle fixtures; a just-over-limit41-vertex guard and injected low frame budget. No large random/stress campaign was run. Counts below describe each executed runner independently; repeated runs are not added together.
+
+| Main-entry runner | PASS checks | Purpose |
+| --- | ---: | --- |
+| GraphEngineRunner | 94 | Algorithm/mode/result cases |
+| GraphEngineOwnerRunner | 73 | Independent small oracle and edge orientation |
+| GraphTraceReplayRunner | 435 | Real decisions, immutable trace, replay |
+| GraphTraceOwnerRunner | 29 | Independent heuristic/parent/overflow/replay |
+| GraphSimulationOwnerRunner | 39 | Main FXML and production popup flow |
+| GraphSimulationLifecycleOwnerRunner | 16 | Controlled late callbacks, apply and permanent cleanup |
+| GraphGeometryOwnerRunner | 69 | Identity, arrows, loops, resize and spacing |
+| GraphSimulationUiRunner | 53 | Controls and exact Scene screenshots |
+| GraphSimulationQa04Runner | 192 | Hand answers, errors, keyboard, lifecycle, images, small CPU smoke |
+| GraphQaOwnerFollowupRunner | 4 | Explicit heuristic formula and zero-weight explanation |
+| GraphInputValidationRunner | 14 | Existing input contract regression |
+| InputHardeningValidationRunner | 16 | Input hardening regression |
+
+Build: `mvn.cmd compile test test-compile` → BUILD SUCCESS. Surefire runs **0 tests**; invoke each runner explicitly, e.g. `mvn.cmd -q test-compile exec:java -Dexec.mainClass=com.algorithmstudio.GraphSimulationQa04Runner -Dexec.classpathScope=test -Dexec.cleanupDaemonThreads=false`. Run JavaFX runners one JVM at a time. Pure engine/trace runners can use the compiled runtime classpath.
+
+[Owner closeout](../ui/input/SIM_GRAPH_OWNER_CLOSEOUT.md) records independent review and screenshot limits. Programmatic PNG passed; native Save PNG and backend wire integration were not tested. Historical CPU campaign counts above are not Graph acceptance targets.

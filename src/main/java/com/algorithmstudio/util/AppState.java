@@ -72,7 +72,7 @@ public class AppState {
 
     public void setCurrentTheme(String theme) {
         this.currentTheme = theme;
-        for (Consumer<String> l : themeListeners) {
+        for (Consumer<String> l : List.copyOf(themeListeners)) {
             l.accept(theme);
         }
     }
@@ -83,7 +83,7 @@ public class AppState {
 
     public void setSidebarCollapsed(boolean collapsed) {
         this.sidebarCollapsed = collapsed;
-        for (Consumer<Boolean> l : sidebarListeners) {
+        for (Consumer<Boolean> l : List.copyOf(sidebarListeners)) {
             l.accept(collapsed);
         }
     }
@@ -94,7 +94,7 @@ public class AppState {
 
     public void navigateTo(String viewId) {
         this.currentView = viewId;
-        for (Consumer<String> l : navigationListeners) {
+        for (Consumer<String> l : List.copyOf(navigationListeners)) {
             l.accept(viewId);
         }
     }
@@ -103,8 +103,12 @@ public class AppState {
         userListeners.add(listener);
     }
 
+    public void removeUserListener(Consumer<User> listener) {
+        userListeners.remove(listener);
+    }
+
     public void notifyUserListeners() {
-        for (Consumer<User> l : userListeners) {
+        for (Consumer<User> l : List.copyOf(userListeners)) {
             l.accept(currentUser);
         }
     }
@@ -115,6 +119,10 @@ public class AppState {
 
     public void addNavigationListener(Consumer<String> listener) {
         navigationListeners.add(listener);
+    }
+
+    public void removeNavigationListener(Consumer<String> listener) {
+        navigationListeners.remove(listener);
     }
 
     public void addSidebarListener(Consumer<Boolean> listener) {

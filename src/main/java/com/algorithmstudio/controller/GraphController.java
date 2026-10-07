@@ -5,10 +5,8 @@ import com.algorithmstudio.model.GraphRequest;
 import com.algorithmstudio.model.GraphResponse;
 import com.algorithmstudio.service.AlgorithmClient;
 import com.algorithmstudio.service.DemoAlgorithmAdapter;
+import com.algorithmstudio.util.AppState;
 import com.algorithmstudio.util.IconHelper;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import javafx.application.Platform;
 import javafx.embed.swing.SwingFXUtils;
@@ -18,17 +16,16 @@ import javafx.scene.control.*;
 import javafx.scene.image.WritableImage;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 
 import javax.imageio.ImageIO;
 import java.io.File;
-import java.io.IOException;
 import java.net.URL;
-import java.nio.file.Files;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.ResourceBundle;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class GraphController implements Initializable {
 
@@ -53,6 +50,7 @@ public class GraphController implements Initializable {
     @FXML private StackPane iconVisualCard;
     @FXML private HBox badgeServerResult;
     @FXML private Button btnExportGraph;
+    @FXML private Button btnGraphSimulate;
 
     @FXML private StackPane graphCanvasContainer;
 
@@ -67,7 +65,21 @@ public class GraphController implements Initializable {
     @FXML private HBox noticeBox;
 
     private GraphCanvas graphCanvas;
-    private final AlgorithmClient algorithmClient = new DemoAlgorithmAdapter();
+    private AlgorithmClient algorithmClient = new DemoAlgorithmAdapter();
+
+    private final ExecutorService executor = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "graph-controller-worker");
+        t.setDaemon(true);
+        return t;
+    });
+    private Future<?> activeTask = null;
+    private final AtomicLong executionVersion = new AtomicLong(0);
+    private boolean busy = false;
+    private final java.util.function.Consumer<String> navListener = viewId -> {
+        if (!"graph".equalsIgnoreCase(viewId)) {
+            cancelPendingTasks();
+        }
+    };
 
     private static final String DEFAULT_PAYLOAD = """
             {
@@ -124,6 +136,10 @@ public class GraphController implements Initializable {
         if (btnExportGraph != null) {
             btnExportGraph.setGraphic(IconHelper.createIcon("download", 14, "icon"));
         }
+        if (btnGraphSimulate != null) {
+            btnGraphSimulate.setGraphic(IconHelper.createIcon("play", 14, "icon"));
+            btnGraphSimulate.setOnAction(e -> handleOpenSimulation());
+        }
 
         if (noticeBox != null && noticeBox.getChildren().size() <= 1) {
             noticeBox.getChildren().add(0, IconHelper.createIcon("info", 16, "icon-warning"));
@@ -139,91 +155,250 @@ public class GraphController implements Initializable {
         if (btnExportGraph != null) {
             btnExportGraph.setOnAction(e -> handleExport());
         }
+        if (btnAdvancedGraph != null) {
+            btnAdvancedGraph.setOnAction(e -> openAdvancedInput());
+        }
 
-        btnAdvancedGraph.setOnAction(e -> openAdvancedInput());
-        // Initial default state rendering
+        // Invalidate execution version and cancel background task on navigation away
+        AppState.getInstance().addNavigationListener(navListener);
+
+        // Initial default state rendering (genuine background execution)
         handleReset();
     }
 
-    private void handleReset() {
-        graphPayload = DEFAULT_PAYLOAD;
-        updateDataSummary();
-        sourceNode.setText("A");
-        destinationNode.setText("L");
-        graphAlgorithm.setValue("Dijkstra");
-        graphMode.setValue("Undirected");
-
-        try {
-            GraphRequest req = parsePayload();
-            GraphResponse res = algorithmClient.solveShortestPath(req);
-            applyResponse(res);
-        } catch (Exception ex) {
-            showAlert(Alert.AlertType.ERROR, "Lỗi", ex.getMessage());
+    private void setBusy(boolean busy) {
+        this.busy = busy;
+        if (btnGraphRun != null) {
+            btnGraphRun.setDisable(busy);
+            if (busy) {
+                btnGraphRun.setText("Đang xử lý…");
+                btnGraphRun.setGraphic(null);
+            } else {
+                btnGraphRun.setText("Phân tích");
+                btnGraphRun.setGraphic(IconHelper.createIcon("send", 14, "icon-white"));
+            }
+        }
+        if (btnGraphSimulate != null) {
+            btnGraphSimulate.setDisable(busy);
         }
     }
 
-    private void handleRun() {
-        btnGraphRun.setDisable(true);
-        btnGraphRun.setText("Đang xử lý…");
+    public void cancelPendingTasks() {
+        executionVersion.incrementAndGet();
+        if (activeTask != null) {
+            activeTask.cancel(true);
+            activeTask = null;
+        }
+        if (Platform.isFxApplicationThread()) {
+            setBusy(false);
+        } else {
+            Platform.runLater(() -> setBusy(false));
+        }
+    }
 
-        Platform.runLater(() -> {
+    private void handleReset() {
+        cancelPendingTasks();
+        graphPayload = DEFAULT_PAYLOAD;
+        updateDataSummary();
+        if (sourceNode != null) sourceNode.setText("A");
+        if (destinationNode != null) destinationNode.setText("L");
+        if (graphAlgorithm != null) graphAlgorithm.setValue("Dijkstra");
+        if (graphMode != null) graphMode.setValue("Undirected");
+
+        executeCalculationAsync(true);
+    }
+
+    private void handleRun() {
+        if (this.busy) {
+            return;
+        }
+        executeCalculationAsync(false);
+    }
+
+    private void executeCalculationAsync(boolean isReset) {
+        if (activeTask != null && !activeTask.isDone()) {
+            activeTask.cancel(true);
+            activeTask = null;
+        }
+
+        long token = executionVersion.incrementAndGet();
+        setBusy(true);
+
+        String payload = this.graphPayload;
+        String alg = graphAlgorithm != null ? graphAlgorithm.getValue() : "Dijkstra";
+        String mode = graphMode != null ? graphMode.getValue() : "Undirected";
+        String src = sourceNode != null ? sourceNode.getText() : "A";
+        String dst = destinationNode != null ? destinationNode.getText() : "L";
+
+        this.activeTask = executor.submit(() -> {
             try {
-                GraphRequest req = parsePayload();
+                if (token != executionVersion.get() || Thread.currentThread().isInterrupted()) {
+                    return;
+                }
+
+                var parser = new com.algorithmstudio.service.input.GraphInputParser();
+                GraphRequest req = parser.parse(payload, "JSON", alg, mode, src, dst);
+
+                var validator = new com.algorithmstudio.service.input.GraphInputValidator();
+                var errors = validator.validate(req).stream()
+                        .filter(d -> d.severity() != com.algorithmstudio.service.input.InputDiagnostic.Severity.WARNING)
+                        .toList();
+                if (!errors.isEmpty()) {
+                    throw new IllegalArgumentException(errors.get(0).display());
+                }
+
+                if (token != executionVersion.get() || Thread.currentThread().isInterrupted()) {
+                    return;
+                }
+
                 GraphResponse res = algorithmClient.solveShortestPath(req);
-                applyResponse(res);
+
+                Platform.runLater(() -> {
+                    if (token == executionVersion.get()) {
+                        try {
+                            applyResponse(res);
+                        } finally {
+                            setBusy(false);
+                            activeTask = null;
+                        }
+                    }
+                });
+            } catch (java.util.concurrent.CancellationException | InterruptedException ex) {
+                Platform.runLater(() -> {
+                    if (token == executionVersion.get()) {
+                        setBusy(false);
+                        activeTask = null;
+                    }
+                });
             } catch (Exception ex) {
-                showAlert(Alert.AlertType.ERROR, "Lỗi dữ liệu", ex.getMessage());
-            } finally {
-                btnGraphRun.setDisable(false);
-                btnGraphRun.setText("Phân tích");
-                btnGraphRun.setGraphic(IconHelper.createIcon("send", 14, "icon-white"));
+                if (ex.getCause() instanceof java.util.concurrent.CancellationException
+                        || ex.getCause() instanceof InterruptedException) {
+                    Platform.runLater(() -> {
+                        if (token == executionVersion.get()) {
+                            setBusy(false);
+                            activeTask = null;
+                        }
+                    });
+                    return;
+                }
+                Platform.runLater(() -> {
+                    if (token == executionVersion.get()) {
+                        setBusy(false);
+                        activeTask = null;
+                        showAlert(Alert.AlertType.ERROR, isReset ? "Lỗi" : "Lỗi dữ liệu", ex.getMessage());
+                    }
+                });
             }
         });
     }
 
-    public void setMainController(MainController controller) { this.mainController = controller; }
+    public void setMainController(MainController controller) {
+        this.mainController = controller;
+    }
 
     public void openAdvancedInput() {
         if (mainController == null) return;
         SharedInputModalController shell = mainController.openSharedInputModal("Nhập liệu đồ thị",
                 "Nạp file, nhập tay và chuẩn hóa dữ liệu trước khi phân tích.", btnAdvancedGraph);
         if (shell == null) return;
-        new GraphInputModalController(shell, graphPayload, DEFAULT_PAYLOAD, graphAlgorithm.getValue(),
-                graphMode.getValue(), sourceNode.getText(), destinationNode.getText(), (request, run) -> {
+        new GraphInputModalController(shell, graphPayload, DEFAULT_PAYLOAD,
+                graphAlgorithm != null ? graphAlgorithm.getValue() : "Dijkstra",
+                graphMode != null ? graphMode.getValue() : "Undirected",
+                sourceNode != null ? sourceNode.getText() : "A",
+                destinationNode != null ? destinationNode.getText() : "L", (request, run) -> {
+            cancelPendingTasks();
             graphPayload = new com.algorithmstudio.service.input.GraphInputParser().canonical(request);
-            sourceNode.setText(request.getSource()); destinationNode.setText(request.getDestination());
-            graphMode.setValue(request.getMode()); updateDataSummary();
+            if (sourceNode != null) sourceNode.setText(request.getSource());
+            if (destinationNode != null) destinationNode.setText(request.getDestination());
+            if (graphMode != null) graphMode.setValue(request.getMode());
+            updateDataSummary();
             if (run) handleRun();
         });
+        if (btnAdvancedGraph != null && btnAdvancedGraph.getScene() != null && btnAdvancedGraph.getScene().getRoot() != null) {
+            btnAdvancedGraph.getScene().getRoot().applyCss();
+            btnAdvancedGraph.getScene().getRoot().layout();
+        }
+    }
+
+    private void handleOpenSimulation() {
+        if (this.busy) {
+            return;
+        }
+        if (mainController == null) {
+            return;
+        }
+
+        // Capture committed payload and currently selected parameters on FX thread into immutable snapshot strings
+        String payload = this.graphPayload;
+        String alg = graphAlgorithm != null ? graphAlgorithm.getValue() : null;
+        String mode = graphMode != null ? graphMode.getValue() : null;
+        String src = sourceNode != null ? sourceNode.getText() : null;
+        String dst = destinationNode != null ? destinationNode.getText() : null;
+
+        com.algorithmstudio.service.graph.GraphSimulationSnapshot snapshot =
+                new com.algorithmstudio.service.graph.GraphSimulationSnapshot(payload, alg, mode, src, dst);
+
+        GraphSimulationModalController modalCtrl = mainController.openGraphSimulationModal(btnGraphSimulate);
+        if (modalCtrl != null) {
+            modalCtrl.startSimulation(snapshot);
+        }
     }
 
     private void updateDataSummary() {
-        var json = JsonParser.parseString(graphPayload).getAsJsonObject();
-        graphDataSummary.setText(json.getAsJsonArray("nodes").size() + " đỉnh • " + json.getAsJsonArray("edges").size() + " cạnh • JSON");
+        try {
+            var json = JsonParser.parseString(graphPayload).getAsJsonObject();
+            int nodesCount = json.has("nodes") && json.get("nodes").isJsonArray() ? json.getAsJsonArray("nodes").size() : 0;
+            int edgesCount = json.has("edges") && json.get("edges").isJsonArray() ? json.getAsJsonArray("edges").size() : 0;
+            if (graphDataSummary != null) {
+                graphDataSummary.setText(nodesCount + " đỉnh • " + edgesCount + " cạnh • JSON");
+            }
+        } catch (Exception ignored) {
+        }
     }
 
-    private GraphRequest parsePayload() throws Exception {
-        var request = new com.algorithmstudio.service.input.GraphInputParser().parse(graphPayload, "JSON",
-                graphAlgorithm.getValue(), graphMode.getValue(), sourceNode.getText(), destinationNode.getText());
-        var errors = new com.algorithmstudio.service.input.GraphInputValidator().validate(request).stream()
-                .filter(d -> d.severity() != com.algorithmstudio.service.input.InputDiagnostic.Severity.WARNING).toList();
-        if (!errors.isEmpty()) throw new IllegalArgumentException(errors.get(0).display());
-        return request;
-    }
     private void applyResponse(GraphResponse res) {
-        graphNodeCount.setText(String.valueOf(res.getNodes().size()));
-        graphEdgeCount.setText(String.valueOf(res.getEdges().size()));
-        graphCost.setText(String.valueOf(res.getTotalCost()));
+        if (res == null) return;
 
-        resultAlgorithm.setText(res.getAlgorithm());
-        resultSource.setText(res.getSource());
-        resultDestination.setText(res.getDestination());
-        resultCost.setText(String.valueOf(res.getTotalCost()));
+        if (graphNodeCount != null) {
+            graphNodeCount.setText(String.valueOf(res.getNodes() != null ? res.getNodes().size() : 0));
+        }
+        if (graphEdgeCount != null) {
+            graphEdgeCount.setText(String.valueOf(res.getEdges() != null ? res.getEdges().size() : 0));
+        }
 
-        String pathStr = String.join(" → ", res.getPath());
-        resultPath.setText(pathStr);
+        if (resultAlgorithm != null) {
+            resultAlgorithm.setText(res.getAlgorithm());
+        }
+        if (resultSource != null) {
+            resultSource.setText(res.getSource());
+        }
+        if (resultDestination != null) {
+            resultDestination.setText(res.getDestination());
+        }
 
-        graphCanvas.renderGraph(res);
+        boolean hasPath = res.getTotalCost() >= 0 && res.getPath() != null && !res.getPath().isEmpty();
+
+        if (hasPath) {
+            String costStr = String.valueOf(res.getTotalCost());
+            if (graphCost != null) graphCost.setText(costStr);
+            if (resultCost != null) resultCost.setText(costStr);
+
+            String pathStr = String.join(" → ", res.getPath());
+            if (resultPath != null) resultPath.setText(pathStr);
+        } else {
+            // NO_PATH display standard
+            if (graphCost != null) graphCost.setText("—");
+            if (resultCost != null) resultCost.setText("—");
+            if (resultPath != null) resultPath.setText("Không có đường đi");
+        }
+
+        if (graphCanvas != null) {
+            if (res.getSolveResult() != null) {
+                graphCanvas.renderGraph(res.getSolveResult());
+            } else {
+                graphCanvas.renderGraph(res);
+            }
+        }
     }
 
     private void handleExport() {
@@ -249,5 +424,76 @@ public class GraphController implements Initializable {
         alert.setHeaderText(null);
         alert.setContentText(msg);
         alert.showAndWait();
+    }
+
+    // Testing seams
+    public boolean isBusy() {
+        return busy;
+    }
+
+    public long getExecutionVersion() {
+        return executionVersion.get();
+    }
+
+    public Future<?> getActiveTask() {
+        return activeTask;
+    }
+
+    public void triggerRun() {
+        handleRun();
+    }
+
+    public void triggerReset() {
+        handleReset();
+    }
+
+    public void setAlgorithmClientForTesting(AlgorithmClient client) {
+        this.algorithmClient = client != null ? client : new DemoAlgorithmAdapter();
+    }
+
+    public AlgorithmClient getAlgorithmClient() {
+        return algorithmClient;
+    }
+
+    public Button getBtnGraphRun() {
+        return btnGraphRun;
+    }
+
+    public Button getBtnGraphReset() {
+        return btnGraphReset;
+    }
+
+    public Label getResultCost() {
+        return resultCost;
+    }
+
+    public Label getResultPath() {
+        return resultPath;
+    }
+
+    public Label getGraphCost() {
+        return graphCost;
+    }
+
+    public GraphCanvas getGraphCanvas() {
+        return graphCanvas;
+    }
+
+    public String getGraphPayload() {
+        return graphPayload;
+    }
+
+    public Button getBtnGraphSimulate() {
+        return btnGraphSimulate;
+    }
+
+    public void triggerOpenSimulation() {
+        handleOpenSimulation();
+    }
+
+    public void dispose() {
+        cancelPendingTasks();
+        AppState.getInstance().removeNavigationListener(navListener);
+        executor.shutdownNow();
     }
 }

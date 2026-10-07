@@ -84,4 +84,61 @@ public class GraphResponse implements Serializable {
     public void setTotalCost(int totalCost) {
         this.totalCost = totalCost;
     }
+
+    private String mode = "Undirected";
+    private List<Integer> pathEdgeIds = new ArrayList<>();
+    private String status = "FOUND";
+    private transient com.algorithmstudio.service.graph.GraphSolveResult solveResult;
+
+    public String getMode() {
+        return mode;
+    }
+
+    public void setMode(String mode) {
+        this.mode = mode;
+    }
+
+    public List<Integer> getPathEdgeIds() {
+        return pathEdgeIds;
+    }
+
+    public void setPathEdgeIds(List<Integer> pathEdgeIds) {
+        this.pathEdgeIds = pathEdgeIds != null ? pathEdgeIds : new ArrayList<>();
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public com.algorithmstudio.service.graph.GraphSolveResult getSolveResult() {
+        return solveResult;
+    }
+
+    public void setSolveResult(com.algorithmstudio.service.graph.GraphSolveResult solveResult) {
+        this.solveResult = solveResult;
+    }
+
+    public static GraphResponse fromSolveResult(com.algorithmstudio.service.graph.GraphSolveResult result) {
+        if (result == null) {
+            return null;
+        }
+        GraphResponse resp = new GraphResponse(
+                result.algorithm(),
+                new ArrayList<>(result.nodes()),
+                result.edgesAsObjects(),
+                result.source(),
+                result.destination(),
+                new ArrayList<>(result.path()),
+                result.getIntTotalCost()
+        );
+        resp.setMode(result.mode());
+        resp.setPathEdgeIds(new ArrayList<>(result.pathEdgeIds()));
+        resp.setStatus(result.status().name());
+        resp.setSolveResult(result);
+        return resp;
+    }
 }

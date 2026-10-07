@@ -33,3 +33,11 @@ This matrix maps physical `.fxml` views to their exact Java controller and highl
 - `MainController.openCpuSimulationModal(trigger)` mounts one cached renderer inside the existing overlay, sets dimensions, suspends background default Run and restores entry focus. Opening another modal, navigation or window hiding closes simulation. Reset/Apply/configuration cancellation also invalidates pending work. No production Stage is created.
 - `CpuSimulationModalController` owns its `CpuReplaySession`, 50ms Timeline, virtualized queues/table and independent `CpuReplayGanttPane`. `cancelAndClose()` stops playback, closes the session and clears trace/snapshot/table/queue/Gantt references. Cached UI listeners belong to the cached renderer and are not reinstalled on every open. A closed popup never applies its result to the main CPU view.
 - See [CPU contract](07_CPU_CONTRACT.md), [validation matrix](11_TEST_AND_VALIDATION_MATRIX.md) and [owner review](../ui/input/ANIM_CPU_REVIEW.md) for invariants and reproducible verification.
+
+## Graph simulation — SIM-GRAPH
+
+- `graph.fxml` / `GraphController`: preserve `btnGraphSimulate`, which opens the existing shell overlay using the committed snapshot. Run/Reset/Apply invalidate obsolete main calculations.
+- `graph_simulation_modal.fxml` / `GraphSimulationModalController`: preserve header/footer, loading/error/ready views, `readyScrollPane`, graph/frontier/state-table containers and `btnPrev`, `btnPlayPause`, `btnNext`, `btnReset`, `cmbSpeed`, `btnCloseHeader`, `btnModalClose` bindings. See the FXML for the complete binding list.
+- `MainController` mounts the cached Graph popup, restores trigger focus and suspends background default buttons. Modal replacement/navigation/hide close replay. `disposePermanently()` removes owned listeners and shuts down workers; a permanently shut-down popup cannot restart.
+- The worker validates/parses snapshot input and builds the trace away from the FX thread. `TraceProvider` is an injectable verification seam; production delegates to the real engine. Late callbacks are guarded by cancellation/generation. `GraphReplaySession` only changes the frame cursor; replay never commits a result to GraphController.
+- [Graph contract](06_GRAPH_CONTRACT.md) and [owner review](../ui/input/SIM_GRAPH_REVIEW.md) document behavior and evidence.

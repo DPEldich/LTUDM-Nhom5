@@ -302,6 +302,17 @@
     -fx-stroke-width: 4px;
 }
 
+.graph-edge-arrow {
+    -fx-fill: -color-border;
+    -fx-stroke: -color-border;
+}
+
+.graph-edge-arrow-path {
+    -fx-fill: -color-accent-fill;
+    -fx-stroke: -color-accent-fill;
+}
+
+
 .graph-weight-badge {
     -fx-background-color: -color-bg-surface;
     -fx-border-color: -color-border;

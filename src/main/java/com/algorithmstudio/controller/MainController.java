@@ -87,11 +87,16 @@ public class MainController implements Initializable {
     private CpuSimulationModalController cpuSimulationModalController;
     private Node cpuSimulationModalNode;
     private boolean isCpuSimulationModalActive = false;
+    private GraphSimulationModalController graphSimulationModalController;
+    private Node graphSimulationModalNode;
+    private boolean isGraphSimulationModalActive = false;
     private Node lastModalTriggerNode;
     private final java.util.List<Button> suspendedDefaultButtons = new java.util.ArrayList<>();
 
     private boolean userManualSidebarToggle = false;
-
+    private final java.util.function.Consumer<String> appNavigationListener = this::showView;
+    private final java.util.function.Consumer<User> appUserListener = this::syncAccountTrigger;
+    private boolean permanentlyDisposed = false;
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         // Setup icons for Brand & Sidebar Toggle
@@ -153,10 +158,10 @@ public class MainController implements Initializable {
         setupSceneListeners();
 
         // Listen for global navigation events
-        AppState.getInstance().addNavigationListener(this::showView);
+        AppState.getInstance().addNavigationListener(appNavigationListener);
 
         // Listen for user changes
-        AppState.getInstance().addUserListener(this::syncAccountTrigger);
+        AppState.getInstance().addUserListener(appUserListener);
         syncAccountTrigger(AppState.getInstance().getCurrentUser());
 
         // Preload modals
@@ -237,6 +242,9 @@ public class MainController implements Initializable {
                         if (cpuSimulationModalController != null && isCpuSimulationModalActive) {
                             cpuSimulationModalController.updateModalDimensions(newScene.getWidth(), newScene.getHeight());
                         }
+                        if (graphSimulationModalController != null && isGraphSimulationModalActive) {
+                            graphSimulationModalController.updateModalDimensions(newScene.getWidth(), newScene.getHeight());
+                        }
                     }
                 });
                 newScene.heightProperty().addListener((hObs, oldH, newH) -> {
@@ -250,10 +258,73 @@ public class MainController implements Initializable {
                         if (cpuSimulationModalController != null && isCpuSimulationModalActive) {
                             cpuSimulationModalController.updateModalDimensions(newScene.getWidth(), newScene.getHeight());
                         }
+                        if (graphSimulationModalController != null && isGraphSimulationModalActive) {
+                            graphSimulationModalController.updateModalDimensions(newScene.getWidth(), newScene.getHeight());
+                        }
                     }
                 });
+
+                attachWindowListeners(newScene.getWindow());
+                newScene.windowProperty().addListener((wObs, oldW, newW) -> attachWindowListeners(newW));
+            } else if (oldScene != null && newScene == null) {
+                disposePermanently();
             }
         });
+    }
+
+    private void attachWindowListeners(javafx.stage.Window window) {
+        if (window != null) {
+            window.setOnHidden(we -> {
+                if (isGraphSimulationModalActive || isCpuSimulationModalActive || isCpuComparisonModalActive) {
+                    closeModal();
+                }
+            });
+            window.setOnCloseRequest(we -> disposePermanently());
+        }
+    }
+
+    public synchronized void disposePermanently() {
+        if (permanentlyDisposed) {
+            return;
+        }
+        permanentlyDisposed = true;
+
+        // Unregister AppState listeners
+        AppState.getInstance().removeNavigationListener(appNavigationListener);
+        AppState.getInstance().removeUserListener(appUserListener);
+
+        // Permanently shutdown Graph Simulation modal
+        if (graphSimulationModalController != null) {
+            graphSimulationModalController.shutdown();
+            isGraphSimulationModalActive = false;
+        }
+
+        // Close other simulation modals if active
+        if (cpuComparisonModalController != null && isCpuComparisonModalActive) {
+            cpuComparisonModalController.cancelAndClose();
+            isCpuComparisonModalActive = false;
+        }
+        if (cpuSimulationModalController != null && isCpuSimulationModalActive) {
+            cpuSimulationModalController.cancelAndClose();
+            isCpuSimulationModalActive = false;
+        }
+
+        // Clean up cached controllers (including GraphController worker and listeners)
+        for (Object ctrl : controllerCache.values()) {
+            if (ctrl instanceof GraphController gc) {
+                gc.dispose();
+            }
+        }
+
+        // Clear modal overlay container
+        if (modalCardContainer != null) {
+            modalCardContainer.getChildren().clear();
+        }
+        if (modalOverlay != null) {
+            modalOverlay.setVisible(false);
+            modalOverlay.setManaged(false);
+        }
+        restoreDefaultButtons();
     }
 
     private boolean isDescendant(Node node, Node parent) {
@@ -304,7 +375,7 @@ public class MainController implements Initializable {
     }
 
     public void showView(String viewId) {
-        if (isCpuComparisonModalActive || isCpuSimulationModalActive) {
+        if (isCpuComparisonModalActive || isCpuSimulationModalActive || isGraphSimulationModalActive) {
             closeModal();
         }
 
@@ -392,7 +463,7 @@ public class MainController implements Initializable {
     }
 
     public void openAuthModal(String tab) {
-        if (isCpuComparisonModalActive || isCpuSimulationModalActive) closeModal();
+        if (isCpuComparisonModalActive || isCpuSimulationModalActive || isGraphSimulationModalActive) closeModal();
         if (authModalNode == null) return;
         authModalController.setTab(tab);
         authModalController.updateCloseButtonVisibility();
@@ -420,7 +491,7 @@ public class MainController implements Initializable {
             openAuthModal("login");
             return;
         }
-        if (isCpuComparisonModalActive || isCpuSimulationModalActive) closeModal();
+        if (isCpuComparisonModalActive || isCpuSimulationModalActive || isGraphSimulationModalActive) closeModal();
         if (updateModalNode == null) return;
         updateModalController.loadCurrentUser();
 
@@ -436,7 +507,7 @@ public class MainController implements Initializable {
     }
 
     public void openApiModal() {
-        if (isCpuComparisonModalActive || isCpuSimulationModalActive) closeModal();
+        if (isCpuComparisonModalActive || isCpuSimulationModalActive || isGraphSimulationModalActive) closeModal();
         if (apiModalNode == null) return;
         modalOverlay.getStyleClass().remove("modal-overlay-solid");
         modalCardContainer.getChildren().setAll(apiModalNode);
@@ -454,7 +525,7 @@ public class MainController implements Initializable {
             openAuthModal("login");
             return null;
         }
-        if (isCpuComparisonModalActive || isCpuSimulationModalActive) closeModal();
+        if (isCpuComparisonModalActive || isCpuSimulationModalActive || isGraphSimulationModalActive) closeModal();
         if (sharedInputModalNode == null) {
             initModals();
         }
@@ -475,6 +546,14 @@ public class MainController implements Initializable {
         modalOverlay.setVisible(true);
         modalOverlay.setManaged(true);
         modalOverlay.requestFocus();
+
+        if (modalOverlay.getScene() != null && modalOverlay.getScene().getRoot() != null) {
+            modalOverlay.getScene().getRoot().applyCss();
+            modalOverlay.getScene().getRoot().layout();
+        } else {
+            modalOverlay.applyCss();
+            modalOverlay.layout();
+        }
 
         if (modalOverlay.getScene() != null) {
             sharedInputModalController.updateModalDimensions(
@@ -504,6 +583,10 @@ public class MainController implements Initializable {
             cpuSimulationModalController.cancelAndClose();
             isCpuSimulationModalActive = false;
         }
+        if (graphSimulationModalController != null && isGraphSimulationModalActive) {
+            graphSimulationModalController.cancelAndClose();
+            isGraphSimulationModalActive = false;
+        }
         modalOverlay.setVisible(false);
         modalOverlay.setManaged(false);
         modalOverlay.getStyleClass().remove("modal-overlay-solid");
@@ -522,7 +605,7 @@ public class MainController implements Initializable {
             openAuthModal("login");
             return null;
         }
-        if (isCpuSimulationModalActive) closeModal();
+        if (isCpuSimulationModalActive || isGraphSimulationModalActive) closeModal();
         if (cpuComparisonModalNode == null) {
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/cpu_comparison_modal.fxml"));
@@ -568,7 +651,7 @@ public class MainController implements Initializable {
             openAuthModal("login");
             return null;
         }
-        if (isCpuComparisonModalActive) closeModal();
+        if (isCpuComparisonModalActive || isGraphSimulationModalActive) closeModal();
         if (cpuSimulationModalNode == null) {
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/cpu_simulation_modal.fxml"));
@@ -607,6 +690,52 @@ public class MainController implements Initializable {
 
     public CpuSimulationModalController getCpuSimulationModalController() {
         return cpuSimulationModalController;
+    }
+
+    public GraphSimulationModalController openGraphSimulationModal(Node triggerNode) {
+        if (!AppState.getInstance().isLoggedIn()) {
+            openAuthModal("login");
+            return null;
+        }
+        if (isCpuComparisonModalActive || isCpuSimulationModalActive) closeModal();
+        if (graphSimulationModalNode == null) {
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/graph_simulation_modal.fxml"));
+                graphSimulationModalNode = loader.load();
+                graphSimulationModalController = loader.getController();
+                graphSimulationModalController.setOnCloseCallback(this::closeModal);
+            } catch (IOException e) {
+                e.printStackTrace();
+                return null;
+            }
+        }
+        this.lastModalTriggerNode = triggerNode;
+        restoreDefaultButtons();
+        suspendDefaultButtons(contentArea);
+
+        isGraphSimulationModalActive = true;
+        modalOverlay.getStyleClass().remove("modal-overlay-solid");
+        modalCardContainer.getChildren().setAll(graphSimulationModalNode);
+        modalOverlay.setVisible(true);
+        modalOverlay.setManaged(true);
+        modalOverlay.requestFocus();
+
+        if (modalOverlay.getScene() != null) {
+            graphSimulationModalController.updateModalDimensions(
+                    modalOverlay.getScene().getWidth(),
+                    modalOverlay.getScene().getHeight()
+            );
+        }
+        Platform.runLater(() -> graphSimulationModalController.requestFocusInitial());
+        return graphSimulationModalController;
+    }
+
+    public boolean isGraphSimulationModalActive() {
+        return isGraphSimulationModalActive;
+    }
+
+    public GraphSimulationModalController getGraphSimulationModalController() {
+        return graphSimulationModalController;
     }
 
     private void suspendDefaultButtons(Parent parent) {
@@ -728,6 +857,7 @@ public class MainController implements Initializable {
             MenuItem itemLogout = new MenuItem("Đăng xuất");
             itemLogout.setGraphic(IconHelper.createIcon("log-out", 14, "icon-danger"));
             itemLogout.setOnAction(e -> {
+                disposePermanently();
                 com.algorithmstudio.App.logout();
             });
             menu.getItems().add(itemLogout);

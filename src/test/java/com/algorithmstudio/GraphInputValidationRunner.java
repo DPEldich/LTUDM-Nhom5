@@ -30,7 +30,7 @@ public final class GraphInputValidationRunner {
         request.setSource("A"); request.getNodes().add("A"); require(validator.validate(request).stream().anyMatch(d -> d.title().equals("Mã đỉnh không hợp lệ")), "Duplicate node error");
         request.getNodes().remove(request.getNodes().size()-1);
         var response = new DemoAlgorithmAdapter().solveShortestPath(request);
-        require(response.getTotalCost() == 16 && response.getPath().equals(List.of("A","C","E","F","H","I","J","L")), "Protected graph demo regression");
+        require(response.getTotalCost() == 15 && response.getPath().equals(List.of("A","B","C","D","E","F","G","H","I","J","K","L")), "Protected graph demo regression");
         System.out.println("GRAPH_INPUT_PASS checks=" + checks);
     }
     private static void require(boolean ok, String label) { checks++; if (!ok) throw new AssertionError(label); }

@@ -1,0 +1,563 @@
+/* =============================================================================
+   ALGORITHM STUDIO — GRAPH STEP-BY-STEP SIMULATION MODAL STYLES (GRAPH-SIMULATION.CSS)
+   Architecture: Screen Layer — Graph Simulation Modal Overlay View (SIM-GRAPH-03)
+   Language: JavaFX 17 CSS (Design Tokens & Semantic Components)
+   ============================================================================= */
+
+/* -----------------------------------------------------------------------------
+   1. Themed Algorithm Tokens
+   ----------------------------------------------------------------------------- */
+.root {
+    -color-sim-node-unvisited-bg:     rgba(100, 116, 139, 0.12);
+    -color-sim-node-unvisited-border: rgba(100, 116, 139, 0.35);
+    -color-sim-node-frontier-bg:      rgba(59, 130, 246, 0.18);
+    -color-sim-node-frontier-border:  #3B82F6;
+    -color-sim-node-current-bg:       rgba(245, 158, 11, 0.22);
+    -color-sim-node-current-border:   #F59E0B;
+    -color-sim-node-settled-bg:       rgba(100, 116, 139, 0.25);
+    -color-sim-node-settled-border:   #94A3B8;
+    -color-sim-node-path-bg:          rgba(16, 185, 129, 0.22);
+    -color-sim-node-path-border:      #10B981;
+    -color-sim-node-unreachable-bg:    rgba(239, 68, 68, 0.10);
+    -color-sim-node-unreachable-border:rgba(239, 68, 68, 0.30);
+
+    -color-sim-edge-default:          rgba(148, 163, 184, 0.50);
+    -color-sim-edge-current:          #F59E0B;
+    -color-sim-edge-path:             #10B981;
+}
+
+.root.theme-light {
+    -color-sim-node-unvisited-bg:     rgba(226, 232, 240, 0.80);
+    -color-sim-node-unvisited-border: #CBD5E1;
+    -color-sim-node-frontier-bg:      rgba(219, 234, 254, 0.90);
+    -color-sim-node-frontier-border:  #2563EB;
+    -color-sim-node-current-bg:       rgba(254, 243, 199, 0.95);
+    -color-sim-node-current-border:   #D97706;
+    -color-sim-node-settled-bg:       rgba(241, 245, 249, 0.95);
+    -color-sim-node-settled-border:   #64748B;
+    -color-sim-node-path-bg:          rgba(209, 250, 229, 0.95);
+    -color-sim-node-path-border:      #059669;
+    -color-sim-node-unreachable-bg:    rgba(254, 226, 226, 0.85);
+    -color-sim-node-unreachable-border:rgba(239, 68, 68, 0.40);
+
+    -color-sim-edge-default:          rgba(100, 116, 139, 0.55);
+    -color-sim-edge-current:          #D97706;
+    -color-sim-edge-path:             #059669;
+}
+
+/* -----------------------------------------------------------------------------
+   2. Main Modal Container
+   ----------------------------------------------------------------------------- */
+.graph-sim-modal-root {
+    -fx-background-color: -color-bg-raised;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 16px;
+    -fx-background-radius: 16px;
+    -fx-padding: 0;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.22), 18, 0, 0, 5);
+}
+
+/* -----------------------------------------------------------------------------
+   3. Modal Header
+   ----------------------------------------------------------------------------- */
+.graph-sim-modal-root .simulation-header {
+    -fx-padding: 14px 20px;
+    -fx-background-color: -color-bg-raised;
+    -fx-background-radius: 16px 16px 0 0;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.graph-sim-modal-root .simulation-header-icon-box {
+    -fx-pref-width: 34px;
+    -fx-pref-height: 34px;
+    -fx-min-width: 34px;
+    -fx-min-height: 34px;
+    -fx-background-color: -color-bg-control;
+    -fx-border-color: -color-separator;
+    -fx-border-width: 1px;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-alignment: CENTER;
+}
+
+.graph-sim-modal-root .simulation-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-strong;
+}
+
+.graph-sim-modal-root .simulation-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.graph-sim-modal-root .modal-close-btn {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 6px;
+    -fx-background-radius: 6px;
+    -fx-cursor: hand;
+}
+.graph-sim-modal-root .modal-close-btn:hover {
+    -fx-background-color: -color-bg-control-hover;
+}
+
+.graph-sim-modal-root .simulation-separator {
+    -fx-background-color: -color-separator;
+    -fx-padding: 0;
+}
+
+/* -----------------------------------------------------------------------------
+   4. Loading & Error States
+   ----------------------------------------------------------------------------- */
+.graph-sim-modal-root .simulation-state-view {
+    -fx-padding: 40px 30px;
+    -fx-alignment: CENTER;
+}
+
+.graph-sim-modal-root .simulation-loading-text {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-strong;
+}
+
+.graph-sim-modal-root .simulation-loading-subtext {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.graph-sim-modal-root .simulation-error-icon-box {
+    -fx-pref-width: 44px;
+    -fx-pref-height: 44px;
+    -fx-min-width: 44px;
+    -fx-min-height: 44px;
+    -fx-background-color: rgba(239, 68, 68, 0.15);
+    -fx-background-radius: 12px;
+    -fx-border-radius: 12px;
+    -fx-border-color: rgba(239, 68, 68, 0.35);
+    -fx-border-width: 1px;
+    -fx-alignment: CENTER;
+}
+
+.graph-sim-modal-root .simulation-error-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-danger;
+}
+
+.graph-sim-modal-root .simulation-error-message {
+    -fx-font-size: 13px;
+    -fx-font-weight: normal;
+    -fx-text-fill: -color-fg-default;
+}
+
+.graph-sim-modal-root .simulation-error-guidance {
+    -fx-font-size: 12px;
+    -fx-font-style: italic;
+    -fx-text-fill: -color-fg-muted;
+}
+
+/* -----------------------------------------------------------------------------
+   5. Ready Body & ScrollPane
+   ----------------------------------------------------------------------------- */
+.graph-sim-modal-root .simulation-scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+}
+
+.graph-sim-modal-root .simulation-scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.graph-sim-modal-root .simulation-body {
+    -fx-padding: 16px 20px;
+    -fx-background-color: transparent;
+}
+
+/* Overview Bar */
+.graph-sim-modal-root .simulation-overview-bar {
+    -fx-padding: 10px 14px;
+    -fx-background-color: -color-bg-surface;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+}
+
+.graph-sim-modal-root .simulation-pill {
+    -fx-padding: 3px 10px;
+    -fx-background-color: -color-bg-control;
+    -fx-border-color: -color-separator;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+}
+
+.graph-sim-modal-root .simulation-pill-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.graph-sim-modal-root .simulation-pill-value {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-strong;
+}
+
+.graph-sim-modal-root .simulation-badge-state {
+    -fx-padding: 4px 10px;
+    -fx-background-radius: 6px;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #FFFFFF;
+    -fx-background-color: #64748B;
+}
+
+/* State badge colors */
+.graph-sim-modal-root .badge-ready    { -fx-background-color: #64748B; }
+.graph-sim-modal-root .badge-playing  { -fx-background-color: #3B82F6; }
+.graph-sim-modal-root .badge-paused   { -fx-background-color: #F59E0B; }
+.graph-sim-modal-root .badge-finished { -fx-background-color: #10B981; }
+
+/* -----------------------------------------------------------------------------
+   6. Cards & Containers
+   ----------------------------------------------------------------------------- */
+.graph-sim-modal-root .simulation-card {
+    -fx-background-color: -color-bg-surface;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-padding: 12px 14px;
+}
+
+.graph-sim-modal-root .simulation-card-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-strong;
+}
+
+.graph-sim-modal-root .simulation-card-sub {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+/* Replay Canvas Container */
+.graph-replay-canvas-frame {
+    -fx-background-color: -color-bg-base;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-clip: true;
+}
+
+/* -----------------------------------------------------------------------------
+   7. Replay Canvas Nodes, Edges, Arrows & Badges
+   ----------------------------------------------------------------------------- */
+.graph-replay-canvas-pane {
+    -fx-background-color: transparent;
+}
+
+/* Base Node */
+.graph-sim-node {
+    -fx-background-radius: 22px;
+    -fx-border-radius: 22px;
+    -fx-border-width: 2px;
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
+}
+
+.graph-sim-node-unvisited {
+    -fx-background-color: -color-sim-node-unvisited-bg;
+    -fx-border-color: -color-sim-node-unvisited-border;
+}
+
+.graph-sim-node-frontier {
+    -fx-background-color: -color-sim-node-frontier-bg;
+    -fx-border-color: -color-sim-node-frontier-border;
+    -fx-border-width: 2.5px;
+    -fx-effect: dropshadow(gaussian, rgba(59, 130, 246, 0.35), 8, 0, 0, 0);
+}
+
+.graph-sim-node-current {
+    -fx-background-color: -color-sim-node-current-bg;
+    -fx-border-color: -color-sim-node-current-border;
+    -fx-border-width: 3px;
+    -fx-effect: dropshadow(gaussian, rgba(245, 158, 11, 0.45), 10, 0, 0, 0);
+}
+
+.graph-sim-node-settled {
+    -fx-background-color: -color-sim-node-settled-bg;
+    -fx-border-color: -color-sim-node-settled-border;
+}
+
+.graph-sim-node-unreachable {
+    -fx-background-color: -color-sim-node-unreachable-bg;
+    -fx-border-color: -color-sim-node-unreachable-border;
+    -fx-opacity: 0.65;
+}
+
+.graph-sim-node-path {
+    -fx-background-color: -color-sim-node-path-bg;
+    -fx-border-color: -color-sim-node-path-border;
+    -fx-border-width: 3px;
+    -fx-effect: dropshadow(gaussian, rgba(16, 185, 129, 0.45), 10, 0, 0, 0);
+}
+
+.graph-sim-node-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-strong;
+}
+
+/* Edges */
+.graph-sim-edge {
+    -fx-stroke-line-cap: round;
+}
+
+.graph-sim-edge-default {
+    -fx-stroke: -color-sim-edge-default;
+    -fx-stroke-width: 1.8px;
+}
+
+.graph-sim-edge-current {
+    -fx-stroke: -color-sim-edge-current;
+    -fx-stroke-width: 3.5px;
+}
+
+.graph-sim-edge-path {
+    -fx-stroke: -color-sim-edge-path;
+    -fx-stroke-width: 4px;
+}
+
+/* Directed Arrows */
+.graph-sim-arrow {
+    -fx-stroke-width: 0;
+}
+
+.graph-sim-arrow-default {
+    -fx-fill: -color-sim-edge-default;
+}
+
+.graph-sim-arrow-current {
+    -fx-fill: -color-sim-edge-current;
+}
+
+.graph-sim-arrow-path {
+    -fx-fill: -color-sim-edge-path;
+}
+
+/* Weight Badge */
+.graph-sim-weight-badge {
+    -fx-background-color: -color-bg-raised;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-alignment: CENTER;
+    -fx-padding: 1px 6px;
+}
+
+.graph-sim-weight-label {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-muted;
+}
+
+/* -----------------------------------------------------------------------------
+   8. Legend Bar (Text Legend, not color-only)
+   ----------------------------------------------------------------------------- */
+.graph-sim-legend-box {
+    -fx-padding: 6px 10px;
+    -fx-background-color: -color-bg-control;
+    -fx-border-color: -color-separator;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.graph-sim-legend-item {
+    -fx-alignment: CENTER_LEFT;
+    -fx-spacing: 5px;
+}
+
+.graph-sim-legend-dot {
+    -fx-pref-width: 12px;
+    -fx-pref-height: 12px;
+    -fx-min-width: 12px;
+    -fx-min-height: 12px;
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+    -fx-border-width: 1.5px;
+}
+
+.graph-sim-legend-dot.dot-unvisited {
+    -fx-background-color: -color-sim-node-unvisited-bg;
+    -fx-border-color: -color-sim-node-unvisited-border;
+}
+
+.graph-sim-legend-dot.dot-frontier {
+    -fx-background-color: -color-sim-node-frontier-bg;
+    -fx-border-color: -color-sim-node-frontier-border;
+}
+
+.graph-sim-legend-dot.dot-current {
+    -fx-background-color: -color-sim-node-current-bg;
+    -fx-border-color: -color-sim-node-current-border;
+}
+
+.graph-sim-legend-dot.dot-settled {
+    -fx-background-color: -color-sim-node-settled-bg;
+    -fx-border-color: -color-sim-node-settled-border;
+}
+
+.graph-sim-legend-dot.dot-path {
+    -fx-background-color: -color-sim-node-path-bg;
+    -fx-border-color: -color-sim-node-path-border;
+}
+
+.graph-sim-legend-label {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+/* -----------------------------------------------------------------------------
+   9. Explanation Card
+   ----------------------------------------------------------------------------- */
+.graph-sim-explanation-box {
+    -fx-padding: 8px 12px;
+    -fx-background-color: rgba(59, 130, 246, 0.08);
+    -fx-border-color: rgba(59, 130, 246, 0.25);
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+}
+
+.graph-sim-explanation-text {
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-fg-strong;
+}
+
+/* -----------------------------------------------------------------------------
+   10. Frontier List & Vertex Table
+   ----------------------------------------------------------------------------- */
+.graph-sim-frontier-list {
+    -fx-background-color: -color-bg-control;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-font-size: 12px;
+}
+
+.graph-sim-frontier-list .list-cell {
+    -fx-padding: 5px 10px;
+    -fx-text-fill: -color-fg-default;
+    -fx-background-color: transparent;
+}
+
+.graph-sim-frontier-list .list-cell:odd {
+    -fx-background-color: rgba(148, 163, 184, 0.04);
+}
+
+.graph-sim-frontier-list .list-cell:filled:hover {
+    -fx-background-color: -color-bg-control-hover;
+}
+
+.graph-sim-modal-root .simulation-table {
+    -fx-background-color: -color-bg-control;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-font-size: 12px;
+}
+
+.graph-sim-modal-root .simulation-table .column-header-background {
+    -fx-background-color: -color-bg-control;
+}
+
+.graph-sim-modal-root .simulation-table .column-header {
+    -fx-background-color: transparent;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-muted;
+    -fx-padding: 6px 4px;
+}
+
+.graph-sim-modal-root .simulation-table .table-row-cell {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 2px 0;
+}
+
+.graph-sim-modal-root .simulation-table .table-row-cell:odd {
+    -fx-background-color: rgba(148, 163, 184, 0.04);
+}
+
+.graph-sim-modal-root .simulation-table .table-row-cell:hover {
+    -fx-background-color: -color-bg-control-hover;
+}
+
+/* -----------------------------------------------------------------------------
+   11. Footer & Control Buttons (36px Height, 8px Gaps, Equal Widths)
+   ----------------------------------------------------------------------------- */
+.graph-sim-modal-root .simulation-footer {
+    -fx-padding: 12px 20px;
+    -fx-background-color: -color-bg-raised;
+    -fx-background-radius: 0 0 16px 16px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.graph-sim-modal-root .simulation-footer-note {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.graph-sim-modal-root .simulation-ctrl-btn {
+    -fx-min-height: 36px;
+    -fx-pref-height: 36px;
+    -fx-max-height: 36px;
+    -fx-min-width: 96px;
+    -fx-pref-width: 96px;
+    -fx-max-width: 96px;
+    -fx-font-size: 12px;
+    -fx-alignment: CENTER;
+    -fx-padding: 0;
+}
+
+.graph-sim-modal-root .simulation-play-btn {
+    -fx-min-height: 36px;
+    -fx-pref-height: 36px;
+    -fx-max-height: 36px;
+    -fx-min-width: 120px;
+    -fx-pref-width: 120px;
+    -fx-max-width: 120px;
+    -fx-font-size: 12px;
+    -fx-alignment: CENTER;
+    -fx-padding: 0;
+}
+
+.graph-sim-modal-root .simulation-speed-combo {
+    -fx-min-height: 36px;
+    -fx-pref-height: 36px;
+    -fx-max-height: 36px;
+    -fx-min-width: 84px;
+    -fx-pref-width: 84px;
+    -fx-max-width: 84px;
+    -fx-font-size: 12px;
+}
+
+.graph-sim-modal-root .simulation-close-btn {
+    -fx-min-height: 36px;
+    -fx-pref-height: 36px;
+    -fx-max-height: 36px;
+    -fx-min-width: 80px;
+    -fx-pref-width: 80px;
+    -fx-font-size: 12px;
+    -fx-alignment: CENTER;
+}

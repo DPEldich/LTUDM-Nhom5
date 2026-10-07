@@ -5,8 +5,8 @@ import com.algorithmstudio.model.*;
 import java.util.*;
 
 /**
- * Temporary Demo Adapter that simulates Server responses on the Client side,
- * exactly matching the behavior of `graphServerDemo` and `cpuServerDemo` in UI.html.
+ * Adapter that executes actual CPU scheduling and Graph shortest-path calculations
+ * locally on the client using dedicated local engines (CpuSchedulingEngine and GraphShortestPathEngine).
  *
  * // TODO: SOCKET_INTEGRATION
  * When connecting to the real Java Socket backend server, replace this class
@@ -19,9 +19,14 @@ import java.util.*;
  */
 public class DemoAlgorithmAdapter implements AlgorithmClient {
 
+    private final com.algorithmstudio.service.graph.GraphShortestPathEngine graphEngine =
+            new com.algorithmstudio.service.graph.GraphShortestPathEngine();
+
     @Override
     public GraphResponse solveShortestPath(GraphRequest request) throws Exception {
-        // TODO: SOCKET_INTEGRATION - Send GraphRequest over Java Socket to Server here.
+        if (request == null) {
+            throw new IllegalArgumentException("Yêu cầu không được để trống.");
+        }
 
         // Client-side validation matching HTML rules:
         if (request.getNodes() == null || request.getNodes().size() < 10) {
@@ -33,34 +38,39 @@ public class DemoAlgorithmAdapter implements AlgorithmClient {
         if (request.getDestination() == null || !request.getNodes().contains(request.getDestination())) {
             throw new IllegalArgumentException("Điểm đích phải tồn tại trong danh sách đỉnh.");
         }
-        for (Object[] edge : request.getEdges()) {
-            if (edge.length < 3 || ((Number) edge[2]).doubleValue() < 0) {
-                throw new IllegalArgumentException("Mỗi cạnh phải có weight không âm.");
+        if (request.getEdges() != null) {
+            for (Object[] edge : request.getEdges()) {
+                if (edge == null || edge.length < 3 || ((Number) edge[2]).doubleValue() < 0) {
+                    throw new IllegalArgumentException("Mỗi cạnh phải có weight không âm.");
+                }
             }
         }
 
-        // Demo response logic mimicking graphServerDemo in web mockup:
-        List<String> path;
-        int totalCost;
-        if ("A".equals(request.getSource()) && "L".equals(request.getDestination())) {
-            path = List.of("A", "C", "E", "F", "H", "I", "J", "L");
-            totalCost = 16;
-        } else {
-            // Sample fallback path between source and destination
-            path = List.of(request.getSource(), request.getDestination());
-            totalCost = 0;
-        }
-
-        return new GraphResponse(
-                request.getAlgorithm(),
-                new ArrayList<>(request.getNodes()),
-                new ArrayList<>(request.getEdges()),
-                request.getSource(),
-                request.getDestination(),
-                path,
-                totalCost
-        );
+        com.algorithmstudio.service.graph.GraphSolveResult result = graphEngine.solve(request);
+        return GraphResponse.fromSolveResult(result);
     }
+
+    public com.algorithmstudio.service.graph.GraphSolveResult solve(GraphRequest request) {
+        return graphEngine.solve(request);
+    }
+
+    public com.algorithmstudio.service.graph.GraphTrace solveWithTrace(GraphRequest request) {
+        return solveWithTrace(request, com.algorithmstudio.service.graph.GraphTraceOptions.defaults());
+    }
+
+    public com.algorithmstudio.service.graph.GraphTrace solveWithTrace(
+            GraphRequest request,
+            com.algorithmstudio.service.graph.GraphTraceOptions options
+    ) {
+        if (request == null) {
+            throw new IllegalArgumentException("Yêu cầu không được để trống.");
+        }
+        if (request.getNodes() == null || request.getNodes().size() < 10) {
+            throw new IllegalArgumentException("Đồ thị phải có tối thiểu 10 đỉnh.");
+        }
+        return graphEngine.solveWithTrace(request, options);
+    }
+
 
     private final com.algorithmstudio.service.cpu.CpuSchedulingEngine cpuSchedulingEngine =
             new com.algorithmstudio.service.cpu.CpuSchedulingEngine();
