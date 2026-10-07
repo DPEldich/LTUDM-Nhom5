@@ -5,6 +5,13 @@ import com.algorithmstudio.util.AppState;
 import com.algorithmstudio.util.IconHelper;
 import com.algorithmstudio.util.ThemeManager;
 import javafx.application.Platform;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
+import javafx.beans.property.DoubleProperty;
+import javafx.beans.property.SimpleDoubleProperty;
+import javafx.util.Duration;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -94,12 +101,26 @@ public class MainController implements Initializable {
     private final java.util.List<Button> suspendedDefaultButtons = new java.util.ArrayList<>();
 
     private boolean userManualSidebarToggle = false;
+    private final DoubleProperty sidebarAnimatedWidth = new SimpleDoubleProperty(248);
+    private Timeline sidebarTransition;
     private final java.util.function.Consumer<String> appNavigationListener = this::showView;
     private final java.util.function.Consumer<User> appUserListener = this::syncAccountTrigger;
     private boolean permanentlyDisposed = false;
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         // Setup icons for Brand & Sidebar Toggle
+        if (sidebar != null) {
+            javafx.scene.shape.Rectangle sidebarClip = new javafx.scene.shape.Rectangle();
+            sidebarClip.widthProperty().bind(sidebar.widthProperty());
+            sidebarClip.heightProperty().bind(sidebar.heightProperty());
+            sidebar.setClip(sidebarClip);
+            sidebarAnimatedWidth.addListener((obs, oldWidth, newWidth) -> {
+                double width = newWidth.doubleValue();
+                sidebar.setMinWidth(width);
+                sidebar.setPrefWidth(width);
+                sidebar.setMaxWidth(width);
+            });
+        }
         if (brandMark != null) {
             brandMark.getChildren().add(IconHelper.createIcon("waypoints", 18, "icon-white"));
         }
@@ -110,6 +131,7 @@ public class MainController implements Initializable {
 
         // Setup Sidebar Navigation Icons & Actions
         initSidebarNav();
+        finishSidebarTransition();
 
         // Bottom Sidebar Profile Row Action
         if (sidebarAccountRow != null) {
@@ -168,6 +190,15 @@ public class MainController implements Initializable {
         initModals();
 
         // Show default initial view
+        // The sample library is small and has no worker side effects. Construct it
+        // once with the shell, so leaving Graph/CPU never parses its FXML on click.
+        Node datasetsView = loadView("datasets");
+        if (datasetsView != null) {
+            datasetsView.setVisible(false);
+            datasetsView.setManaged(false);
+            viewCache.put("datasets", datasetsView);
+            contentArea.getChildren().add(datasetsView);
+        }
         showView("overview");
     }
 
@@ -275,6 +306,7 @@ public class MainController implements Initializable {
     private void attachWindowListeners(javafx.stage.Window window) {
         if (window != null) {
             window.setOnHidden(we -> {
+                finishSidebarTransition();
                 if (isGraphSimulationModalActive || isCpuSimulationModalActive || isCpuComparisonModalActive) {
                     closeModal();
                 }
@@ -288,6 +320,7 @@ public class MainController implements Initializable {
             return;
         }
         permanentlyDisposed = true;
+        finishSidebarTransition();
 
         // Unregister AppState listeners
         AppState.getInstance().removeNavigationListener(appNavigationListener);
@@ -313,6 +346,9 @@ public class MainController implements Initializable {
         for (Object ctrl : controllerCache.values()) {
             if (ctrl instanceof GraphController gc) {
                 gc.dispose();
+            }
+            if (ctrl instanceof CpuController cc) {
+                cc.dispose();
             }
         }
 
@@ -431,7 +467,17 @@ public class MainController implements Initializable {
 
         Node viewNode = viewCache.computeIfAbsent(viewId.toLowerCase(), this::loadView);
         if (viewNode != null) {
-            contentArea.getChildren().setAll(viewNode);
+            // Keep visited views attached: detaching/reparenting invalidates CSS,
+            // skins and scene listeners on every navigation. Hidden views do not
+            // participate in layout or receive mouse/keyboard input.
+            if (!contentArea.getChildren().contains(viewNode)) {
+                contentArea.getChildren().add(viewNode);
+            }
+            for (Node cachedView : contentArea.getChildren()) {
+                boolean active = cachedView == viewNode;
+                cachedView.setVisible(active);
+                cachedView.setManaged(active);
+            }
             contentScrollPane.setVvalue(0.0);
         }
     }
@@ -759,18 +805,41 @@ public class MainController implements Initializable {
 
     public void setSidebarState(boolean collapsed) {
         AppState.getInstance().setSidebarCollapsed(collapsed);
+        if (sidebar == null || permanentlyDisposed) return;
+        double target = collapsed ? 56 : 248;
+        double current = sidebar.getWidth() > 0 ? sidebar.getWidth() : sidebar.getPrefWidth();
+        if (sidebarTransition != null) sidebarTransition.stop();
+        sidebarAnimatedWidth.set(current);
+        if (sidebar.getScene() == null || sidebar.getScene().getWindow() == null
+                || !sidebar.getScene().getWindow().isShowing() || Math.abs(current - target) < 0.5) {
+            finishSidebarTransition();
+            return;
+        }
+        // Reveal the expanded content under a width-bound clip; keep it there
+        // during collapse so labels slide away rather than disappearing at click.
+        applySidebarPresentation(false);
+        sidebarTransition = new Timeline(new KeyFrame(Duration.millis(220),
+                new KeyValue(sidebarAnimatedWidth, target, Interpolator.EASE_BOTH)));
+        sidebarTransition.setOnFinished(event -> finishSidebarTransition());
+        sidebarTransition.play();
+    }
+
+    private void finishSidebarTransition() {
+        if (sidebarTransition != null) {
+            sidebarTransition.stop();
+            sidebarTransition = null;
+        }
+        boolean collapsed = AppState.getInstance().isSidebarCollapsed();
+        sidebarAnimatedWidth.set(collapsed ? 56 : 248);
+        applySidebarPresentation(collapsed);
+    }
+
+    private void applySidebarPresentation(boolean collapsed) {
 
         if (sidebar != null) {
             sidebar.getStyleClass().remove("sidebar-collapsed");
             if (collapsed) {
                 sidebar.getStyleClass().add("sidebar-collapsed");
-                sidebar.setPrefWidth(56);
-                sidebar.setMinWidth(56);
-                sidebar.setMaxWidth(56);
-            } else {
-                sidebar.setPrefWidth(248);
-                sidebar.setMinWidth(248);
-                sidebar.setMaxWidth(248);
             }
         }
 

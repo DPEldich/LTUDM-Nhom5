@@ -4,6 +4,7 @@
 *(No active implementation roadmap currently open. Project is ready for release/demo or next major feature cycle).*
 
 ## COMPLETE
+- **NAV-RESP-01** (Cached navigation and CPU listener disposal; reviewed2026-10-07; [review](../ui/input/NAV_RESP_01_REVIEW.md)).
 - **SIM-GRAPH-01 → SIM-GRAPH-05 / 02-FIX1** (Real Dijkstra/A* and step-by-step replay; owner reviewed2026-10-07 PASS_WITH_LIMITATIONS; [roadmap](../TODO_SimulationGraph.md), [review](../ui/input/SIM_GRAPH_REVIEW.md), [Graph contract](06_GRAPH_CONTRACT.md)).
 - **ANIM-CPU-01 → ANIM-CPU-05** (Six-algorithm step-by-step replay; reviewed2026-10-06; [roadmap](../TODO_AnimationCPU.md), [owner review](../ui/input/ANIM_CPU_REVIEW.md)).
 - **ADV-01 / ADV-02** (SRTF/MLFQ and six-algorithm comparison; reviewed2026-10-06; [roadmap](../TODO_ADV.md), [comparison review](../ui/input/ADV_02_REVIEW.md)).

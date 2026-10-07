@@ -152,6 +152,31 @@ public class CpuController implements Initializable {
     private final AtomicLong simulationGeneration = new AtomicLong(0);
     private boolean busy = false;
     private Window registeredWindow = null;
+    private Scene registeredScene;
+    private final javafx.beans.value.ChangeListener<Window> sceneWindowListener =
+            (obs, oldWindow, newWindow) -> hookWindow(newWindow);
+    private final java.util.function.Consumer<String> navigationListener = viewId -> {
+        if (!"cpu".equalsIgnoreCase(viewId)) cancelPendingTasks();
+    };
+
+    private void hookScene(Scene scene) {
+        if (registeredScene == scene) return;
+        if (registeredScene != null) {
+            registeredScene.windowProperty().removeListener(sceneWindowListener);
+        }
+        registeredScene = scene;
+        if (scene != null) scene.windowProperty().addListener(sceneWindowListener);
+        hookWindow(scene == null ? null : scene.getWindow());
+    }
+
+    public void dispose() {
+        cancelPendingTasks();
+        com.algorithmstudio.util.AppState.getInstance().removeNavigationListener(navigationListener);
+        hookScene(null);
+        executor.shutdownNow();
+        comparisonExecutor.shutdownNow();
+        simulationExecutor.shutdownNow();
+    }
     private final EventHandler<WindowEvent> windowHiddenHandler = e -> {
         cancelPendingTasks();
         if (mainController != null && mainController.isCpuComparisonModalActive()) {
@@ -201,42 +226,13 @@ public class CpuController implements Initializable {
             ganttChartPane = new GanttChartPane();
             ganttContainer.getChildren().add(ganttChartPane);
 
-            // Invalidate on scene detach, parent detach, or window close
+            // One listener per owned scene, removed before attaching another.
             ganttContainer.sceneProperty().addListener((obs, oldScene, newScene) -> {
-                if (newScene == null) {
-                    hookWindow(null);
-                    cancelPendingTasks();
-                } else {
-                    if (newScene.getWindow() != null) {
-                        hookWindow(newScene.getWindow());
-                    }
-                    newScene.windowProperty().addListener((wObs, oldW, newW) -> hookWindow(newW));
-
-                    Node root = ganttContainer;
-                    while (root.getParent() != null) {
-                        root = root.getParent();
-                    }
-                    root.parentProperty().addListener((pObs, oldP, newP) -> {
-                        if (newP == null) {
-                            cancelPendingTasks();
-                        }
-                    });
-                }
+                hookScene(newScene);
+                if (newScene == null) cancelPendingTasks();
             });
-            ganttContainer.parentProperty().addListener((obs, oldParent, newParent) -> {
-                if (newParent == null) {
-                    cancelPendingTasks();
-                }
-            });
-            if (ganttContainer.getScene() != null) {
-                Scene sc = ganttContainer.getScene();
-                if (sc.getWindow() != null) {
-                    hookWindow(sc.getWindow());
-                }
-                sc.windowProperty().addListener((wObs, oldW, newW) -> hookWindow(newW));
-            }
+            hookScene(ganttContainer.getScene());
         }
-
         // Priority Mode Combobox
         if (cmbPriorityMode != null) {
             cmbPriorityMode.getItems().setAll("Lower number = higher priority", "Higher number = higher priority");
@@ -323,11 +319,7 @@ public class CpuController implements Initializable {
         }
 
         // Invalidate on view navigation away from CPU
-        com.algorithmstudio.util.AppState.getInstance().addNavigationListener(viewId -> {
-            if (!"cpu".equalsIgnoreCase(viewId)) {
-                cancelPendingTasks();
-            }
-        });
+        com.algorithmstudio.util.AppState.getInstance().addNavigationListener(navigationListener);
 
         // Icons
         if (iconScheduleCard != null) {

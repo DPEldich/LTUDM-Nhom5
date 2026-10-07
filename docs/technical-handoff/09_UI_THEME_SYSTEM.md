@@ -43,3 +43,9 @@ Exact Scene snapshots after layout/decoration adjustment are under `docs/ui/scre
 `graph-simulation.css` is registered with ThemeManager; shared-looking simulation selectors are scoped under `.graph-sim-modal-root` to avoid CPU changes. Actual card width ≥900 uses two columns, otherwise stacked cards. Header/footer stay fixed; body and tables scroll. Prev/Next/Reset96px, Play120px, speed84px, height36px, gap8px. Vertex glyph/text size stays constant during graph relayout. Long labels have tooltips; generic layout is deterministic and does not guarantee a clutter-free dense graph.
 
 Owner inspected exact Scene snapshots at 1366×768 light/dark and 940×640, including separate scroll positions for explanation and state table. See [evidence](../ui/input/SIM_GRAPH_OWNER_CLOSEOUT.md); native OS DPI behavior was not certified.
+
+## SIDEBAR-MOTION-01 — 2026-10-07 (DONE)
+
+Added a 220ms ease-in/ease-out width transition between248px and56px. Labels slide under a width-bound clip; final compact styling is applied at completion. Rapid toggles stop the old Timeline and reverse from the current width. AppState records the target immediately; responsive breakpoint and manual override remain intact. Window hide/permanent disposal stops and settles the transition. Only MainController behavior changed; no dependency added.
+
+Verification: SidebarAnimationRunner13 PASS (actual intermediate widths, reversal, rapid toggles, compact content and disposal); existing Ui10SidebarBreakpointTest passed all9 checks; NavigationResponsivenessRunner41 PASS. Maven test-compile succeeded after one retry for a transient Windows mapped-file lock. Native OS scaling/performance was not certified.

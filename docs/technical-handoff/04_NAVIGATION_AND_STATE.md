@@ -53,3 +53,7 @@ App Start
 ## Graph overlay lifecycle — SIM-GRAPH
 
 Navigation and user listeners are dispatched through `List.copyOf`, so constructing a Graph view during navigation cannot mutate the active iteration. Owners retain listener references and remove them on permanent disposal. Opening another overlay, navigation or hiding closes Graph replay; ordinary close allows cached reuse. Window close, logout and shell detachment invoke idempotent permanent disposal, stopping replay and shutting down Graph workers. Applying advanced input cancels old main work before committing and running the new payload. Popup replay preserves the committed input, query and main result.
+
+## Navigation follow-up — NAV-RESP-01 (2026-10-07)
+
+Visited workspace views remain attached to contentArea and are hidden/unmanaged when inactive. This avoids scene reattachment and repeated CSS/skin initialization on navigation. Only one view is visible/managed. The small passive Datasets view is prepared with the shell; Graph/CPU remain lazy. Navigation still cancels pending calculations and closes simulation. CPU now removes its owned scene/window/navigation listeners and shuts down all three executors on permanent shell disposal. See [review](../ui/input/NAV_RESP_01_REVIEW.md).

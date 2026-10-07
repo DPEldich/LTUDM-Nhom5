@@ -17,6 +17,7 @@ D:\AlgoVisual\src\test\java\com\algorithmstudio\CpuComparisonOwnerValidationRunn
 D:\AlgoVisual\src\test\java\com\algorithmstudio\AdvancedInputUiValidationRunner.java
 D:\AlgoVisual\src\test\java\com\algorithmstudio\Ui12VisualQaValidationRunner.java
 D:\AlgoVisual\src\test\java\com\algorithmstudio\Ux01ValidationRunner.java
+D:\AlgoVisual\src\test\java\com\algorithmstudio\NavigationResponsivenessRunner.java
 D:\AlgoVisual\src\test\java\com\algorithmstudio\GraphSimulationQa04Runner.java
 D:\AlgoVisual\src\test\java\com\algorithmstudio\Ui11AccessibilityValidationRunner.java
 D:\AlgoVisual\src\test\java\com\algorithmstudio\CpuComparisonLifecycleReviewRunner.java
@@ -29,6 +30,7 @@ D:\AlgoVisual\src\test\java\com\algorithmstudio\CpuSimulationQa04UiRunner.java
 D:\AlgoVisual\src\test\java\com\algorithmstudio\CpuComparisonValidationRunner.java
 D:\AlgoVisual\src\test\java\com\algorithmstudio\GraphTraceOwnerRunner.java
 D:\AlgoVisual\src\test\java\com\algorithmstudio\CpuComparisonUiValidationRunner.java
+D:\AlgoVisual\src\test\java\com\algorithmstudio\SidebarAnimationRunner.java
 D:\AlgoVisual\src\test\java\com\algorithmstudio\CpuSimulationStressOwnerRunner.java
 D:\AlgoVisual\src\test\java\com\algorithmstudio\Ui10ResponsiveHiDpiValidationRunner.java
 D:\AlgoVisual\src\test\java\com\algorithmstudio\CpuSimulationTraceOwnerRunner.java

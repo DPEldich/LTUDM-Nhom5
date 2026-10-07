@@ -729,3 +729,18 @@ ADVANCED INPUT UX:
 SIM-GRAPH-01 → 05 and follow-up02-FIX1 are DONE, owner review PASS_WITH_LIMITATIONS. Real Dijkstra/A*, directed/undirected edge-aware rendering and the independent step-by-step popup supersede the historical fixed Graph demo limitations recorded earlier in this file. Previous INPUT/CPU acceptance history remains closed.
 
 See [Graph roadmap](TODO_SimulationGraph.md), [owner review](ui/input/SIM_GRAPH_REVIEW.md) and [current Graph contract](technical-handoff/06_GRAPH_CONTRACT.md).
+
+## NAV-RESP-01 — chuyển tab chậm (follow-up 2026-10-07)
+
+- Trạng thái: DONE — OWNER_REVIEW_PASS. Lien/Codex xử lý trực tiếp; không mở lại các phase SIM-GRAPH đã đóng.
+- Trigger: sau Tổng quan → Graph/CPU hoặc thao tác ở workspace, sang Bộ dữ liệu có khoảng chờ.
+- Scope: MainController cache/mount/disposal; CpuController listener lifecycle; NavigationResponsivenessRunner.
+- Fix: dựng Bộ dữ liệu cùng shell; giữ view đã mở gắn trong StackPane, chỉ view hiện tại visible/managed; CPU chỉ đăng ký một scene/window listener và gỡ navigation listener/executors khi đóng vĩnh viễn.
+- Verify: navigation41, Graph QA192, Graph lifecycle16 PASS. Đã thử thao tác thư viện trong khi cả worker Graph/CPU bị giữ bằng latch; callback muộn không ghi đè. Không có timing assertion hay stress graph lớn.
+- [Review và giới hạn phép đo](ui/input/NAV_RESP_01_REVIEW.md). Không còn blocker trong phạm vi sửa này.
+
+## SIDEBAR-MOTION-01 — DONE (2026-10-07)
+
+- Sidebar trượt thu gọn/mở rộng 220ms, đảo chiều khi bấm lại giữa animation; clip giữ nội dung trong vùng sidebar.
+- Giữ Ctrl+B, breakpoint tự thu gọn và ưu tiên lựa chọn thủ công; dừng animation khi đóng/ẩn shell.
+- SidebarAnimationRunner13, breakpoint9, navigation41 PASS. Chi tiết tại technical-handoff/09_UI_THEME_SYSTEM.md.
