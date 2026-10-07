@@ -2,6 +2,7 @@ package com.algorithmstudio;
 
 import com.algorithmstudio.util.AppState;
 import com.algorithmstudio.util.ThemeManager;
+import com.algorithmstudio.util.AppSceneTransition;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -84,7 +85,8 @@ public class App extends Application {
             double effectiveMinWidth = Math.min(AUTH_MIN_WIDTH_MAX, maxAllowedWidth);
             double effectiveMinHeight = Math.min(AUTH_MIN_HEIGHT_MAX, maxAllowedHeight);
 
-            Scene scene = new Scene(root, targetWidth, targetHeight);
+            Scene scene = AppSceneTransition.createScene(root, targetWidth, targetHeight);
+            scene.setUserData(loader.getController());
             ThemeManager.setScene(scene);
 
             // Compact mode listener
@@ -113,8 +115,10 @@ public class App extends Application {
             double y = visualBounds.getMinY() + (visualHeight - targetHeight) / 2.0;
             primaryStage.setX(x);
             primaryStage.setY(y);
+            AppSceneTransition.destinationReady(scene);
         } catch (Exception e) {
             e.printStackTrace();
+            AppSceneTransition.failed();
         }
     }
 
@@ -126,7 +130,8 @@ public class App extends Application {
             FXMLLoader loader = new FXMLLoader(App.class.getResource("/com/algorithmstudio/view/main.fxml"));
             Parent root = loader.load();
 
-            Scene scene = new Scene(root, 1380, 880);
+            Scene scene = AppSceneTransition.createScene(root, 1380, 880);
+            scene.setUserData(loader.getController());
             ThemeManager.setScene(scene);
 
             primaryStage.setTitle("Thuật toán Studio — Trực quan thuật toán");
@@ -136,8 +141,10 @@ public class App extends Application {
             primaryStage.setHeight(880);
             primaryStage.setScene(scene);
             primaryStage.centerOnScreen();
+            AppSceneTransition.destinationReady(scene);
         } catch (Exception e) {
             e.printStackTrace();
+            AppSceneTransition.failed();
         }
     }
 
@@ -145,8 +152,13 @@ public class App extends Application {
      * Logs out the current user and returns to the standalone Login screen.
      */
     public static void logout() {
+        if (AppSceneTransition.isActive()) return;
         AppState.getInstance().setCurrentUser(null);
-        showLoginView();
+        AppSceneTransition.start(primaryStage, "Đang trở về màn hình đăng nhập", App::showLoginView);
+    }
+
+    public static void enterWorkspace() {
+        AppSceneTransition.start(primaryStage, "Đang mở không gian làm việc", App::showMainView);
     }
 
     public static Stage getPrimaryStage() {

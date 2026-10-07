@@ -291,3 +291,5 @@
 .auth-refresh .auth-hint-box { -fx-background-color: -color-bg-control; -fx-border-color: -color-separator; -fx-background-radius: 9px; }
 .auth-refresh .auth-footer { -fx-font-size: 11px; }
 .compact-height.auth-refresh .auth-panel { -fx-padding: 18px 24px; -fx-spacing: 12px; }
+/* Transition destination may have a shell wrapper owning the theme class. */
+.theme-dark .auth-root.auth-refresh { -fx-background-color: linear-gradient(to bottom right, #111c30, #211c35, #102d32); }

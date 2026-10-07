@@ -15,6 +15,7 @@ com\algorithmstudio\CpuSimulationLifecycleValidationRunner.class
 com\algorithmstudio\CpuSimulationReplayValidationRunner.class
 com\algorithmstudio\Ui12_1ValidationRunner.class
 com\algorithmstudio\InputHardeningValidationRunner.class
+com\algorithmstudio\SceneTransitionRunner.class
 com\algorithmstudio\CpuSimulationQa04LifecycleRunner.class
 com\algorithmstudio\GraphSimulationLifecycleOwnerRunner$1.class
 com\algorithmstudio\GraphSimulationUiRunner.class

@@ -153,6 +153,12 @@ public class LoginController implements Initializable {
         }
     }
 
+    public void dispose() {
+        stopTransitions();
+        if (observedScene != null) observedScene.widthProperty().removeListener(widthListener);
+        observedScene = null;
+    }
+
     public void setTab(String tab) {
         boolean isLogin = "login".equalsIgnoreCase(tab);
         boolean changed = panelLogin.isVisible() != isLogin;
@@ -209,7 +215,7 @@ public class LoginController implements Initializable {
         setMessage(msgLogin, "Đăng nhập thành công!", false);
 
         // Transition from separate Login Screen into the Main Application
-        App.showMainView();
+        App.enterWorkspace();
     }
 
     private void handleRegister() {

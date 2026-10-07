@@ -39,6 +39,7 @@ com\algorithmstudio\controller\CpuSimulationModalController$7.class
 com\algorithmstudio\controller\CpuComparisonModalController$4.class
 com\algorithmstudio\util\IconHelper.class
 com\algorithmstudio\controller\CpuComparisonModalController$3.class
+com\algorithmstudio\util\AppSceneTransition.class
 com\algorithmstudio\service\cpu\CpuComparisonSnapshot.class
 com\algorithmstudio\service\cpu\CpuSimulationQueueOperation.class
 com\algorithmstudio\service\input\InputDiagnostic$Severity.class

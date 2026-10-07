@@ -57,3 +57,7 @@ Navigation and user listeners are dispatched through `List.copyOf`, so construct
 ## Navigation follow-up — NAV-RESP-01 (2026-10-07)
 
 Visited workspace views remain attached to contentArea and are hidden/unmanaged when inactive. This avoids scene reattachment and repeated CSS/skin initialization on navigation. Only one view is visible/managed. The small passive Datasets view is prepared with the shell; Graph/CPU remain lazy. Navigation still cancels pending calculations and closes simulation. CPU now removes its owned scene/window/navigation listeners and shuts down all three executors on permanent shell disposal. See [review](../ui/input/NAV_RESP_01_REVIEW.md).
+
+## Auth/workspace scene transition — AUTH-TRANSITION-01
+
+App.enterWorkspace()/logout() use AppSceneTransition; initial startup remains direct. Each App Scene carries its controller in userData for explicit disposal on replacement. A snapshot fade leads into a theme-aware brand bridge, then wrapped destination content is revealed and enabled. Hidden windows cancel animations and queued loads; only one transition runs. See [review](../ui/input/AUTH_TRANSITION_01_REVIEW.md).

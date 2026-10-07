@@ -755,3 +755,7 @@ See [Graph roadmap](TODO_SimulationGraph.md), [owner review](ui/input/SIM_GRAPH_
 ## AUTH-REFRESH-01-FIX1 — DONE (2026-10-07)
 
 Theo feedback của Anh An, giản lược phần trái thành logo vector của ứng dụng, tên Algorithm Studio và một dòng “Trực quan thuật toán”; bỏ slogan, danh sách tính năng và hình đồ thị minh họa. Nền xanh–tím dịu, tăng khoảng trống. Giữ nguyên các controls/bố cục nhập liệu bên phải, animation và responsive behavior. AuthRefreshRunner22 PASS; đã kiểm tra ảnh thực. [Ảnh mới](ui/screenshots/auth-minimal/login-light.png).
+
+## AUTH-TRANSITION-01 — DONE (2026-10-07)
+
+Màn chuyển cảnh logo tối giản cho đăng nhập → workspace và đăng xuất → đăng nhập; fade màn cũ180ms, hiện logo trong khi chuẩn bị, reveal màn mới300ms. Chặn thao tác chồng, khôi phục focus/input, dọn controller cũ và dừng khi cửa sổ ẩn. SceneTransitionRunner14, AuthRefreshRunner22 PASS. [Review/ảnh](ui/input/AUTH_TRANSITION_01_REVIEW.md).

@@ -76,6 +76,7 @@ D:\AlgoVisual\src\main\java\com\algorithmstudio\service\graph\GraphTraceLimitExc
 D:\AlgoVisual\src\main\java\com\algorithmstudio\service\graph\GraphSolveStatus.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\controller\GraphSimulationModalController.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\service\cpu\replay\CpuReplayView.java
+D:\AlgoVisual\src\main\java\com\algorithmstudio\util\AppSceneTransition.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\service\cpu\CpuSchedulingBudget.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\service\input\CpuInputValidator.java
 D:\AlgoVisual\src\main\java\com\algorithmstudio\service\cpu\CpuSimulationFrame.java
