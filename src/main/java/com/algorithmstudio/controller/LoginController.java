@@ -6,6 +6,12 @@ import com.algorithmstudio.util.AppState;
 import com.algorithmstudio.util.IconHelper;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.animation.*;
+import javafx.application.Platform;
+import javafx.beans.value.ChangeListener;
+import javafx.scene.Scene;
+import javafx.scene.Node;
+import javafx.util.Duration;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
@@ -18,6 +24,13 @@ import java.util.ResourceBundle;
 public class LoginController implements Initializable {
 
     @FXML private StackPane brandMark;
+    @FXML private HBox authShell;
+    @FXML private VBox authStory;
+    @FXML private StackPane formViewport;
+    private Timeline formTransition;
+    private Timeline entranceTransition;
+    private Scene observedScene;
+    private final ChangeListener<Number> widthListener = (obs, before, after) -> updateResponsiveLayout();
 
     @FXML private Button tabLogin;
     @FXML private Button tabRegister;
@@ -98,19 +111,63 @@ public class LoginController implements Initializable {
         // Pre-fill demo account for quick testing
         loginUsername.setText("demo");
         loginPassword.setText("demo123");
+        javafx.scene.shape.Rectangle clip = new javafx.scene.shape.Rectangle();
+        clip.widthProperty().bind(formViewport.widthProperty());
+        clip.heightProperty().bind(formViewport.heightProperty());
+        formViewport.setClip(clip);
+        authShell.sceneProperty().addListener((obs, before, after) -> {
+            if (observedScene != null) observedScene.widthProperty().removeListener(widthListener);
+            observedScene = after;
+            stopTransitions();
+            if (after != null) {
+                after.widthProperty().addListener(widthListener);
+                updateResponsiveLayout();
+                Platform.runLater(() -> {
+                    if (authShell.getScene() != after) return;
+                    authShell.setTranslateY(18);
+                    authShell.setOpacity(0);
+                    entranceTransition = new Timeline(new KeyFrame(Duration.millis(360),
+                            new KeyValue(authShell.translateYProperty(), 0, Interpolator.EASE_OUT),
+                            new KeyValue(authShell.opacityProperty(), 1, Interpolator.EASE_OUT)));
+                    entranceTransition.play();
+                });
+            }
+        });
+    }
+
+    private void updateResponsiveLayout() {
+        boolean wide = observedScene != null && observedScene.getWidth() >= 860;
+        authStory.setVisible(wide);
+        authStory.setManaged(wide);
+        authShell.setMaxWidth(wide ? 900 : 480);
+    }
+
+    private void stopTransitions() {
+        if (formTransition != null) formTransition.stop();
+        if (entranceTransition != null) entranceTransition.stop();
+        authShell.setTranslateY(0);
+        authShell.setOpacity(1);
+        for (Node panel : new Node[]{panelLogin, panelRegister}) {
+            panel.setTranslateX(0);
+            panel.setOpacity(1);
+        }
     }
 
     public void setTab(String tab) {
         boolean isLogin = "login".equalsIgnoreCase(tab);
+        boolean changed = panelLogin.isVisible() != isLogin;
+        if (formTransition != null) formTransition.stop();
+        for (Node panel : new Node[]{panelLogin, panelRegister}) {
+            panel.setTranslateX(0);
+            panel.setOpacity(1);
+        }
         tabLogin.getStyleClass().removeAll("auth-segment-btn-active", "btn-primary");
         tabRegister.getStyleClass().removeAll("auth-segment-btn-active", "btn-primary");
 
         if (isLogin) {
             tabLogin.getStyleClass().add("auth-segment-btn-active");
-            if (loginUsername != null) loginUsername.requestFocus();
         } else {
             tabRegister.getStyleClass().add("auth-segment-btn-active");
-            if (regUsername != null) regUsername.requestFocus();
         }
 
         panelLogin.setVisible(isLogin);
@@ -120,6 +177,17 @@ public class LoginController implements Initializable {
         panelRegister.setManaged(!isLogin);
 
         clearMessages();
+        Node incoming = isLogin ? panelLogin : panelRegister;
+        Runnable focus = () -> { if (isLogin) loginUsername.requestFocus(); else regUsername.requestFocus(); };
+        if (changed && incoming.getScene() != null) {
+            incoming.setTranslateX(isLogin ? -28 : 28);
+            incoming.setOpacity(0);
+            formTransition = new Timeline(new KeyFrame(Duration.millis(240),
+                    new KeyValue(incoming.translateXProperty(), 0, Interpolator.EASE_OUT),
+                    new KeyValue(incoming.opacityProperty(), 1, Interpolator.EASE_OUT)));
+            formTransition.setOnFinished(e -> focus.run());
+            formTransition.play();
+        } else focus.run();
     }
 
     private void handleLogin() {

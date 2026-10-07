@@ -2,39 +2,56 @@
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
 
 <ScrollPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.algorithmstudio.controller.LoginController"
             fitToWidth="true" fitToHeight="true"
             hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
-            styleClass="auth-root">
+            styleClass="auth-root, auth-refresh">
 
     <StackPane alignment="CENTER" styleClass="auth-container">
+        <HBox fx:id="authShell" styleClass="auth-refresh-shell" alignment="CENTER" fillHeight="true" maxWidth="900">
+            <VBox fx:id="authStory" styleClass="auth-story" alignment="CENTER" minHeight="560" minWidth="320" prefWidth="360" maxWidth="360">
+                <Region VBox.vgrow="ALWAYS" />
+                <VBox alignment="CENTER" spacing="24">
+                    <StackPane minWidth="96" prefWidth="96" maxWidth="96" minHeight="96" prefHeight="96" maxHeight="96" mouseTransparent="true">
+                        <!-- Existing app mark, enlarged as a single vector silhouette. -->
+                        <SVGPath content="M12 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm7 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm-14 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm7-7l7 4m-7-4l-7 10" scaleX="3.5" scaleY="3.5" styleClass="auth-minimal-mark" />
+                    </StackPane>
+                    <VBox alignment="CENTER" spacing="8">
+                        <Label text="Algorithm Studio" styleClass="auth-story-title" />
+                        <Label text="Trực quan thuật toán" styleClass="auth-story-subtitle" />
+                    </VBox>
+                </VBox>
+                <Region VBox.vgrow="ALWAYS" />
+            </VBox>
         <!-- Auth Card / Form Shell -->
-        <VBox styleClass="auth-panel">
+        <VBox styleClass="auth-panel" HBox.hgrow="ALWAYS">
             
             <!-- Brand / App identity -->
-            <VBox styleClass="auth-brand">
+            <HBox styleClass="auth-brand" alignment="CENTER_LEFT" spacing="10">
                 <StackPane fx:id="brandMark" styleClass="auth-brand-mark" />
                 <Label text="Algorithm Studio" styleClass="auth-brand-name" />
-            </VBox>
-
-            <!-- Segmented Login / Register -->
-            <HBox styleClass="auth-segmented-box">
-                <Button fx:id="tabLogin" text="Đăng nhập" styleClass="auth-segment-btn, auth-segment-btn-active" HBox.hgrow="ALWAYS" maxWidth="Infinity"
-                        accessibleText="Chuyển sang biểu mẫu đăng nhập" />
-                <Button fx:id="tabRegister" text="Đăng ký" styleClass="auth-segment-btn" HBox.hgrow="ALWAYS" maxWidth="Infinity"
-                        accessibleText="Chuyển sang biểu mẫu đăng ký tài khoản" />
             </HBox>
 
+            <!-- Segmented Login / Register -->
+            <GridPane styleClass="auth-segmented-box" hgap="6">
+                <columnConstraints><ColumnConstraints percentWidth="50" /><ColumnConstraints percentWidth="50" /></columnConstraints>
+                <Button fx:id="tabLogin" text="Đăng nhập" styleClass="auth-segment-btn, auth-segment-btn-active" HBox.hgrow="ALWAYS" maxWidth="Infinity"
+                        accessibleText="Chuyển sang biểu mẫu đăng nhập" />
+                <Button fx:id="tabRegister" GridPane.columnIndex="1" text="Đăng ký" styleClass="auth-segment-btn" HBox.hgrow="ALWAYS" maxWidth="Infinity"
+                        accessibleText="Chuyển sang biểu mẫu đăng ký tài khoản" />
+            </GridPane>
+
             <!-- Form content region -->
-            <StackPane alignment="TOP_CENTER">
+            <StackPane fx:id="formViewport" alignment="TOP_CENTER">
                 
                 <!-- Panel 1: Login Form -->
                 <VBox fx:id="panelLogin" styleClass="auth-panel-content">
                     <VBox styleClass="auth-header-box" alignment="CENTER">
                         <Label text="Chào mừng trở lại" styleClass="auth-title" />
-                        <Label text="Tiếp tục vào Algorithm Studio." styleClass="auth-subtitle" />
+                        <Label text="Sẵn sàng cho một khám phá mới?" styleClass="auth-subtitle" />
                     </VBox>
 
                     <VBox styleClass="auth-fields-box">
@@ -67,7 +84,7 @@
                 <VBox fx:id="panelRegister" styleClass="auth-panel-content" visible="false" managed="false">
                     <VBox styleClass="auth-header-box" alignment="CENTER">
                         <Label text="Tạo tài khoản" styleClass="auth-title" />
-                        <Label text="Tạo tài khoản để bắt đầu." styleClass="auth-subtitle" />
+                        <Label text="Bắt đầu hành trình cùng thuật toán." styleClass="auth-subtitle" />
                     </VBox>
 
                     <VBox styleClass="auth-fields-box">
@@ -113,7 +130,8 @@
             </StackPane>
 
             <!-- Footer -->
-            <Label text="Algorithm Studio v1.0.0 • JavaFX Desktop Client" styleClass="auth-footer, caption" />
+            <Label text="Khám phá • Thực hành • Thấu hiểu" styleClass="auth-footer, caption" />
         </VBox>
+        </HBox>
     </StackPane>
 </ScrollPane>

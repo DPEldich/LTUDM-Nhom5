@@ -49,3 +49,7 @@ Owner inspected exact Scene snapshots at 1366×768 light/dark and 940×640, incl
 Added a 220ms ease-in/ease-out width transition between248px and56px. Labels slide under a width-bound clip; final compact styling is applied at completion. Rapid toggles stop the old Timeline and reverse from the current width. AppState records the target immediately; responsive breakpoint and manual override remain intact. Window hide/permanent disposal stops and settles the transition. Only MainController behavior changed; no dependency added.
 
 Verification: SidebarAnimationRunner13 PASS (actual intermediate widths, reversal, rapid toggles, compact content and disposal); existing Ui10SidebarBreakpointTest passed all9 checks; NavigationResponsivenessRunner41 PASS. Maven test-compile succeeded after one retry for a transient Windows mapped-file lock. Native OS scaling/performance was not certified.
+
+## Standalone auth refresh — AUTH-REFRESH-01
+
+`login.fxml` retains all field/action IDs and introduces `authShell`, `authStory`, `formViewport`. The standalone root adds `auth-refresh`, scoping its palette/layout overrides. LoginController owns bounded entrance/form Timelines, a clipped form viewport and removable width listener. Below860px the story is hidden. Controls, local validation, demo credentials and registration-to-login behavior are preserved. Review: [AUTH_REFRESH_01](../ui/input/AUTH_REFRESH_01_REVIEW.md).

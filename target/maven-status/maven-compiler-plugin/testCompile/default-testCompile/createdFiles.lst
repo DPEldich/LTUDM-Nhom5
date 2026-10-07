@@ -44,6 +44,7 @@ com\algorithmstudio\Ui09AccountValidationRunner.class
 com\algorithmstudio\Ui12VisualQaValidationRunner.class
 com\algorithmstudio\NavigationResponsivenessRunner$1.class
 com\algorithmstudio\CpuSimulationReplayValidationRunner$TestNanoClock.class
+com\algorithmstudio\AuthRefreshRunner.class
 com\algorithmstudio\GraphTraceOwnerRunner.class
 com\algorithmstudio\CpuLifecycleValidationRunner$BlockingAlgorithmClient.class
 com\algorithmstudio\CpuInputValidationRunner.class

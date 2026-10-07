@@ -744,3 +744,14 @@ See [Graph roadmap](TODO_SimulationGraph.md), [owner review](ui/input/SIM_GRAPH_
 - Sidebar trượt thu gọn/mở rộng 220ms, đảo chiều khi bấm lại giữa animation; clip giữ nội dung trong vùng sidebar.
 - Giữ Ctrl+B, breakpoint tự thu gọn và ưu tiên lựa chọn thủ công; dừng animation khi đóng/ẩn shell.
 - SidebarAnimationRunner13, breakpoint9, navigation41 PASS. Chi tiết tại technical-handoff/09_UI_THEME_SYSTEM.md.
+
+## AUTH-REFRESH-01 — DONE (2026-10-07)
+
+- Thiết kế lại đăng nhập/đăng ký standalone: khối giới thiệu xanh lam–tím–xanh ngọc, hình đồ thị, nền chuyển sắc, form gọn và nút đồng đều.
+- Animation mở form360ms, chuyển form240ms; bấm nhanh/focus/cleanup đúng; dưới860px chỉ hiện form, cửa sổ thấp vẫn cuộn được.
+- AuthRefreshRunner22 và SidebarAnimationRunner13 PASS; ảnh sáng/tối/nhỏ đã kiểm tra. Không mở lại lịch sử AUTH00–04.
+- [Review và ảnh thật](ui/input/AUTH_REFRESH_01_REVIEW.md).
+
+## AUTH-REFRESH-01-FIX1 — DONE (2026-10-07)
+
+Theo feedback của Anh An, giản lược phần trái thành logo vector của ứng dụng, tên Algorithm Studio và một dòng “Trực quan thuật toán”; bỏ slogan, danh sách tính năng và hình đồ thị minh họa. Nền xanh–tím dịu, tăng khoảng trống. Giữ nguyên các controls/bố cục nhập liệu bên phải, animation và responsive behavior. AuthRefreshRunner22 PASS; đã kiểm tra ảnh thực. [Ảnh mới](ui/screenshots/auth-minimal/login-light.png).

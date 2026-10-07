@@ -245,3 +245,49 @@
 .compact-height .auth-header-box {
     -fx-spacing: 2px;
 }
+
+/* Standalone auth refresh. Keep modal styling and workspace tokens untouched. */
+.auth-root.auth-refresh { -fx-background-color: linear-gradient(to bottom right, #edf4ff, #f3efff 55%, #eafaf6); }
+.auth-root.auth-refresh > .viewport { -fx-background-color: transparent; }
+.theme-dark.auth-root.auth-refresh { -fx-background-color: linear-gradient(to bottom right, #111c30, #211c35, #102d32); }
+.auth-refresh .auth-container { -fx-padding: 18px; }
+.auth-refresh .auth-refresh-shell {
+    -fx-background-color: -color-bg-base;
+    -fx-background-radius: 24px;
+    -fx-border-radius: 24px;
+    -fx-border-color: -color-separator;
+    -fx-effect: dropshadow(gaussian, rgba(40,57,110,0.14), 32, 0.08, 0, 12);
+}
+.auth-refresh .auth-story {
+    -fx-background-color: linear-gradient(to bottom right, #244fa6, #48448b);
+    -fx-background-radius: 24px 0 0 24px;
+    -fx-padding: 32px 28px;
+}
+.auth-refresh .auth-story-title { -fx-text-fill: white; -fx-font-size: 22px; -fx-font-weight: bold; }
+.auth-refresh .auth-story-subtitle { -fx-text-fill: #d3def4; -fx-font-size: 13px; }
+.auth-refresh .auth-minimal-mark { -fx-fill: transparent; -fx-stroke: #f0f5ff; -fx-stroke-width: 1.25; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
+.auth-refresh .auth-panel {
+    -fx-min-width: 320px; -fx-pref-width: 440px; -fx-max-width: 540px;
+    -fx-background-color: transparent; -fx-border-width: 0;
+    -fx-padding: 24px 32px; -fx-spacing: 12px;
+}
+.auth-refresh .auth-brand { -fx-alignment: CENTER_LEFT; -fx-spacing: 10px; -fx-padding: 0; }
+.auth-refresh .auth-brand-mark { -fx-background-color: linear-gradient(to bottom right, #247bda, #6355c6); -fx-background-radius: 10px; }
+.auth-refresh .auth-brand-name { -fx-font-size: 15px; }
+.auth-refresh .auth-title { -fx-font-size: 25px; }
+.auth-refresh .auth-panel-content { -fx-spacing: 12px; }
+.auth-refresh .auth-fields-box { -fx-spacing: 10px; }
+.auth-refresh .auth-action-box { -fx-spacing: 10px; }
+.auth-refresh .auth-segmented-box { -fx-spacing: 6px; -fx-padding: 4px; -fx-background-radius: 12px; }
+.auth-refresh .auth-segment-btn { -fx-pref-height: 34px; -fx-min-height: 34px; -fx-background-radius: 9px; }
+.auth-refresh .auth-segment-btn-active { -fx-background-color: linear-gradient(to right, #2175ce, #6451bd); -fx-text-fill: white; -fx-font-weight: bold; }
+.auth-refresh .auth-segment-btn-active:hover { -fx-background-color: linear-gradient(to right, #1869c1, #5845af); -fx-text-fill: white; }
+.auth-refresh .field, .auth-refresh .password-field, .auth-refresh .combo-field, .auth-refresh .date-picker {
+    -fx-pref-height: 38px; -fx-min-height: 38px; -fx-background-radius: 9px; -fx-border-radius: 9px;
+}
+.auth-refresh .btn-primary { -fx-background-color: linear-gradient(to right, #187bd2, #6653c8); -fx-pref-height: 42px; -fx-min-height: 42px; -fx-background-radius: 10px; -fx-font-weight: bold; }
+.auth-refresh .btn-primary:hover { -fx-background-color: linear-gradient(to right, #126bbe, #5744b4); }
+.auth-refresh .btn-primary:pressed { -fx-background-color: #4354a5; }
+.auth-refresh .auth-hint-box { -fx-background-color: -color-bg-control; -fx-border-color: -color-separator; -fx-background-radius: 9px; }
+.auth-refresh .auth-footer { -fx-font-size: 11px; }
+.compact-height.auth-refresh .auth-panel { -fx-padding: 18px 24px; -fx-spacing: 12px; }
