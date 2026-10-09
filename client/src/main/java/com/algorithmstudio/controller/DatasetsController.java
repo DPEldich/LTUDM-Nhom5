@@ -1,0 +1,1131 @@
+package com.algorithmstudio.controller;
+
+import com.algorithmstudio.model.User;
+import com.algorithmstudio.protocol.dto.dataset.DatasetCreateRequestDto;
+import com.algorithmstudio.protocol.dto.dataset.DatasetDetailDto;
+import com.algorithmstudio.protocol.dto.dataset.DatasetListRequestDto;
+import com.algorithmstudio.protocol.dto.dataset.DatasetListResponseDto;
+import com.algorithmstudio.protocol.dto.dataset.DatasetSummaryDto;
+import com.algorithmstudio.protocol.dto.dataset.DatasetUpdateRequestDto;
+import com.algorithmstudio.protocol.error.ErrorCode;
+import com.algorithmstudio.protocol.error.ProtocolSyntaxException;
+import com.algorithmstudio.service.remote.RemoteDatasetClient;
+import com.algorithmstudio.util.AppState;
+import com.algorithmstudio.util.IconHelper;
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import javafx.application.Platform;
+import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.*;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+
+import java.net.URL;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Consumer;
+
+/**
+ * Controller for Datasets Library screen (BE-09 end-to-end integration).
+ * Fully connects to RemoteDatasetClient with authoritative server validation,
+ * off-FX debouncing, epoch guards, and transactional mutations.
+ */
+public class DatasetsController implements Initializable {
+
+    private static final Gson GSON = new Gson();
+    private static final int PAGE_SIZE = 10;
+
+    // --- Original 8 FXML bindings & Row Placeholders (Protected Contracts) ---
+    @FXML private StackPane iconGraphDatasets;
+    @FXML private StackPane iconCpuDatasets;
+    @FXML private Button btnAddGraphDataset;
+    @FXML private Button btnAddCpuDataset;
+    @FXML private Button btnRunGraph1;
+    @FXML private Button btnShareGraph2;
+    @FXML private Button btnRunCpu1;
+    @FXML private Button btnShareCpu2;
+    @FXML private HBox rowGraph1;
+    @FXML private HBox rowGraph2;
+    @FXML private HBox rowCpu1;
+    @FXML private HBox rowCpu2;
+    @FXML private StackPane iconRowGraph1;
+    @FXML private StackPane iconRowGraph2;
+    @FXML private StackPane iconRowCpu1;
+    @FXML private StackPane iconRowCpu2;
+
+    // --- Modern Desktop Library FXML bindings ---
+    @FXML private Label lblSummaryCount;
+    @FXML private ToggleGroup filterToggleGroup;
+    @FXML private ToggleButton filterAll;
+    @FXML private ToggleButton filterGraph;
+    @FXML private ToggleButton filterCpu;
+    @FXML private TextField searchField;
+
+    @FXML private VBox sectionGraph;
+    @FXML private VBox sectionCpu;
+    @FXML private Label lblGraphCount;
+    @FXML private Label lblCpuCount;
+    @FXML private VBox containerGraphRows;
+    @FXML private VBox containerCpuRows;
+
+    @FXML private VBox loadingStateBox;
+    @FXML private VBox errorStateBox;
+    @FXML private StackPane errorStateIcon;
+    @FXML private Label lblErrorTitle;
+    @FXML private Label lblErrorMessage;
+    @FXML private Button btnRetry;
+
+    @FXML private VBox emptyStateBox;
+    @FXML private StackPane emptyStateIcon;
+    @FXML private Button btnResetFilter;
+
+    @FXML private HBox paginationBox;
+    @FXML private Button btnPrevPage;
+    @FXML private Label lblPageInfo;
+    @FXML private Button btnNextPage;
+
+    // --- State and Concurrency Management ---
+    private final RemoteDatasetClient datasetClient;
+    public DatasetsController() { this(RemoteDatasetClient.getInstance()); }
+    public DatasetsController(RemoteDatasetClient client) { this.datasetClient = Objects.requireNonNull(client); }
+    private MainController mainController;
+    private int currentPage = 1;
+    private int totalPages = 1;
+    private final AtomicLong requestEpoch = new AtomicLong(0);
+    private final AtomicLong controllerGeneration = new AtomicLong(0);
+    private final ScheduledThreadPoolExecutor workerExecutor = createWorkerExecutor();
+
+    private static ScheduledThreadPoolExecutor createWorkerExecutor() {
+        ScheduledThreadPoolExecutor exec = new ScheduledThreadPoolExecutor(1, r -> {
+            Thread t = new Thread(r, "DatasetsController-Worker");
+            t.setDaemon(true);
+            return t;
+        });
+        exec.setRemoveOnCancelPolicy(true);
+        return exec;
+    }
+
+    private ScheduledFuture<?> searchDebounceTask;
+    private CompletableFuture<?> inFlightRawRequest;
+    private final Set<CompletableFuture<?>> pendingRequests = ConcurrentHashMap.newKeySet();
+    private <T> CompletableFuture<T> trackFuture(CompletableFuture<T> request) {
+        trackRequest(request);
+        return request;
+    }
+    private void trackRequest(CompletableFuture<?> request) {
+        pendingRequests.add(request);
+        request.whenComplete((value, error) -> pendingRequests.remove(request));
+    }
+    private final Consumer<User> userListener = this::onUserChanged;
+    private final Consumer<com.algorithmstudio.service.remote.ClientSessionCoordinator.SessionState> sessionListener = this::onSessionStateChanged;
+    private volatile boolean disposed = false;
+    private volatile boolean viewActive = false;
+
+    private Dialog<?> activeDialog;
+    private CompletableFuture<?> activeDialogFuture;
+
+    public void setMainController(MainController mainController) {
+        this.mainController = mainController;
+    }
+
+    public boolean isViewActive() {
+        return viewActive;
+    }
+
+    public void setViewActiveForTesting(boolean active) {
+        this.viewActive = active;
+    }
+
+    @Override
+    public void initialize(URL location, ResourceBundle resources) {
+        // 1. Group & Section Header Icons
+        if (iconGraphDatasets != null) {
+            iconGraphDatasets.getChildren().setAll(IconHelper.createIcon("database", 16, "icon-info"));
+        }
+        if (iconCpuDatasets != null) {
+            iconCpuDatasets.getChildren().setAll(IconHelper.createIcon("database", 16, "icon-success"));
+        }
+
+        // 2. Add Buttons
+        if (btnAddGraphDataset != null) {
+            btnAddGraphDataset.setGraphic(IconHelper.createIcon("plus", 13, "icon"));
+            btnAddGraphDataset.setTooltip(new Tooltip("Lưu cấu hình đồ thị hiện tại"));
+            btnAddGraphDataset.setOnAction(e -> handleAddGraphDataset());
+        }
+        if (btnAddCpuDataset != null) {
+            btnAddCpuDataset.setGraphic(IconHelper.createIcon("plus", 13, "icon"));
+            btnAddCpuDataset.setTooltip(new Tooltip("Lưu cấu hình CPU hiện tại"));
+            btnAddCpuDataset.setOnAction(e -> handleAddCpuDataset());
+        }
+
+        // 3. States & Action Icons
+        if (emptyStateIcon != null) {
+            emptyStateIcon.getChildren().setAll(IconHelper.createIcon("database", 24, "icon-muted"));
+        }
+        if (errorStateIcon != null) {
+            errorStateIcon.getChildren().setAll(IconHelper.createIcon("alert-circle", 24, "icon-danger"));
+        }
+        if (btnResetFilter != null) {
+            btnResetFilter.setGraphic(IconHelper.createIcon("rotate-ccw", 13, "icon"));
+            btnResetFilter.setOnAction(e -> resetFilters());
+        }
+        if (btnRetry != null) {
+            btnRetry.setGraphic(IconHelper.createIcon("rotate-ccw", 13, "icon"));
+            btnRetry.setOnAction(e -> fetchDatasets());
+        }
+
+        // 4. Pagination Controls
+        if (btnPrevPage != null) {
+            btnPrevPage.setGraphic(IconHelper.createIcon("chevron-left", 13, "icon"));
+            btnPrevPage.setOnAction(e -> {
+                if (currentPage > 1) {
+                    currentPage--;
+                    fetchDatasets();
+                }
+            });
+        }
+        if (btnNextPage != null) {
+            btnNextPage.setGraphic(IconHelper.createIcon("chevron-right", 13, "icon"));
+            btnNextPage.setOnAction(e -> {
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    fetchDatasets();
+                }
+            });
+        }
+
+        // 5. Filter & Search listeners
+        if (filterToggleGroup != null) {
+            filterToggleGroup.selectedToggleProperty().addListener((obs, oldVal, newVal) -> {
+                if (newVal == null) {
+                    if (oldVal != null) {
+                        oldVal.setSelected(true);
+                    } else if (filterAll != null) {
+                        filterAll.setSelected(true);
+                    }
+                } else {
+                    currentPage = 1;
+                    fetchDatasets();
+                }
+            });
+        }
+
+        if (searchField != null) {
+            searchField.textProperty().addListener((obs, oldVal, newVal) -> {
+                currentPage = 1;
+                scheduleDebouncedSearch();
+            });
+        }
+
+        // 6. User and Session Listeners
+        AppState.getInstance().addUserListener(userListener);
+        com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().addSessionStateListener(sessionListener);
+
+        // 7. Initial Fetch ONLY if view is currently active
+        if (viewActive) {
+            fetchDatasets();
+        }
+    }
+
+    public void onNavigatedTo() {
+        this.viewActive = true;
+        fetchDatasets();
+    }
+
+    public void onNavigatedFrom() {
+        this.viewActive = false;
+        cancelInFlightWork();
+        closeActiveDialogs();
+    }
+
+    public void dispose() {
+        this.disposed = true;
+        this.viewActive = false;
+        cancelInFlightWork();
+        closeActiveDialogs();
+        com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().removeSessionStateListener(sessionListener);
+        AppState.getInstance().removeUserListener(userListener);
+        workerExecutor.shutdownNow();
+    }
+
+    private void onSessionStateChanged(com.algorithmstudio.service.remote.ClientSessionCoordinator.SessionState state) {
+        if (!Platform.isFxApplicationThread()) {
+            Platform.runLater(() -> onSessionStateChanged(state));
+            return;
+        }
+        cancelInFlightWork();
+        closeActiveDialogs();
+        if (viewActive && !disposed) {
+            fetchDatasets();
+        }
+    }
+
+    private void onUserChanged(User user) {
+        if (!disposed && viewActive) {
+            Platform.runLater(this::fetchDatasets);
+        }
+    }
+
+    private void cancelInFlightWork() {
+        for (CompletableFuture<?> request : pendingRequests) request.cancel(true);
+        pendingRequests.clear();
+        requestEpoch.incrementAndGet();
+        controllerGeneration.incrementAndGet();
+        if (searchDebounceTask != null && !searchDebounceTask.isDone()) {
+            searchDebounceTask.cancel(true);
+            searchDebounceTask = null;
+        }
+        if (inFlightRawRequest != null && !inFlightRawRequest.isDone()) {
+            inFlightRawRequest.cancel(true);
+            inFlightRawRequest = null;
+        }
+    }
+
+    private void closeActiveDialogs() {
+        if (activeDialogFuture != null && !activeDialogFuture.isDone()) {
+            activeDialogFuture.cancel(true);
+            activeDialogFuture = null;
+        }
+        if (activeDialog != null) {
+            activeDialog.close();
+            activeDialog = null;
+        }
+    }
+
+    private void scheduleDebouncedSearch() {
+        if (disposed || !viewActive) return;
+        if (searchDebounceTask != null && !searchDebounceTask.isDone()) {
+            searchDebounceTask.cancel(true);
+            searchDebounceTask = null;
+        }
+        searchDebounceTask = workerExecutor.schedule(() -> {
+            Platform.runLater(this::fetchDatasets);
+        }, 300, TimeUnit.MILLISECONDS);
+    }
+
+    private void resetFilters() {
+        if (filterAll != null) {
+            filterAll.setSelected(true);
+        }
+        if (searchField != null) {
+            searchField.clear();
+        }
+        currentPage = 1;
+        fetchDatasets();
+    }
+
+    private void fetchDatasets() {
+        if (disposed || !viewActive) return;
+        long epoch = requestEpoch.incrementAndGet();
+        long generation = controllerGeneration.incrementAndGet();
+        long sessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
+
+        // Show loading state
+        showLoadingState();
+
+        String type = "ALL";
+        if (filterGraph != null && filterGraph.isSelected()) {
+            type = "GRAPH";
+        } else if (filterCpu != null && filterCpu.isSelected()) {
+            type = "CPU";
+        }
+
+        String search = null;
+        if (searchField != null && searchField.getText() != null && !searchField.getText().trim().isBlank()) {
+            search = searchField.getText().trim();
+        }
+
+        DatasetListRequestDto request = new DatasetListRequestDto(type, "ALL", search, currentPage, PAGE_SIZE);
+
+        CompletableFuture<DatasetListResponseDto> rawFuture;
+        try { rawFuture = datasetClient.listAsync(request); }
+        catch (RuntimeException error) { renderError(error); return; }
+        this.inFlightRawRequest = rawFuture;
+        trackRequest(rawFuture);
+
+        rawFuture.whenComplete((result, ex) -> {
+            if (disposed || !viewActive || epoch != requestEpoch.get() || generation != controllerGeneration.get() ||
+                sessionEpoch != com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
+                return; // Stale epoch, stale session, navigated away, or disposed
+            }
+            Platform.runLater(() -> {
+                if (disposed || !viewActive || epoch != requestEpoch.get() || generation != controllerGeneration.get() ||
+                    sessionEpoch != com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
+                    return;
+                }
+                if (ex != null) {
+                    renderError(ex);
+                } else {
+                    renderSuccess(result);
+                }
+            });
+        });
+    }
+
+    private void showLoadingState() {
+        if (loadingStateBox != null) {
+            loadingStateBox.setVisible(true);
+            loadingStateBox.setManaged(true);
+        }
+        if (errorStateBox != null) {
+            errorStateBox.setVisible(false);
+            errorStateBox.setManaged(false);
+        }
+        if (emptyStateBox != null) {
+            emptyStateBox.setVisible(false);
+            emptyStateBox.setManaged(false);
+        }
+        if (sectionGraph != null) {
+            sectionGraph.setVisible(false);
+            sectionGraph.setManaged(false);
+        }
+        if (sectionCpu != null) {
+            sectionCpu.setVisible(false);
+            sectionCpu.setManaged(false);
+        }
+        if (paginationBox != null) {
+            paginationBox.setVisible(false);
+            paginationBox.setManaged(false);
+        }
+    }
+
+    private void renderError(Throwable ex) {
+        if (loadingStateBox != null) {
+            loadingStateBox.setVisible(false);
+            loadingStateBox.setManaged(false);
+        }
+        if (emptyStateBox != null) {
+            emptyStateBox.setVisible(false);
+            emptyStateBox.setManaged(false);
+        }
+        if (sectionGraph != null) {
+            sectionGraph.setVisible(false);
+            sectionGraph.setManaged(false);
+        }
+        if (sectionCpu != null) {
+            sectionCpu.setVisible(false);
+            sectionCpu.setManaged(false);
+        }
+        if (paginationBox != null) {
+            paginationBox.setVisible(false);
+            paginationBox.setManaged(false);
+        }
+
+        String msg = ex.getCause() != null ? ex.getCause().getMessage() : ex.getMessage();
+        if (msg == null || msg.isBlank()) msg = "Đã xảy ra lỗi khi kết nối đến máy chủ.";
+
+        if (lblErrorMessage != null) {
+            lblErrorMessage.setText(msg);
+        }
+        if (errorStateBox != null) {
+            errorStateBox.setVisible(true);
+            errorStateBox.setManaged(true);
+        }
+        if (lblSummaryCount != null) {
+            lblSummaryCount.setText("0 bộ dữ liệu");
+        }
+    }
+
+    private void renderSuccess(DatasetListResponseDto result) {
+        if (loadingStateBox != null) {
+            loadingStateBox.setVisible(false);
+            loadingStateBox.setManaged(false);
+        }
+        if (errorStateBox != null) {
+            errorStateBox.setVisible(false);
+            errorStateBox.setManaged(false);
+        }
+
+        long total = result.getTotal();
+        totalPages = Math.max(1, (int) Math.ceil((double) total / result.getPageSize()));
+        currentPage = result.getPage();
+
+        if (lblSummaryCount != null) {
+            lblSummaryCount.setText(total + " bộ dữ liệu");
+        }
+
+        // Update pagination
+        if (lblPageInfo != null) {
+            lblPageInfo.setText("Trang " + currentPage + " / " + totalPages);
+        }
+        if (btnPrevPage != null) {
+            btnPrevPage.setDisable(currentPage <= 1);
+        }
+        if (btnNextPage != null) {
+            btnNextPage.setDisable(currentPage >= totalPages);
+        }
+        if (paginationBox != null) {
+            boolean showPagination = totalPages > 1;
+            paginationBox.setVisible(showPagination);
+            paginationBox.setManaged(showPagination);
+        }
+
+        if (result.getItems() == null || result.getItems().isEmpty()) {
+            if (emptyStateBox != null) {
+                emptyStateBox.setVisible(true);
+                emptyStateBox.setManaged(true);
+            }
+            if (sectionGraph != null) {
+                sectionGraph.setVisible(false);
+                sectionGraph.setManaged(false);
+            }
+            if (sectionCpu != null) {
+                sectionCpu.setVisible(false);
+                sectionCpu.setManaged(false);
+            }
+            return;
+        }
+
+        if (emptyStateBox != null) {
+            emptyStateBox.setVisible(false);
+            emptyStateBox.setManaged(false);
+        }
+
+        List<DatasetSummaryDto> graphItems = new ArrayList<>();
+        List<DatasetSummaryDto> cpuItems = new ArrayList<>();
+        for (DatasetSummaryDto item : result.getItems()) {
+            if ("GRAPH".equalsIgnoreCase(item.getType())) {
+                graphItems.add(item);
+            } else if ("CPU".equalsIgnoreCase(item.getType())) {
+                cpuItems.add(item);
+            }
+        }
+
+        // Populate Graph section
+        boolean hasGraph = !graphItems.isEmpty();
+        if (sectionGraph != null) {
+            sectionGraph.setVisible(hasGraph);
+            sectionGraph.setManaged(hasGraph);
+        }
+        if (lblGraphCount != null) {
+            lblGraphCount.setText(graphItems.size() + " mẫu");
+        }
+        if (containerGraphRows != null) {
+            containerGraphRows.getChildren().clear();
+            for (DatasetSummaryDto item : graphItems) {
+                containerGraphRows.getChildren().add(createDatasetRow(item, true));
+            }
+        }
+
+        // Populate CPU section
+        boolean hasCpu = !cpuItems.isEmpty();
+        if (sectionCpu != null) {
+            sectionCpu.setVisible(hasCpu);
+            sectionCpu.setManaged(hasCpu);
+        }
+        if (lblCpuCount != null) {
+            lblCpuCount.setText(cpuItems.size() + " mẫu");
+        }
+        if (containerCpuRows != null) {
+            containerCpuRows.getChildren().clear();
+            for (DatasetSummaryDto item : cpuItems) {
+                containerCpuRows.getChildren().add(createDatasetRow(item, false));
+            }
+        }
+    }
+
+    private Node createDatasetRow(DatasetSummaryDto item, boolean isGraph) {
+        HBox row = new HBox();
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setSpacing(16);
+        row.getStyleClass().add("dataset-row");
+
+        // Leading icon
+        StackPane iconPane = new StackPane();
+        iconPane.getStyleClass().addAll("dataset-row-icon", isGraph ? "dataset-row-icon-graph" : "dataset-row-icon-cpu");
+        iconPane.getChildren().setAll(IconHelper.createIcon(isGraph ? "route" : "cpu", 16, isGraph ? "icon-info" : "icon-success"));
+
+        // Content
+        VBox contentBox = new VBox();
+        contentBox.setSpacing(3);
+        HBox.setHgrow(contentBox, javafx.scene.layout.Priority.ALWAYS);
+
+        // Title row: Title + badges
+        HBox titleRow = new HBox();
+        titleRow.setAlignment(Pos.CENTER_LEFT);
+        titleRow.setSpacing(8);
+
+        Label nameLbl = new Label(item.getTitle());
+        nameLbl.getStyleClass().add("dataset-name");
+        titleRow.getChildren().add(nameLbl);
+
+        Label typeBadge = new Label(isGraph ? "Đồ thị" : "CPU");
+        typeBadge.getStyleClass().addAll("badge", isGraph ? "badge-info" : "badge-success");
+        titleRow.getChildren().add(typeBadge);
+
+        // Visibility Badge
+        boolean isSystemSeed = item.getOwnerId() == null;
+        if (isSystemSeed) {
+            Label seedBadge = new Label("Hệ thống");
+            seedBadge.getStyleClass().addAll("badge", "badge-neutral");
+            titleRow.getChildren().add(seedBadge);
+        } else if ("PUBLIC".equalsIgnoreCase(item.getVisibility())) {
+            Label pubBadge = new Label("Công khai");
+            pubBadge.getStyleClass().addAll("badge", "badge-success");
+            titleRow.getChildren().add(pubBadge);
+        } else {
+            Label privBadge = new Label("Riêng tư");
+            privBadge.getStyleClass().addAll("badge", "badge-neutral");
+            titleRow.getChildren().add(privBadge);
+        }
+
+        if (item.isOwner()) {
+            Label ownBadge = new Label("Của tôi");
+            ownBadge.getStyleClass().addAll("badge", "badge-info");
+            titleRow.getChildren().add(ownBadge);
+        }
+
+        contentBox.getChildren().add(titleRow);
+
+        // Description
+        Label descLbl = new Label(item.getDescription() != null && !item.getDescription().isBlank()
+                ? item.getDescription()
+                : "Không có mô tả");
+        descLbl.getStyleClass().add("dataset-description");
+        contentBox.getChildren().add(descLbl);
+
+        // Meta row
+        HBox metaRow = new HBox();
+        metaRow.setAlignment(Pos.CENTER_LEFT);
+        metaRow.setSpacing(8);
+        metaRow.getStyleClass().add("dataset-meta-row");
+
+        Label metaType = new Label(isGraph ? "Đồ thị mẫu" : "Cấu hình tiến trình");
+        metaType.getStyleClass().add("dataset-meta");
+
+        Label bullet1 = new Label("•");
+        bullet1.getStyleClass().add("dataset-meta-bullet");
+
+        Label metaUsage = new Label(item.getUsageCount() + " lượt nạp");
+        metaUsage.getStyleClass().add("dataset-meta");
+
+        Label bullet2 = new Label("•");
+        bullet2.getStyleClass().add("dataset-meta-bullet");
+
+        Label metaAuthor = new Label(item.getOwnerUsername() != null ? "Bởi " + item.getOwnerUsername() : "Hệ thống");
+        metaAuthor.getStyleClass().add("dataset-meta");
+
+        Label bullet3 = new Label("•");
+        bullet3.getStyleClass().add("dataset-meta-bullet");
+
+        Label metaVersion = new Label("v" + item.getVersion());
+        metaVersion.getStyleClass().add("dataset-meta");
+
+        metaRow.getChildren().addAll(metaType, bullet1, metaUsage, bullet2, metaAuthor, bullet3, metaVersion);
+        contentBox.getChildren().add(metaRow);
+
+        // Actions
+        HBox actionsBox = new HBox();
+        actionsBox.setAlignment(Pos.CENTER_RIGHT);
+        actionsBox.setSpacing(8);
+        actionsBox.getStyleClass().add("dataset-actions");
+
+        Button btnLoad = new Button("Nạp");
+        btnLoad.getStyleClass().addAll("btn-primary", "btn-compact");
+        btnLoad.setGraphic(IconHelper.createIcon("play", 13, "icon-white"));
+        btnLoad.setTooltip(new Tooltip("Nạp bộ dữ liệu vào không gian làm việc"));
+        btnLoad.setOnAction(e -> handleLoadDataset(item));
+        actionsBox.getChildren().add(btnLoad);
+
+        // Owner mutations (only if owner and NOT a system seed)
+        boolean canMutate = item.isOwner() && !isSystemSeed;
+        if (canMutate) {
+            boolean isPub = "PUBLIC".equalsIgnoreCase(item.getVisibility());
+            Button btnVis = new Button(isPub ? "Thu hồi" : "Chia sẻ");
+            btnVis.getStyleClass().addAll("btn-secondary", "btn-compact");
+            btnVis.setGraphic(IconHelper.createIcon(isPub ? "lock" : "share-2", 13, "icon"));
+            btnVis.setTooltip(new Tooltip(isPub ? "Chuyển thành riêng tư" : "Chia sẻ công khai"));
+            btnVis.setOnAction(e -> handleToggleVisibility(item));
+            actionsBox.getChildren().add(btnVis);
+
+            Button btnEdit = new Button("Sửa");
+            btnEdit.getStyleClass().addAll("btn-secondary", "btn-compact");
+            btnEdit.setGraphic(IconHelper.createIcon("settings-2", 13, "icon"));
+            btnEdit.setTooltip(new Tooltip("Chỉnh sửa tên và mô tả"));
+            btnEdit.setOnAction(e -> handleEditDataset(item));
+            actionsBox.getChildren().add(btnEdit);
+
+            Button btnDelete = new Button("Xóa");
+            btnDelete.getStyleClass().addAll("btn-secondary", "btn-compact", "btn-danger");
+            btnDelete.setGraphic(IconHelper.createIcon("trash-2", 13, "icon-danger"));
+            btnDelete.setTooltip(new Tooltip("Xóa bộ dữ liệu"));
+            btnDelete.setOnAction(e -> handleDeleteDataset(item));
+            actionsBox.getChildren().add(btnDelete);
+        }
+
+        row.getChildren().addAll(iconPane, contentBox, actionsBox);
+        return row;
+    }
+
+    private void handleLoadDataset(DatasetSummaryDto item) {
+        String idempotencyKey = UUID.randomUUID().toString();
+        long epoch = requestEpoch.get();
+        long generation = controllerGeneration.get();
+        long sessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
+
+        trackFuture(datasetClient.loadAsync(item.getId(), idempotencyKey))
+                .whenComplete((detail, ex) -> Platform.runLater(() -> {
+                    if (disposed || !viewActive || epoch != requestEpoch.get() || generation != controllerGeneration.get() ||
+                        sessionEpoch != com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
+                        return; // Stale epoch or session invalidation
+                    }
+                    if (ex != null) {
+                        String msg = ex.getCause() != null ? ex.getCause().getMessage() : ex.getMessage();
+                        Alert alert = new Alert(Alert.AlertType.ERROR);
+                        alert.setTitle("Lỗi nạp dữ liệu");
+                        alert.setHeaderText("Không thể nạp bộ dữ liệu");
+                        alert.setContentText(msg != null ? msg : "Yêu cầu nạp thất bại.");
+                        alert.showAndWait();
+                    } else if (detail != null) {
+                        if ("GRAPH".equalsIgnoreCase(detail.getType())) {
+                            AppState.getInstance().navigateTo("graph");
+                            if (mainController != null) {
+                                GraphController gc = mainController.getGraphController();
+                                if (gc != null) gc.loadDataset(detail);
+                            }
+                        } else if ("CPU".equalsIgnoreCase(detail.getType())) {
+                            AppState.getInstance().navigateTo("cpu");
+                            if (mainController != null) {
+                                CpuController cc = mainController.getCpuController();
+                                if (cc != null) cc.loadDataset(detail);
+                            }
+                        }
+                    }
+                }));
+    }
+
+    private void handleAddGraphDataset() {
+        if (!AppState.getInstance().isLoggedIn()) {
+            if (mainController != null) mainController.openAuthModal("login");
+            return;
+        }
+        if (mainController == null) return;
+        GraphController gc = mainController.getGraphController();
+        if (gc == null) return;
+
+        String canonical = gc.getCanonicalPayload();
+        Map<String, Object> metadata = gc.getConfigMetadata();
+
+        // Validate node count >= 10
+        try {
+            JsonObject root = JsonParser.parseString(canonical).getAsJsonObject();
+            JsonArray nodes = root.getAsJsonArray("nodes");
+            if (nodes == null || nodes.size() < 10) {
+                Alert alert = new Alert(Alert.AlertType.WARNING);
+                alert.setTitle("Cấu hình chưa đủ điều kiện");
+                alert.setHeaderText("Đồ thị cần tối thiểu 10 đỉnh");
+                alert.setContentText("Bộ dữ liệu đồ thị yêu cầu tối thiểu 10 đỉnh (hiện tại có "
+                        + (nodes != null ? nodes.size() : 0) + " đỉnh). Vui lòng thêm đỉnh trong không gian làm việc Đồ thị trước khi lưu.");
+                alert.showAndWait();
+                return;
+            }
+            Set<String> nodeSet = new HashSet<>();
+            for (JsonElement n : nodes) {
+                if (n.isJsonPrimitive()) nodeSet.add(n.getAsString().trim());
+            }
+            String src = metadata.get("source") != null ? String.valueOf(metadata.get("source")).trim() : null;
+            String dst = metadata.get("destination") != null ? String.valueOf(metadata.get("destination")).trim() : null;
+            if (src != null && !nodeSet.contains(src)) {
+                Alert alert = new Alert(Alert.AlertType.WARNING);
+                alert.setTitle("Đỉnh xuất phát không hợp lệ");
+                alert.setHeaderText("Đỉnh source không có trong đồ thị");
+                alert.setContentText("Đỉnh xuất phát '" + src + "' không tồn tại trong danh sách đỉnh của đồ thị.");
+                alert.showAndWait();
+                return;
+            }
+            if (dst != null && !nodeSet.contains(dst)) {
+                Alert alert = new Alert(Alert.AlertType.WARNING);
+                alert.setTitle("Đỉnh đích không hợp lệ");
+                alert.setHeaderText("Đỉnh destination không có trong đồ thị");
+                alert.setContentText("Đỉnh đích '" + dst + "' không tồn tại trong danh sách đỉnh của đồ thị.");
+                alert.showAndWait();
+                return;
+            }
+        } catch (Exception e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Lỗi dữ liệu đồ thị");
+            alert.setHeaderText("Dữ liệu đồ thị không hợp lệ");
+            alert.setContentText(e.getMessage());
+            alert.showAndWait();
+            return;
+        }
+
+        showSaveDatasetDialog("GRAPH", canonical, metadata);
+    }
+
+    private void handleAddCpuDataset() {
+        if (!AppState.getInstance().isLoggedIn()) {
+            if (mainController != null) mainController.openAuthModal("login");
+            return;
+        }
+        if (mainController == null) return;
+        CpuController cc = mainController.getCpuController();
+        if (cc == null) return;
+
+        String canonical = cc.getCanonicalPayload();
+        Map<String, Object> metadata;
+        try {
+            metadata = cc.getConfigMetadata();
+        } catch (IllegalArgumentException e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Lỗi cấu hình CPU");
+            alert.setHeaderText("Cấu hình không hợp lệ");
+            alert.setContentText(e.getMessage());
+            alert.showAndWait();
+            return;
+        }
+
+        // Validate process count >= 4
+        try {
+            JsonElement root = JsonParser.parseString(canonical);
+            JsonArray procs = root.isJsonArray() ? root.getAsJsonArray() : root.getAsJsonObject().getAsJsonArray("processes");
+            if (procs == null || procs.size() < 4) {
+                Alert alert = new Alert(Alert.AlertType.WARNING);
+                alert.setTitle("Cấu hình chưa đủ điều kiện");
+                alert.setHeaderText("CPU cần tối thiểu 4 tiến trình");
+                alert.setContentText("Bộ dữ liệu CPU yêu cầu tối thiểu 4 tiến trình (hiện tại có "
+                        + (procs != null ? procs.size() : 0) + " tiến trình). Vui lòng thêm tiến trình trong không gian làm việc CPU trước khi lưu.");
+                alert.showAndWait();
+                return;
+            }
+        } catch (Exception e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Lỗi dữ liệu CPU");
+            alert.setHeaderText("Dữ liệu CPU không hợp lệ");
+            alert.setContentText(e.getMessage());
+            alert.showAndWait();
+            return;
+        }
+
+        showSaveDatasetDialog("CPU", canonical, metadata);
+    }
+
+    private void showSaveDatasetDialog(String type, String canonical, Map<String, Object> metadata) {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        this.activeDialog = dialog;
+        dialog.setTitle("Lưu bộ dữ liệu " + ("GRAPH".equalsIgnoreCase(type) ? "Đồ thị" : "CPU"));
+        dialog.setHeaderText("Nhập thông tin cho bộ dữ liệu mới");
+
+        ButtonType btnTypeSave = new ButtonType("Lưu", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(btnTypeSave, ButtonType.CANCEL);
+
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.setPadding(new Insets(20, 20, 10, 10));
+
+        TextField txtName = new TextField();
+        txtName.setPromptText("Tên bộ dữ liệu (bắt buộc)");
+
+        TextArea txtDesc = new TextArea();
+        txtDesc.setPromptText("Mô tả tóm tắt (tùy chọn)");
+        txtDesc.setPrefRowCount(3);
+
+        ComboBox<String> cmbVisibility = new ComboBox<>();
+        cmbVisibility.getItems().addAll("Riêng tư (Chỉ mình tôi)", "Công khai (Mọi người đều xem được)");
+        cmbVisibility.setValue("Riêng tư (Chỉ mình tôi)");
+
+        Label lblError = new Label();
+        lblError.setStyle("-fx-text-fill: -color-danger;");
+        lblError.setWrapText(true);
+        lblError.setVisible(false);
+
+        grid.add(new Label("Tên bộ dữ liệu:"), 0, 0);
+        grid.add(txtName, 1, 0);
+        grid.add(new Label("Mô tả:"), 0, 1);
+        grid.add(txtDesc, 1, 1);
+        grid.add(new Label("Quyền hiển thị:"), 0, 2);
+        grid.add(cmbVisibility, 1, 2);
+        grid.add(lblError, 0, 3, 2, 1);
+
+        dialog.getDialogPane().setContent(grid);
+
+        Button saveBtn = (Button) dialog.getDialogPane().lookupButton(btnTypeSave);
+        final String[] idempotencyKeyHolder = new String[]{ UUID.randomUUID().toString() };
+        final String[] lastInputSignature = new String[]{ "" };
+
+        dialog.setOnHidden(e -> {
+            if (activeDialogFuture != null && !activeDialogFuture.isDone()) {
+                activeDialogFuture.cancel(true);
+                activeDialogFuture = null;
+            }
+            if (activeDialog == dialog) {
+                activeDialog = null;
+            }
+        });
+
+        saveBtn.addEventFilter(javafx.event.ActionEvent.ACTION, event -> {
+            event.consume(); // Always consume to prevent auto-closing!
+
+            String name = txtName.getText() != null ? txtName.getText().trim() : "";
+            if (name.isBlank()) {
+                lblError.setText("Vui lòng nhập tên bộ dữ liệu.");
+                lblError.setVisible(true);
+                return;
+            }
+
+            String currentSig = name + "|" + txtDesc.getText() + "|" + cmbVisibility.getValue();
+            if (!currentSig.equals(lastInputSignature[0])) {
+                idempotencyKeyHolder[0] = UUID.randomUUID().toString();
+                lastInputSignature[0] = currentSig;
+            }
+
+            saveBtn.setDisable(true);
+            lblError.setVisible(false);
+
+            String visibility = cmbVisibility.getValue().startsWith("Công khai") ? "PUBLIC" : "PRIVATE";
+            DatasetCreateRequestDto request = new DatasetCreateRequestDto(
+                    idempotencyKeyHolder[0],
+                    type,
+                    name,
+                    txtDesc.getText() != null ? txtDesc.getText().trim() : "",
+                    visibility,
+                    canonical,
+                    metadata
+            );
+
+            long dialogEpoch = requestEpoch.get();
+            long dialogGeneration = controllerGeneration.get();
+            long dialogSessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
+
+            CompletableFuture<DatasetDetailDto> rawFuture = datasetClient.createAsync(request);
+            this.activeDialogFuture = rawFuture;
+            trackRequest(rawFuture);
+
+            rawFuture.whenComplete((created, ex) -> Platform.runLater(() -> {
+                if (disposed || activeDialog != dialog || !dialog.isShowing() || dialogEpoch != requestEpoch.get() || dialogGeneration != controllerGeneration.get() ||
+                    dialogSessionEpoch != com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
+                    return; // Guard against stale session/epoch
+                }
+                if (ex != null) {
+                    saveBtn.setDisable(false);
+                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
+                    lblError.setText("Lỗi lưu dữ liệu: " + (cause.getMessage() != null ? cause.getMessage() : "Thất bại"));
+                    lblError.setVisible(true);
+                } else {
+                    activeDialogFuture = null;
+                    dialog.setResult(btnTypeSave);
+                    dialog.close();
+                    fetchDatasets();
+                }
+            }));
+        });
+
+        dialog.showAndWait();
+    }
+
+    private void handleEditDataset(DatasetSummaryDto item) {
+        long epoch = requestEpoch.get();
+        long generation = controllerGeneration.get();
+        long sessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
+
+        trackFuture(datasetClient.getAsync(item.getId()))
+                .whenComplete((detail, ex) -> Platform.runLater(() -> {
+                    if (disposed || !viewActive || epoch != requestEpoch.get() || generation != controllerGeneration.get() ||
+                        sessionEpoch != com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
+                        return;
+                    }
+                    if (ex != null) {
+                        Alert alert = new Alert(Alert.AlertType.ERROR);
+                        alert.setTitle("Lỗi");
+                        alert.setHeaderText("Không thể tải thông tin bộ dữ liệu");
+                        alert.setContentText(ex.getMessage());
+                        alert.showAndWait();
+                        return;
+                    }
+                    showEditDialog(detail);
+                }));
+    }
+
+    private void showEditDialog(DatasetDetailDto detail) {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        this.activeDialog = dialog;
+        dialog.setTitle("Chỉnh sửa bộ dữ liệu");
+        dialog.setHeaderText("Cập nhật thông tin cho \"" + detail.getTitle() + "\"");
+
+        ButtonType btnTypeSave = new ButtonType("Cập nhật", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(btnTypeSave, ButtonType.CANCEL);
+
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.setPadding(new Insets(20, 20, 10, 10));
+
+        TextField txtName = new TextField(detail.getTitle());
+        TextArea txtDesc = new TextArea(detail.getDescription() != null ? detail.getDescription() : "");
+        txtDesc.setPrefRowCount(3);
+
+        Label lblError = new Label();
+        lblError.setStyle("-fx-text-fill: -color-danger;");
+        lblError.setWrapText(true);
+        lblError.setVisible(false);
+
+        grid.add(new Label("Tên bộ dữ liệu:"), 0, 0);
+        grid.add(txtName, 1, 0);
+        grid.add(new Label("Mô tả:"), 0, 1);
+        grid.add(txtDesc, 1, 1);
+        grid.add(lblError, 0, 2, 2, 1);
+
+        dialog.getDialogPane().setContent(grid);
+
+        Button saveBtn = (Button) dialog.getDialogPane().lookupButton(btnTypeSave);
+        final String[] idempotencyKeyHolder = new String[]{ UUID.randomUUID().toString() };
+        final String[] lastInputSignature = new String[]{ "" };
+
+        dialog.setOnHidden(e -> {
+            if (activeDialogFuture != null && !activeDialogFuture.isDone()) {
+                activeDialogFuture.cancel(true);
+                activeDialogFuture = null;
+            }
+            if (activeDialog == dialog) {
+                activeDialog = null;
+            }
+        });
+
+        saveBtn.addEventFilter(javafx.event.ActionEvent.ACTION, event -> {
+            event.consume(); // Always consume to prevent auto-closing!
+
+            String name = txtName.getText() != null ? txtName.getText().trim() : "";
+            if (name.isBlank()) {
+                lblError.setText("Vui lòng nhập tên bộ dữ liệu.");
+                lblError.setVisible(true);
+                return;
+            }
+
+            String currentSig = name + "|" + txtDesc.getText();
+            if (!currentSig.equals(lastInputSignature[0])) {
+                idempotencyKeyHolder[0] = UUID.randomUUID().toString();
+                lastInputSignature[0] = currentSig;
+            }
+
+            saveBtn.setDisable(true);
+            lblError.setVisible(false);
+
+            DatasetUpdateRequestDto request = new DatasetUpdateRequestDto(
+                    idempotencyKeyHolder[0],
+                    detail.getId(),
+                    detail.getVersion(),
+                    name,
+                    txtDesc.getText() != null ? txtDesc.getText().trim() : "",
+                    detail.getVisibility(),
+                    detail.getCanonicalData(),
+                    detail.getConfigMetadata()
+            );
+
+            long dialogEpoch = requestEpoch.get();
+            long dialogGeneration = controllerGeneration.get();
+            long dialogSessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
+
+            CompletableFuture<DatasetDetailDto> rawFuture = datasetClient.updateAsync(request);
+            this.activeDialogFuture = rawFuture;
+            trackRequest(rawFuture);
+
+            rawFuture.whenComplete((updated, ex) -> Platform.runLater(() -> {
+                if (disposed || activeDialog != dialog || !dialog.isShowing() || dialogEpoch != requestEpoch.get() || dialogGeneration != controllerGeneration.get() ||
+                    dialogSessionEpoch != com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
+                    return;
+                }
+                if (ex != null) {
+                    saveBtn.setDisable(false);
+                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
+                    if (cause instanceof ProtocolSyntaxException pe && pe.getErrorCode() == ErrorCode.CONFLICT) {
+                        lblError.setText("Xung đột phiên bản: Bộ dữ liệu đã bị chỉnh sửa ở phiên khác. Vui lòng đóng hộp thoại và làm mới danh sách.");
+                    } else {
+                        lblError.setText("Lỗi cập nhật: " + cause.getMessage());
+                    }
+                    lblError.setVisible(true);
+                } else {
+                    activeDialogFuture = null;
+                    dialog.setResult(btnTypeSave);
+                    dialog.close();
+                    fetchDatasets();
+                }
+            }));
+        });
+
+        dialog.showAndWait();
+    }
+
+    private void handleToggleVisibility(DatasetSummaryDto item) {
+        boolean isPub = "PUBLIC".equalsIgnoreCase(item.getVisibility());
+        String targetVis = isPub ? "PRIVATE" : "PUBLIC";
+        String actionName = isPub ? "thu hồi (chuyển sang Riêng tư)" : "chia sẻ (chuyển sang Công khai)";
+
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setTitle("Xác nhận thay đổi quyền hiển thị");
+        confirm.setHeaderText("Bạn có chắc muốn " + actionName + " bộ dữ liệu \"" + item.getTitle() + "\"?");
+        confirm.setContentText(isPub
+                ? "Bộ dữ liệu này sẽ chỉ hiển thị với riêng bạn."
+                : "Tất cả người dùng khác sẽ có thể xem và nạp bộ dữ liệu này.");
+
+        Optional<ButtonType> result = confirm.showAndWait();
+        if (result.isPresent() && result.get() == ButtonType.OK) {
+            long epoch = requestEpoch.get();
+            long generation = controllerGeneration.get();
+            long sessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
+
+            trackFuture(datasetClient.setVisibilityAsync(item.getId(), item.getVersion(), targetVis))
+                    .whenComplete((updated, ex) -> Platform.runLater(() -> {
+                        if (disposed || !viewActive || epoch != requestEpoch.get() || generation != controllerGeneration.get() ||
+                            sessionEpoch != com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
+                            return;
+                        }
+                        if (ex != null) {
+                            Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
+                            Alert alert = new Alert(Alert.AlertType.ERROR);
+                            alert.setTitle("Lỗi thay đổi quyền hiển thị");
+                            if (cause instanceof ProtocolSyntaxException pe && pe.getErrorCode() == ErrorCode.CONFLICT) {
+                                alert.setHeaderText("Xung đột phiên bản");
+                                alert.setContentText("Bộ dữ liệu đã bị cập nhật ở phiên khác. Danh sách sẽ được tự động làm mới.");
+                            } else {
+                                alert.setHeaderText("Không thể thay đổi quyền");
+                                alert.setContentText(cause.getMessage());
+                            }
+                            alert.showAndWait();
+                        }
+                        fetchDatasets();
+                    }));
+        }
+    }
+
+    private void handleDeleteDataset(DatasetSummaryDto item) {
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setTitle("Xác nhận xóa bộ dữ liệu");
+        confirm.setHeaderText("Bạn có chắc chắn muốn xóa bộ dữ liệu \"" + item.getTitle() + "\"?");
+        confirm.setContentText("Hành động này không thể hoàn tác.");
+
+        Optional<ButtonType> result = confirm.showAndWait();
+        if (result.isPresent() && result.get() == ButtonType.OK) {
+            long epoch = requestEpoch.get();
+            long generation = controllerGeneration.get();
+            long sessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
+
+            trackFuture(datasetClient.deleteAsync(item.getId()))
+                    .whenComplete((resp, ex) -> Platform.runLater(() -> {
+                        if (disposed || !viewActive || epoch != requestEpoch.get() || generation != controllerGeneration.get() ||
+                            sessionEpoch != com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
+                            return;
+                        }
+                        if (ex != null) {
+                            Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
+                            Alert alert = new Alert(Alert.AlertType.ERROR);
+                            alert.setTitle("Lỗi xóa dữ liệu");
+                            alert.setHeaderText("Không thể xóa bộ dữ liệu");
+                            alert.setContentText(cause.getMessage());
+                            alert.showAndWait();
+                        }
+                        fetchDatasets();
+                    }));
+        }
+    }
+}

@@ -1,0 +1,95 @@
+# ==============================================================================
+# AlgoVisual .gitignore
+# Rules for build outputs, secrets, local keys, IDE settings, and OS temp files.
+# NEVER ignore source code, migrations, or credential-free *.example templates.
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Build and Compilation Artifacts
+# ------------------------------------------------------------------------------
+target/
+bin/
+out/
+*.class
+
+# ------------------------------------------------------------------------------
+# Environment Variables and Secret Configuration Files
+# ------------------------------------------------------------------------------
+.env
+.env.*
+*.env
+!*.env.example
+!.env.example
+
+config/*.properties
+!config/*.properties.example
+!config/*.example
+
+# ------------------------------------------------------------------------------
+# Cryptographic Keys, Certificates, and Keystores
+# ------------------------------------------------------------------------------
+keys/
+*.key
+*.pem
+*.der
+*.p12
+*.pfx
+*.jks
+!keys/*.example
+!*.example.key
+!*.example.pem
+
+# ------------------------------------------------------------------------------
+# Logs and Runtime Temporary Files
+# ------------------------------------------------------------------------------
+logs/
+*.log
+temp/
+tmp/
+*.tmp
+
+# ------------------------------------------------------------------------------
+# IDE and Editor Workspace Configurations
+# ------------------------------------------------------------------------------
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Eclipse
+.project
+.classpath
+.settings/
+
+# NetBeans
+nbproject/private/
+nbproject/Makefile-*.mk
+nbproject/Package-*.bash
+build/
+nbbuild/
+dist/
+nbdist/
+nbactions.xml
+nb-configuration.xml
+
+# Visual Studio Code
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# ------------------------------------------------------------------------------
+# OS-Specific Metadata Files
+# ------------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini

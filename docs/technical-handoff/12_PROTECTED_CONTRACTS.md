@@ -1,3 +1,5 @@
+> **Tài liệu lịch sử trước backend remote.** Các nhận định về mock/local engine, lệnh chạy root và số test cũ không mô tả phiên bản hiện hành. Đọc [bàn giao backend hiện hành](../backend/BACKEND_HANDOFF.md) và [runbook local](../backend/LOCAL_RUNBOOK.md) trước; các contract GUI trong tài liệu này chỉ áp dụng khi không mâu thuẫn với contract hiện hành.
+
 # 12: Protected Contracts
 
 The following architectural and behavioral decisions are deeply integrated into the application. Future AI sessions **MUST NOT** modify these unless explicitly instructed to do so by the user.

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.algorithmstudio.controller.DatasetsController"
+      spacing="20" styleClass="datasets-workspace">
+
+    <!-- 1. COMPACT WORKSPACE HEADER -->
+    <VBox spacing="6" styleClass="datasets-header">
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                <Label text="Kho dữ liệu giải thuật" styleClass="page-title" />
+                <Label text="Bộ dữ liệu đồ thị và lập lịch CPU nạp sẵn."
+                       styleClass="datasets-subtitle" wrapText="true" />
+            </VBox>
+
+            <HBox alignment="CENTER_RIGHT" spacing="10">
+                <Label fx:id="lblSummaryCount" text="4 bộ dữ liệu" styleClass="badge, badge-info" />
+            </HBox>
+        </HBox>
+    </VBox>
+
+    <!-- 2. TOOLBAR: FILTER SEGMENTED + SEARCH + SECONDARY ADD ACTIONS -->
+    <HBox alignment="CENTER_LEFT" spacing="12" styleClass="datasets-toolbar">
+        <!-- Segmented Filter -->
+        <HBox styleClass="segmented-box">
+            <fx:define>
+                <ToggleGroup fx:id="filterToggleGroup" />
+            </fx:define>
+            <ToggleButton fx:id="filterAll" text="Tất cả" toggleGroup="$filterToggleGroup" selected="true" styleClass="segmented-btn"
+                          accessibleText="Lọc tất cả bộ dữ liệu mẫu" />
+            <ToggleButton fx:id="filterGraph" text="Đồ thị" toggleGroup="$filterToggleGroup" styleClass="segmented-btn"
+                          accessibleText="Lọc các bộ dữ liệu đồ thị" />
+            <ToggleButton fx:id="filterCpu" text="CPU" toggleGroup="$filterToggleGroup" styleClass="segmented-btn"
+                          accessibleText="Lọc các bộ dữ liệu lập lịch CPU" />
+        </HBox>
+
+        <!-- Search Input -->
+        <HBox alignment="CENTER_LEFT" HBox.hgrow="ALWAYS" maxWidth="380">
+            <TextField fx:id="searchField" promptText="Tìm theo tên hoặc thuật toán..." styleClass="search-field" HBox.hgrow="ALWAYS"
+                       accessibleText="Tìm kiếm bộ dữ liệu theo tên hoặc thuật toán" />
+        </HBox>
+
+        <Region HBox.hgrow="ALWAYS" />
+
+        <!-- Add Actions (Kept secondary to avoid misleading persistence) -->
+        <HBox alignment="CENTER_RIGHT" spacing="8" styleClass="datasets-toolbar-actions">
+            <Button fx:id="btnAddGraphDataset" text="Thêm Graph" styleClass="btn-secondary, btn-compact"
+                    accessibleText="Thêm mới bộ dữ liệu đồ thị mẫu" />
+            <Button fx:id="btnAddCpuDataset" text="Thêm CPU" styleClass="btn-secondary, btn-compact"
+                    accessibleText="Thêm mới bộ dữ liệu CPU mẫu" />
+        </HBox>
+    </HBox>
+
+    <!-- 3. DATASET LIBRARY LIST CONTAINER -->
+    <VBox spacing="16" styleClass="datasets-library">
+
+        <!-- SECTION 1: GRAPH DATASETS -->
+        <VBox fx:id="sectionGraph" spacing="8" styleClass="dataset-section">
+            <!-- Section Header -->
+            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="dataset-section-header">
+                <StackPane fx:id="iconGraphDatasets" styleClass="dataset-section-icon" />
+                <Label text="Đồ thị" styleClass="section-title" />
+                <Label fx:id="lblGraphCount" text="0 mẫu" styleClass="badge, badge-neutral" />
+            </HBox>
+
+            <VBox fx:id="containerGraphRows" spacing="8" />
+        </VBox>
+
+        <!-- SECTION 2: CPU DATASETS -->
+        <VBox fx:id="sectionCpu" spacing="8" styleClass="dataset-section">
+            <!-- Section Header -->
+            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="dataset-section-header">
+                <StackPane fx:id="iconCpuDatasets" styleClass="dataset-section-icon" />
+                <Label text="Lập lịch CPU" styleClass="section-title" />
+                <Label fx:id="lblCpuCount" text="0 mẫu" styleClass="badge, badge-neutral" />
+            </HBox>
+
+            <VBox fx:id="containerCpuRows" spacing="8" />
+        </VBox>
+
+        <!-- LOADING STATE CONTAINER -->
+        <VBox fx:id="loadingStateBox" alignment="CENTER" spacing="12" styleClass="state-container, dataset-empty" visible="false" managed="false">
+            <ProgressIndicator maxWidth="32" maxHeight="32" />
+            <Label text="Đang tải danh sách bộ dữ liệu..." styleClass="state-message" />
+        </VBox>
+
+        <!-- ERROR STATE CONTAINER -->
+        <VBox fx:id="errorStateBox" alignment="CENTER" spacing="12" styleClass="state-container, dataset-empty" visible="false" managed="false">
+            <StackPane fx:id="errorStateIcon" styleClass="dataset-empty-icon" />
+            <Label fx:id="lblErrorTitle" text="Không thể tải dữ liệu" styleClass="state-title" />
+            <Label fx:id="lblErrorMessage" text="Đã xảy ra lỗi khi kết nối đến máy chủ." styleClass="state-message" wrapText="true" />
+            <Button fx:id="btnRetry" text="Thử lại" styleClass="btn-secondary, btn-compact" />
+        </VBox>
+
+        <!-- EMPTY STATE CONTAINER (Hidden by default) -->
+        <VBox fx:id="emptyStateBox" alignment="CENTER" spacing="12" styleClass="state-container, dataset-empty" visible="false" managed="false">
+            <StackPane fx:id="emptyStateIcon" styleClass="dataset-empty-icon" />
+            <Label text="Không tìm thấy bộ dữ liệu phù hợp" styleClass="state-title" />
+            <Label text="Không có bộ dữ liệu nào khớp với từ khóa tìm kiếm hoặc danh mục đang chọn." styleClass="state-message" wrapText="true" />
+            <Button fx:id="btnResetFilter" text="Xóa bộ lọc tìm kiếm" styleClass="btn-secondary, btn-compact"
+                    accessibleText="Xóa bộ lọc tìm kiếm và hiển thị lại toàn bộ dữ liệu" />
+        </VBox>
+
+        <!-- PAGINATION BAR -->
+        <HBox fx:id="paginationBox" alignment="CENTER" spacing="16" styleClass="dataset-pagination" visible="false" managed="false">
+            <Button fx:id="btnPrevPage" text="Trang trước" styleClass="btn-secondary, btn-compact" />
+            <Label fx:id="lblPageInfo" text="Trang 1 / 1" styleClass="dataset-meta" />
+            <Button fx:id="btnNextPage" text="Trang sau" styleClass="btn-secondary, btn-compact" />
+        </HBox>
+    </VBox>
+</VBox>

@@ -1,0 +1,49 @@
+# Operation schemas v1 — Owner supplement
+
+Normative supplement to PROTOCOL_V1.md, owner review 2026-10-07. All payloads are objects. Unknown fields are errors. UUIDs are canonical UUID strings; timestamps ISO-8601 UTC, dates ISO local date. Required fields cannot be absent/null unless specified. Only PING/AUTH_REGISTER/AUTH_LOGIN work without principal after encrypted handshake.
+
+## Common payloads
+
+GraphInput: algorithm required Dijkstra/A*, mode required Directed/Undirected, source/destination required strings, nodes required string list, edges required list of exact [u,v,integerWeight] tuples. File parser can accept alternative input forms, but must convert to this single wire form. Public min 10 vertices; no isolated vertices, weight >=0. IDs assigned from input edge order preserving parallel edges. Graph trace options optional object with maxVertices/maxEdges/maxFrames positive integers capped at server ceilings 40/120/2000; caller cannot raise server budgets.
+
+CpuInput: algorithm required FCFS/SJF/Priority/RR/SRTF/MLFQ; processes required list {name:string,arrival:int>=0,burst:int>0,priority:int}. Priority required for Priority and Compare; for other algorithms missing priority defaults to 1. At least 4 processes, maximum 1000. quantum optional int (default 3), priorityMode optional enum (default Lower number = higher priority), mlfqQ0/Q1/Q2/Boost optional ints default 2/4/8/20. Applicable values must be positive. Compare accepts same fields except algorithm is omitted and always runs all six. Snapshot preserves all configuration fields, including values unused by the selected algorithm; do not discard them during dataset round-trip.
+
+PublicProfile: userId UUID, username string, fullName string, gender enum Nam/Nữ/Khác/Chưa cập nhật, dob nullable date. Never password/hash/salt. Register fullName required 1..100; gender optional defaults Chưa cập nhật, dob optional/null. Username/password constraints per protocol.
+
+DatasetSummary: id, ownerId nullable for system seed, ownerUsername nullable for system seed, isOwner bool, type GRAPH/CPU, title, description, visibility PRIVATE/PUBLIC, version positive int, usageCount nonnegative long, createdAt/updatedAt timestamps. Detail adds canonicalData (JSON string <=2MiB) and configMetadata object. The server validates the parsed canonicalData and merged metadata as GraphInput/CpuInput. Require consistent overlapping fields, reject conflicting mode/query/config; cannot bypass validation by metadata. Config whitelist is Graph algorithm/mode/source/destination, or CPU algorithm/quantum/priorityMode/mlfqQ0/mlfqQ1/mlfqQ2/mlfqBoost. System seed is readonly, no owner inferred from client fields.
+
+## Exact operation payload/response table
+
+| Operation | Payload | Successful data |
+|---|---|---|
+| PING | {} | {status:READY,serverTime:timestamp,protocolVersion:1}; no false DB readiness |
+| AUTH_REGISTER | username,password,fullName; gender/dob optional | {profile:PublicProfile}; register does not implicitly login |
+| AUTH_LOGIN | username,password | {profile:PublicProfile}; binds principal to this connection |
+| AUTH_ME | {} | {profile:PublicProfile} |
+| AUTH_LOGOUT | {} | {success:true}, then graceful close/invalidate |
+| PROFILE_UPDATE | fullName,gender,dob nullable | {profile:PublicProfile}; username immutable |
+| PASSWORD_CHANGE | currentPassword,newPassword | {success:true}; invalidate other sessions, retain current |
+| GRAPH_VALIDATE | GraphInput | {valid:boolean,diagnostics:list}; each diagnostic field,severity,message |
+| CPU_VALIDATE | CpuInput | {valid:boolean,diagnostics:list} |
+| GRAPH_SOLVE | GraphInput | Graph result including nodes, edges with IDs, algorithm,mode,source,destination,status,path,pathEdgeIds,totalCost,message |
+| CPU_SCHEDULE | CpuInput | CpuResponse metrics,segments,averages,makespan,throughput per shared DTO |
+| CPU_COMPARE | CpuInput minus algorithm | all six entries, ranking/best sets and configuration snapshot; preserve current competition ties |
+| GRAPH_TRACE | GraphInput plus optional options | solveResult,frames,options; full GraphTrace domain data mapped losslessly |
+| CPU_TRACE | CpuInput | snapshot,frames,checkpoints,response and bounded counters; full CpuSimulationTrace domain data |
+| DATASET_LIST | optional type ALL/GRAPH/CPU default ALL,visibility ALL/PRIVATE/PUBLIC default ALL,search<=100 default empty,page>=1 default1,pageSize1..100 default10 | items:DatasetSummary[],total:long,page,pageSize; only own or public datasets |
+| DATASET_GET | datasetId | DatasetDetail; preview never increments usage |
+| DATASET_LOAD | datasetId,idempotencyKey1..64 | DatasetDetail originally loaded, subject to current access check; one usage increment |
+| DATASET_CREATE | idempotencyKey,type,title1..100,description0..1000,visibility,canonicalData,configMetadata | DatasetDetail; owner from principal |
+| DATASET_UPDATE | idempotencyKey,datasetId,version,title,description,visibility,canonicalData,configMetadata | DatasetDetail at next version; type immutable |
+| DATASET_DELETE | datasetId | {success:true}; owner only; no blind auto retry |
+| DATASET_SET_VISIBILITY | datasetId,version,visibility | DatasetSummary at next version; owner only; no blind auto retry |
+
+## Compatibility and implementation checks
+
+Existing pure domain data classes are the authoritative semantic source for trace enums, field meaning, sentinel values and replay; move them to protocol where appropriate or map with explicit round-trip tests. Document wire differences, do not fabricate enum values or change checkpoint cadence. GraphResult source=destination must preserve current engine status semantics and cost 0. Nested DTO field names can map explicitly to domain accessors; no engine method runs on client to rebuild data.
+
+CPU compare ranking/BEST ties must be tested with existing hand fixtures; rank does not resolve equal waiting time by eliminating ties. Deadline uses monotonic elapsed time (System.nanoTime), not wall-clock jumps. Closing client socket does not itself guarantee prompt server cancellation: server reader/cancellation design and bounded compute deadline must be verified in BE-04/07.
+
+Crypto follows PROTOCOL_V1 exact H/K transcript and OAEP/GCM parameters. Domain labels are ASCII bytes. Decoder validates the complete frame length inclusive of AAD/header/tag before allocation. All syntax and public DTO binding checks precede core validators. Errors require encrypted response when channel is established and safely parseable; malformed crypto/framing closes connection.
+
+This supplement removes ambiguities found during owner review; it does not claim any backend code or DB integration has been implemented.

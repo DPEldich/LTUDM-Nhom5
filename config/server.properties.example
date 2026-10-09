@@ -1,0 +1,53 @@
+# ==============================================================================
+# AlgoVisual Server Configuration Template (server.properties.example)
+# DO NOT COMMIT SENSITIVE SECRETS TO GIT. Copy to server.properties for local run.
+# ==============================================================================
+
+# Server network binding
+server.host=127.0.0.1
+server.port=5050
+
+# Concurrency & Resource Bounding
+server.max_connections=8
+server.compute_workers=4
+server.compute_queue_capacity=16
+
+# Timeouts (in milliseconds)
+server.handshake_timeout_ms=5000
+server.request_timeout_ms=30000
+server.compute_deadline_ms=10000
+server.session_idle_timeout_ms=600000
+
+# PostgreSQL Connection & Pool Settings
+db.host=127.0.0.1
+db.port=5432
+db.name=algovisual
+db.user=algovisual_app
+db.password=replace_with_app_role_password
+db.pool.min_idle=2
+db.pool.max_size=4
+db.pool.connection_timeout_ms=5000
+db.pool.idle_timeout_ms=600000
+db.pool.max_lifetime_ms=1800000
+
+# Security & Key Management (RSA-3072 PKCS12)
+# Generate via ServerKeyBootstrap; see docs/backend/LOCAL_RUNBOOK.md (key/pin step).
+security.keystore_path=keys/server_keystore.p12
+# Keystore password: if left as placeholder or empty, ServerSecurityConfig automatically
+# resolves the password from the local ignored file keys/keystore_password.txt.
+security.keystore_password=replace_with_keystore_password
+security.key_alias=algovisual_server
+security.key_password=replace_with_key_password
+
+# PBKDF2 Password Hashing
+security.pbkdf2_iterations=600000
+security.pbkdf2_salt_bytes=16
+security.pbkdf2_derived_key_bytes=32
+
+# Opt-in Seed Data
+seed.demo_enabled=false
+seed.demo_username=demo
+seed.demo_password=replace_with_strong_demo_password
+seed.demo_fullname=AlgoVisual Demo User
+seed.demo_gender=Chưa cập nhật
+seed.demo_dob=2000-01-01

@@ -1,0 +1,66 @@
+package com.algorithmstudio.protocol.dto.dataset;
+
+import java.io.Serializable;
+import java.util.Objects;
+
+/**
+ * Payload for DATASET_LIST operation.
+ */
+public final class DatasetListRequestDto implements Serializable {
+
+    private final String type;
+    private final String visibility;
+    private final String search;
+    private final int page;
+    private final int pageSize;
+
+    public DatasetListRequestDto() {
+        this("ALL", "ALL", "", 1, 10);
+    }
+
+    public DatasetListRequestDto(String type, String visibility, String search, int page, int pageSize) {
+        this.type = (type != null && !type.isBlank()) ? type.trim().toUpperCase() : "ALL";
+        this.visibility = (visibility != null && !visibility.isBlank()) ? visibility.trim().toUpperCase() : "ALL";
+        this.search = search != null ? search.trim() : "";
+        this.page = page >= 1 ? page : 1;
+        this.pageSize = (pageSize >= 1 && pageSize <= 100) ? pageSize : 10;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public String getVisibility() {
+        return visibility;
+    }
+
+    public String getSearch() {
+        return search;
+    }
+
+    public int getPage() {
+        return page;
+    }
+
+    public int getPageSize() {
+        return pageSize;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        DatasetListRequestDto that = (DatasetListRequestDto) o;
+        return page == that.page && pageSize == that.pageSize && type.equals(that.type) && visibility.equals(that.visibility) && search.equals(that.search);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(type, visibility, search, page, pageSize);
+    }
+
+    @Override
+    public String toString() {
+        return "DatasetListRequestDto{type='" + type + "', visibility='" + visibility + "', search='" + search + "', page=" + page + ", pageSize=" + pageSize + '}';
+    }
+}

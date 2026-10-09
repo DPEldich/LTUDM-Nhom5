@@ -1,0 +1,113 @@
+/* =============================================================================
+   ALGORITHM STUDIO — DESIGN FOUNDATION (THEME.CSS)
+   Architecture: Layer 1 — Core Looked-Up Color Tokens & Root Properties
+   Language: JavaFX 17 CSS (Pure desktop looked-up colors, no web custom properties)
+   Direction: Apple-inspired (Clarity · Deference · Depth · Softness)
+   ============================================================================= */
+
+.root {
+    /* -------------------------------------------------------------------------
+       1. Tonal Background Hierarchy (Base Dark Mode Defaults)
+       ------------------------------------------------------------------------- */
+    -color-bg-window:          #1C1C1E; /* Cửa sổ nền ngoài cùng */
+    -color-bg-surface:         #252526; /* Sidebar, Topbar, Status Bar (~30%) */
+    -color-bg-base:            #1E1E1E; /* Vùng làm việc chính Inset (~60%) */
+    -color-bg-raised:          #2D2D30; /* Thẻ Card, Menu nổi, Dialog Popup */
+    -color-bg-control:         #333336; /* Nền của button secondary, segmented box */
+    -color-bg-control-hover:   #3C3C40; /* Nền khi hover control */
+    -color-bg-control-pressed: #28282B; /* Nền khi pressed control */
+    -color-bg-selection:       #0E639C; /* Nền selection trong bảng / danh sách */
+
+    /* -------------------------------------------------------------------------
+       2. Separator, Border & Focus System
+       ------------------------------------------------------------------------- */
+    -color-border:             #3C3C3C; /* Viền ngăn cách 1px tiêu chuẩn */
+    -color-separator:          rgba(255, 255, 255, 0.08); /* Ngăn cách mềm Soft Profile */
+    -color-focus:              #007FD4; /* Focus ring chính (đồng tâm) */
+    -color-focus-soft:         rgba(0, 127, 212, 0.35);   /* Focus ring hào quang nhẹ */
+
+    /* -------------------------------------------------------------------------
+       3. Typography Colors
+       ------------------------------------------------------------------------- */
+    -color-fg-strong:          #FFFFFF; /* Tiêu đề chính, H1, H2, chữ nhấn mạnh */
+    -color-fg-default:         #D4D4D4; /* Văn bản body, nhãn form, dữ liệu bảng */
+    -color-fg-muted:           #9DA0A6; /* Caption, ghi chú, placeholder (WCAG >= 5.5:1) */
+    -color-fg-disabled:        #5A5D62; /* Chữ khi bị vô hiệu hóa */
+    -color-fg-on-accent:       #FFFFFF; /* Chữ trên nền primary accent */
+
+    /* -------------------------------------------------------------------------
+       4. Interactive Accent (Ngân sách hiển thị <= 10%)
+       ------------------------------------------------------------------------- */
+    -color-accent-fill:        #0E639C; /* Nền Primary action button, active tab */
+    -color-accent-hover:       #1177BB; /* Hover primary action */
+    -color-accent-pressed:     #094770; /* Pressed primary action */
+    -color-accent-fg:          #3794FF; /* Link text, icon active, nhấn nhẹ */
+
+    /* -------------------------------------------------------------------------
+       5. Semantic Status Colors (Luôn đi kèm nhãn/icon, không dựa đơn lẻ vào màu)
+       ------------------------------------------------------------------------- */
+    -color-success:            #89D185;
+    -color-success-bg:         #15382E;
+    -color-warning:            #CCA700;
+    -color-warning-bg:         #3B2D1D;
+    -color-danger:             #F48771;
+    -color-danger-bg:          #3B1E25;
+    -color-info:               #79D5DA;
+    -color-info-bg:            #14383C;
+
+    /* -------------------------------------------------------------------------
+       6. JavaFX 17 Modena Focus Reset (Tắt focus ring mờ mặc định)
+       ------------------------------------------------------------------------- */
+    -fx-focus-color:           transparent;
+    -fx-faint-focus-color:     transparent;
+
+    /* -------------------------------------------------------------------------
+       7. Root Defaults & Typography
+       ------------------------------------------------------------------------- */
+    -fx-font-family:           "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", "SF Pro Text", -apple-system, sans-serif;
+    -fx-font-size:             13px;
+    -fx-background-color:      -color-bg-base;
+    -fx-text-fill:             -color-fg-default;
+
+    /* -------------------------------------------------------------------------
+       8. Legacy Compatibility Token Bridges (Ánh xạ các biến cũ sang token mới)
+       Đảm bảo mọi màn hình chưa kịp migrate vẫn hiển thị đúng màu và không bị vỡ.
+       ------------------------------------------------------------------------- */
+    -fx-color-bg:              -color-bg-base;
+    -fx-color-surface:         -color-bg-surface;
+    -fx-color-surface-2:       -color-bg-raised;
+    -fx-color-surface-hover:   -color-bg-control-hover;
+    -fx-color-surface-pressed: derive(-color-bg-raised, -6%);
+    -fx-color-text:            -color-fg-default;
+    -fx-color-muted:           -color-fg-muted;
+    -fx-color-border:          -color-border;
+    -fx-color-border-strong:   #4F4F54;
+    -fx-color-accent:          -color-accent-fill;
+    -fx-color-accent-strong:   -color-accent-hover;
+    -fx-color-accent-soft:     #14354D;
+    -fx-color-accent-ink:      -color-accent-fg;
+    -fx-color-info:            #43C1C8;
+    -fx-color-info-soft:       #14383C;
+    -fx-color-info-ink:        -color-info;
+    -fx-color-success:         -color-success;
+    -fx-color-success-soft:    #15382E;
+    -fx-color-success-ink:     #86D5B6;
+    -fx-color-warning:         -color-warning;
+    -fx-color-warning-soft:    #3B2D1D;
+    -fx-color-warning-ink:     #E7B76D;
+    -fx-color-danger:          -color-danger;
+    -fx-color-danger-soft:     #3B1E25;
+    -fx-color-icon-surface:    -color-bg-raised;
+    -fx-focus-ring:            -color-focus-soft;
+    -fx-graph-canvas-bg:       -color-bg-base;
+    -fx-text-base-color:       -color-fg-default;
+    -fx-text-background-color: -color-fg-default;
+}
+
+/* -----------------------------------------------------------------------------
+   Monospace Font Utility (Dành cho JSON payload, mã nguồn, bảng số liệu)
+   ----------------------------------------------------------------------------- */
+.mono-font {
+    -fx-font-family: "Cascadia Code", "Consolas", "JetBrains Mono", monospace;
+    -fx-font-size: 13px;
+}

@@ -1,3 +1,5 @@
+> **Tài liệu lịch sử trước backend remote.** Các nhận định về mock/local engine, lệnh chạy root và số test cũ không mô tả phiên bản hiện hành. Đọc [bàn giao backend hiện hành](../backend/BACKEND_HANDOFF.md) và [runbook local](../backend/LOCAL_RUNBOOK.md) trước; các contract GUI trong tài liệu này chỉ áp dụng khi không mâu thuẫn với contract hiện hành.
+
 # 10: Build, Test, & Runbook
 
 ## 1. Toolchain
@@ -25,4 +27,4 @@ To compile the project and run the build checks without modifying the source:
 
 ## 3. Packaging Assumptions
 - No explicit `jpackage` configuration is currently embedded in the `pom.xml`.
-- The `Launcher.java` class acts as a standard `public static void main` shim to boot the app without requiring complex Java module-path arguments. 
+- The `Launcher.java` class acts as a standard `public static void main` shim to boot the app without requiring complex Java module-path arguments.

@@ -1,3 +1,5 @@
+> **Tài liệu lịch sử trước backend remote.** Các nhận định về mock/local engine, lệnh chạy root và số test cũ không mô tả phiên bản hiện hành. Đọc [bàn giao backend hiện hành](../backend/BACKEND_HANDOFF.md) và [runbook local](../backend/LOCAL_RUNBOOK.md) trước; các contract GUI trong tài liệu này chỉ áp dụng khi không mâu thuẫn với contract hiện hành.
+
 # 03: FXML ↔ Controller Contract Matrix
 
 This matrix maps physical `.fxml` views to their exact Java controller and highlights the critical `fx:id` bindings that must not be broken during UI work. 

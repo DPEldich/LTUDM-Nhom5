@@ -1,3 +1,5 @@
+> **Tài liệu lịch sử trước backend remote.** Các nhận định về mock/local engine, lệnh chạy root và số test cũ không mô tả phiên bản hiện hành. Đọc [bàn giao backend hiện hành](../backend/BACKEND_HANDOFF.md) và [runbook local](../backend/LOCAL_RUNBOOK.md) trước; các contract GUI trong tài liệu này chỉ áp dụng khi không mâu thuẫn với contract hiện hành.
+
 # 15: File Priority Map for AI Sessions
 
 To avoid wasting tokens and time reading the entire repository, ChatGPT / AI agents should only read the files necessary for the specific task at hand.

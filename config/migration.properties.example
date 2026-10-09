@@ -1,0 +1,7 @@
+# Separate DDL credentials. Copy to migration.properties (Git ignored).
+# Never use this role as the server runtime user.
+db.host=127.0.0.1
+db.port=5432
+db.name=algovisual
+db.user=algovisual_migrator
+db.password=replace_with_migrator_role_password

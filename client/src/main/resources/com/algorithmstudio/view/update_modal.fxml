@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.algorithmstudio.controller.UpdateModalController"
+      styleClass="dialog-surface" prefWidth="480" maxWidth="500" maxHeight="-Infinity" spacing="0">
+
+    <!-- Dialog Header -->
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <StackPane fx:id="iconModalHead" styleClass="section-icon-box" />
+        <VBox spacing="2" HBox.hgrow="ALWAYS">
+            <Label text="Chỉnh sửa hồ sơ" styleClass="dialog-title" />
+            <Label text="Cập nhật thông tin tài khoản đang hoạt động" styleClass="account-section-desc" />
+        </VBox>
+        <Button fx:id="btnCloseModal" styleClass="btn-icon" accessibleText="Đóng hộp thoại">
+            <tooltip>
+                <Tooltip text="Đóng hộp thoại (Escape)" />
+            </tooltip>
+        </Button>
+    </HBox>
+
+    <!-- Dialog Body -->
+    <VBox styleClass="dialog-body" spacing="14">
+        <GridPane hgap="12" vgap="12">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50" />
+                <ColumnConstraints percentWidth="50" />
+            </columnConstraints>
+
+            <VBox styleClass="dialog-form-row" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <Label text="Username *" styleClass="dialog-form-label" />
+                <TextField fx:id="txtUsername" styleClass="field" promptText="Nhập username" accessibleText="Tên đăng nhập người dùng" />
+            </VBox>
+
+            <VBox styleClass="dialog-form-row" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <Label text="Mật khẩu mới" styleClass="dialog-form-label" />
+                <PasswordField fx:id="txtPassword" styleClass="password-field" promptText="Để trống nếu không đổi" accessibleText="Mật khẩu mới, để trống nếu không đổi" />
+            </VBox>
+
+            <VBox styleClass="dialog-form-row" GridPane.columnIndex="0" GridPane.rowIndex="1" GridPane.columnSpan="2">
+                <Label text="Họ và tên *" styleClass="dialog-form-label" />
+                <TextField fx:id="txtFullName" styleClass="field" promptText="Nhập họ và tên đầy đủ" accessibleText="Họ và tên đầy đủ" />
+            </VBox>
+
+            <VBox styleClass="dialog-form-row" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                <Label text="Giới tính" styleClass="dialog-form-label" />
+                <ComboBox fx:id="cmbGender" styleClass="combo-field" maxWidth="Infinity" accessibleText="Lựa chọn giới tính" />
+            </VBox>
+
+            <VBox styleClass="dialog-form-row" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                <Label text="Ngày sinh" styleClass="dialog-form-label" />
+                <DatePicker fx:id="dpDob" maxWidth="Infinity" accessibleText="Lựa chọn ngày sinh" />
+            </VBox>
+        </GridPane>
+
+        <!-- Inline Status / Validation message -->
+        <Label fx:id="msgStatus" wrapText="true" minHeight="18" />
+
+        <!-- Dialog Actions -->
+        <HBox styleClass="dialog-actions" spacing="10" alignment="CENTER_RIGHT">
+            <Button fx:id="btnCancel" text="Hủy" styleClass="btn-secondary" accessibleText="Hủy bỏ và đóng hộp thoại" />
+            <Button fx:id="btnSave" text="Lưu thay đổi" styleClass="btn-primary" accessibleText="Lưu thông tin thay đổi" />
+        </HBox>
+    </VBox>
+</VBox>

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.algorithmstudio.controller.AuthModalController"
+      styleClass="auth-modal">
+
+    <!-- Modal Header (Brand/Identity) -->
+    <HBox styleClass="auth-modal-header" alignment="CENTER_LEFT" spacing="12">
+        <StackPane fx:id="iconModalHead" styleClass="section-icon-box, info" maxWidth="32" maxHeight="32" />
+        <VBox spacing="2" HBox.hgrow="ALWAYS">
+            <Label text="Tài khoản người dùng" styleClass="auth-title" />
+            <Label text="Xác thực để tiếp tục" styleClass="auth-subtitle" />
+        </VBox>
+        <Button fx:id="btnCloseModal" styleClass="btn-icon" accessibleText="Đóng cửa sổ">
+            <tooltip>
+                <Tooltip text="Đóng cửa sổ (Escape)" />
+            </tooltip>
+        </Button>
+    </HBox>
+
+    <!-- Segmented Login / Register -->
+    <HBox styleClass="auth-segmented-box">
+        <Button fx:id="tabLogin" text="Đăng nhập" styleClass="auth-segment-btn, auth-segment-btn-active" HBox.hgrow="ALWAYS" maxWidth="Infinity"
+                accessibleText="Chuyển sang biểu mẫu đăng nhập" />
+        <Button fx:id="tabRegister" text="Đăng ký" styleClass="auth-segment-btn" HBox.hgrow="ALWAYS" maxWidth="Infinity"
+                accessibleText="Chuyển sang biểu mẫu đăng ký tài khoản" />
+    </HBox>
+
+    <!-- Form content region -->
+    <StackPane alignment="TOP_CENTER">
+        
+                <!-- Panel 1: Login Form -->
+        <VBox fx:id="panelLogin" styleClass="auth-panel-content">
+            <VBox styleClass="auth-header-box" alignment="CENTER">
+                <Label text="Chào mừng trở lại" styleClass="auth-title" />
+                <Label text="Tiếp tục vào Algorithm Studio." styleClass="auth-subtitle" />
+            </VBox>
+
+            <VBox styleClass="auth-fields-box">
+                <VBox styleClass="auth-field-group">
+                    <Label text="Tên đăng nhập" styleClass="auth-field-label" />
+                    <TextField fx:id="loginUsername" promptText="demo" styleClass="field" prefHeight="36"
+                               accessibleText="Tên đăng nhập" />
+                </VBox>
+
+                <VBox styleClass="auth-field-group">
+                    <Label text="Mật khẩu" styleClass="auth-field-label" />
+                    <PasswordField fx:id="loginPassword" promptText="••••••••" styleClass="password-field" prefHeight="36"
+                                   accessibleText="Mật khẩu đăng nhập" />
+                </VBox>
+            </VBox>
+
+            <VBox styleClass="auth-action-box">
+                <Label fx:id="msgLogin" styleClass="auth-error-msg" wrapText="true" />
+                
+                <Button fx:id="btnSubmitLogin" text="Đăng nhập" styleClass="btn-primary" maxWidth="Infinity" prefHeight="36"
+                        accessibleText="Đăng nhập vào hệ thống" />
+                
+                <HBox fx:id="noteLogin" styleClass="auth-hint-box" spacing="8" alignment="CENTER_LEFT">
+                    <Label text="Tài khoản demo: demo / demo123" styleClass="auth-hint-text, mono-font" />
+                </HBox>
+            </VBox>
+        </VBox>
+
+        <!-- Panel 2: Register Form -->
+        <VBox fx:id="panelRegister" styleClass="auth-panel-content" visible="false" managed="false">
+            <VBox styleClass="auth-header-box" alignment="CENTER">
+                <Label text="Tạo tài khoản" styleClass="auth-title" />
+                <Label text="Tạo tài khoản để bắt đầu." styleClass="auth-subtitle" />
+            </VBox>
+
+            <VBox styleClass="auth-fields-box">
+                <VBox styleClass="auth-field-group">
+                    <Label text="Tên đăng nhập" styleClass="auth-field-label" />
+                    <TextField fx:id="regUsername" promptText="Tên đăng nhập" styleClass="field" prefHeight="36"
+                               accessibleText="Tên đăng nhập mới" />
+                </VBox>
+
+                <VBox styleClass="auth-field-group">
+                    <Label text="Mật khẩu" styleClass="auth-field-label" />
+                    <PasswordField fx:id="regPassword" promptText="Mật khẩu" styleClass="password-field" prefHeight="36"
+                                   accessibleText="Mật khẩu mới" />
+                </VBox>
+
+                <VBox styleClass="auth-field-group">
+                    <Label text="Họ và tên" styleClass="auth-field-label" />
+                    <TextField fx:id="regFullName" promptText="Họ và tên đầy đủ" styleClass="field" prefHeight="36"
+                               accessibleText="Họ và tên đầy đủ" />
+                </VBox>
+
+                <HBox styleClass="auth-gender-dob-box">
+                    <VBox styleClass="auth-field-group" HBox.hgrow="ALWAYS">
+                        <Label text="Giới tính" styleClass="auth-field-label" />
+                        <ComboBox fx:id="regGender" maxWidth="Infinity" styleClass="combo-field" prefHeight="36"
+                                  accessibleText="Chọn giới tính" />
+                    </VBox>
+                    <VBox styleClass="auth-field-group" HBox.hgrow="ALWAYS">
+                        <Label text="Ngày sinh" styleClass="auth-field-label" />
+                        <DatePicker fx:id="regDob" maxWidth="Infinity" styleClass="date-picker" prefHeight="36"
+                                    accessibleText="Chọn ngày sinh" />
+                    </VBox>
+                </HBox>
+            </VBox>
+
+            <VBox styleClass="auth-action-box">
+                <Label fx:id="msgRegister" styleClass="auth-error-msg" wrapText="true" />
+
+                <Button fx:id="btnSubmitRegister" text="Tạo tài khoản" styleClass="btn-primary" maxWidth="Infinity" prefHeight="36"
+                        accessibleText="Xác nhận tạo tài khoản mới" />
+            </VBox>
+        </VBox>
+    </StackPane>
+
+</VBox>

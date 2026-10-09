@@ -1,0 +1,25 @@
+# ==============================================================================
+# AlgoVisual Client Configuration Template (client.properties.example)
+# Copy to client.properties to configure the JavaFX client endpoint.
+# Localhost development scope only (LAN / Multi-machine deferred).
+# ==============================================================================
+
+# Remote Java TCP Server Endpoint
+server.host=127.0.0.1
+server.port=5050
+
+# Cryptographic Pinning:
+# SHA-256 fingerprint of the server's DER-encoded RSA public key (64 hex characters).
+# FAIL-FAST RULE: If this property is missing, contains a placeholder, or is not exactly
+# 64 hexadecimal characters, the client MUST abort initialization with a clear configuration
+# error BEFORE opening any TCP socket connection to the server.
+server.public_key_pin=REPLACE_WITH_SERVER_PUBLIC_KEY_SHA256_HEX_PIN_64_CHARS
+
+# Network Timeouts (in milliseconds)
+network.connect_timeout_ms=3000
+network.handshake_timeout_ms=5000
+network.request_timeout_ms=30000
+
+# Client Concurrency
+# Maximum in-flight RPCs allowed in client background queue (v1 sequential RPC: 1 in-flight, max 8 queued)
+network.client_queue_capacity=8

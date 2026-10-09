@@ -1,0 +1,306 @@
+/* =============================================================================
+   ALGORITHM STUDIO — SHELL & WORKSPACE LAYOUT (LAYOUT.CSS)
+   Architecture: Layer 4 — Shell Layout, Activity Rail, Sidebar, Topbar, Inset Workspace, Status Bar
+   Language: JavaFX 17 CSS
+   ============================================================================= */
+
+/* -----------------------------------------------------------------------------
+   1. Window & Main Shell Structure
+   ----------------------------------------------------------------------------- */
+.app-shell,
+.main-shell {
+    -fx-background-color: -color-bg-window;
+}
+
+/* -----------------------------------------------------------------------------
+   2. Single Modern Sidebar (Collapsible: 248px desktop -> 56px compact)
+   ----------------------------------------------------------------------------- */
+.sidebar,
+.shell-sidebar {
+    -fx-background-color: -color-bg-surface;
+    -fx-border-color: transparent -color-separator transparent transparent;
+    -fx-border-width: 0 1px 0 0;
+    -fx-padding: 12px 10px;
+    -fx-spacing: 4px;
+}
+
+.sidebar-collapsed {
+    -fx-padding: 12px 6px;
+    -fx-alignment: TOP_CENTER;
+}
+
+.sidebar-brand-box {
+    -fx-padding: 4px 6px 10px 6px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.sidebar-collapsed .sidebar-brand-box {
+    -fx-padding: 4px 0 10px 0;
+    -fx-alignment: CENTER;
+}
+
+.sidebar-brand-icon {
+    -fx-pref-width: 32px;
+    -fx-pref-height: 32px;
+    -fx-min-width: 32px;
+    -fx-min-height: 32px;
+    -fx-background-color: -color-accent-fill;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-alignment: CENTER;
+}
+
+.brand-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-strong;
+}
+
+.brand-caption {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.nav-label,
+.nav-section-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-muted;
+    -fx-padding: 10px 8px 4px 8px;
+}
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 13px;
+    -fx-pref-height: 40px;
+    -fx-min-height: 40px;
+    -fx-max-height: 40px;
+    -fx-padding: 0 10px;
+    -fx-graphic-text-gap: 12px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-border-color: transparent;
+    -fx-border-width: 2px;
+}
+
+.sidebar-collapsed .nav-button {
+    -fx-padding: 0;
+    -fx-alignment: CENTER;
+    -fx-pref-width: 42px;
+    -fx-min-width: 42px;
+    -fx-max-width: 42px;
+}
+
+.nav-button:hover {
+    -fx-background-color: -color-bg-control-hover;
+    -fx-text-fill: -color-fg-strong;
+}
+
+.nav-button:hover .icon-svg {
+    -fx-stroke: -color-fg-strong;
+}
+
+.nav-button:pressed,
+.nav-button:armed {
+    -fx-background-color: -color-bg-control-pressed;
+}
+
+/* Selected row: rounded 8px tonal surface, typography emphasis, NO thick left bar, NO strong border */
+.nav-button-active {
+    -fx-background-color: -fx-color-accent-soft;
+    -fx-text-fill: -color-accent-fg;
+    -fx-font-weight: bold;
+    -fx-border-color: transparent;
+    -fx-border-width: 2px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+}
+
+.nav-button-active .icon-svg {
+    -fx-stroke: -color-accent-fg;
+}
+
+.nav-button-active:hover {
+    -fx-background-color: derive(-fx-color-accent-soft, 5%);
+    -fx-text-fill: -color-accent-fg;
+}
+
+.nav-button-active:hover .icon-svg {
+    -fx-stroke: -color-accent-fg;
+}
+
+.nav-button-active:pressed,
+.nav-button-active:armed {
+    -fx-background-color: derive(-fx-color-accent-soft, -5%);
+}
+
+.nav-button:focused {
+    -fx-border-color: -color-focus;
+    -fx-border-width: 2px;
+    -fx-border-radius: 8px;
+}
+
+.nav-button:disabled {
+    -fx-opacity: 0.45;
+}
+
+/* Bottom Profile Row */
+.sidebar-profile-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-pref-height: 44px;
+    -fx-min-height: 44px;
+    -fx-padding: 2px 6px;
+    -fx-border-color: transparent;
+    -fx-border-width: 2px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.sidebar-profile-btn:hover {
+    -fx-background-color: -color-bg-control-hover;
+}
+
+.sidebar-profile-btn:pressed,
+.sidebar-profile-btn:armed {
+    -fx-background-color: -color-bg-control-pressed;
+}
+
+.sidebar-profile-btn:focused {
+    -fx-border-color: -color-focus;
+    -fx-border-width: 2px;
+    -fx-border-radius: 8px;
+}
+
+.sidebar-profile-btn:disabled {
+    -fx-opacity: 0.45;
+}
+
+.sidebar-collapsed .sidebar-profile-btn {
+    -fx-padding: 2px 0;
+    -fx-alignment: CENTER;
+    -fx-pref-width: 44px;
+    -fx-min-width: 44px;
+    -fx-max-width: 44px;
+}
+
+.sidebar-account-name {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-strong;
+}
+
+.sidebar-account-role {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+
+/* -----------------------------------------------------------------------------
+   4. Topbar (Chrome Header: 44px)
+   ----------------------------------------------------------------------------- */
+.topbar {
+    -fx-background-color: -color-bg-surface;
+    -fx-border-color: transparent transparent -color-separator transparent;
+    -fx-border-width: 0 0 1px 0;
+    -fx-padding: 0 16px;
+    -fx-min-height: 44px;
+    -fx-pref-height: 44px;
+    -fx-max-height: 44px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.topbar-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-strong;
+}
+
+.breadcrumb-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.breadcrumb-current {
+    -fx-text-fill: -color-fg-strong;
+}
+
+/* -----------------------------------------------------------------------------
+   5. Workspace Inset Container (Apple-style Inset Frame: Radius 12px)
+   ----------------------------------------------------------------------------- */
+.workspace-inset,
+.workspace-container {
+    -fx-background-color: -color-bg-window;
+    -fx-padding: 8px;
+}
+
+.workspace-frame {
+    -fx-background-color: -color-bg-base;
+    -fx-border-color: -color-separator;
+    -fx-border-width: 1px;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+}
+
+.workspace-frame > .scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-background-radius: 12px;
+}
+
+.workspace-frame > .scroll-pane > .viewport {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.page-container {
+    -fx-padding: 24px 28px 40px 28px;
+}
+
+/* -----------------------------------------------------------------------------
+   6. Status Bar (Bottom Chrome: 26px)
+   ----------------------------------------------------------------------------- */
+.status-bar {
+    -fx-background-color: -color-bg-surface;
+    -fx-border-color: -color-separator transparent transparent transparent;
+    -fx-border-width: 1px 0 0 0;
+    -fx-min-height: 26px;
+    -fx-pref-height: 26px;
+    -fx-max-height: 26px;
+    -fx-padding: 0 16px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.status-item {
+    -fx-alignment: CENTER_LEFT;
+    -fx-spacing: 6px;
+}
+
+.status-dot {
+    -fx-fill: -color-success;
+}
+
+.status-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+/* -----------------------------------------------------------------------------
+   7. Sidebar Bottom Profile Avatar
+   ----------------------------------------------------------------------------- */
+.account-avatar {
+    -fx-background-color: -color-accent-fill;
+    -fx-background-radius: 8px;
+    -fx-pref-width: 32px;
+    -fx-pref-height: 32px;
+    -fx-min-width: 32px;
+    -fx-min-height: 32px;
+    -fx-alignment: CENTER;
+}
+.account-avatar-text {
+    -fx-text-fill: -color-fg-on-accent;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+}

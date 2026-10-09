@@ -1,0 +1,90 @@
+/* =============================================================================
+   ALGORITHM STUDIO — LIGHT THEME TOKENS (THEME-LIGHT.CSS)
+   Architecture: Layer 2B — Light Mode Specific Overrides
+   Language: JavaFX 17 CSS
+   ============================================================================= */
+
+.root,
+.root.theme-light {
+    /* -------------------------------------------------------------------------
+       1. Light Tonal Backgrounds
+       ------------------------------------------------------------------------- */
+    -color-bg-window:          #F5F5F7;
+    -color-bg-surface:         #F3F3F3;
+    -color-bg-base:            #FFFFFF;
+    -color-bg-raised:          #FFFFFF;
+    -color-bg-control:         #EAEAEA;
+    -color-bg-control-hover:   #E0E0E0;
+    -color-bg-control-pressed: #D4D4D4;
+    -color-bg-selection:       #005FB8;
+
+    /* -------------------------------------------------------------------------
+       2. Light Borders & Separators
+       ------------------------------------------------------------------------- */
+    -color-border:             #E0E0E0;
+    -color-separator:          rgba(0, 0, 0, 0.08);
+    -color-focus:              #005FB8;
+    -color-focus-soft:         rgba(0, 95, 184, 0.28);
+
+    /* -------------------------------------------------------------------------
+       3. Light Typography (Độ tương phản cao, chống lóa)
+       ------------------------------------------------------------------------- */
+    -color-fg-strong:          #000000;
+    -color-fg-default:         #1F1F1F;
+    -color-fg-muted:           #616161;
+    -color-fg-disabled:        #A0A0A0;
+    -color-fg-on-accent:       #FFFFFF;
+
+    /* -------------------------------------------------------------------------
+       4. Light Accent
+       ------------------------------------------------------------------------- */
+    -color-accent-fill:        #005FB8;
+    -color-accent-hover:       #004C94;
+    -color-accent-pressed:     #003B73;
+    -color-accent-fg:          #005FB8;
+
+    /* -------------------------------------------------------------------------
+       5. Light Status Colors
+       ------------------------------------------------------------------------- */
+    -color-success:            #1A7F37;
+    -color-success-bg:         #E8F5E9;
+    -color-warning:            #946800;
+    -color-warning-bg:         #FFF8E1;
+    -color-danger:             #C72E0F;
+    -color-danger-bg:          #FFEBEE;
+    -color-info:               #08727E;
+    -color-info-bg:            #E6F6F8;
+
+    /* -------------------------------------------------------------------------
+       6. Legacy Compatibility Tokens for Light Mode
+       ------------------------------------------------------------------------- */
+    -fx-color-bg:              #F5F5F7;
+    -fx-color-surface:         #FFFFFF;
+    -fx-color-surface-2:       #F0F2F5;
+    -fx-color-surface-hover:   #E8ECF0;
+    -fx-color-surface-pressed: #DFE4EA;
+    -fx-color-text:            #1F1F1F;
+    -fx-color-muted:           #616161;
+    -fx-color-border:          #E0E0E0;
+    -fx-color-border-strong:   #CBD5E1;
+    -fx-color-accent:          #005FB8;
+    -fx-color-accent-strong:   #004C94;
+    -fx-color-accent-soft:     #EBF3FC;
+    -fx-color-accent-ink:      #005FB8;
+    -fx-color-info:            #08727E;
+    -fx-color-info-soft:       #E6F6F8;
+    -fx-color-info-ink:        #08727E;
+    -fx-color-success:         #1A7F37;
+    -fx-color-success-soft:    #E8F5E9;
+    -fx-color-success-ink:     #1A7F37;
+    -fx-color-warning:         #946800;
+    -fx-color-warning-soft:    #FFF8E1;
+    -fx-color-warning-ink:     #946800;
+    -fx-color-danger:          #C72E0F;
+    -fx-color-danger-soft:     #FFEBEE;
+    -fx-color-icon-surface:    #F0F2F5;
+    -fx-focus-ring:            rgba(0, 95, 184, 0.28);
+    -fx-graph-canvas-bg:       #F8FAFC;
+    -fx-text-base-color:       #1F1F1F;
+    -fx-text-background-color: #1F1F1F;
+}

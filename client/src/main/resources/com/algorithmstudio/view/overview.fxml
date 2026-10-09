@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.algorithmstudio.controller.OverviewController"
+      spacing="20" styleClass="workspace-page">
+
+    <!-- 1. Page Header & Streamlined KPI Row -->
+    <HBox spacing="24" alignment="CENTER_LEFT">
+        <VBox spacing="4" HBox.hgrow="ALWAYS">
+            <Label text="Tổng quan hệ thống" styleClass="page-title" />
+            <Label text="Trực quan thuật toán tìm đường đi ngắn nhất và lập lịch CPU."
+                   styleClass="body-text, text-muted" maxWidth="720" wrapText="true" />
+        </VBox>
+
+        <!-- Compact KPI Chips -->
+        <HBox spacing="8" alignment="CENTER_RIGHT">
+            <HBox fx:id="metricTop1" styleClass="overview-kpi-chip">
+                <Label text="Bài toán:" styleClass="overview-kpi-label" />
+                <Label text="02" styleClass="overview-kpi-val" />
+            </HBox>
+
+            <HBox fx:id="metricTop2" styleClass="overview-kpi-chip">
+                <Label text="Thuật toán CPU:" styleClass="overview-kpi-label" />
+                <Label text="04" styleClass="overview-kpi-val" />
+            </HBox>
+
+            <HBox fx:id="metricTop3" styleClass="overview-kpi-chip">
+                <Label text="Kiến trúc:" styleClass="overview-kpi-label" />
+                <Label text="Client–Server" styleClass="overview-kpi-val" />
+            </HBox>
+        </HBox>
+    </HBox>
+
+    <!-- 2. Primary Modules: Graph & CPU Summary Cards (2-Column Grid) -->
+    <GridPane hgap="16" vgap="16">
+        <columnConstraints>
+            <ColumnConstraints percentWidth="50" />
+            <ColumnConstraints percentWidth="50" />
+        </columnConstraints>
+
+        <!-- Card 1: Tìm đường đi ngắn nhất -->
+        <VBox styleClass="overview-card" GridPane.columnIndex="0">
+            <!-- Header -->
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <StackPane fx:id="iconGraphCard" styleClass="section-icon-box, info" />
+                <VBox spacing="1" HBox.hgrow="ALWAYS">
+                    <Label text="Đường đi ngắn nhất" styleClass="section-title" />
+                    <Label text="Đồ thị • trọng số • nguồn → đích" styleClass="caption" />
+                </VBox>
+                <HBox fx:id="badgeGraphCard" styleClass="status-badge, success" spacing="4" alignment="CENTER">
+                    <Label text="Sẵn sàng" styleClass="caption" />
+                </HBox>
+            </HBox>
+
+            <!-- Inline Metric Strip -->
+            <HBox styleClass="overview-metric-strip">
+                <VBox styleClass="overview-metric-cell" HBox.hgrow="ALWAYS">
+                    <Label text="Đỉnh" styleClass="overview-metric-key" />
+                    <Label text="12" styleClass="overview-metric-val" />
+                </VBox>
+                <Separator orientation="VERTICAL" maxHeight="20" />
+                <VBox styleClass="overview-metric-cell" HBox.hgrow="ALWAYS">
+                    <Label text="Cạnh" styleClass="overview-metric-key" />
+                    <Label text="18" styleClass="overview-metric-val" />
+                </VBox>
+                <Separator orientation="VERTICAL" maxHeight="20" />
+                <VBox styleClass="overview-metric-cell" HBox.hgrow="ALWAYS">
+                    <Label text="Thuật toán" styleClass="overview-metric-key" />
+                    <Label text="Dijkstra" styleClass="overview-metric-val" />
+                </VBox>
+                <Separator orientation="VERTICAL" maxHeight="20" />
+                <VBox styleClass="overview-metric-cell" HBox.hgrow="ALWAYS">
+                    <Label text="Chi phí" styleClass="overview-metric-key" />
+                    <Label text="16" styleClass="overview-metric-val" />
+                </VBox>
+            </HBox>
+
+            <!-- Bottom Action Row -->
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label fx:id="pathChipGraph" text="A → C → F → J → L" styleClass="overview-chip, mono-font" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Button fx:id="btnOpenGraph" text="Mở đồ thị" styleClass="btn-primary"
+                        accessibleText="Mở trình trực quan thuật toán đồ thị" />
+            </HBox>
+        </VBox>
+
+        <!-- Card 2: Lập lịch điều phối CPU -->
+        <VBox styleClass="overview-card" GridPane.columnIndex="1">
+            <!-- Header -->
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <StackPane fx:id="iconCpuCard" styleClass="section-icon-box, success" />
+                <VBox spacing="1" HBox.hgrow="ALWAYS">
+                    <Label text="Lập lịch CPU" styleClass="section-title" />
+                    <Label text="Gantt timeline • waiting time" styleClass="caption" />
+                </VBox>
+                <HBox fx:id="badgeCpuCard" styleClass="status-badge, success" spacing="4" alignment="CENTER">
+                    <Label text="Sẵn sàng" styleClass="caption" />
+                </HBox>
+            </HBox>
+
+            <!-- Inline Metric Strip -->
+            <HBox styleClass="overview-metric-strip">
+                <VBox styleClass="overview-metric-cell" HBox.hgrow="ALWAYS">
+                    <Label text="Tiến trình" styleClass="overview-metric-key" />
+                    <Label text="6" styleClass="overview-metric-val" />
+                </VBox>
+                <Separator orientation="VERTICAL" maxHeight="20" />
+                <VBox styleClass="overview-metric-cell" HBox.hgrow="ALWAYS">
+                    <Label text="Thuật toán" styleClass="overview-metric-key" />
+                    <Label text="Round Robin" styleClass="overview-metric-val" />
+                </VBox>
+                <Separator orientation="VERTICAL" maxHeight="20" />
+                <VBox styleClass="overview-metric-cell" HBox.hgrow="ALWAYS">
+                    <Label text="Quantum" styleClass="overview-metric-key" />
+                    <Label text="3" styleClass="overview-metric-val" />
+                </VBox>
+                <Separator orientation="VERTICAL" maxHeight="20" />
+                <VBox styleClass="overview-metric-cell" HBox.hgrow="ALWAYS">
+                    <Label text="TG chờ TB" styleClass="overview-metric-key" />
+                    <Label text="6.8" styleClass="overview-metric-val" />
+                </VBox>
+            </HBox>
+
+            <!-- Bottom Action Row -->
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label fx:id="pathChipCpu" text="Gantt timeline 0 → 25" styleClass="overview-chip, mono-font" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Button fx:id="btnOpenCpu" text="Mở lập lịch" styleClass="btn-primary"
+                        accessibleText="Mở trình trực quan lập lịch CPU" />
+            </HBox>
+        </VBox>
+    </GridPane>
+
+    <!-- 3. System Readiness & Activity Table -->
+    <VBox styleClass="activity-summary-table">
+        <HBox alignment="CENTER_LEFT" spacing="8" styleClass="activity-table-header">
+            <Label text="Trạng thái hệ thống" styleClass="section-title" />
+        </HBox>
+
+        <HBox styleClass="list-row" alignment="CENTER_LEFT">
+            <StackPane fx:id="iconEngineGraph" styleClass="section-icon-box, info" prefWidth="28" prefHeight="28" />
+            <VBox spacing="1" HBox.hgrow="ALWAYS">
+                <Label text="Bộ giải thuật đồ thị" styleClass="body-text, activity-row-title" />
+                <Label text="Dijkstra, Bellman-Ford, Floyd-Warshall đã sẵn sàng." styleClass="caption" />
+            </VBox>
+            <HBox styleClass="status-badge, success" spacing="4" alignment="CENTER">
+                <Label text="Sẵn sàng" styleClass="caption" />
+            </HBox>
+        </HBox>
+
+        <HBox styleClass="list-row" alignment="CENTER_LEFT">
+            <StackPane fx:id="iconEngineCpu" styleClass="section-icon-box, success" prefWidth="28" prefHeight="28" />
+            <VBox spacing="1" HBox.hgrow="ALWAYS">
+                <Label text="Bộ điều phối CPU" styleClass="body-text, activity-row-title" />
+                <Label text="FCFS, SJF, Round Robin, Priority đã sẵn sàng." styleClass="caption" />
+            </VBox>
+            <HBox styleClass="status-badge, success" spacing="4" alignment="CENTER">
+                <Label text="Sẵn sàng" styleClass="caption" />
+            </HBox>
+        </HBox>
+
+        <HBox styleClass="list-row" alignment="CENTER_LEFT">
+            <StackPane fx:id="iconEngineDatasets" styleClass="section-icon-box, accent" prefWidth="28" prefHeight="28" />
+            <VBox spacing="1" HBox.hgrow="ALWAYS">
+                <Label text="Kho dữ liệu mẫu" styleClass="body-text, activity-row-title" />
+                <Label text="5 mẫu đồ thị và 4 mẫu tiến trình CPU." styleClass="caption" />
+            </VBox>
+            <HBox styleClass="status-badge, info" spacing="4" alignment="CENTER">
+                <Label text="Đã nạp" styleClass="caption" />
+            </HBox>
+        </HBox>
+    </VBox>
+</VBox>
