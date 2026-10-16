@@ -224,6 +224,20 @@ public class ClientRemoteAdapterIntegrationTest {
     // =========================================================================
 
     @Test
+    @Order(0)
+    @DisplayName("Registration preserves server field errors for accented username and short password")
+    void testRegistrationFieldErrorsReachClient() {
+        ExecutionException failure = assertThrows(ExecutionException.class, () -> coordinator.register(
+                new RegisterRequestDto("Nhàn", "short", "Nhàn", "Nam", "2003-11-09"))
+                .get(10, TimeUnit.SECONDS));
+        String message = ClientErrorMapper.toUserFriendlyMessage(failure);
+        assertTrue(message.contains("Tên đăng nhập phải từ 3 đến 32"), message);
+        assertTrue(message.contains("Mật khẩu phải có độ dài từ 8 đến 128"), message);
+        assertFalse(message.contains("Họ và tên"), "Accented full names are valid");
+        assertFalse(coordinator.isAuthenticated());
+    }
+
+    @Test
     @Order(1)
     @DisplayName("Registration succeeds but does NOT automatically authenticate session")
     void testRegistrationDoesNotAutoLogin() throws Exception {

@@ -75,13 +75,13 @@
             <VBox styleClass="auth-fields-box">
                 <VBox styleClass="auth-field-group">
                     <Label text="Tên đăng nhập" styleClass="auth-field-label" />
-                    <TextField fx:id="regUsername" promptText="Tên đăng nhập" styleClass="field" prefHeight="36"
+                    <TextField fx:id="regUsername" promptText="3–32 ký tự: chữ không dấu, số, . _ -" styleClass="field" prefHeight="36"
                                accessibleText="Tên đăng nhập mới" />
                 </VBox>
 
                 <VBox styleClass="auth-field-group">
                     <Label text="Mật khẩu" styleClass="auth-field-label" />
-                    <PasswordField fx:id="regPassword" promptText="Mật khẩu" styleClass="password-field" prefHeight="36"
+                    <PasswordField fx:id="regPassword" promptText="Mật khẩu từ 8 đến 128 ký tự" styleClass="password-field" prefHeight="36"
                                    accessibleText="Mật khẩu mới" />
                 </VBox>
 

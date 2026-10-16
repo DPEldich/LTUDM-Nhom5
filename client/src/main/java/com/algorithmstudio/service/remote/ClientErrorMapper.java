@@ -29,6 +29,17 @@ public final class ClientErrorMapper {
         Throwable cause = unwrap(throwable);
 
         if (cause instanceof ProtocolSyntaxException pse) {
+            if (pse.getErrorCode() == ErrorCode.VALIDATION_FAILED && !pse.getDetails().isEmpty()) {
+                String diagnostics = pse.getDetails().stream()
+                        .filter(detail -> detail != null && "ERROR".equals(detail.severity()))
+                        .map(detail -> detail.message())
+                        .filter(message -> !message.isBlank())
+                        .distinct()
+                        .collect(java.util.stream.Collectors.joining("\n"));
+                if (!diagnostics.isBlank()) {
+                    return diagnostics;
+                }
+            }
             return mapProtocolError(pse.getErrorCode(), pse.getMessage());
         }
 

@@ -374,7 +374,8 @@ public class ClientSessionCoordinator implements AutoCloseable {
                             } catch (Exception ignored) {}
                         }
                         throw new CompletionException(new ProtocolSyntaxException(
-                                errCode != null ? errCode : ErrorCode.VALIDATION_FAILED, errMsg));
+                                errCode != null ? errCode : ErrorCode.VALIDATION_FAILED, errMsg,
+                                resp.getError() != null ? resp.getError().getDetails() : null));
                     }
                     return resp.getData().getProfile();
                 });
