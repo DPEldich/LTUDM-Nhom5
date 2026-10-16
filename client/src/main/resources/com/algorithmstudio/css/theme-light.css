@@ -87,4 +87,16 @@
     -fx-graph-canvas-bg:       #F8FAFC;
     -fx-text-base-color:       #1F1F1F;
     -fx-text-background-color: #1F1F1F;
+
+    /* -------------------------------------------------------------------------
+       7. SHELL-03 Scoped Shell Tokens (Light Mode)
+       ------------------------------------------------------------------------- */
+    -shell-bg:                 rgba(228, 230, 234, 0.10);
+    -shell-fg:                 #747CA8;
+    -shell-fg-muted:           #747CA8;
+    -shell-active-bg:          rgba(116, 124, 168, 0.14);
+    -shell-active-fg:          #464E7B;
+    -shell-hover-bg:           rgba(116, 124, 168, 0.08);
+    -shell-hover-fg:           #5B6392;
+    -shell-focus:              #5A649E;
 }

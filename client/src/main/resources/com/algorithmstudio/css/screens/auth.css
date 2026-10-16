@@ -293,3 +293,611 @@
 .compact-height.auth-refresh .auth-panel { -fx-padding: 18px 24px; -fx-spacing: 12px; }
 /* Transition destination may have a shell wrapper owning the theme class. */
 .theme-dark .auth-root.auth-refresh { -fx-background-color: linear-gradient(to bottom right, #111c30, #211c35, #102d32); }
+
+/* =============================================================================
+   10. Standalone Lavender Auth Design (LAVENDER-02)
+   Minimal, full-window background, Cormorant Garamond lockup, pill inputs,
+   translucent pastel-blue hover tabs, centered fixed-geometry pill CTA
+   ============================================================================= */
+.auth-root.auth-lavender-root {
+    -fx-background-color: #2b1f42;
+    -fx-background-image: url("/com/algorithmstudio/images/lavender-bg.png");
+    -fx-background-position: center center;
+    -fx-background-repeat: no-repeat;
+    -fx-background-size: cover;
+    -fx-alignment: CENTER;
+}
+
+.auth-root.auth-lavender-root > .viewport {
+    -fx-background-color: transparent;
+}
+
+.auth-lavender-container {
+    -fx-background-color: rgba(235, 225, 250, 0.14);
+    -fx-padding: 36px 20px;
+    -fx-alignment: CENTER;
+}
+
+.theme-dark .auth-lavender-container,
+.theme-dark.auth-root .auth-lavender-container {
+    -fx-background-color: rgba(18, 12, 32, 0.32);
+}
+
+.auth-lavender-panel {
+    -fx-background-color: transparent;
+    -fx-spacing: 16px;
+    -fx-alignment: TOP_CENTER;
+    -fx-min-width: 340px;
+    -fx-pref-width: 380px;
+    -fx-max-width: 400px;
+}
+
+/* Brand Lockup: 56px logo beside EXACT text 'Algorithms Studio' with Cormorant Garamond */
+.auth-lavender-brand-box {
+    -fx-alignment: CENTER;
+    -fx-spacing: 14px;
+    -fx-padding: 0 0 6px 0;
+}
+
+.auth-lavender-brand-title {
+    -fx-font-family: "Cormorant Garamond SemiBold";
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #341c55;
+    -fx-alignment: CENTER_LEFT;
+    -fx-effect: dropshadow(gaussian, rgba(255, 255, 255, 0.4), 2, 0.2, 0, 1);
+}
+
+.theme-dark .auth-lavender-brand-title,
+.theme-dark.auth-root .auth-lavender-brand-title {
+    -fx-text-fill: #f4eeff;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.65), 4, 0.3, 0, 2);
+}
+
+/* Tabs switcher: rounded capsule enclosure (alpha 0.35 = 65% transparent) and rounded tabs */
+.auth-lavender-panel .auth-segmented-box {
+    -fx-background-color: rgba(255, 255, 255, 0.35);
+    -fx-background-radius: 24px;
+    -fx-border-color: rgba(130, 110, 175, 0.38);
+    -fx-border-radius: 24px;
+    -fx-border-width: 1px;
+    -fx-padding: 4px;
+    -fx-spacing: 4px;
+}
+
+.theme-dark .auth-lavender-panel .auth-segmented-box {
+    -fx-background-color: rgba(240, 235, 255, 0.32);
+    -fx-border-color: rgba(120, 100, 160, 0.45);
+}
+
+.auth-lavender-panel .auth-segment-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 20px;
+    -fx-border-radius: 20px;
+    -fx-border-color: transparent;
+    -fx-border-width: 1.5px;
+    -fx-padding: 8px 18px;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #3e2760;
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
+}
+
+.theme-dark .auth-lavender-panel .auth-segment-btn {
+    -fx-text-fill: #2f1d4a;
+}
+
+/* Tab Hover states: both hover states pastel blue, selected state remains clearly understandable */
+.auth-lavender-panel .auth-segment-btn:hover {
+    -fx-text-fill: #1a3860;
+    -fx-background-color: rgba(190, 218, 255, 0.65);
+    -fx-border-color: rgba(147, 197, 253, 0.5);
+    -fx-effect: dropshadow(gaussian, rgba(140, 185, 245, 0.35), 4, 0.15, 0, 1);
+}
+
+.theme-dark .auth-lavender-panel .auth-segment-btn:hover {
+    -fx-text-fill: #102a4d;
+    -fx-background-color: rgba(200, 225, 255, 0.85);
+    -fx-border-color: rgba(147, 197, 253, 0.8);
+}
+
+.auth-lavender-panel .auth-segment-btn-active {
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-text-fill: #341c55;
+    -fx-font-weight: bold;
+    -fx-border-color: transparent;
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 20px;
+    -fx-effect: dropshadow(gaussian, rgba(80, 50, 130, 0.18), 4, 0.1, 0, 2);
+}
+
+.auth-lavender-panel .auth-segment-btn-active:hover {
+    -fx-background-color: #dbeafe;
+    -fx-text-fill: #1e3a5f;
+    -fx-border-color: #93c5fd;
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 20px;
+    -fx-effect: dropshadow(gaussian, rgba(59, 130, 246, 0.28), 6, 0.15, 0, 2);
+}
+
+.theme-dark .auth-lavender-panel .auth-segment-btn-active {
+    -fx-background-color: #ffffff;
+    -fx-text-fill: #220f3d;
+}
+
+.theme-dark .auth-lavender-panel .auth-segment-btn-active:hover {
+    -fx-background-color: #dbeafe;
+    -fx-text-fill: #152b47;
+    -fx-border-color: #93c5fd;
+}
+
+/* Fields & floating labels: Fully rounded pill-like with +4px padding and +2px font size */
+.lavender-field-group {
+    -fx-spacing: 3px;
+    -fx-alignment: TOP_LEFT;
+}
+
+.lavender-input-wrapper {
+    -fx-background-color: rgba(255, 255, 255, 0.76);
+    -fx-background-radius: 27px;
+    -fx-border-color: rgba(142, 122, 186, 0.35);
+    -fx-border-radius: 27px;
+    -fx-border-width: 1px;
+    -fx-pref-height: 54px;
+    -fx-min-height: 54px;
+    -fx-max-height: 54px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.theme-dark .lavender-input-wrapper {
+    -fx-background-color: rgba(255, 255, 255, 0.82);
+    -fx-border-color: rgba(130, 110, 175, 0.45);
+}
+
+.lavender-input-wrapper:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.90);
+    -fx-border-color: rgba(110, 80, 165, 0.6);
+}
+
+.lavender-input-wrapper:field-focused,
+.lavender-input-wrapper.field-focused {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #633ea5;
+    -fx-border-width: 1.5px;
+    -fx-effect: dropshadow(gaussian, rgba(99, 62, 165, 0.28), 8, 0.2, 0, 0);
+}
+
+.theme-dark .lavender-input-wrapper:field-focused,
+.theme-dark .lavender-input-wrapper.field-focused,
+.theme-dark.auth-root .lavender-input-wrapper:field-focused,
+.theme-dark.auth-root .lavender-input-wrapper.field-focused {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #7b4fc7;
+    -fx-border-width: 1.5px;
+    -fx-effect: dropshadow(gaussian, rgba(123, 79, 199, 0.4), 8, 0.25, 0, 0);
+}
+
+/* Specificity overrides to eliminate all Modena/global nested borders and inner rectangles in both themes */
+/* Standard text inputs: 54px height, 18px horizontal padding */
+.auth-root.auth-lavender-root .auth-lavender-panel .text-input,
+.auth-root.auth-lavender-root .auth-lavender-panel .text-field,
+.auth-root.auth-lavender-root .auth-lavender-panel .password-field,
+.auth-root.auth-lavender-root .auth-lavender-panel .lavender-input-field,
+.auth-root.auth-lavender-root .auth-lavender-panel .lavender-password-field,
+.theme-dark .auth-root.auth-lavender-root .auth-lavender-panel .text-input,
+.theme-dark .auth-root.auth-lavender-root .auth-lavender-panel .text-field,
+.theme-dark .auth-root.auth-lavender-root .auth-lavender-panel .password-field {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-box-border: transparent;
+    -fx-faint-focus-color: transparent;
+    -fx-focus-color: transparent;
+    -fx-effect: null;
+    -fx-text-fill: #241638;
+    -fx-prompt-text-fill: #6e5e88;
+    -fx-font-size: 15.5px;
+    -fx-pref-height: 54px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 18px 0 18px;
+}
+
+/* Compound controls (ComboBox & DatePicker): Zero control-level padding to eliminate nested double-padding */
+.auth-root.auth-lavender-root .auth-lavender-panel .combo-box,
+.auth-root.auth-lavender-root .auth-lavender-panel .date-picker,
+.auth-root.auth-lavender-root .auth-lavender-panel .lavender-combo-field,
+.auth-root.auth-lavender-root .auth-lavender-panel .lavender-date-picker,
+.theme-dark .auth-root.auth-lavender-root .auth-lavender-panel .combo-box,
+.theme-dark .auth-root.auth-lavender-root .auth-lavender-panel .date-picker {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-box-border: transparent;
+    -fx-faint-focus-color: transparent;
+    -fx-focus-color: transparent;
+    -fx-effect: null;
+    -fx-text-fill: #241638;
+    -fx-prompt-text-fill: #6e5e88;
+    -fx-font-size: 15.5px;
+    -fx-pref-height: 54px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0;
+}
+
+.auth-root.auth-lavender-root .auth-lavender-panel .text-input:hover,
+.auth-root.auth-lavender-root .auth-lavender-panel .text-field:hover,
+.auth-root.auth-lavender-root .auth-lavender-panel .password-field:hover,
+.auth-root.auth-lavender-root .auth-lavender-panel .combo-box:hover,
+.auth-root.auth-lavender-root .auth-lavender-panel .date-picker:hover,
+.auth-root.auth-lavender-root .auth-lavender-panel .text-input:focused,
+.auth-root.auth-lavender-root .auth-lavender-panel .text-field:focused,
+.auth-root.auth-lavender-root .auth-lavender-panel .password-field:focused,
+.auth-root.auth-lavender-root .auth-lavender-panel .combo-box:focused,
+.auth-root.auth-lavender-root .auth-lavender-panel .date-picker:focused,
+.auth-root.auth-lavender-root .auth-lavender-panel .lavender-input-field:focused,
+.auth-root.auth-lavender-root .auth-lavender-panel .lavender-password-field:focused,
+.theme-dark .auth-root.auth-lavender-root .auth-lavender-panel .text-input:hover,
+.theme-dark .auth-root.auth-lavender-root .auth-lavender-panel .text-field:hover,
+.theme-dark .auth-root.auth-lavender-root .auth-lavender-panel .password-field:hover,
+.theme-dark .auth-root.auth-lavender-root .auth-lavender-panel .text-input:focused,
+.theme-dark .auth-root.auth-lavender-root .auth-lavender-panel .text-field:focused,
+.theme-dark .auth-root.auth-lavender-root .auth-lavender-panel .password-field:focused,
+.theme-dark .auth-root.auth-lavender-root .auth-lavender-panel .combo-box:focused,
+.theme-dark .auth-root.auth-lavender-root .auth-lavender-panel .date-picker:focused {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-effect: null;
+}
+
+/* When populated, text moves strictly to the lower half (24px top padding) to separate cleanly from floating label (17px bottom) */
+.auth-root.auth-lavender-root .auth-lavender-panel .lavender-input-field.has-floating-label,
+.auth-root.auth-lavender-root .auth-lavender-panel .text-field.has-floating-label,
+.auth-root.auth-lavender-root .auth-lavender-panel .password-field.has-floating-label {
+    -fx-alignment: BOTTOM_LEFT;
+    -fx-padding: 24px 18px 5px 18px;
+    -fx-font-size: 15px;
+    -fx-font-weight: 500;
+}
+
+.auth-root.auth-lavender-root .auth-lavender-panel .lavender-password-field {
+    -fx-padding: 0 46px 0 18px;
+}
+
+.auth-root.auth-lavender-root .auth-lavender-panel .lavender-password-field.has-floating-label,
+.auth-root.auth-lavender-root .auth-lavender-panel .password-field.has-floating-label {
+    -fx-alignment: BOTTOM_LEFT;
+    -fx-padding: 24px 46px 5px 18px;
+}
+
+/* Floating label: strictly positioned at top-left with fixed 4px top inset, font 10px */
+.lavender-floating-label {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #654694;
+    -fx-padding: 4px 0 0 18px;
+    -fx-alignment: TOP_LEFT;
+}
+
+.theme-dark .lavender-floating-label {
+    -fx-text-fill: #53367b;
+}
+
+/* Password Eye Button with proper clearance and focus indicator */
+.lavender-eye-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8px;
+    -fx-border-color: transparent;
+    -fx-border-width: 2px;
+    -fx-padding: 6px;
+    -fx-min-width: 32px;
+    -fx-pref-width: 32px;
+    -fx-max-width: 32px;
+    -fx-min-height: 32px;
+    -fx-pref-height: 32px;
+    -fx-max-height: 32px;
+    -fx-cursor: hand;
+    -fx-alignment: CENTER;
+    -fx-translate-x: -10px;
+}
+
+.lavender-eye-btn:hover {
+    -fx-background-color: rgba(142, 122, 186, 0.18);
+}
+
+.lavender-eye-btn:focused {
+    -fx-border-color: #633ea5;
+    -fx-border-width: 2px;
+    -fx-background-color: rgba(142, 122, 186, 0.28);
+}
+
+.lavender-eye-btn:pressed {
+    -fx-background-color: rgba(142, 122, 186, 0.38);
+}
+
+.lavender-eye-icon {
+    -fx-stroke: #452b69;
+    -fx-fill: transparent;
+}
+
+.auth-root.auth-lavender-root .lavender-eye-btn .icon-svg,
+.auth-root.auth-lavender-root .lavender-eye-icon .icon-svg,
+.theme-dark .lavender-eye-btn .icon-svg,
+.theme-dark .lavender-eye-icon .icon-svg,
+.theme-dark.auth-root .lavender-eye-btn .icon-svg,
+.theme-dark.auth-root.auth-lavender-root .lavender-eye-btn .icon-svg {
+    -fx-stroke: #452b69;
+    -fx-fill: transparent;
+    -fx-stroke-width: 2px;
+}
+
+.auth-root.auth-lavender-root .lavender-eye-btn:hover .icon-svg,
+.auth-root.auth-lavender-root .lavender-eye-btn:focused .icon-svg,
+.theme-dark .lavender-eye-btn:hover .icon-svg,
+.theme-dark .lavender-eye-btn:focused .icon-svg {
+    -fx-stroke: #250f44;
+}
+
+/* ComboBox & DatePicker overrides */
+.auth-root.auth-lavender-root .auth-lavender-panel .combo-box,
+.auth-root.auth-lavender-root .auth-lavender-panel .lavender-combo-field {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-pref-height: 54px;
+    -fx-font-size: 15.5px;
+    -fx-padding: 0;
+}
+
+.auth-root.auth-lavender-root .auth-lavender-panel .combo-box .cell,
+.auth-root.auth-lavender-root .auth-lavender-panel .combo-box .list-cell,
+.auth-root.auth-lavender-root .auth-lavender-panel .lavender-combo-field .cell,
+.auth-root.auth-lavender-root .auth-lavender-panel .lavender-combo-field .list-cell {
+    -fx-text-fill: #241638;
+    -fx-padding: 0 4px 0 18px;
+    -fx-background-color: transparent;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.auth-root.auth-lavender-root .auth-lavender-panel .combo-box.has-floating-label .cell,
+.auth-root.auth-lavender-root .auth-lavender-panel .combo-box.has-floating-label .list-cell,
+.auth-root.auth-lavender-root .auth-lavender-panel .lavender-combo-field.has-floating-label .cell,
+.auth-root.auth-lavender-root .auth-lavender-panel .lavender-combo-field.has-floating-label .list-cell {
+    -fx-alignment: BOTTOM_LEFT;
+    -fx-padding: 24px 4px 5px 18px;
+    -fx-font-size: 15px;
+    -fx-font-weight: 500;
+}
+
+.auth-root.auth-lavender-root .auth-lavender-panel .combo-box .arrow-button,
+.auth-root.auth-lavender-root .auth-lavender-panel .lavender-combo-field .arrow-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 14px 0 0;
+}
+
+.auth-root.auth-lavender-root .auth-lavender-panel .combo-box .arrow,
+.auth-root.auth-lavender-root .auth-lavender-panel .lavender-combo-field .arrow {
+    -fx-background-color: #5a417b;
+}
+
+.auth-root.auth-lavender-root .auth-lavender-panel .date-picker,
+.auth-root.auth-lavender-root .auth-lavender-panel .lavender-date-picker {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-pref-height: 54px;
+    -fx-font-size: 15.5px;
+    -fx-padding: 0;
+}
+
+.auth-root.auth-lavender-root .auth-lavender-panel .date-picker .text-field,
+.auth-root.auth-lavender-root .auth-lavender-panel .lavender-date-picker .text-field {
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
+    -fx-text-fill: #241638;
+    -fx-prompt-text-fill: #6e5e88;
+    -fx-padding: 0 4px 0 18px;
+    -fx-font-size: 15.5px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.auth-root.auth-lavender-root .auth-lavender-panel .date-picker.has-floating-label .text-field,
+.auth-root.auth-lavender-root .auth-lavender-panel .lavender-date-picker.has-floating-label .text-field {
+    -fx-alignment: BOTTOM_LEFT;
+    -fx-padding: 24px 4px 5px 18px;
+    -fx-font-size: 15px;
+    -fx-font-weight: 500;
+}
+
+.auth-root.auth-lavender-root .auth-lavender-panel .date-picker .arrow-button,
+.auth-root.auth-lavender-root .auth-lavender-panel .lavender-date-picker .arrow-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 14px 0 0;
+}
+
+.auth-root.auth-lavender-root .auth-lavender-panel .date-picker .arrow-button .arrow,
+.auth-root.auth-lavender-root .auth-lavender-panel .lavender-date-picker .arrow-button .arrow {
+    -fx-background-color: #5a417b;
+}
+
+/* CTA Submit Button: Centered pill shape wrapping text with comfortable padding, NOT full width.
+   Hover background becomes transparent with dark lavender text; fixed geometry and obvious focus ring */
+.lavender-cta-container {
+    -fx-alignment: CENTER;
+    -fx-padding: 4px 0 0 0;
+}
+
+.auth-lavender-panel .lavender-btn-primary {
+    -fx-background-color: linear-gradient(to right, #523188, #6c41a9);
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: bold;
+    -fx-font-size: 15px;
+    -fx-pref-height: 48px;
+    -fx-min-height: 48px;
+    -fx-max-height: 48px;
+    -fx-padding: 0 42px;
+    -fx-background-radius: 24px;
+    -fx-border-radius: 24px;
+    -fx-border-color: transparent;
+    -fx-border-width: 2px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(82, 49, 136, 0.35), 10, 0.2, 0, 4);
+    -fx-alignment: CENTER;
+}
+
+.auth-lavender-panel .lavender-btn-primary:hover {
+    -fx-background-color: transparent;
+    -fx-text-fill: #3b1d68;
+    -fx-border-color: #523188;
+    -fx-border-width: 2px;
+    -fx-border-radius: 24px;
+    -fx-effect: dropshadow(gaussian, rgba(82, 49, 136, 0.20), 8, 0.15, 0, 2);
+}
+
+.theme-dark .auth-lavender-panel .lavender-btn-primary:hover,
+.theme-dark.auth-root .auth-lavender-panel .lavender-btn-primary:hover {
+    -fx-background-color: transparent;
+    -fx-text-fill: #e8dcfc;
+    -fx-border-color: #bfa3ea;
+    -fx-border-width: 2px;
+    -fx-border-radius: 24px;
+    -fx-effect: dropshadow(gaussian, rgba(191, 163, 234, 0.35), 10, 0.2, 0, 2);
+}
+
+.auth-lavender-panel .lavender-btn-primary:focused {
+    -fx-border-color: #633ea5;
+    -fx-border-width: 2px;
+    -fx-border-radius: 24px;
+}
+
+.theme-dark .auth-lavender-panel .lavender-btn-primary:focused,
+.theme-dark.auth-root .auth-lavender-panel .lavender-btn-primary:focused {
+    -fx-border-color: #d1b8fa;
+    -fx-border-width: 2px;
+    -fx-border-radius: 24px;
+}
+
+.auth-lavender-panel .lavender-btn-primary:hover:focused {
+    -fx-background-color: transparent;
+    -fx-text-fill: #3b1d68;
+    -fx-border-color: #523188;
+    -fx-border-width: 2px;
+    -fx-border-radius: 24px;
+}
+
+.theme-dark .auth-lavender-panel .lavender-btn-primary:hover:focused,
+.theme-dark.auth-root .auth-lavender-panel .lavender-btn-primary:hover:focused {
+    -fx-background-color: transparent;
+    -fx-text-fill: #e8dcfc;
+    -fx-border-color: #bfa3ea;
+    -fx-border-width: 2px;
+    -fx-border-radius: 24px;
+}
+
+.auth-lavender-panel .lavender-btn-primary:pressed {
+    -fx-background-color: rgba(82, 49, 136, 0.25);
+    -fx-text-fill: #270f4d;
+    -fx-border-color: #3b1d68;
+}
+
+/* Inline & general errors */
+.lavender-field-error {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #a81c3c;
+    -fx-padding: 1px 4px;
+    -fx-wrap-text: true;
+}
+
+.auth-lavender-panel .auth-error-msg {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #9a1331;
+    -fx-background-color: rgba(255, 235, 240, 0.92);
+    -fx-background-radius: 8px;
+    -fx-padding: 6px 10px;
+    -fx-alignment: CENTER;
+}
+
+.auth-lavender-panel .auth-success-msg {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #19633f;
+    -fx-background-color: rgba(235, 255, 242, 0.92);
+    -fx-background-radius: 8px;
+    -fx-padding: 6px 10px;
+    -fx-alignment: CENTER;
+}
+
+/* Compact mode (46px inputs, 44px CTA) */
+.compact-height .auth-lavender-panel {
+    -fx-spacing: 10px;
+}
+.compact-height .auth-lavender-container {
+    -fx-padding: 16px 12px;
+}
+.compact-height .lavender-input-wrapper {
+    -fx-pref-height: 46px;
+    -fx-min-height: 46px;
+    -fx-max-height: 46px;
+    -fx-background-radius: 23px;
+    -fx-border-radius: 23px;
+}
+.compact-height .lavender-floating-label {
+    -fx-font-size: 9.5px;
+    -fx-padding: 2px 0 0 18px;
+}
+.compact-height .auth-root.auth-lavender-root .auth-lavender-panel .text-input,
+.compact-height .auth-root.auth-lavender-root .auth-lavender-panel .lavender-input-field {
+    -fx-pref-height: 46px;
+    -fx-font-size: 14.5px;
+    -fx-padding: 0 18px 0 18px;
+}
+.compact-height .auth-root.auth-lavender-root .auth-lavender-panel .lavender-combo-field,
+.compact-height .auth-root.auth-lavender-root .auth-lavender-panel .lavender-date-picker {
+    -fx-pref-height: 46px;
+    -fx-font-size: 14.5px;
+    -fx-padding: 0;
+}
+.compact-height .auth-root.auth-lavender-root .auth-lavender-panel .lavender-combo-field .cell,
+.compact-height .auth-root.auth-lavender-root .auth-lavender-panel .lavender-combo-field .list-cell,
+.compact-height .auth-root.auth-lavender-root .auth-lavender-panel .lavender-date-picker .text-field {
+    -fx-padding: 0 4px 0 18px;
+    -fx-font-size: 14.5px;
+}
+.compact-height .auth-root.auth-lavender-root .auth-lavender-panel .lavender-input-field.has-floating-label,
+.compact-height .auth-root.auth-lavender-root .auth-lavender-panel .text-field.has-floating-label,
+.compact-height .auth-root.auth-lavender-root .auth-lavender-panel .password-field.has-floating-label {
+    -fx-padding: 21px 18px 3px 18px;
+    -fx-font-size: 14px;
+}
+.compact-height .auth-root.auth-lavender-root .auth-lavender-panel .combo-box.has-floating-label .cell,
+.compact-height .auth-root.auth-lavender-root .auth-lavender-panel .combo-box.has-floating-label .list-cell,
+.compact-height .auth-root.auth-lavender-root .auth-lavender-panel .lavender-combo-field.has-floating-label .cell,
+.compact-height .auth-root.auth-lavender-root .auth-lavender-panel .lavender-combo-field.has-floating-label .list-cell,
+.compact-height .auth-root.auth-lavender-root .auth-lavender-panel .date-picker.has-floating-label .text-field,
+.compact-height .auth-root.auth-lavender-root .auth-lavender-panel .lavender-date-picker.has-floating-label .text-field {
+    -fx-padding: 21px 4px 3px 18px;
+    -fx-font-size: 14px;
+}
+.compact-height .auth-root.auth-lavender-root .auth-lavender-panel .lavender-password-field.has-floating-label {
+    -fx-padding: 21px 44px 3px 18px;
+    -fx-font-size: 14px;
+}
+.compact-height .auth-lavender-panel .lavender-btn-primary {
+    -fx-pref-height: 44px;
+    -fx-min-height: 44px;
+    -fx-max-height: 44px;
+    -fx-background-radius: 22px;
+    -fx-border-radius: 22px;
+    -fx-padding: 0 36px;
+    -fx-font-size: 14.5px;
+}

@@ -17,7 +17,7 @@
    ----------------------------------------------------------------------------- */
 .sidebar,
 .shell-sidebar {
-    -fx-background-color: -color-bg-surface;
+    -fx-background-color: -shell-bg;
     -fx-border-color: transparent -color-separator transparent transparent;
     -fx-border-width: 0 1px 0 0;
     -fx-padding: 12px 10px;
@@ -30,12 +30,51 @@
 }
 
 .sidebar-brand-box {
-    -fx-padding: 4px 6px 10px 6px;
+    -fx-padding: 0 6px;
     -fx-alignment: CENTER_LEFT;
+    -fx-min-height: 44px;
+    -fx-pref-height: 44px;
+    -fx-max-height: 44px;
 }
 
 .sidebar-collapsed .sidebar-brand-box {
-    -fx-padding: 4px 0 10px 0;
+    -fx-padding: 0;
+    -fx-alignment: CENTER;
+}
+
+/* Accessible Logo Button (Toggles sidebar, rotates ImageView 360 deg) */
+.sidebar-logo-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-border-color: transparent;
+    -fx-border-width: 2px;
+    -fx-padding: 4px;
+    -fx-cursor: hand;
+    -fx-alignment: CENTER;
+    -fx-pref-width: 36px;
+    -fx-pref-height: 36px;
+    -fx-min-width: 36px;
+    -fx-min-height: 36px;
+    -fx-max-width: 36px;
+    -fx-max-height: 36px;
+}
+
+.sidebar-logo-btn:hover {
+    -fx-background-color: -shell-hover-bg;
+}
+
+.sidebar-logo-btn:focused {
+    -fx-border-color: -shell-focus;
+    -fx-border-width: 2px;
+    -fx-border-radius: 8px;
+}
+
+.sidebar-logo-btn .image-view {
+    -fx-opacity: 1.0;
+}
+
+.sidebar-collapsed .sidebar-logo-btn {
     -fx-alignment: CENTER;
 }
 
@@ -51,30 +90,34 @@
 }
 
 .brand-title {
-    -fx-font-size: 14px;
+    -fx-font-family: "Cormorant Garamond SemiBold";
+    -fx-font-size: 19px;
     -fx-font-weight: bold;
-    -fx-text-fill: -color-fg-strong;
+    -fx-text-fill: -shell-fg;
+    -fx-opacity: 1.0;
 }
 
 .brand-caption {
     -fx-font-size: 12px;
-    -fx-text-fill: -color-fg-muted;
+    -fx-text-fill: -shell-fg-muted;
 }
 
 .nav-label,
 .nav-section-label {
     -fx-font-size: 12px;
     -fx-font-weight: bold;
-    -fx-text-fill: -color-fg-muted;
+    -fx-text-fill: -shell-fg-muted;
     -fx-padding: 10px 8px 4px 8px;
 }
 
+/* Nav Button: +1px font (14px), Segoe UI Variable, normal readable case, opaque */
 .nav-button {
     -fx-background-color: transparent;
     -fx-background-radius: 8px;
     -fx-border-radius: 8px;
-    -fx-text-fill: -color-fg-muted;
-    -fx-font-size: 13px;
+    -fx-text-fill: -shell-fg;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 14px;
     -fx-pref-height: 40px;
     -fx-min-height: 40px;
     -fx-max-height: 40px;
@@ -83,6 +126,12 @@
     -fx-alignment: CENTER_LEFT;
     -fx-border-color: transparent;
     -fx-border-width: 2px;
+    -fx-opacity: 1.0;
+}
+
+.nav-button .icon-svg {
+    -fx-stroke: -shell-fg;
+    -fx-opacity: 1.0;
 }
 
 .sidebar-collapsed .nav-button {
@@ -94,50 +143,52 @@
 }
 
 .nav-button:hover {
-    -fx-background-color: -color-bg-control-hover;
-    -fx-text-fill: -color-fg-strong;
+    -fx-background-color: -shell-hover-bg;
+    -fx-text-fill: -shell-hover-fg;
 }
 
 .nav-button:hover .icon-svg {
-    -fx-stroke: -color-fg-strong;
+    -fx-stroke: -shell-hover-fg;
 }
 
 .nav-button:pressed,
 .nav-button:armed {
-    -fx-background-color: -color-bg-control-pressed;
+    -fx-background-color: -shell-active-bg;
 }
 
-/* Selected row: rounded 8px tonal surface, typography emphasis, NO thick left bar, NO strong border */
+/* Selected row: rounded 8px soft highlight surface, higher emphasis typography */
 .nav-button-active {
-    -fx-background-color: -fx-color-accent-soft;
-    -fx-text-fill: -color-accent-fg;
+    -fx-background-color: -shell-active-bg;
+    -fx-text-fill: -shell-active-fg;
     -fx-font-weight: bold;
     -fx-border-color: transparent;
     -fx-border-width: 2px;
     -fx-border-radius: 8px;
     -fx-background-radius: 8px;
+    -fx-opacity: 1.0;
 }
 
 .nav-button-active .icon-svg {
-    -fx-stroke: -color-accent-fg;
+    -fx-stroke: -shell-active-fg;
+    -fx-opacity: 1.0;
 }
 
 .nav-button-active:hover {
-    -fx-background-color: derive(-fx-color-accent-soft, 5%);
-    -fx-text-fill: -color-accent-fg;
+    -fx-background-color: -shell-active-bg;
+    -fx-text-fill: -shell-active-fg;
 }
 
 .nav-button-active:hover .icon-svg {
-    -fx-stroke: -color-accent-fg;
+    -fx-stroke: -shell-active-fg;
 }
 
 .nav-button-active:pressed,
 .nav-button-active:armed {
-    -fx-background-color: derive(-fx-color-accent-soft, -5%);
+    -fx-background-color: -shell-active-bg;
 }
 
 .nav-button:focused {
-    -fx-border-color: -color-focus;
+    -fx-border-color: -shell-focus;
     -fx-border-width: 2px;
     -fx-border-radius: 8px;
 }
@@ -160,16 +211,16 @@
 }
 
 .sidebar-profile-btn:hover {
-    -fx-background-color: -color-bg-control-hover;
+    -fx-background-color: -shell-hover-bg;
 }
 
 .sidebar-profile-btn:pressed,
 .sidebar-profile-btn:armed {
-    -fx-background-color: -color-bg-control-pressed;
+    -fx-background-color: -shell-active-bg;
 }
 
 .sidebar-profile-btn:focused {
-    -fx-border-color: -color-focus;
+    -fx-border-color: -shell-focus;
     -fx-border-width: 2px;
     -fx-border-radius: 8px;
 }
@@ -187,22 +238,24 @@
 }
 
 .sidebar-account-name {
+    -fx-font-family: "Segoe UI";
     -fx-font-size: 13px;
     -fx-font-weight: bold;
-    -fx-text-fill: -color-fg-strong;
+    -fx-text-fill: -shell-fg;
+    -fx-opacity: 1.0;
 }
 
-.sidebar-account-role {
-    -fx-font-size: 12px;
-    -fx-text-fill: -color-fg-muted;
+.sidebar-profile-btn .icon-svg {
+    -fx-stroke: -shell-fg;
+    -fx-opacity: 1.0;
 }
-
 
 /* -----------------------------------------------------------------------------
-   4. Topbar (Chrome Header: 44px)
+   4. Topbar / Shell Header: 44px (same surface as sidebar)
    ----------------------------------------------------------------------------- */
-.topbar {
-    -fx-background-color: -color-bg-surface;
+.topbar,
+.shell-header {
+    -fx-background-color: -shell-bg;
     -fx-border-color: transparent transparent -color-separator transparent;
     -fx-border-width: 0 0 1px 0;
     -fx-padding: 0 16px;
@@ -213,18 +266,37 @@
 }
 
 .topbar-title {
-    -fx-font-size: 14px;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
-    -fx-text-fill: -color-fg-strong;
+    -fx-text-fill: -shell-fg;
+    -fx-opacity: 1.0;
 }
 
-.breadcrumb-label {
-    -fx-font-size: 12px;
-    -fx-text-fill: -color-fg-muted;
+.shell-theme-toggle {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-border-color: transparent;
+    -fx-border-width: 2px;
+    -fx-padding: 6px;
+    -fx-cursor: hand;
+    -fx-alignment: CENTER;
 }
 
-.breadcrumb-current {
-    -fx-text-fill: -color-fg-strong;
+.shell-theme-toggle .icon-svg {
+    -fx-stroke: -shell-fg;
+    -fx-opacity: 1.0;
+}
+
+.shell-theme-toggle:hover {
+    -fx-background-color: -shell-hover-bg;
+}
+
+.shell-theme-toggle:focused {
+    -fx-border-color: -shell-focus;
+    -fx-border-width: 2px;
+    -fx-border-radius: 8px;
 }
 
 /* -----------------------------------------------------------------------------

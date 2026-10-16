@@ -25,7 +25,11 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.*;
 import javafx.scene.shape.Circle;
 
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import com.algorithmstudio.util.FontHelper;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
@@ -36,11 +40,10 @@ public class MainController implements Initializable {
     // Single Unified Modern Sidebar
     @FXML private VBox sidebar;
     @FXML private HBox sidebarBrand;
-    @FXML private StackPane brandMark;
+    @FXML private ImageView brandLogoView;
+    @FXML private Label brandTitle;
     @FXML private VBox brandCopy;
     @FXML private Button btnSidebarToggle;
-    @FXML private Label navSectionWorkspaces;
-    @FXML private Label navSectionPersonal;
 
     @FXML private Button btnNavOverview;
     @FXML private Button btnNavGraph;
@@ -53,7 +56,6 @@ public class MainController implements Initializable {
     @FXML private Label sidebarAvatarText;
     @FXML private VBox sidebarAccountCopy;
     @FXML private Label sidebarAccountName;
-    @FXML private Label sidebarAccountRole;
     @FXML private StackPane sidebarAccountChevron;
 
     // Status Bar
@@ -62,10 +64,8 @@ public class MainController implements Initializable {
     @FXML private HBox serverStatusBox;
 
     // Topbar
-    @FXML private Label breadcrumbCurrent;
     @FXML private Label pageTitle;
     @FXML private Button btnThemeToggle;
-    @FXML private Button btnApiContract;
 
     // Center content
     @FXML private ScrollPane contentScrollPane;
@@ -108,6 +108,50 @@ public class MainController implements Initializable {
     private final java.util.function.Consumer<User> appUserListener = this::syncAccountTrigger;
     private final java.util.function.Consumer<ClientSessionCoordinator.SessionState> sessionStateListener = this::updateServerStatus;
     private boolean permanentlyDisposed = false;
+    private Timeline logoSpinTimeline;
+
+    public void spinLogo() {
+        if (permanentlyDisposed || brandLogoView == null) return;
+        if (logoSpinTimeline != null) {
+            logoSpinTimeline.stop();
+            logoSpinTimeline = null;
+        }
+        brandLogoView.setRotate(0.0);
+        logoSpinTimeline = new Timeline(
+            new KeyFrame(Duration.ZERO, new KeyValue(brandLogoView.rotateProperty(), 0.0)),
+            new KeyFrame(Duration.millis(400), new KeyValue(brandLogoView.rotateProperty(), 360.0, Interpolator.EASE_BOTH))
+        );
+        logoSpinTimeline.setOnFinished(e -> {
+            if (brandLogoView != null) {
+                brandLogoView.setRotate(0.0);
+            }
+            logoSpinTimeline = null;
+        });
+        logoSpinTimeline.play();
+    }
+
+    public void cancelLogoSpin() {
+        if (logoSpinTimeline != null) {
+            logoSpinTimeline.stop();
+            logoSpinTimeline = null;
+        }
+        if (brandLogoView != null) {
+            brandLogoView.setRotate(0.0);
+        }
+    }
+
+    public ImageView getBrandLogoView() {
+        return brandLogoView;
+    }
+
+    public Label getBrandTitle() {
+        return brandTitle;
+    }
+
+    public Timeline getLogoSpinTimeline() {
+        return logoSpinTimeline;
+    }
+
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         // Setup icons for Brand & Sidebar Toggle
@@ -123,12 +167,38 @@ public class MainController implements Initializable {
                 sidebar.setMaxWidth(width);
             });
         }
-        if (brandMark != null) {
-            brandMark.getChildren().add(IconHelper.createIcon("waypoints", 18, "icon-white"));
+        if (brandLogoView != null) {
+            try (InputStream stream = getClass().getResourceAsStream("/com/algorithmstudio/images/logo_triangle_32px.png")) {
+                if (stream != null) {
+                    brandLogoView.setImage(new Image(stream));
+                }
+            } catch (Exception e) {
+                System.err.println("Could not load brand logo: " + e.getMessage());
+            }
+        }
+        if (brandTitle != null) {
+            brandTitle.setText("Algorithms Studio");
+            try {
+                javafx.scene.text.Font brandFont = FontHelper.loadBrandFont(19.0);
+                if (brandFont != null) {
+                    brandTitle.setFont(brandFont);
+                }
+            } catch (Exception e) {
+                System.err.println("Could not load Cormorant Garamond font: " + e.getMessage());
+            }
         }
         if (btnSidebarToggle != null) {
-            btnSidebarToggle.setGraphic(IconHelper.createIcon("panel-left-close", 16, "icon"));
             btnSidebarToggle.setOnAction(e -> toggleSidebar());
+            btnSidebarToggle.addEventHandler(KeyEvent.KEY_PRESSED, event -> {
+                if (event.getCode() == KeyCode.ENTER) {
+                    toggleSidebar();
+                    event.consume();
+                }
+            });
+            boolean isCollapsed = AppState.getInstance().isSidebarCollapsed();
+            String tip = isCollapsed ? "Mở thanh điều hướng (Ctrl+B)" : "Thu gọn thanh điều hướng (Ctrl+B)";
+            btnSidebarToggle.setTooltip(new Tooltip(tip));
+            btnSidebarToggle.setAccessibleText(tip);
         }
 
         // Setup Sidebar Navigation Icons & Actions
@@ -153,11 +223,6 @@ public class MainController implements Initializable {
                 btnThemeToggle.setGraphic(IconHelper.createIcon(darkNow ? "moon" : "sun", 16, "icon"));
                 btnThemeToggle.setTooltip(new Tooltip(darkNow ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"));
             });
-        }
-
-        if (btnApiContract != null) {
-            btnApiContract.setGraphic(IconHelper.createIcon("plug", 15, "icon"));
-            btnApiContract.setOnAction(e -> openApiModal());
         }
 
         // Modal overlay click outside to close (only if logged in!)
@@ -312,6 +377,7 @@ public class MainController implements Initializable {
         if (window != null) {
             window.setOnHidden(we -> {
                 finishSidebarTransition();
+                cancelLogoSpin();
                 if (isGraphSimulationModalActive || isCpuSimulationModalActive || isCpuComparisonModalActive) {
                     closeModal();
                 }
@@ -326,6 +392,7 @@ public class MainController implements Initializable {
         }
         permanentlyDisposed = true;
         finishSidebarTransition();
+        cancelLogoSpin();
 
         // Unregister AppState listeners
         AppState.getInstance().removeNavigationListener(appNavigationListener);
@@ -432,47 +499,37 @@ public class MainController implements Initializable {
         if (btnNavAccount != null) btnNavAccount.getStyleClass().remove("nav-button-active");
 
         String currentNavTitle;
-        String currentBreadcrumb;
 
         switch (viewId.toLowerCase()) {
-            case "landing" -> {
-                currentNavTitle = "Chào mừng đến Algorithm Studio";
-                currentBreadcrumb = "Bắt đầu";
-            }
             case "graph" -> {
                 if (btnNavGraph != null) btnNavGraph.getStyleClass().add("nav-button-active");
-                currentNavTitle = "Tìm đường đi ngắn nhất";
-                currentBreadcrumb = "Đường đi ngắn nhất";
+                currentNavTitle = "Đường đi ngắn nhất";
             }
             case "cpu" -> {
                 if (btnNavCpu != null) btnNavCpu.getStyleClass().add("nav-button-active");
                 currentNavTitle = "Lập lịch CPU";
-                currentBreadcrumb = "Lập lịch CPU";
             }
             case "datasets" -> {
                 if (btnNavDatasets != null) btnNavDatasets.getStyleClass().add("nav-button-active");
-                currentNavTitle = "Kho dữ liệu mẫu";
-                currentBreadcrumb = "Bộ dữ liệu";
+                currentNavTitle = "Bộ dữ liệu";
             }
             case "account" -> {
                 if (btnNavAccount != null) btnNavAccount.getStyleClass().add("nav-button-active");
-                currentNavTitle = "Quản lý tài khoản";
-                currentBreadcrumb = "Tài khoản";
+                currentNavTitle = "Tài khoản";
             }
-            case "overview" -> {
+            case "overview", "landing" -> {
                 if (btnNavOverview != null) btnNavOverview.getStyleClass().add("nav-button-active");
-                currentNavTitle = "Trực quan thuật toán";
-                currentBreadcrumb = "Tổng quan";
+                currentNavTitle = "Tổng quan";
             }
             default -> {
                 if (btnNavOverview != null) btnNavOverview.getStyleClass().add("nav-button-active");
-                currentNavTitle = "Trực quan thuật toán";
-                currentBreadcrumb = "Tổng quan";
+                currentNavTitle = "Tổng quan";
             }
         }
 
-        breadcrumbCurrent.setText(currentBreadcrumb);
-        pageTitle.setText(currentNavTitle);
+        if (pageTitle != null) {
+            pageTitle.setText(currentNavTitle);
+        }
 
         Node viewNode = viewCache.computeIfAbsent(viewId.toLowerCase(), this::loadView);
         if (viewNode != null) {
@@ -833,14 +890,25 @@ public class MainController implements Initializable {
         suspendedDefaultButtons.clear();
     }
 
+    public void resetUserManualSidebarToggle() {
+        this.userManualSidebarToggle = false;
+    }
+
+    public boolean isUserManualSidebarToggle() {
+        return userManualSidebarToggle;
+    }
+
     public void toggleSidebar() {
+        if (permanentlyDisposed) return;
         userManualSidebarToggle = true;
+        spinLogo();
         setSidebarState(!AppState.getInstance().isSidebarCollapsed());
     }
 
     public void setSidebarState(boolean collapsed) {
+        if (permanentlyDisposed) return;
         AppState.getInstance().setSidebarCollapsed(collapsed);
-        if (sidebar == null || permanentlyDisposed) return;
+        if (sidebar == null) return;
         double target = collapsed ? 56 : 248;
         double current = sidebar.getWidth() > 0 ? sidebar.getWidth() : sidebar.getPrefWidth();
         if (sidebarTransition != null) sidebarTransition.stop();
@@ -883,14 +951,6 @@ public class MainController implements Initializable {
             brandCopy.setVisible(visibleText);
             brandCopy.setManaged(visibleText);
         }
-        if (navSectionWorkspaces != null) {
-            navSectionWorkspaces.setVisible(visibleText);
-            navSectionWorkspaces.setManaged(visibleText);
-        }
-        if (navSectionPersonal != null) {
-            navSectionPersonal.setVisible(visibleText);
-            navSectionPersonal.setManaged(visibleText);
-        }
         if (sidebarAccountCopy != null) {
             sidebarAccountCopy.setVisible(visibleText);
             sidebarAccountCopy.setManaged(visibleText);
@@ -907,8 +967,9 @@ public class MainController implements Initializable {
         updateNavButton(btnNavAccount, "Tài khoản", collapsed);
 
         if (btnSidebarToggle != null) {
-            btnSidebarToggle.setGraphic(IconHelper.createIcon(collapsed ? "panel-left-open" : "panel-left-close", 16, "icon"));
-            btnSidebarToggle.setTooltip(new Tooltip(collapsed ? "Mở rộng thanh điều hướng (Ctrl+B)" : "Thu gọn thanh điều hướng (Ctrl+B)"));
+            String tip = collapsed ? "Mở thanh điều hướng (Ctrl+B)" : "Thu gọn thanh điều hướng (Ctrl+B)";
+            btnSidebarToggle.setTooltip(new Tooltip(tip));
+            btnSidebarToggle.setAccessibleText(tip);
         }
     }
 
@@ -929,11 +990,9 @@ public class MainController implements Initializable {
         String displayName = user != null && user.getFullName() != null && !user.getFullName().isBlank()
                 ? user.getFullName()
                 : (user != null ? user.getUsername() : "Chưa đăng nhập");
-        String role = user != null ? "User workspace" : "Guest";
 
         if (sidebarAvatarText != null) sidebarAvatarText.setText(initials);
         if (sidebarAccountName != null) sidebarAccountName.setText(displayName);
-        if (sidebarAccountRole != null) sidebarAccountRole.setText(role);
     }
 
     private void showAccountMenu() {

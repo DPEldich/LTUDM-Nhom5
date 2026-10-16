@@ -2,6 +2,7 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.shape.Circle?>
 
@@ -11,64 +12,28 @@
 
     <!-- Primary Desktop Shell Layout -->
     <BorderPane>
-        <!-- TOP: Clean 44px Topbar -->
-        <top>
-            <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="12">
-                <!-- Sidebar Toggle Button (Ctrl+B) -->
-                <Button fx:id="btnSidebarToggle" styleClass="btn-icon" accessibleText="Thu gọn hoặc mở rộng thanh điều hướng (Ctrl+B)">
-                    <tooltip>
-                        <Tooltip text="Thu gọn hoặc mở rộng thanh điều hướng (Ctrl+B)" />
-                    </tooltip>
-                </Button>
-
-                <Separator orientation="VERTICAL" maxHeight="18" />
-
-                <!-- Breadcrumb & Title -->
-                <VBox spacing="1" alignment="CENTER_LEFT" minWidth="0">
-                    <HBox spacing="4" alignment="CENTER_LEFT">
-                        <Label text="THUẬT TOÁN STUDIO  /  " styleClass="breadcrumb-label, mono-font" />
-                        <Label fx:id="breadcrumbCurrent" text="Bắt đầu" styleClass="breadcrumb-label, mono-font, breadcrumb-current" />
-                    </HBox>
-                    <Label fx:id="pageTitle" text="Chào mừng đến Algorithm Studio" styleClass="topbar-title" />
-                </VBox>
-
-                <Region HBox.hgrow="ALWAYS" />
-
-                <!-- Top Actions -->
-                <HBox spacing="8" alignment="CENTER_RIGHT" minWidth="-Infinity">
-                    <Button fx:id="btnApiContract" text="API contract" styleClass="btn-secondary" accessibleText="Mở cửa sổ xem API Contract">
-                        <tooltip>
-                            <Tooltip text="Mở cửa sổ xem định dạng API contract với máy chủ" />
-                        </tooltip>
-                    </Button>
-                    <Button fx:id="btnThemeToggle" styleClass="btn-icon" accessibleText="Chuyển đổi giao diện sáng tối">
-                        <tooltip>
-                            <Tooltip text="Chuyển đổi giao diện sáng / tối" />
-                        </tooltip>
-                    </Button>
-                </HBox>
-            </HBox>
-        </top>
-
         <!-- LEFT: Single Unified Modern Sidebar -->
         <left>
             <VBox fx:id="sidebar" prefWidth="248" minWidth="56" maxWidth="248" styleClass="shell-sidebar" spacing="4">
-                <!-- 1. Brand Identity -->
-                <HBox fx:id="sidebarBrand" alignment="CENTER_LEFT" spacing="10" styleClass="sidebar-brand-box">
-                    <StackPane fx:id="brandMark" styleClass="sidebar-brand-icon" minWidth="32" prefWidth="32" minHeight="32" prefHeight="32" />
-                    <VBox fx:id="brandCopy" spacing="1" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
-                        <Label text="Thuật toán Studio" styleClass="brand-title" />
-                        <Label text="VISUAL ANALYTICS" styleClass="brand-caption, mono-font" />
+                <!-- 1. Brand Identity with Accessible Toggle Logo Button -->
+                <HBox fx:id="sidebarBrand" alignment="CENTER_LEFT" spacing="8" styleClass="sidebar-brand-box" minHeight="44" prefHeight="44" maxHeight="44">
+                    <Button fx:id="btnSidebarToggle" styleClass="sidebar-logo-btn" accessibleText="Thu gọn thanh điều hướng (Ctrl+B)">
+                        <tooltip>
+                            <Tooltip text="Thu gọn thanh điều hướng (Ctrl+B)" />
+                        </tooltip>
+                        <graphic>
+                            <ImageView fx:id="brandLogoView" fitWidth="26" fitHeight="26" preserveRatio="true" pickOnBounds="true" />
+                        </graphic>
+                    </Button>
+                    <VBox fx:id="brandCopy" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
+                        <Label fx:id="brandTitle" text="Algorithms Studio" styleClass="brand-title" />
                     </VBox>
                 </HBox>
 
-                <Region prefHeight="6" />
+                <Region prefHeight="8" />
 
-                <!-- 2. Section: Workspaces -->
-                <Label fx:id="navSectionWorkspaces" text="KHÔNG GIAN LÀM VIỆC" styleClass="nav-section-label, mono-font" />
-
-                <!-- Navigation Items -->
-                <VBox spacing="3">
+                <!-- Navigation Items (normal readable UI font, no decorative uppercase/monospace) -->
+                <VBox spacing="4">
                     <Button fx:id="btnNavOverview" text="Tổng quan" styleClass="nav-button" maxWidth="Infinity" accessibleText="Tổng quan hệ thống">
                         <tooltip><Tooltip text="Tổng quan hệ thống" /></tooltip>
                     </Button>
@@ -85,10 +50,7 @@
 
                 <Region prefHeight="8" />
 
-                <!-- 3. Section: Personal -->
-                <Label fx:id="navSectionPersonal" text="CÁ NHÂN" styleClass="nav-section-label, mono-font" />
-
-                <VBox spacing="3">
+                <VBox spacing="4">
                     <Button fx:id="btnNavAccount" text="Tài khoản" styleClass="nav-button" maxWidth="Infinity" accessibleText="Quản lý tài khoản">
                         <tooltip><Tooltip text="Quản lý tài khoản cá nhân" /></tooltip>
                     </Button>
@@ -96,7 +58,7 @@
 
                 <Region VBox.vgrow="ALWAYS" />
 
-                <!-- 4. Fixed Bottom Account/Profile Row -->
+                <!-- Fixed Bottom Account/Profile Row -->
                 <Button fx:id="sidebarAccountRow" styleClass="sidebar-profile-btn" maxWidth="Infinity" accessibleText="Tùy chọn tài khoản cá nhân">
                     <tooltip><Tooltip text="Tùy chọn tài khoản cá nhân" /></tooltip>
                     <graphic>
@@ -104,9 +66,8 @@
                             <StackPane styleClass="account-avatar">
                                 <Label fx:id="sidebarAvatarText" text="D" styleClass="account-avatar-text" />
                             </StackPane>
-                            <VBox fx:id="sidebarAccountCopy" spacing="1" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
+                            <VBox fx:id="sidebarAccountCopy" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
                                 <Label fx:id="sidebarAccountName" text="Tài khoản demo" styleClass="sidebar-account-name" />
-                                <Label fx:id="sidebarAccountRole" text="User workspace" styleClass="sidebar-account-role" />
                             </VBox>
                             <StackPane fx:id="sidebarAccountChevron" />
                         </HBox>
@@ -115,15 +76,33 @@
             </VBox>
         </left>
 
-        <!-- CENTER: Inset Workspace Frame -->
+        <!-- CENTER: Workspace Container with Top Header -->
         <center>
-            <StackPane styleClass="workspace-inset">
-                <StackPane styleClass="workspace-frame">
-                    <ScrollPane fx:id="contentScrollPane" fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER">
-                        <StackPane fx:id="contentArea" />
-                    </ScrollPane>
-                </StackPane>
-            </StackPane>
+            <BorderPane>
+                <!-- TOP: Shell Header: 44px (surface continuous with sidebar) -->
+                <top>
+                    <HBox styleClass="topbar, shell-header" alignment="CENTER_LEFT" minHeight="44" prefHeight="44" maxHeight="44">
+                        <Label fx:id="pageTitle" text="Tổng quan" styleClass="topbar-title" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button fx:id="btnThemeToggle" styleClass="btn-icon, shell-theme-toggle" accessibleText="Chuyển đổi giao diện sáng / tối">
+                            <tooltip>
+                                <Tooltip text="Chuyển đổi giao diện sáng / tối" />
+                            </tooltip>
+                        </Button>
+                    </HBox>
+                </top>
+
+                <!-- CENTER: Inset Workspace Frame -->
+                <center>
+                    <StackPane styleClass="workspace-inset">
+                        <StackPane styleClass="workspace-frame">
+                            <ScrollPane fx:id="contentScrollPane" fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER">
+                                <StackPane fx:id="contentArea" />
+                            </ScrollPane>
+                        </StackPane>
+                    </StackPane>
+                </center>
+            </BorderPane>
         </center>
 
         <!-- BOTTOM: Status Bar (26px) -->

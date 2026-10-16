@@ -45,8 +45,8 @@ public class App extends Application {
         }
     }
 
-    public static final double AUTH_TARGET_WIDTH_MAX = 1040;
-    public static final double AUTH_TARGET_HEIGHT_MAX = 680;
+    public static final double AUTH_TARGET_WIDTH_MAX = 1380;
+    public static final double AUTH_TARGET_HEIGHT_MAX = 880;
     public static final double AUTH_MIN_WIDTH_MAX = 720;
     public static final double AUTH_MIN_HEIGHT_MAX = 480;
     public static final double AUTH_COMPACT_HEIGHT_THRESHOLD = 560;
@@ -76,14 +76,11 @@ public class App extends Application {
             double visualWidth = visualBounds.getWidth();
             double visualHeight = visualBounds.getHeight();
 
-            double maxAllowedWidth = visualWidth * 2.0 / 3.0;
-            double maxAllowedHeight = visualHeight * 2.0 / 3.0;
+            double targetWidth = Math.min(visualWidth, AUTH_TARGET_WIDTH_MAX);
+            double targetHeight = Math.min(visualHeight, AUTH_TARGET_HEIGHT_MAX);
 
-            double targetWidth = Math.min(maxAllowedWidth, AUTH_TARGET_WIDTH_MAX);
-            double targetHeight = Math.min(maxAllowedHeight, AUTH_TARGET_HEIGHT_MAX);
-
-            double effectiveMinWidth = Math.min(AUTH_MIN_WIDTH_MAX, maxAllowedWidth);
-            double effectiveMinHeight = Math.min(AUTH_MIN_HEIGHT_MAX, maxAllowedHeight);
+            double effectiveMinWidth = Math.min(AUTH_MIN_WIDTH_MAX, visualWidth);
+            double effectiveMinHeight = Math.min(AUTH_MIN_HEIGHT_MAX, visualHeight);
 
             Scene scene = AppSceneTransition.createScene(root, targetWidth, targetHeight);
             scene.setUserData(loader.getController());

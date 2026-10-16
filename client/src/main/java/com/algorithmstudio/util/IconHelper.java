@@ -82,6 +82,8 @@ public class IconHelper {
         ICON_PATHS.put("panel-top", "M3 3h18v18H3zm0 6h18");
         ICON_PATHS.put("circle-play", "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-2 13V9l6 3-6 3z");
         ICON_PATHS.put("flag", "M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zm0 7v-7");
+        ICON_PATHS.put("eye", "M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z");
+        ICON_PATHS.put("eye-off", "M9.88 9.88a3 3 0 1 0 4.24 4.24M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61M2 2l20 20");
     }
 
     /**
