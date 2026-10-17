@@ -69,16 +69,6 @@
                 <TextField fx:id="txtUsername" styleClass="field" promptText="Nhập username" accessibleText="Tên đăng nhập người dùng" />
             </VBox>
 
-            <VBox styleClass="dialog-form-row" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                <Label text="Mật khẩu mới">
-                    <styleClass>
-                        <String fx:value="dialog-form-label" />
-                        <String fx:value="dialog-field-label" />
-                    </styleClass>
-                </Label>
-                <PasswordField fx:id="txtPassword" styleClass="password-field" promptText="Để trống nếu không đổi" accessibleText="Mật khẩu mới, để trống nếu không đổi" />
-            </VBox>
-
             <VBox styleClass="dialog-form-row" GridPane.columnIndex="0" GridPane.rowIndex="1" GridPane.columnSpan="2">
                 <Label text="Họ và tên *">
                     <styleClass>
