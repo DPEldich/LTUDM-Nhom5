@@ -33,39 +33,60 @@
 
                 <VBox styleClass="account-surface" spacing="14" VBox.vgrow="ALWAYS">
                     <!-- Profile Identity Header -->
-                    <HBox styleClass="account-identity" alignment="CENTER_LEFT" spacing="16">
-                        <StackPane styleClass="account-large-avatar">
+                    <GridPane styleClass="account-identity" alignment="CENTER_LEFT" hgap="16" minHeight="-Infinity">
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="52" prefWidth="52" maxWidth="52" hgrow="NEVER" />
+                            <ColumnConstraints hgrow="ALWAYS" minWidth="0" />
+                            <ColumnConstraints minWidth="180" prefWidth="180" hgrow="NEVER" />
+                        </columnConstraints>
+                        <StackPane styleClass="account-large-avatar" GridPane.columnIndex="0">
                             <Label fx:id="accountLargeAvatar" text="D" styleClass="account-large-avatar-text" />
                         </StackPane>
-                        <VBox styleClass="account-identity-text" spacing="2" HBox.hgrow="ALWAYS">
-                            <Label fx:id="accountDisplayName" text="Tài khoản Demo" styleClass="account-display-name" />
-                            <Label fx:id="accountDisplayHandle" text="@demo" styleClass="account-display-handle, mono-font" />
+                        <VBox styleClass="account-identity-text" spacing="2" minWidth="0" minHeight="-Infinity" GridPane.columnIndex="1">
+                            <Label fx:id="accountDisplayName" text="Tài khoản Demo" styleClass="account-display-name" wrapText="true" maxWidth="Infinity" minHeight="-Infinity" />
+                            <Label fx:id="accountDisplayHandle" text="@demo" styleClass="account-display-handle, mono-font" wrapText="true" maxWidth="Infinity" minHeight="-Infinity" />
                         </VBox>
-                        <Button fx:id="btnEditProfile" text="Chỉnh sửa hồ sơ" styleClass="btn-secondary" accessibleText="Chỉnh sửa thông tin hồ sơ">
+                        <Button fx:id="btnEditProfile" text="Chỉnh sửa hồ sơ" styleClass="btn-secondary" minWidth="180" accessibleText="Chỉnh sửa thông tin hồ sơ" GridPane.columnIndex="2">
                             <tooltip>
                                 <Tooltip text="Mở cửa sổ cập nhật thông tin cá nhân" />
                             </tooltip>
                         </Button>
-                    </HBox>
+                    </GridPane>
 
                     <!-- Property Rows -->
                     <VBox styleClass="account-field-list" spacing="0">
-                        <HBox styleClass="account-field-row" alignment="CENTER_LEFT">
-                            <Label text="Tên đăng nhập" styleClass="account-field-label" />
-                            <Label fx:id="accountUsernameValue" text="demo" styleClass="account-field-value, mono-font" />
-                        </HBox>
-                        <HBox styleClass="account-field-row" alignment="CENTER_LEFT">
-                            <Label text="Họ và tên" styleClass="account-field-label" />
-                            <Label fx:id="accountFullNameValue" text="Tài khoản Demo" styleClass="account-field-value" />
-                        </HBox>
-                        <HBox styleClass="account-field-row" alignment="CENTER_LEFT">
-                            <Label text="Giới tính" styleClass="account-field-label" />
-                            <Label fx:id="accountGenderValue" text="Chưa cập nhật" styleClass="account-field-value" />
-                        </HBox>
-                        <HBox styleClass="account-field-row" alignment="CENTER_LEFT">
-                            <Label text="Ngày sinh" styleClass="account-field-label" />
-                            <Label fx:id="accountDobValue" text="Chưa cập nhật" styleClass="account-field-value" />
-                        </HBox>
+                        <GridPane styleClass="account-field-row" alignment="CENTER_LEFT" hgap="12" minHeight="-Infinity">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="140" prefWidth="160" hgrow="NEVER" />
+                                <ColumnConstraints hgrow="ALWAYS" minWidth="0" />
+                            </columnConstraints>
+                            <Label text="Tên đăng nhập" styleClass="account-field-label" GridPane.columnIndex="0" />
+                            <Label fx:id="accountUsernameValue" text="demo" styleClass="account-field-value, mono-font" wrapText="true" maxWidth="Infinity" minHeight="-Infinity" GridPane.columnIndex="1" />
+                        </GridPane>
+                        <GridPane styleClass="account-field-row" alignment="CENTER_LEFT" hgap="12" minHeight="-Infinity">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="140" prefWidth="160" hgrow="NEVER" />
+                                <ColumnConstraints hgrow="ALWAYS" minWidth="0" />
+                            </columnConstraints>
+                            <Label text="Họ và tên" styleClass="account-field-label" GridPane.columnIndex="0" />
+                            <Label fx:id="accountFullNameValue" text="Tài khoản Demo" styleClass="account-field-value" wrapText="true" maxWidth="Infinity" minHeight="-Infinity" GridPane.columnIndex="1" />
+                        </GridPane>
+                        <GridPane styleClass="account-field-row" alignment="CENTER_LEFT" hgap="12" minHeight="-Infinity">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="140" prefWidth="160" hgrow="NEVER" />
+                                <ColumnConstraints hgrow="ALWAYS" minWidth="0" />
+                            </columnConstraints>
+                            <Label text="Giới tính" styleClass="account-field-label" GridPane.columnIndex="0" />
+                            <Label fx:id="accountGenderValue" text="Chưa cập nhật" styleClass="account-field-value" wrapText="true" maxWidth="Infinity" minHeight="-Infinity" GridPane.columnIndex="1" />
+                        </GridPane>
+                        <GridPane styleClass="account-field-row" alignment="CENTER_LEFT" hgap="12" minHeight="-Infinity">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="140" prefWidth="160" hgrow="NEVER" />
+                                <ColumnConstraints hgrow="ALWAYS" minWidth="0" />
+                            </columnConstraints>
+                            <Label text="Ngày sinh" styleClass="account-field-label" GridPane.columnIndex="0" />
+                            <Label fx:id="accountDobValue" text="Chưa cập nhật" styleClass="account-field-value" wrapText="true" maxWidth="Infinity" minHeight="-Infinity" GridPane.columnIndex="1" />
+                        </GridPane>
                     </VBox>
                 </VBox>
             </VBox>
@@ -78,13 +99,15 @@
 
                 <VBox styleClass="account-surface" spacing="0">
                     <HBox styleClass="account-session-row" alignment="CENTER_LEFT" spacing="12">
-                        <Label text="Loại phiên" styleClass="account-session-title" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
-                        <Label fx:id="accountSessionType" text="Phiên cục bộ trên thiết bị này" styleClass="account-field-value" minWidth="-Infinity" />
+                        <Label text="Loại phiên" styleClass="account-session-title" minWidth="80" prefWidth="90" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="accountSessionType" text="Phiên cục bộ trên thiết bị này" styleClass="account-field-value" wrapText="true" textAlignment="RIGHT" alignment="CENTER_RIGHT" maxWidth="330" />
                     </HBox>
 
                     <HBox styleClass="account-session-row" alignment="CENTER_LEFT" spacing="12">
-                        <Label text="Trạng thái xác thực" styleClass="account-session-title" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
-                        <Label fx:id="accountSessionState" text="Đang hoạt động" styleClass="account-field-value" minWidth="-Infinity" />
+                        <Label text="Trạng thái xác thực" styleClass="account-session-title" minWidth="130" prefWidth="140" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="accountSessionState" text="Đang hoạt động" styleClass="account-field-value" wrapText="true" textAlignment="RIGHT" alignment="CENTER_RIGHT" />
                     </HBox>
 
                     <HBox styleClass="account-session-row" alignment="CENTER_LEFT" spacing="12">

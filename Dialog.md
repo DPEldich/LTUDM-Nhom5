@@ -1,5 +1,9 @@
 # Phase dialog và menu tài khoản — Kế hoạch thực hiện
 
+> Follow-up `DIALOG-UI-01-FIX2` (2026-10-17): sửa tiếp warning khi bấm nút tài khoản sidebar. FIX1 chưa bao phủ lifecycle popup ẩn và bộ bắt log đặt sai logger. Đã tái hiện bằng main.fxml/MainController thật, sửa thứ tự show/theme/CSS của popup; kiểm tra 12 tests pass và chạy riêng cold-start. Chi tiết tại `target/dialog-ui-01-fix2/REVIEW.md`.
+
+> Follow-up `DIALOG-UI-01-FIX1` (2026-10-17): đã sửa token CSS cho surface độc lập lồng dưới Scene root, xử lý warning icon thiếu `-color-fg-default` / `-color-danger`. Codex triển khai trực tiếp; focused 11 tests pass và package pass. Chi tiết tại `target/dialog-ui-01-fix1/REVIEW.md`; giữ nguyên lịch sử nghiệm thu Phase bên dưới.
+
 ## 1. Task và mục tiêu
 
 - Task ID: `DIALOG-UI-01`.

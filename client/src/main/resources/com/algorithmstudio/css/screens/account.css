@@ -1,13 +1,33 @@
 /* =============================================================================
-   Algorithm Studio — Account & Settings Screen (UI-09)
-   Apple-Inspired Desktop Settings Language
-   Design System Tokens & Depth Hierarchy
+   Algorithm Studio — Account & Settings Screen (ACCOUNT-UI-01)
+   Palette:
+     Light: pagebg #E9E9EA, componentbg #E6E9EE, mainfg #5A6399
+     Dark:  page/componentbg #0A0C21, fg #B6BCD4
+   Typography:
+     +1px computed font size exactly once, scoped under .account-workspace
    ============================================================================= */
 
-/* Workspace Root & Spacing */
+/* -----------------------------------------------------------------------------
+   1. Workspace Root & Background Palette
+   ----------------------------------------------------------------------------- */
 .account-workspace {
     -fx-spacing: 20px;
     -fx-alignment: TOP_CENTER;
+    -fx-background-color: #E9E9EA;
+}
+
+.root.theme-light .account-workspace,
+.theme-light .account-workspace,
+.root.theme-light.account-workspace,
+.theme-light.account-workspace {
+    -fx-background-color: #E9E9EA;
+}
+
+.root.theme-dark .account-workspace,
+.theme-dark .account-workspace,
+.root.theme-dark.account-workspace,
+.theme-dark.account-workspace {
+    -fx-background-color: #0A0C21;
 }
 
 .account-container {
@@ -16,7 +36,9 @@
     -fx-alignment: TOP_CENTER;
 }
 
-/* Header */
+/* -----------------------------------------------------------------------------
+   2. Header & State Badge
+   ----------------------------------------------------------------------------- */
 .account-header {
     -fx-spacing: 6px;
     -fx-padding: 0 0 4px 0;
@@ -28,7 +50,111 @@
     -fx-spacing: 12px;
 }
 
-/* Section Containers */
+/* Header typography (+1px: 24px -> 25px) */
+.account-workspace .h1 {
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5A6399;
+}
+
+.root.theme-dark .account-workspace .h1,
+.theme-dark .account-workspace .h1,
+.theme-dark.account-workspace .h1 {
+    -fx-text-fill: #B6BCD4;
+}
+
+/* Subtitle typography (+1px: 13px -> 14px) */
+.account-workspace .subtitle {
+    -fx-font-size: 14px;
+    -fx-font-weight: normal;
+    -fx-text-fill: #5A6399;
+    -fx-opacity: 0.90;
+}
+
+.root.theme-dark .account-workspace .subtitle,
+.theme-dark .account-workspace .subtitle,
+.theme-dark.account-workspace .subtitle {
+    -fx-text-fill: #B6BCD4;
+    -fx-opacity: 0.90;
+}
+
+/* State Badge (+1px: 12px -> 13px) */
+.account-workspace .badge {
+    -fx-font-size: 13px;
+    -fx-padding: 4px 12px;
+    -fx-background-radius: 999px;
+    -fx-border-radius: 999px;
+    -fx-border-width: 1px;
+    -fx-alignment: CENTER;
+}
+
+.account-workspace #lblAccountBadge,
+.account-workspace .badge Label {
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+}
+
+/* Light Badge */
+.account-workspace .badge.success {
+    -fx-background-color: #DCE8E0;
+    -fx-border-color: #B8D4C2;
+}
+
+.account-workspace .badge.success Label,
+.account-workspace .badge.success .icon-svg {
+    -fx-text-fill: #1A7F37;
+    -fx-stroke: #1A7F37;
+}
+
+.account-workspace .badge.neutral {
+    -fx-background-color: #DDE1E8;
+    -fx-border-color: #CBD2DE;
+}
+
+.account-workspace .badge.neutral Label,
+.account-workspace .badge.neutral .icon-svg {
+    -fx-text-fill: #5A6399;
+    -fx-stroke: #5A6399;
+}
+
+/* Dark Badge */
+.root.theme-dark .account-workspace .badge.success,
+.theme-dark .account-workspace .badge.success,
+.theme-dark.account-workspace .badge.success {
+    -fx-background-color: #152B24;
+    -fx-border-color: #1F4A3C;
+}
+
+.root.theme-dark .account-workspace .badge.success Label,
+.theme-dark .account-workspace .badge.success Label,
+.theme-dark.account-workspace .badge.success Label,
+.root.theme-dark .account-workspace .badge.success .icon-svg,
+.theme-dark .account-workspace .badge.success .icon-svg,
+.theme-dark.account-workspace .badge.success .icon-svg {
+    -fx-text-fill: #89D185;
+    -fx-stroke: #89D185;
+}
+
+.root.theme-dark .account-workspace .badge.neutral,
+.theme-dark .account-workspace .badge.neutral,
+.theme-dark.account-workspace .badge.neutral {
+    -fx-background-color: #141832;
+    -fx-border-color: #2C3352;
+}
+
+.root.theme-dark .account-workspace .badge.neutral Label,
+.theme-dark .account-workspace .badge.neutral Label,
+.theme-dark.account-workspace .badge.neutral Label,
+.root.theme-dark .account-workspace .badge.neutral .icon-svg,
+.theme-dark .account-workspace .badge.neutral .icon-svg,
+.theme-dark.account-workspace .badge.neutral .icon-svg {
+    -fx-text-fill: #B6BCD4;
+    -fx-stroke: #B6BCD4;
+}
+
+/* -----------------------------------------------------------------------------
+   3. Section Headers & Titles (+1px: 14px -> 15px)
+   ----------------------------------------------------------------------------- */
 .account-section {
     -fx-spacing: 10px;
 }
@@ -38,77 +164,216 @@
     -fx-padding: 0 0 2px 2px;
 }
 
-.account-section-title {
-    -fx-font-size: 14px;
+.account-workspace .account-section-title {
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
-    -fx-text-fill: -color-fg-strong;
+    -fx-text-fill: #5A6399;
 }
 
+.root.theme-dark .account-workspace .account-section-title,
+.theme-dark .account-workspace .account-section-title,
+.theme-dark.account-workspace .account-section-title {
+    -fx-text-fill: #B6BCD4;
+}
+
+/* Shared regression preservation: outside account-workspace, keep 12px */
 .account-section-desc {
     -fx-font-size: 12px;
     -fx-text-fill: -color-fg-muted;
 }
 
-/* Settings Surface Group (macOS Grouped List / Surface style) */
-.account-surface {
-    -fx-background-color: -color-bg-surface;
+/* -----------------------------------------------------------------------------
+   4. Component Surface Groups (Cards)
+   ----------------------------------------------------------------------------- */
+.account-workspace .account-surface {
+    -fx-background-color: #E6E9EE;
     -fx-background-radius: 12px;
-    -fx-border-color: -color-border;
+    -fx-border-color: #CBD2DE;
     -fx-border-radius: 12px;
     -fx-border-width: 1px;
     -fx-padding: 16px 20px;
     -fx-spacing: 14px;
 }
 
-/* Profile Identity Card */
+.root.theme-dark .account-workspace .account-surface,
+.theme-dark .account-workspace .account-surface,
+.theme-dark.account-workspace .account-surface {
+    -fx-background-color: #0A0C21;
+    -fx-border-color: #2C3352;
+}
+
+/* -----------------------------------------------------------------------------
+   5. Profile Identity Card (Avatar, Name, Handle, Edit Button)
+   ----------------------------------------------------------------------------- */
 .account-identity {
     -fx-alignment: CENTER_LEFT;
-    -fx-spacing: 16px;
     -fx-padding: 4px 0 14px 0;
-    -fx-border-color: transparent transparent -color-border transparent;
+    -fx-min-height: 52px;
+    -fx-border-color: transparent transparent #CBD2DE transparent;
     -fx-border-width: 0 0 1px 0;
 }
 
-.account-large-avatar {
-    -fx-background-color: -color-accent-fill;
+.root.theme-dark .account-workspace .account-identity,
+.theme-dark .account-workspace .account-identity,
+.theme-dark.account-workspace .account-identity {
+    -fx-border-color: transparent transparent #2C3352 transparent;
+}
+
+/* Avatar: preserve current shape (52x52, radius 12px), palette/font updated */
+.account-workspace .account-large-avatar {
+    -fx-background-color: #5A6399;
     -fx-background-radius: 12px;
     -fx-pref-width: 52px;
     -fx-pref-height: 52px;
     -fx-min-width: 52px;
     -fx-min-height: 52px;
+    -fx-max-width: 52px;
+    -fx-max-height: 52px;
     -fx-alignment: CENTER;
 }
 
-.account-large-avatar-text {
-    -fx-text-fill: -color-fg-on-accent;
-    -fx-font-size: 20px;
+.account-workspace .account-large-avatar-text {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 21px;
     -fx-font-weight: bold;
+}
+
+.root.theme-dark .account-workspace .account-large-avatar,
+.theme-dark .account-workspace .account-large-avatar,
+.theme-dark.account-workspace .account-large-avatar {
+    -fx-background-color: #202547;
+    -fx-border-color: #2C3352;
+    -fx-border-radius: 12px;
+    -fx-border-width: 1px;
+}
+
+.root.theme-dark .account-workspace .account-large-avatar-text,
+.theme-dark .account-workspace .account-large-avatar-text,
+.theme-dark.account-workspace .account-large-avatar-text {
+    -fx-text-fill: #B6BCD4;
 }
 
 .account-identity-text {
     -fx-spacing: 2px;
 }
 
-.account-display-name {
-    -fx-font-size: 16px;
+/* Display Name (+1px: 16px -> 17px) */
+.account-workspace .account-display-name {
+    -fx-font-size: 17px;
     -fx-font-weight: bold;
-    -fx-text-fill: -color-fg-strong;
+    -fx-text-fill: #5A6399;
 }
 
-.account-display-handle {
-    -fx-font-size: 12px;
-    -fx-text-fill: -color-fg-muted;
+.root.theme-dark .account-workspace .account-display-name,
+.theme-dark .account-workspace .account-display-name,
+.theme-dark.account-workspace .account-display-name {
+    -fx-text-fill: #B6BCD4;
 }
 
-/* Property / Field Rows (Settings Item style) */
+/* Display Handle (+1px: 12px -> 13px) */
+.account-workspace .account-display-handle {
+    -fx-font-size: 13px;
+    -fx-text-fill: #5A6399;
+    -fx-opacity: 0.85;
+}
+
+.root.theme-dark .account-workspace .account-display-handle,
+.theme-dark .account-workspace .account-display-handle,
+.theme-dark.account-workspace .account-display-handle {
+    -fx-text-fill: #B6BCD4;
+    -fx-opacity: 0.85;
+}
+
+/* Button Edit Profile (+1px: 13px -> 14px) */
+.account-workspace #btnEditProfile,
+.account-workspace .btn-secondary {
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-pref-height: 36px;
+    -fx-min-height: 36px;
+    -fx-min-width: 180px;
+    -fx-pref-width: 180px;
+    -fx-padding: 0 16px;
+    -fx-background-color: #E6E9EE;
+    -fx-border-color: #CBD2DE;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-text-fill: #5A6399;
+    -fx-alignment: CENTER;
+    -fx-graphic-text-gap: 8px;
+}
+
+.account-workspace #btnEditProfile .icon-svg,
+.account-workspace .btn-secondary .icon-svg {
+    -fx-stroke: #5A6399;
+}
+
+.account-workspace #btnEditProfile:hover,
+.account-workspace .btn-secondary:hover {
+    -fx-background-color: #DDE1E8;
+    -fx-border-color: #B4BED0;
+    -fx-text-fill: #434A75;
+}
+
+.account-workspace #btnEditProfile:focused,
+.account-workspace .btn-secondary:focused {
+    -fx-border-color: #5A6399;
+    -fx-border-width: 2px;
+}
+
+.root.theme-dark .account-workspace #btnEditProfile,
+.theme-dark .account-workspace #btnEditProfile,
+.theme-dark.account-workspace #btnEditProfile,
+.root.theme-dark .account-workspace .btn-secondary,
+.theme-dark .account-workspace .btn-secondary,
+.theme-dark.account-workspace .btn-secondary {
+    -fx-background-color: #141832;
+    -fx-border-color: #2C3352;
+    -fx-text-fill: #B6BCD4;
+}
+
+.root.theme-dark .account-workspace #btnEditProfile .icon-svg,
+.theme-dark .account-workspace #btnEditProfile .icon-svg,
+.theme-dark.account-workspace #btnEditProfile .icon-svg,
+.root.theme-dark .account-workspace .btn-secondary .icon-svg,
+.theme-dark .account-workspace .btn-secondary .icon-svg,
+.theme-dark.account-workspace .btn-secondary .icon-svg {
+    -fx-stroke: #B6BCD4;
+}
+
+.root.theme-dark .account-workspace #btnEditProfile:hover,
+.theme-dark .account-workspace #btnEditProfile:hover,
+.theme-dark.account-workspace #btnEditProfile:hover,
+.root.theme-dark .account-workspace .btn-secondary:hover,
+.theme-dark .account-workspace .btn-secondary:hover,
+.theme-dark.account-workspace .btn-secondary:hover {
+    -fx-background-color: #1E234A;
+    -fx-border-color: #444E7A;
+    -fx-text-fill: #FFFFFF;
+}
+
+.root.theme-dark .account-workspace #btnEditProfile:focused,
+.theme-dark .account-workspace #btnEditProfile:focused,
+.theme-dark.account-workspace #btnEditProfile:focused,
+.root.theme-dark .account-workspace .btn-secondary:focused,
+.theme-dark .account-workspace .btn-secondary:focused,
+.theme-dark.account-workspace .btn-secondary:focused {
+    -fx-border-color: #B6BCD4;
+    -fx-border-width: 2px;
+}
+
+/* -----------------------------------------------------------------------------
+   6. Property / Field Rows (Settings Item style)
+   ----------------------------------------------------------------------------- */
 .account-field-list {
     -fx-spacing: 0;
 }
 
 .account-field-row {
     -fx-alignment: CENTER_LEFT;
-    -fx-padding: 9px 0;
-    -fx-border-color: transparent transparent -color-separator transparent;
+    -fx-padding: 10px 0;
+    -fx-min-height: 40px;
+    -fx-border-color: transparent transparent #CBD2DE transparent;
     -fx-border-width: 0 0 1px 0;
 }
 
@@ -117,25 +382,56 @@
     -fx-border-width: 0;
 }
 
-.account-field-label {
-    -fx-font-size: 13px;
-    -fx-text-fill: -color-fg-muted;
-    -fx-pref-width: 180px;
+.root.theme-dark .account-workspace .account-field-row,
+.theme-dark .account-workspace .account-field-row,
+.theme-dark.account-workspace .account-field-row {
+    -fx-border-color: transparent transparent #2C3352 transparent;
+}
+
+.root.theme-dark .account-workspace .account-field-row:last-child,
+.theme-dark .account-workspace .account-field-row:last-child,
+.theme-dark.account-workspace .account-field-row:last-child {
+    -fx-border-color: transparent;
+}
+
+/* Field Label (+1px: 13px -> 14px) */
+.account-workspace .account-field-label {
+    -fx-font-size: 14px;
+    -fx-text-fill: #5A6399;
+    -fx-opacity: 0.85;
+    -fx-pref-width: 160px;
     -fx-min-width: 140px;
 }
 
-.account-field-value {
-    -fx-font-size: 13px;
-    -fx-font-weight: 500;
-    -fx-text-fill: -color-fg-strong;
+.root.theme-dark .account-workspace .account-field-label,
+.theme-dark .account-workspace .account-field-label,
+.theme-dark.account-workspace .account-field-label {
+    -fx-text-fill: #B6BCD4;
+    -fx-opacity: 0.85;
 }
 
-/* Session / Security Row */
+/* Field Value (+1px: 13px -> 14px) */
+.account-workspace .account-field-value {
+    -fx-font-size: 14px;
+    -fx-font-weight: 500;
+    -fx-text-fill: #5A6399;
+}
+
+.root.theme-dark .account-workspace .account-field-value,
+.theme-dark .account-workspace .account-field-value,
+.theme-dark.account-workspace .account-field-value {
+    -fx-text-fill: #B6BCD4;
+}
+
+/* -----------------------------------------------------------------------------
+   7. Session & Security Rows
+   ----------------------------------------------------------------------------- */
 .account-session-row {
     -fx-alignment: CENTER_LEFT;
-    -fx-padding: 10px 0;
+    -fx-padding: 11px 0;
+    -fx-min-height: 44px;
     -fx-spacing: 12px;
-    -fx-border-color: transparent transparent -color-separator transparent;
+    -fx-border-color: transparent transparent #CBD2DE transparent;
     -fx-border-width: 0 0 1px 0;
 }
 
@@ -144,26 +440,84 @@
     -fx-border-width: 0;
 }
 
-.account-session-desc-box {
-    -fx-spacing: 2px;
+.root.theme-dark .account-workspace .account-session-row,
+.theme-dark .account-workspace .account-session-row,
+.theme-dark.account-workspace .account-session-row {
+    -fx-border-color: transparent transparent #2C3352 transparent;
 }
 
-.account-session-title {
-    -fx-font-size: 13px;
+.root.theme-dark .account-workspace .account-session-row:last-child,
+.theme-dark .account-workspace .account-session-row:last-child,
+.theme-dark.account-workspace .account-session-row:last-child {
+    -fx-border-color: transparent;
+}
+
+/* Session Title (+1px: 13px -> 14px) */
+.account-workspace .account-session-title {
+    -fx-font-size: 14px;
     -fx-font-weight: 500;
-    -fx-text-fill: -color-fg-strong;
+    -fx-text-fill: #5A6399;
 }
 
-.account-session-desc {
-    -fx-font-size: 12px;
-    -fx-text-fill: -color-fg-muted;
+.root.theme-dark .account-workspace .account-session-title,
+.theme-dark .account-workspace .account-session-title,
+.theme-dark.account-workspace .account-session-title {
+    -fx-text-fill: #B6BCD4;
 }
 
-/* Callout / Note Box */
-.account-note-box {
-    -fx-background-color: -color-bg-surface;
+/* Logout Button (+1px: 13px -> 14px) */
+.account-workspace #btnLogout,
+.account-workspace .btn-danger {
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-background-color: #C72E0F;
+    -fx-text-fill: #FFFFFF;
+    -fx-pref-height: 34px;
+    -fx-min-height: 34px;
+    -fx-min-width: 108px;
+    -fx-padding: 0 16px;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-alignment: CENTER;
+    -fx-graphic-text-gap: 8px;
+}
+
+.account-workspace #btnLogout .icon-svg,
+.account-workspace .btn-danger .icon-svg {
+    -fx-stroke: #FFFFFF;
+}
+
+.account-workspace #btnLogout:hover,
+.account-workspace .btn-danger:hover {
+    -fx-background-color: #A9250B;
+}
+
+.root.theme-dark .account-workspace #btnLogout,
+.theme-dark .account-workspace #btnLogout,
+.theme-dark.account-workspace #btnLogout,
+.root.theme-dark .account-workspace .btn-danger,
+.theme-dark .account-workspace .btn-danger,
+.theme-dark.account-workspace .btn-danger {
+    -fx-background-color: #D33E2B;
+    -fx-text-fill: #FFFFFF;
+}
+
+.root.theme-dark .account-workspace #btnLogout:hover,
+.theme-dark .account-workspace #btnLogout:hover,
+.theme-dark.account-workspace #btnLogout:hover,
+.root.theme-dark .account-workspace .btn-danger:hover,
+.theme-dark .account-workspace .btn-danger:hover,
+.theme-dark.account-workspace .btn-danger:hover {
+    -fx-background-color: #E64A35;
+}
+
+/* -----------------------------------------------------------------------------
+   8. System Notice / Note Box
+   ----------------------------------------------------------------------------- */
+.account-workspace .account-note-box {
+    -fx-background-color: #E6E9EE;
     -fx-background-radius: 10px;
-    -fx-border-color: -color-border;
+    -fx-border-color: #CBD2DE;
     -fx-border-radius: 10px;
     -fx-border-width: 1px;
     -fx-padding: 12px 16px;
@@ -171,12 +525,38 @@
     -fx-alignment: CENTER_LEFT;
 }
 
-.account-note-text {
-    -fx-font-size: 12px;
-    -fx-text-fill: -color-fg-muted;
+.account-workspace .account-note-box .icon-svg {
+    -fx-stroke: #5A6399;
 }
 
-/* Dialog & Form Styles */
+.root.theme-dark .account-workspace .account-note-box,
+.theme-dark .account-workspace .account-note-box,
+.theme-dark.account-workspace .account-note-box {
+    -fx-background-color: #0A0C21;
+    -fx-border-color: #2C3352;
+}
+
+.root.theme-dark .account-workspace .account-note-box .icon-svg,
+.theme-dark .account-workspace .account-note-box .icon-svg,
+.theme-dark.account-workspace .account-note-box .icon-svg {
+    -fx-stroke: #B6BCD4;
+}
+
+/* Note Text (+1px: 12px -> 13px) */
+.account-workspace .account-note-text {
+    -fx-font-size: 13px;
+    -fx-text-fill: #5A6399;
+}
+
+.root.theme-dark .account-workspace .account-note-text,
+.theme-dark .account-workspace .account-note-text,
+.theme-dark.account-workspace .account-note-text {
+    -fx-text-fill: #B6BCD4;
+}
+
+/* -----------------------------------------------------------------------------
+   9. External Dialog & Form Styles (Unchanged Preservation)
+   ----------------------------------------------------------------------------- */
 .dialog-form-row {
     -fx-spacing: 6px;
 }

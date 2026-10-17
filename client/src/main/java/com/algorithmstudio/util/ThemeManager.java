@@ -133,6 +133,11 @@ public class ThemeManager {
 
     public static void applyThemeToSurface(javafx.scene.Parent root, String theme) {
         if (root == null) return;
+        // Popup content is often below a separate Scene root. Give the surface its
+        // own token scope before attaching stylesheets or calculating icon CSS.
+        if (!root.getStyleClass().contains("theme-surface")) {
+            root.getStyleClass().add("theme-surface");
+        }
         java.util.List<String> sheets = getThemeStylesheets(theme);
         root.getStylesheets().setAll(sheets);
 

@@ -5,7 +5,8 @@
    Direction: Apple-inspired (Clarity · Deference · Depth · Softness)
    ============================================================================= */
 
-.root {
+.root,
+.theme-surface {
     /* -------------------------------------------------------------------------
        1. Tonal Background Hierarchy (Base Dark Mode Defaults)
        ------------------------------------------------------------------------- */

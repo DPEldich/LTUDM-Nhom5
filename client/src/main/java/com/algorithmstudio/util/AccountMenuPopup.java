@@ -33,6 +33,7 @@ public class AccountMenuPopup {
 
     private final Popup popup;
     private final VBox rootCard;
+    private final javafx.scene.Parent popupRoot;
     private final List<Button> actionButtons = new ArrayList<>();
     private Node anchorNode;
     private boolean itemActionTriggered = false;
@@ -44,9 +45,11 @@ public class AccountMenuPopup {
 
         this.rootCard = new VBox();
         this.rootCard.getStyleClass().add("account-menu-card");
-        ThemeManager.registerSurface(this.rootCard);
-
         this.popup.getContent().add(this.rootCard);
+        // Button skins may calculate icon CSS before the card's own CSS pass.
+        // Theme the Popup Scene root so lookups are already available above them.
+        this.popupRoot = this.popup.getScene().getRoot();
+        ThemeManager.registerSurface(this.popupRoot);
 
         // Escape key handling and focus restoration
         this.rootCard.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
@@ -84,7 +87,7 @@ public class AccountMenuPopup {
 
     public void dispose() {
         hide();
-        ThemeManager.unregisterSurface(this.rootCard);
+        ThemeManager.unregisterSurface(this.popupRoot);
     }
 
     public void show(Node trigger, boolean isCollapsedSidebar,
@@ -175,17 +178,23 @@ public class AccountMenuPopup {
 
         rootCard.getChildren().add(itemsBox);
 
+        Bounds triggerBounds = trigger.localToScreen(trigger.getBoundsInLocal());
+        if (triggerBounds == null) return;
+        Window window = trigger.getScene().getWindow();
+        // A hidden Popup Scene has not completed its CSS lifecycle. Attach/show
+        // first, then measure and reposition synchronously before the next pulse.
+        popup.show(window, triggerBounds.getMinX(), triggerBounds.getMinY());
+
         // Measure layout & bounds
-        rootCard.applyCss();
+        // Process ancestors first; applying CSS only to the card can resolve icon
+        // strokes before the Popup root's looked-up colors have been calculated.
+        popupRoot.applyCss();
         rootCard.layout();
 
         double menuWidth = rootCard.prefWidth(-1);
         if (menuWidth <= 0) menuWidth = 260;
         double menuHeight = rootCard.prefHeight(menuWidth);
         if (menuHeight <= 0) menuHeight = 220;
-
-        Bounds triggerBounds = trigger.localToScreen(trigger.getBoundsInLocal());
-        if (triggerBounds == null) return;
 
         double targetX;
         double targetY;
@@ -201,7 +210,6 @@ public class AccountMenuPopup {
         }
 
         // Clamp to screen visual bounds
-        Window window = trigger.getScene().getWindow();
         Screen screen = Screen.getScreensForRectangle(triggerBounds.getMinX(), triggerBounds.getMinY(),
                 triggerBounds.getWidth(), triggerBounds.getHeight()).stream()
                 .findFirst().orElse(Screen.getPrimary());
@@ -226,7 +234,8 @@ public class AccountMenuPopup {
             targetX = visualBounds.getMinX() + 8;
         }
 
-        popup.show(window, targetX, targetY);
+        popup.setX(targetX);
+        popup.setY(targetY);
 
         // Focus first action item
         Platform.runLater(() -> {
