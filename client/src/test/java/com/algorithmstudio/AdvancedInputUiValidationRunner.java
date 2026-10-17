@@ -93,7 +93,7 @@ public final class AdvancedInputUiValidationRunner extends Application {
             button("btnApply").fire();
             require(scene.lookup("#modalOverlay").isVisible(), "Apply guard keeps invalid draft open");
             require(button("btnApply").isDisabled(), "Apply guard disables stale preview");
-            require(label("cpuDataSummary").getText().equals("6 tiến trình • JSON"), "Invalid stale draft never commits");
+            require(label("cpuProcessCount").getText().equals("6"), "Invalid stale draft never commits");
             button("btnSample").fire(); shell.setEditorText("[{\"name\":\"P1\",\"arrival\":0}]"); button("inputValidate").fire();
             require(((ListView<?>)scene.lookup("#lstValidationDiagnostics")).getItems().get(0).toString().startsWith("Lỗi dữ liệu"), "Missing field validation taxonomy");
             shell.setEditorText("[broken"); button("inputValidate").fire();

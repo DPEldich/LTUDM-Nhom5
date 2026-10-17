@@ -1,46 +1,87 @@
 /* =============================================================================
    ALGORITHM STUDIO — CPU SCHEDULING WORKSPACE (CPU.CSS)
-   Architecture: Screen Layer — CPU Scheduling Analytical Workspace View
+   Architecture: Screen Layer — CPU Scheduling Analytical Workspace View (Task CPU-UI-01)
    Language: JavaFX 17 CSS (Design Tokens & Semantic Components)
    ============================================================================= */
 
 /* -----------------------------------------------------------------------------
-   1. Workspace Layout
+   1. Workspace Layout & Tab Background
    ----------------------------------------------------------------------------- */
 .cpu-workspace {
-    -fx-padding: 12px 18px 14px 18px;
+    -fx-padding: 10px 16px 10px 16px;
     -fx-spacing: 10px;
-    -fx-background-color: transparent;
+    -fx-background-color: #E9E9EA;
+    -fx-background-radius: 12px;
+}
+.root.theme-dark .cpu-workspace,
+.theme-dark .cpu-workspace {
+    -fx-background-color: #0A0C21;
+    -fx-background-radius: 12px;
 }
 
 /* -----------------------------------------------------------------------------
-   2. Page Header & KPI Chips
+   2. Page Header & Typography (+1px Scale)
    ----------------------------------------------------------------------------- */
 .cpu-header {
     -fx-spacing: 16px;
     -fx-alignment: CENTER_LEFT;
 }
 
-.cpu-kpi-chip {
-    -fx-background-color: -color-bg-surface;
-    -fx-border-color: -color-separator;
-    -fx-border-width: 1px;
-    -fx-border-radius: 6px;
-    -fx-background-radius: 6px;
-    -fx-padding: 3px 10px;
-    -fx-spacing: 6px;
-    -fx-alignment: CENTER_LEFT;
+.cpu-workspace .page-title {
+    -fx-font-size: 25px; /* was 24px (+1px) */
+    -fx-font-weight: bold;
+    -fx-text-fill: #5A6399;
+}
+.root.theme-dark .cpu-workspace .page-title,
+.theme-dark .cpu-workspace .page-title {
+    -fx-text-fill: #B6BCD4;
 }
 
-.cpu-kpi-label {
-    -fx-font-size: 12px;
+.cpu-workspace .subtitle {
+    -fx-font-size: 14px; /* was 13px (+1px) */
     -fx-text-fill: -color-fg-muted;
 }
+.root.theme-dark .cpu-workspace .subtitle,
+.theme-dark .cpu-workspace .subtitle {
+    -fx-text-fill: #7E85A6;
+}
 
-.cpu-kpi-val {
-    -fx-font-size: 14px;
+.cpu-workspace .section-title {
+    -fx-font-size: 17px; /* was 16px (+1px) */
     -fx-font-weight: bold;
-    -fx-text-fill: -color-fg-strong;
+    -fx-text-fill: #5A6399;
+}
+.root.theme-dark .cpu-workspace .section-title,
+.theme-dark .cpu-workspace .section-title {
+    -fx-text-fill: #B6BCD4;
+}
+
+.cpu-workspace .caption {
+    -fx-font-size: 13px; /* was 12px (+1px) */
+    -fx-text-fill: #5A6399;
+}
+.root.theme-dark .cpu-workspace .caption,
+.theme-dark .cpu-workspace .caption {
+    -fx-text-fill: #7E85A6;
+}
+
+.cpu-workspace .caption-subtle {
+    -fx-font-size: 12px; /* was 11px (+1px) */
+    -fx-text-fill: -color-fg-muted;
+}
+.root.theme-dark .cpu-workspace .caption-subtle,
+.theme-dark .cpu-workspace .caption-subtle {
+    -fx-text-fill: #7E85A6;
+}
+
+.cpu-workspace .cpu-field-label {
+    -fx-font-size: 13px; /* was 12px (+1px) */
+    -fx-font-weight: bold;
+    -fx-text-fill: #5A6399;
+}
+.root.theme-dark .cpu-workspace .cpu-field-label,
+.theme-dark .cpu-workspace .cpu-field-label {
+    -fx-text-fill: #B6BCD4;
 }
 
 /* -----------------------------------------------------------------------------
@@ -64,214 +105,396 @@
     -fx-background-color: transparent;
 }
 
-.cpu-inspector {
-    -fx-background-color: -color-bg-surface;
-    -fx-border-color: -color-separator;
+.cpu-workspace .cpu-inspector {
+    -fx-background-color: #E6E9EE;
+    -fx-border-color: #D3D8E2;
     -fx-border-width: 1px;
     -fx-border-radius: 12px;
     -fx-background-radius: 12px;
     -fx-padding: 16px;
     -fx-spacing: 14px;
 }
+.root.theme-dark .cpu-workspace .cpu-inspector,
+.theme-dark .cpu-workspace .cpu-inspector {
+    -fx-background-color: #0A0C21;
+    -fx-border-color: #2C3352;
+}
 
 .cpu-inspector-section {
     -fx-spacing: 8px;
 }
 
-.cpu-field-label {
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
-    -fx-text-fill: -color-fg-default;
-}
-
-/* 6-Algorithm 2x3 Grid & Toggles (Equal percent columns, 8px gaps, 36px fixed height) */
-.cpu-alg-grid {
+/* 6-Algorithm 2x3 Grid & Rounded Rectangular Pill Toggles (36-40px, half-height radius) */
+.cpu-workspace .cpu-alg-grid {
     -fx-hgap: 8px;
     -fx-vgap: 8px;
     -fx-alignment: CENTER;
 }
 
-.cpu-alg-toggle {
-    -fx-background-color: -color-bg-control;
-    -fx-text-fill: -color-fg-muted;
-    -fx-font-size: 12px;
-    -fx-font-weight: normal;
-    -fx-padding: 0 4px;
-    -fx-background-radius: 6px;
-    -fx-border-radius: 6px;
-    -fx-border-color: -color-border;
-    -fx-border-width: 1px;
-    -fx-alignment: CENTER;
-    -fx-pref-height: 36px;
+.cpu-workspace .cpu-alg-toggle {
+    -fx-min-width: 60px;
+    -fx-max-width: Infinity;
     -fx-min-height: 36px;
-    -fx-max-height: 36px;
-}
-
-.cpu-alg-toggle:hover {
-    -fx-text-fill: -color-fg-strong;
-    -fx-background-color: -color-bg-control-hover;
-}
-
-.cpu-alg-toggle:selected {
-    -fx-background-color: -color-bg-base;
-    -fx-text-fill: -color-fg-strong;
-    -fx-font-weight: bold;
-    -fx-border-color: -color-accent-fill;
-    -fx-border-width: 1px;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.08), 3, 0, 0, 1);
-}
-
-.cpu-alg-toggle:selected:hover {
-    -fx-background-color: -color-bg-base;
-    -fx-text-fill: -color-fg-strong;
-}
-
-.cpu-alg-toggle:focused {
-    -fx-border-color: -color-focus;
-    -fx-border-width: 1px;
-}
-
-.caption-subtle {
-    -fx-font-size: 11px;
-    -fx-text-fill: -color-fg-muted;
-}
-
-/* Legacy segmented box preserved for other callers if any */
-.cpu-segmented-box {
-    -fx-background-color: -color-bg-control;
-    -fx-border-color: -color-border;
-    -fx-border-width: 1px;
-    -fx-border-radius: 8px;
-    -fx-background-radius: 8px;
-    -fx-padding: 2px;
-    -fx-pref-height: 32px;
-    -fx-min-height: 32px;
-    -fx-max-height: 32px;
-}
-
-.cpu-segmented-box .segmented-btn,
-.cpu-segmented-box .segmented-item {
-    -fx-padding: 4px 6px;
-    -fx-font-size: 12px;
+    -fx-pref-height: 38px;
+    -fx-max-height: 40px;
+    -fx-background-radius: 19px;
+    -fx-border-radius: 19px;
+    -fx-background-color: #DDE1E8;
+    -fx-border-color: #CBD2DE;
+    -fx-border-width: 1.5px;
+    -fx-text-fill: #5A6399;
+    -fx-font-size: 13px; /* was 12px (+1px) */
+    -fx-font-weight: 600;
+    -fx-padding: 0 8px;
     -fx-alignment: CENTER;
-    -fx-pref-height: 28px;
 }
 
-/* Advanced JSON TitledPane */
-.cpu-advanced-pane {
-    -fx-background-color: transparent;
-    -fx-text-fill: -color-fg-default;
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
-}
-.cpu-advanced-pane > .title {
-    -fx-background-color: -color-bg-control;
-    -fx-border-color: -color-border;
-    -fx-border-width: 1px;
-    -fx-border-radius: 6px;
-    -fx-background-radius: 6px;
-    -fx-padding: 6px 10px;
-}
-.cpu-advanced-pane > .title:hover {
-    -fx-background-color: -color-bg-control-hover;
-}
-.cpu-advanced-pane > .title:focused {
-    -fx-border-color: -color-focus;
-    -fx-border-width: 2px;
-    -fx-padding: 5px 9px;
-}
-.cpu-advanced-pane > .content {
-    -fx-background-color: transparent;
-    -fx-border-color: transparent;
-    -fx-padding: 8px 0 0 0;
+.cpu-workspace .cpu-alg-toggle:hover {
+    -fx-background-color: #D3D8E2;
+    -fx-text-fill: #343958;
+    -fx-border-color: #5A6399;
 }
 
-.cpu-payload-input {
-    -fx-font-family: "Cascadia Code", "Consolas", "JetBrains Mono", monospace;
+.cpu-workspace .cpu-alg-toggle:selected {
+    -fx-background-color: #CDD2E7;
+    -fx-text-fill: #5A6399;
     -fx-font-size: 13px;
-    -fx-font-weight: normal;
-    -fx-text-fill: -color-fg-default;
-    -fx-background-color: -color-bg-base;
-    -fx-border-color: -color-border;
-    -fx-border-width: 1px;
-    -fx-border-radius: 6px;
-    -fx-background-radius: 6px;
-    -fx-padding: 10px 12px;
-}
-.cpu-payload-input:hover {
-    -fx-border-color: -color-fg-muted;
-}
-.cpu-payload-input:focused {
-    -fx-border-color: -color-focus;
+    -fx-font-weight: bold;
+    -fx-border-color: #5A6399;
     -fx-border-width: 2px;
-    -fx-padding: 9px 11px;
-}
-.cpu-payload-input:disabled {
-    -fx-opacity: 0.55;
-    -fx-background-color: -color-bg-control;
-    -fx-border-color: -color-separator;
-    -fx-text-fill: -color-fg-muted;
+    -fx-background-radius: 19px;
+    -fx-border-radius: 19px;
 }
 
-.cpu-notice-box {
-    -fx-background-color: -color-info-bg;
-    -fx-border-color: -color-info;
-    -fx-border-width: 1px;
-    -fx-border-radius: 8px;
-    -fx-background-radius: 8px;
-    -fx-padding: 8px 10px;
-    -fx-spacing: 8px;
+.cpu-workspace .cpu-alg-toggle:selected:hover {
+    -fx-background-color: #BFC5DC;
+    -fx-text-fill: #343958;
+    -fx-border-color: #4D5586;
+}
+
+.cpu-workspace .cpu-alg-toggle:focused,
+.cpu-workspace .cpu-alg-toggle:selected:focused {
+    -fx-border-color: #5A6399;
+    -fx-border-width: 2px;
+    -fx-border-radius: 19px;
+}
+
+/* Dark theme for pill toggles */
+.root.theme-dark .cpu-workspace .cpu-alg-toggle,
+.theme-dark .cpu-workspace .cpu-alg-toggle {
+    -fx-background-color: #141832;
+    -fx-text-fill: #B6BCD4;
+    -fx-border-color: #2C3352;
+    -fx-background-radius: 19px;
+    -fx-border-radius: 19px;
+}
+
+.root.theme-dark .cpu-workspace .cpu-alg-toggle:hover,
+.theme-dark .cpu-workspace .cpu-alg-toggle:hover {
+    -fx-background-color: #1C2244;
+    -fx-text-fill: #FFFFFF;
+    -fx-border-color: #7986CB;
+}
+
+.root.theme-dark .cpu-workspace .cpu-alg-toggle:selected,
+.theme-dark .cpu-workspace .cpu-alg-toggle:selected {
+    -fx-background-color: #30395F;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-border-color: #7986CB;
+    -fx-border-width: 2px;
+    -fx-background-radius: 19px;
+    -fx-border-radius: 19px;
+}
+
+.root.theme-dark .cpu-workspace .cpu-alg-toggle:selected:hover,
+.theme-dark .cpu-workspace .cpu-alg-toggle:selected:hover {
+    -fx-background-color: #3B4675;
+    -fx-text-fill: #FFFFFF;
+    -fx-border-color: #9FA8DA;
+}
+
+.root.theme-dark .cpu-workspace .cpu-alg-toggle:focused,
+.theme-dark .cpu-workspace .cpu-alg-toggle:focused,
+.root.theme-dark .cpu-workspace .cpu-alg-toggle:selected:focused,
+.theme-dark .cpu-workspace .cpu-alg-toggle:selected:focused {
+    -fx-border-color: #B6BCD4;
+    -fx-border-width: 2px;
+    -fx-border-radius: 19px;
+}
+
+.cpu-workspace .cpu-alg-toggle:disabled {
+    -fx-opacity: 0.5;
+}
+.root.theme-dark .cpu-workspace .cpu-alg-toggle:disabled,
+.theme-dark .cpu-workspace .cpu-alg-toggle:disabled {
+    -fx-opacity: 0.5;
+}
+
+/* Dynamic Process Count row beneath parameters */
+.cpu-workspace .cpu-process-count-row {
+    -fx-spacing: 6px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 2px 0;
+}
+
+.cpu-workspace .cpu-process-count-label {
+    -fx-font-size: 13px; /* was 12px (+1px) */
+    -fx-font-weight: bold;
+    -fx-text-fill: #5A6399;
+}
+.root.theme-dark .cpu-workspace .cpu-process-count-label,
+.theme-dark .cpu-workspace .cpu-process-count-label {
+    -fx-text-fill: #7E85A6;
+}
+
+.cpu-workspace .cpu-process-count-val {
+    -fx-font-size: 15px; /* was 14px (+1px) */
+    -fx-font-weight: bold;
+    -fx-text-fill: #5A6399;
+}
+.root.theme-dark .cpu-workspace .cpu-process-count-val,
+.theme-dark .cpu-workspace .cpu-process-count-val {
+    -fx-text-fill: #B6BCD4;
 }
 
 /* -----------------------------------------------------------------------------
-   5. Center/Right Main Analytical Region
+   5. Action Buttons & Form Controls (Anti-Clipping Standards)
+   ----------------------------------------------------------------------------- */
+.cpu-workspace .button,
+.cpu-workspace .btn-primary,
+.cpu-workspace .btn-secondary {
+    -fx-font-size: 14px; /* was 13px (+1px) */
+    -fx-min-height: 38px;
+    -fx-pref-height: 40px;
+    -fx-padding: 6px 14px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-alignment: CENTER;
+}
+
+.cpu-workspace .btn-primary {
+    -fx-background-color: #5A6399;
+    -fx-border-color: #4B5383;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+}
+.cpu-workspace .btn-primary:hover {
+    -fx-background-color: #4D5586;
+}
+.cpu-workspace .btn-primary:pressed {
+    -fx-background-color: #404770;
+}
+.root.theme-dark .cpu-workspace .btn-primary,
+.theme-dark .cpu-workspace .btn-primary {
+    -fx-background-color: #7986CB;
+    -fx-border-color: #5C6BC0;
+    -fx-text-fill: #0A0C21;
+}
+.root.theme-dark .cpu-workspace .btn-primary:hover,
+.theme-dark .cpu-workspace .btn-primary:hover {
+    -fx-background-color: #9FA8DA;
+}
+.root.theme-dark .cpu-workspace .btn-primary:pressed,
+.theme-dark .cpu-workspace .btn-primary:pressed {
+    -fx-background-color: #5C6BC0;
+}
+
+.cpu-workspace .btn-secondary {
+    -fx-background-color: #DDE1E8;
+    -fx-border-color: #CBD2DE;
+    -fx-text-fill: #5A6399;
+    -fx-font-weight: 600;
+}
+.cpu-workspace .btn-secondary:hover {
+    -fx-background-color: #D3D8E2;
+}
+.cpu-workspace .btn-secondary:pressed {
+    -fx-background-color: #C5CBD6;
+}
+.root.theme-dark .cpu-workspace .btn-secondary,
+.theme-dark .cpu-workspace .btn-secondary {
+    -fx-background-color: #141832;
+    -fx-border-color: #2C3352;
+    -fx-text-fill: #B6BCD4;
+}
+.root.theme-dark .cpu-workspace .btn-secondary:hover,
+.theme-dark .cpu-workspace .btn-secondary:hover {
+    -fx-background-color: #22284C;
+}
+.root.theme-dark .cpu-workspace .btn-secondary:pressed,
+.theme-dark .cpu-workspace .btn-secondary:pressed {
+    -fx-background-color: #151934;
+}
+
+.cpu-workspace .btn-primary:focused {
+    -fx-border-color: #343958;
+    -fx-border-width: 2px;
+}
+.cpu-workspace .btn-primary:disabled {
+    -fx-opacity: 0.6;
+}
+.root.theme-dark .cpu-workspace .btn-primary:focused,
+.theme-dark .cpu-workspace .btn-primary:focused {
+    -fx-border-color: #FFFFFF;
+    -fx-border-width: 2px;
+}
+.root.theme-dark .cpu-workspace .btn-primary:disabled,
+.theme-dark .cpu-workspace .btn-primary:disabled {
+    -fx-opacity: 0.5;
+}
+
+.cpu-workspace .btn-secondary:focused {
+    -fx-border-color: #5A6399;
+    -fx-border-width: 2px;
+}
+.cpu-workspace .btn-secondary:disabled {
+    -fx-opacity: 0.6;
+}
+.root.theme-dark .cpu-workspace .btn-secondary:focused,
+.theme-dark .cpu-workspace .btn-secondary:focused {
+    -fx-border-color: #7986CB;
+    -fx-border-width: 2px;
+}
+.root.theme-dark .cpu-workspace .btn-secondary:disabled,
+.theme-dark .cpu-workspace .btn-secondary:disabled {
+    -fx-opacity: 0.5;
+}
+
+/* CPU Scoped Icon Palette */
+.cpu-workspace .section-icon-box .icon-svg,
+.cpu-workspace .icon-subtle .icon-svg,
+.cpu-workspace .btn-secondary .icon-svg {
+    -fx-stroke: #5A6399;
+}
+
+.cpu-workspace .btn-secondary:hover .icon-svg {
+    -fx-stroke: #343958;
+}
+
+.cpu-workspace .btn-primary .icon-svg,
+.cpu-workspace .icon-white .icon-svg {
+    -fx-stroke: #FFFFFF;
+}
+
+.root.theme-dark .cpu-workspace .section-icon-box .icon-svg,
+.theme-dark .cpu-workspace .section-icon-box .icon-svg,
+.root.theme-dark .cpu-workspace .icon-subtle .icon-svg,
+.theme-dark .cpu-workspace .icon-subtle .icon-svg,
+.root.theme-dark .cpu-workspace .btn-secondary .icon-svg,
+.theme-dark .cpu-workspace .btn-secondary .icon-svg {
+    -fx-stroke: #B6BCD4;
+}
+
+.root.theme-dark .cpu-workspace .btn-secondary:hover .icon-svg,
+.theme-dark .cpu-workspace .btn-secondary:hover .icon-svg {
+    -fx-stroke: #FFFFFF;
+}
+
+.root.theme-dark .cpu-workspace .btn-primary .icon-svg,
+.theme-dark .cpu-workspace .btn-primary .icon-svg {
+    -fx-stroke: #0A0C21;
+}
+
+.cpu-workspace .field,
+.cpu-workspace .text-field,
+.cpu-workspace .combo-box,
+.cpu-workspace .combo-field {
+    -fx-font-size: 14px; /* was 13px (+1px) */
+    -fx-min-height: 36px;
+    -fx-pref-height: 38px;
+    -fx-background-color: #E6E9EE;
+    -fx-border-color: #CBD2DE;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-text-fill: #5A6399;
+}
+.cpu-workspace .combo-box .cell,
+.cpu-workspace .combo-field .cell {
+    -fx-text-fill: #5A6399;
+}
+.root.theme-dark .cpu-workspace .field,
+.theme-dark .cpu-workspace .field,
+.root.theme-dark .cpu-workspace .text-field,
+.theme-dark .cpu-workspace .text-field,
+.root.theme-dark .cpu-workspace .combo-box,
+.theme-dark .cpu-workspace .combo-box,
+.root.theme-dark .cpu-workspace .combo-field,
+.theme-dark .cpu-workspace .combo-field {
+    -fx-background-color: #0A0C21;
+    -fx-border-color: #2C3352;
+    -fx-text-fill: #B6BCD4;
+}
+.root.theme-dark .cpu-workspace .combo-box .cell,
+.theme-dark .cpu-workspace .combo-box .cell,
+.root.theme-dark .cpu-workspace .combo-field .cell,
+.theme-dark .cpu-workspace .combo-field .cell {
+    -fx-text-fill: #B6BCD4;
+}
+
+/* -----------------------------------------------------------------------------
+   6. Center/Right Main Analytical Region
    ----------------------------------------------------------------------------- */
 .cpu-visualization {
     -fx-spacing: 10px;
 }
 
-/* Section: Gantt Timeline (Dominant Surface) */
-.cpu-gantt-section {
-    -fx-background-color: -color-bg-surface;
-    -fx-border-color: -color-separator;
+/* Section: Gantt Timeline Card */
+.cpu-workspace .cpu-gantt-section {
+    -fx-background-color: #E6E9EE;
+    -fx-border-color: #D3D8E2;
     -fx-border-width: 1px;
     -fx-border-radius: 12px;
     -fx-background-radius: 12px;
-    -fx-padding: 10px 14px;
-    -fx-spacing: 8px;
+    -fx-padding: 8px 12px;
+    -fx-spacing: 6px;
+}
+.root.theme-dark .cpu-workspace .cpu-gantt-section,
+.theme-dark .cpu-workspace .cpu-gantt-section {
+    -fx-background-color: #0A0C21;
+    -fx-border-color: #2C3352;
 }
 
 .cpu-gantt-header {
     -fx-alignment: CENTER_LEFT;
 }
 
-.cpu-btn-simulate {
-    -fx-min-height: 28px;
-    -fx-pref-height: 28px;
-    -fx-max-height: 28px;
-    -fx-font-size: 12px;
-    -fx-padding: 0 10px;
+.cpu-workspace .cpu-btn-simulate {
+    -fx-min-height: 38px;
+    -fx-pref-height: 40px;
+    -fx-font-size: 14px; /* was 12px (+2px) */
+    -fx-padding: 6px 14px;
 }
 
-.cpu-gantt-frame {
-    -fx-background-color: -color-bg-base;
-    -fx-border-color: -color-separator;
+.cpu-workspace .cpu-gantt-frame {
+    -fx-background-color: #F0F3F7;
+    -fx-border-color: #CBD2DE;
     -fx-border-width: 1px;
     -fx-border-radius: 8px;
     -fx-background-radius: 8px;
-    -fx-padding: 8px 12px;
+    -fx-padding: 9px 10px;
+}
+.root.theme-dark .cpu-workspace .cpu-gantt-frame,
+.theme-dark .cpu-workspace .cpu-gantt-frame {
+    -fx-background-color: #141832;
+    -fx-border-color: #2C3352;
 }
 
 /* Section: Metrics Strip (UX-01 Compact Horizontal Hierarchy) */
-.cpu-metrics-strip {
-    -fx-background-color: -color-bg-surface;
-    -fx-border-color: -color-separator;
+.cpu-workspace .cpu-metrics-strip {
+    -fx-background-color: #E6E9EE;
+    -fx-border-color: #CBD2DE;
     -fx-border-width: 1px;
     -fx-border-radius: 8px;
     -fx-background-radius: 8px;
-    -fx-padding: 6px 14px;
-    -fx-spacing: 18px;
+    -fx-padding: 6px 12px;
+    -fx-spacing: 16px;
     -fx-alignment: CENTER_LEFT;
+}
+.root.theme-dark .cpu-workspace .cpu-metrics-strip,
+.theme-dark .cpu-workspace .cpu-metrics-strip {
+    -fx-background-color: #0A0C21;
+    -fx-border-color: #2C3352;
 }
 
 .cpu-metric-item {
@@ -279,44 +502,198 @@
     -fx-alignment: CENTER_LEFT;
 }
 
-.cpu-metric-label {
-    -fx-font-size: 12px;
-    -fx-text-fill: -color-fg-muted;
+.cpu-workspace .cpu-metric-label {
+    -fx-font-size: 13px; /* was 12px (+1px) */
+    -fx-text-fill: #5A6399;
+}
+.root.theme-dark .cpu-workspace .cpu-metric-label,
+.theme-dark .cpu-workspace .cpu-metric-label {
+    -fx-text-fill: #7E85A6;
 }
 
-.cpu-metric-value {
-    -fx-font-size: 15px;
+.cpu-workspace .cpu-metric-value {
+    -fx-font-size: 16px; /* was 15px (+1px) */
     -fx-font-weight: bold;
-    -fx-text-fill: -color-fg-strong;
+    -fx-text-fill: #5A6399;
+}
+.root.theme-dark .cpu-workspace .cpu-metric-value,
+.theme-dark .cpu-workspace .cpu-metric-value {
+    -fx-text-fill: #B6BCD4;
 }
 
-.cpu-metric-sep {
-    -fx-background-color: -color-separator;
+.cpu-workspace .cpu-metric-sep {
+    -fx-background-color: #CBD2DE;
     -fx-pref-width: 1px;
     -fx-min-width: 1px;
     -fx-max-width: 1px;
-    -fx-pref-height: 16px;
-    -fx-min-height: 16px;
-    -fx-max-height: 16px;
+    -fx-pref-height: 18px;
+    -fx-min-height: 18px;
+    -fx-max-height: 18px;
+}
+.root.theme-dark .cpu-workspace .cpu-metric-sep,
+.theme-dark .cpu-workspace .cpu-metric-sep {
+    -fx-background-color: #2C3352;
 }
 
-/* Section: Process Result Table */
-.cpu-table-section {
-    -fx-background-color: -color-bg-surface;
-    -fx-border-color: -color-separator;
+/* Section: Process Result Table Container */
+.cpu-workspace .cpu-table-section {
+    -fx-background-color: #E6E9EE;
+    -fx-border-color: #D3D8E2;
     -fx-border-width: 1px;
     -fx-border-radius: 12px;
     -fx-background-radius: 12px;
-    -fx-padding: 10px 14px;
-    -fx-spacing: 8px;
+    -fx-padding: 8px 12px;
+    -fx-spacing: 6px;
 }
-
-.cpu-table-region {
-    -fx-background-color: transparent;
+.root.theme-dark .cpu-workspace .cpu-table-section,
+.theme-dark .cpu-workspace .cpu-table-section {
+    -fx-background-color: #0A0C21;
+    -fx-border-color: #2C3352;
 }
 
 /* -----------------------------------------------------------------------------
-   6. Gantt Visual Theming Elements (Modern Token-Driven Palette)
+   7. CPU TableView — Borderless Columns (No vertical borders |)
+   ----------------------------------------------------------------------------- */
+.cpu-workspace .data-table,
+.cpu-workspace .table-view {
+    -fx-table-cell-border-color: transparent;
+    -fx-background-color: #E6E9EE;
+    -fx-border-color: #CBD2DE;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+}
+.root.theme-dark .cpu-workspace .data-table,
+.theme-dark .cpu-workspace .data-table,
+.root.theme-dark .cpu-workspace .table-view,
+.theme-dark .cpu-workspace .table-view {
+    -fx-background-color: #0A0C21;
+    -fx-border-color: #2C3352;
+}
+
+.cpu-workspace .data-table .column-header-background,
+.cpu-workspace .data-table.table-view .column-header-background {
+    -fx-background-color: #DDE1E8;
+    -fx-border-color: transparent transparent #CBD2DE transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+.root.theme-dark .cpu-workspace .data-table .column-header-background,
+.theme-dark .cpu-workspace .data-table .column-header-background {
+    -fx-background-color: #141832;
+    -fx-border-color: transparent transparent #2C3352 transparent;
+}
+
+.cpu-workspace .data-table .column-header,
+.cpu-workspace .data-table.table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 8px 12px;
+}
+
+.cpu-workspace .data-table .column-header .label,
+.cpu-workspace .data-table.table-view .column-header .label {
+    -fx-text-fill: #5A6399;
+    -fx-font-size: 13px; /* was 12px (+1px) */
+    -fx-font-weight: bold;
+}
+.root.theme-dark .cpu-workspace .data-table .column-header .label,
+.theme-dark .cpu-workspace .data-table .column-header .label {
+    -fx-text-fill: #B6BCD4;
+}
+
+.cpu-workspace .data-table .table-row-cell,
+.cpu-workspace .data-table.table-view .table-row-cell {
+    -fx-background-color: #E6E9EE;
+    -fx-border-color: transparent transparent #D3D8E2 transparent;
+    -fx-border-width: 0 0 1px 0;
+    -fx-padding: 4px 12px;
+    -fx-pref-height: 34px;
+}
+.root.theme-dark .cpu-workspace .data-table .table-row-cell,
+.theme-dark .cpu-workspace .data-table .table-row-cell {
+    -fx-background-color: #0A0C21;
+    -fx-border-color: transparent transparent #1C223A transparent;
+}
+
+.cpu-workspace .data-table .table-cell {
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-font-size: 13px;
+    -fx-text-fill: #5A6399;
+}
+.root.theme-dark .cpu-workspace .data-table .table-cell {
+    -fx-text-fill: #B6BCD4;
+}
+
+.cpu-workspace .data-table .table-row-cell:odd {
+    -fx-background-color: #DFE3E9;
+}
+.root.theme-dark .cpu-workspace .data-table .table-row-cell:odd {
+    -fx-background-color: #0F1229;
+}
+
+.cpu-workspace .data-table .table-row-cell:hover,
+.cpu-workspace .data-table.table-view .table-row-cell:hover {
+    -fx-background-color: #DDE1E8;
+}
+.root.theme-dark .cpu-workspace .data-table .table-row-cell:hover,
+.theme-dark .cpu-workspace .data-table .table-row-cell:hover {
+    -fx-background-color: #171B36;
+}
+
+.cpu-workspace .data-table .table-row-cell:selected,
+.cpu-workspace .data-table.table-view .table-row-cell:selected {
+    -fx-background-color: #CBD2DE;
+    -fx-background-insets: 1 4;
+    -fx-background-radius: 6px;
+    -fx-border-color: #5A6399;
+    -fx-border-insets: 1 4;
+    -fx-border-radius: 6px;
+    -fx-border-width: 1px;
+}
+.root.theme-dark .cpu-workspace .data-table .table-row-cell:selected,
+.theme-dark .cpu-workspace .data-table .table-row-cell:selected {
+    -fx-background-color: #1F2548;
+    -fx-border-color: #7986CB;
+}
+
+.cpu-workspace .data-table .table-row-cell:selected .text,
+.cpu-workspace .data-table .table-row-cell:selected .label {
+    -fx-text-fill: #2C3352;
+    -fx-font-weight: bold;
+}
+.root.theme-dark .cpu-workspace .data-table .table-row-cell:selected .text,
+.theme-dark .cpu-workspace .data-table .table-row-cell:selected .label {
+    -fx-text-fill: #FFFFFF;
+}
+
+.cpu-workspace .data-table .corner {
+    -fx-background-color: #DDE1E8;
+}
+.root.theme-dark .cpu-workspace .data-table .corner {
+    -fx-background-color: #141832;
+}
+
+.cpu-workspace .data-table .filler,
+.cpu-workspace .data-table.table-view .filler {
+    -fx-background-color: #DDE1E8;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+.root.theme-dark .cpu-workspace .data-table .filler,
+.theme-dark .cpu-workspace .data-table .filler,
+.root.theme-dark .cpu-workspace .data-table.table-view .filler,
+.theme-dark .cpu-workspace .data-table.table-view .filler {
+    -fx-background-color: #141832;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+/* -----------------------------------------------------------------------------
+   8. Gantt Visual Theming Elements (CPU-Scoped Typography & Palette)
    ----------------------------------------------------------------------------- */
 .gantt-container {
     -fx-spacing: 6px;
@@ -337,6 +714,7 @@
     -fx-background-color: transparent;
 }
 
+/* Global baseline Gantt styles (for shared dialogs like comparison & simulation) */
 .gantt-track {
     -fx-background-color: -color-bg-control;
     -fx-border-color: -color-border;
@@ -406,4 +784,39 @@
     -fx-font-size: 12px;
     -fx-text-fill: -color-fg-muted;
     -fx-font-family: "Consolas", "JetBrains Mono", monospace;
+}
+
+/* CPU-Scoped Gantt Overrides (+1px typography & theme tokens) */
+.cpu-workspace .gantt-track {
+    -fx-background-color: #E6E9EE;
+    -fx-border-color: #CBD2DE;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+}
+.root.theme-dark .cpu-workspace .gantt-track,
+.theme-dark .cpu-workspace .gantt-track {
+    -fx-background-color: #141832;
+    -fx-border-color: #2C3352;
+}
+
+.cpu-workspace .gantt-block-title {
+    -fx-font-size: 14px; /* was 13px (+1px) */
+    -fx-font-weight: bold;
+}
+
+.cpu-workspace .gantt-block-interval {
+    -fx-font-size: 13px; /* was 12px (+1px) */
+    -fx-font-family: "Consolas", "JetBrains Mono", monospace;
+    -fx-opacity: 0.85;
+}
+
+.cpu-workspace .gantt-time-tick {
+    -fx-font-size: 13px; /* was 12px (+1px) */
+    -fx-text-fill: #5A6399;
+    -fx-font-family: "Consolas", "JetBrains Mono", monospace;
+}
+.root.theme-dark .cpu-workspace .gantt-time-tick,
+.theme-dark .cpu-workspace .gantt-time-tick {
+    -fx-text-fill: #7E85A6;
 }

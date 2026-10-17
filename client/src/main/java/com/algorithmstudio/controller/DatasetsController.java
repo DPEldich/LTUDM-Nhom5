@@ -24,8 +24,10 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
@@ -535,10 +537,13 @@ public class DatasetsController implements Initializable {
     }
 
     private Node createDatasetRow(DatasetSummaryDto item, boolean isGraph) {
-        HBox row = new HBox();
-        row.setAlignment(Pos.CENTER_LEFT);
-        row.setSpacing(16);
+        VBox row = new VBox();
+        row.setSpacing(10);
         row.getStyleClass().add("dataset-row");
+
+        HBox topSection = new HBox();
+        topSection.setAlignment(Pos.TOP_LEFT);
+        topSection.setSpacing(14);
 
         // Leading icon
         StackPane iconPane = new StackPane();
@@ -547,93 +552,131 @@ public class DatasetsController implements Initializable {
 
         // Content
         VBox contentBox = new VBox();
-        contentBox.setSpacing(3);
+        contentBox.setSpacing(6);
+        contentBox.setMinWidth(0);
         HBox.setHgrow(contentBox, javafx.scene.layout.Priority.ALWAYS);
 
-        // Title row: Title + badges
-        HBox titleRow = new HBox();
-        titleRow.setAlignment(Pos.CENTER_LEFT);
-        titleRow.setSpacing(8);
-
+        // Name in its own VBox row
         Label nameLbl = new Label(item.getTitle());
         nameLbl.getStyleClass().add("dataset-name");
-        titleRow.getChildren().add(nameLbl);
+        nameLbl.setWrapText(true);
+        nameLbl.setMinWidth(0);
+        nameLbl.setMinHeight(Region.USE_PREF_SIZE);
+        nameLbl.maxWidthProperty().bind(contentBox.widthProperty());
+        contentBox.getChildren().add(nameLbl);
 
-        Label typeBadge = new Label(isGraph ? "Đồ thị" : "CPU");
-        typeBadge.getStyleClass().addAll("badge", isGraph ? "badge-info" : "badge-success");
-        titleRow.getChildren().add(typeBadge);
+        // Status badges in separate wrapping FlowPane
+        FlowPane badgesBox = new FlowPane();
+        badgesBox.setAlignment(Pos.CENTER_LEFT);
+        badgesBox.setHgap(8);
+        badgesBox.setVgap(4);
+        badgesBox.getStyleClass().add("dataset-badges");
+        badgesBox.prefWrapLengthProperty().bind(contentBox.widthProperty());
 
-        // Visibility Badge
+        // Visibility & Owner Badges (type badge omitted to eliminate duplication with section title)
         boolean isSystemSeed = item.getOwnerId() == null;
         if (isSystemSeed) {
             Label seedBadge = new Label("Hệ thống");
-            seedBadge.getStyleClass().addAll("badge", "badge-neutral");
-            titleRow.getChildren().add(seedBadge);
+            seedBadge.getStyleClass().addAll("badge", "badge-neutral", "badge-system");
+            seedBadge.setMinWidth(Region.USE_PREF_SIZE);
+            badgesBox.getChildren().add(seedBadge);
         } else if ("PUBLIC".equalsIgnoreCase(item.getVisibility())) {
             Label pubBadge = new Label("Công khai");
             pubBadge.getStyleClass().addAll("badge", "badge-success");
-            titleRow.getChildren().add(pubBadge);
+            pubBadge.setMinWidth(Region.USE_PREF_SIZE);
+            badgesBox.getChildren().add(pubBadge);
         } else {
             Label privBadge = new Label("Riêng tư");
             privBadge.getStyleClass().addAll("badge", "badge-neutral");
-            titleRow.getChildren().add(privBadge);
+            privBadge.setMinWidth(Region.USE_PREF_SIZE);
+            badgesBox.getChildren().add(privBadge);
         }
 
         if (item.isOwner()) {
             Label ownBadge = new Label("Của tôi");
             ownBadge.getStyleClass().addAll("badge", "badge-info");
-            titleRow.getChildren().add(ownBadge);
+            ownBadge.setMinWidth(Region.USE_PREF_SIZE);
+            badgesBox.getChildren().add(ownBadge);
         }
 
-        contentBox.getChildren().add(titleRow);
+        contentBox.getChildren().add(badgesBox);
 
-        // Description
-        Label descLbl = new Label(item.getDescription() != null && !item.getDescription().isBlank()
-                ? item.getDescription()
-                : "Không có mô tả");
-        descLbl.getStyleClass().add("dataset-description");
-        contentBox.getChildren().add(descLbl);
+        // Description: Only rendered if present and non-blank
+        if (item.getDescription() != null && !item.getDescription().isBlank()) {
+            Label descLbl = new Label(item.getDescription().trim());
+            descLbl.getStyleClass().add("dataset-description");
+            descLbl.setWrapText(true);
+            descLbl.setMinWidth(0);
+            descLbl.setMinHeight(Region.USE_PREF_SIZE);
+            descLbl.maxWidthProperty().bind(contentBox.widthProperty());
+            contentBox.getChildren().add(descLbl);
+        }
 
-        // Meta row
-        HBox metaRow = new HBox();
+        // Meta row: only non-redundant metadata
+        FlowPane metaRow = new FlowPane();
         metaRow.setAlignment(Pos.CENTER_LEFT);
-        metaRow.setSpacing(8);
+        metaRow.setHgap(8);
+        metaRow.setVgap(4);
         metaRow.getStyleClass().add("dataset-meta-row");
+        metaRow.prefWrapLengthProperty().bind(contentBox.widthProperty());
 
-        Label metaType = new Label(isGraph ? "Đồ thị mẫu" : "Cấu hình tiến trình");
-        metaType.getStyleClass().add("dataset-meta");
+        boolean hasPreviousMeta = false;
 
-        Label bullet1 = new Label("•");
-        bullet1.getStyleClass().add("dataset-meta-bullet");
+        // Author (omitted for system seed to eliminate duplication with System badge)
+        if (!isSystemSeed && item.getOwnerUsername() != null && !item.getOwnerUsername().isBlank()) {
+            Label metaAuthor = new Label("Bởi " + item.getOwnerUsername());
+            metaAuthor.getStyleClass().add("dataset-meta");
+            metaAuthor.setWrapText(true);
+            metaAuthor.setMinWidth(Region.USE_PREF_SIZE);
+            metaAuthor.maxWidthProperty().bind(contentBox.widthProperty());
+            metaRow.getChildren().add(metaAuthor);
+            hasPreviousMeta = true;
+        }
 
-        Label metaUsage = new Label(item.getUsageCount() + " lượt nạp");
-        metaUsage.getStyleClass().add("dataset-meta");
+        // Usage count
+        if (item.getUsageCount() >= 0) {
+            if (hasPreviousMeta) {
+                Label bullet = new Label("•");
+                bullet.getStyleClass().add("dataset-meta-bullet");
+                metaRow.getChildren().add(bullet);
+            }
+            Label metaUsage = new Label(item.getUsageCount() + " lượt nạp");
+            metaUsage.getStyleClass().add("dataset-meta");
+            metaRow.getChildren().add(metaUsage);
+            hasPreviousMeta = true;
+        }
 
-        Label bullet2 = new Label("•");
-        bullet2.getStyleClass().add("dataset-meta-bullet");
+        // Version
+        if (item.getVersion() > 0) {
+            if (hasPreviousMeta) {
+                Label bullet = new Label("•");
+                bullet.getStyleClass().add("dataset-meta-bullet");
+                metaRow.getChildren().add(bullet);
+            }
+            Label metaVersion = new Label("v" + item.getVersion());
+            metaVersion.getStyleClass().add("dataset-meta");
+            metaRow.getChildren().add(metaVersion);
+            hasPreviousMeta = true;
+        }
 
-        Label metaAuthor = new Label(item.getOwnerUsername() != null ? "Bởi " + item.getOwnerUsername() : "Hệ thống");
-        metaAuthor.getStyleClass().add("dataset-meta");
-
-        Label bullet3 = new Label("•");
-        bullet3.getStyleClass().add("dataset-meta-bullet");
-
-        Label metaVersion = new Label("v" + item.getVersion());
-        metaVersion.getStyleClass().add("dataset-meta");
-
-        metaRow.getChildren().addAll(metaType, bullet1, metaUsage, bullet2, metaAuthor, bullet3, metaVersion);
-        contentBox.getChildren().add(metaRow);
+        if (hasPreviousMeta) {
+            contentBox.getChildren().add(metaRow);
+        }
 
         // Actions
-        HBox actionsBox = new HBox();
+        FlowPane actionsBox = new FlowPane();
         actionsBox.setAlignment(Pos.CENTER_RIGHT);
-        actionsBox.setSpacing(8);
+        actionsBox.setHgap(8);
+        actionsBox.setVgap(6);
         actionsBox.getStyleClass().add("dataset-actions");
+        actionsBox.setMinWidth(Region.USE_PREF_SIZE);
 
         Button btnLoad = new Button("Nạp");
-        btnLoad.getStyleClass().addAll("btn-primary", "btn-compact");
-        btnLoad.setGraphic(IconHelper.createIcon("play", 13, "icon-white"));
+        btnLoad.getStyleClass().addAll("btn-secondary", "btn-compact", "dataset-action-btn", "dataset-btn-load");
+        btnLoad.setGraphic(IconHelper.createIcon("file-input", 16, "dataset-action-icon"));
         btnLoad.setTooltip(new Tooltip("Nạp bộ dữ liệu vào không gian làm việc"));
+        btnLoad.setAccessibleText("Nạp bộ dữ liệu: " + item.getTitle());
+        btnLoad.setMinWidth(Region.USE_PREF_SIZE);
         btnLoad.setOnAction(e -> handleLoadDataset(item));
         actionsBox.getChildren().add(btnLoad);
 
@@ -642,28 +685,35 @@ public class DatasetsController implements Initializable {
         if (canMutate) {
             boolean isPub = "PUBLIC".equalsIgnoreCase(item.getVisibility());
             Button btnVis = new Button(isPub ? "Thu hồi" : "Chia sẻ");
-            btnVis.getStyleClass().addAll("btn-secondary", "btn-compact");
-            btnVis.setGraphic(IconHelper.createIcon(isPub ? "lock" : "share-2", 13, "icon"));
+            btnVis.getStyleClass().addAll("btn-secondary", "btn-compact", "dataset-action-btn", isPub ? "dataset-btn-revoke" : "dataset-btn-share");
+            btnVis.setGraphic(IconHelper.createIcon(isPub ? "link-2-off" : "link-2", 16, "dataset-action-icon"));
             btnVis.setTooltip(new Tooltip(isPub ? "Chuyển thành riêng tư" : "Chia sẻ công khai"));
+            btnVis.setAccessibleText((isPub ? "Thu hồi quyền chia sẻ: " : "Chia sẻ công khai: ") + item.getTitle());
+            btnVis.setMinWidth(Region.USE_PREF_SIZE);
             btnVis.setOnAction(e -> handleToggleVisibility(item));
             actionsBox.getChildren().add(btnVis);
 
             Button btnEdit = new Button("Sửa");
-            btnEdit.getStyleClass().addAll("btn-secondary", "btn-compact");
-            btnEdit.setGraphic(IconHelper.createIcon("settings-2", 13, "icon"));
+            btnEdit.getStyleClass().addAll("btn-secondary", "btn-compact", "dataset-action-btn", "dataset-btn-edit");
+            btnEdit.setGraphic(IconHelper.createIcon("pencil", 16, "dataset-action-icon"));
             btnEdit.setTooltip(new Tooltip("Chỉnh sửa tên và mô tả"));
+            btnEdit.setAccessibleText("Chỉnh sửa bộ dữ liệu: " + item.getTitle());
+            btnEdit.setMinWidth(Region.USE_PREF_SIZE);
             btnEdit.setOnAction(e -> handleEditDataset(item));
             actionsBox.getChildren().add(btnEdit);
 
             Button btnDelete = new Button("Xóa");
-            btnDelete.getStyleClass().addAll("btn-secondary", "btn-compact", "btn-danger");
-            btnDelete.setGraphic(IconHelper.createIcon("trash-2", 13, "icon-danger"));
+            btnDelete.getStyleClass().addAll("btn-secondary", "btn-compact", "dataset-action-btn", "dataset-btn-delete", "btn-danger");
+            btnDelete.setGraphic(IconHelper.createIcon("trash-2", 16, "dataset-action-icon"));
             btnDelete.setTooltip(new Tooltip("Xóa bộ dữ liệu"));
+            btnDelete.setAccessibleText("Xóa bộ dữ liệu: " + item.getTitle());
+            btnDelete.setMinWidth(Region.USE_PREF_SIZE);
             btnDelete.setOnAction(e -> handleDeleteDataset(item));
             actionsBox.getChildren().add(btnDelete);
         }
 
-        row.getChildren().addAll(iconPane, contentBox, actionsBox);
+        topSection.getChildren().addAll(iconPane, contentBox);
+        row.getChildren().addAll(topSection, actionsBox);
         return row;
     }
 

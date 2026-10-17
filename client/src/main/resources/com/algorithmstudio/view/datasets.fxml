@@ -24,9 +24,9 @@
     </VBox>
 
     <!-- 2. TOOLBAR: FILTER SEGMENTED + SEARCH + SECONDARY ADD ACTIONS -->
-    <HBox alignment="CENTER_LEFT" spacing="12" styleClass="datasets-toolbar">
+    <FlowPane alignment="CENTER_LEFT" hgap="12" vgap="10" styleClass="datasets-toolbar">
         <!-- Segmented Filter -->
-        <HBox styleClass="segmented-box">
+        <HBox alignment="CENTER_LEFT" styleClass="segmented-box">
             <fx:define>
                 <ToggleGroup fx:id="filterToggleGroup" />
             </fx:define>
@@ -39,21 +39,19 @@
         </HBox>
 
         <!-- Search Input -->
-        <HBox alignment="CENTER_LEFT" HBox.hgrow="ALWAYS" maxWidth="380">
+        <HBox alignment="CENTER_LEFT" styleClass="datasets-search-box" prefWidth="320" minWidth="200">
             <TextField fx:id="searchField" promptText="Tìm theo tên hoặc thuật toán..." styleClass="search-field" HBox.hgrow="ALWAYS"
                        accessibleText="Tìm kiếm bộ dữ liệu theo tên hoặc thuật toán" />
         </HBox>
 
-        <Region HBox.hgrow="ALWAYS" />
-
         <!-- Add Actions (Kept secondary to avoid misleading persistence) -->
-        <HBox alignment="CENTER_RIGHT" spacing="8" styleClass="datasets-toolbar-actions">
+        <HBox alignment="CENTER_LEFT" spacing="8" styleClass="datasets-toolbar-actions">
             <Button fx:id="btnAddGraphDataset" text="Thêm Graph" styleClass="btn-secondary, btn-compact"
                     accessibleText="Thêm mới bộ dữ liệu đồ thị mẫu" />
             <Button fx:id="btnAddCpuDataset" text="Thêm CPU" styleClass="btn-secondary, btn-compact"
                     accessibleText="Thêm mới bộ dữ liệu CPU mẫu" />
         </HBox>
-    </HBox>
+    </FlowPane>
 
     <!-- 3. DATASET LIBRARY LIST CONTAINER -->
     <VBox spacing="16" styleClass="datasets-library">

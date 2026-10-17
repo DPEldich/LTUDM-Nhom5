@@ -58,8 +58,6 @@ import java.util.concurrent.atomic.AtomicLong;
 public class CpuController implements Initializable {
 
     @FXML private Label cpuProcessCount;
-    @FXML private Label cpuQuantumMetric;
-    @FXML private Label avgWaitMetric;
 
     @FXML private StackPane iconScheduleCard;
     @FXML private GridPane gridCpuAlgorithms;
@@ -83,7 +81,6 @@ public class CpuController implements Initializable {
     @FXML private TextField txtMlfqBoost;
     @FXML private VBox containerNoParams;
 
-    @FXML private Label cpuDataSummary;
     @FXML private Button btnAdvancedCpu;
     private String cpuPayload = DEFAULT_PAYLOAD;
     private MainController mainController;
@@ -463,7 +460,7 @@ public class CpuController implements Initializable {
             mainController.closeModal();
         }
         cpuPayload = DEFAULT_PAYLOAD;
-        updateDataSummary();
+        updateProcessCountFromPayload();
         if (txtQuantum != null) txtQuantum.setText("3");
         if (cmbPriorityMode != null) cmbPriorityMode.setValue("Lower number = higher priority");
         if (txtMlfqQ0 != null) txtMlfqQ0.setText("2");
@@ -595,6 +592,7 @@ public class CpuController implements Initializable {
     public Button getBtnCpuReset() { return btnCpuReset; }
     public Button getBtnCpuCompare() { return btnCpuCompare; }
     public Button getBtnCpuSimulate() { return btnCpuSimulate; }
+    public Button getBtnExportCpu() { return btnExportCpu; }
     public FlowPane getGanttHeaderBox() { return ganttHeaderBox; }
     public Region getGanttHeaderSpacer() { return ganttHeaderSpacer; }
     public HBox getGanttHeaderActions() { return ganttHeaderActions; }
@@ -634,8 +632,14 @@ public class CpuController implements Initializable {
     public VBox getContainerPriority() { return containerPriority; }
     public VBox getContainerMlfq() { return containerMlfq; }
     public VBox getContainerNoParams() { return containerNoParams; }
-    public Label getCpuQuantumMetric() { return cpuQuantumMetric; }
     public GanttChartPane getGanttChartPane() { return ganttChartPane; }
+    public StackPane getGanttContainer() { return ganttContainer; }
+    public Label getCpuProcessCount() { return cpuProcessCount; }
+    public Label getValAvgWait() { return valAvgWait; }
+    public Label getValAvgCompletion() { return valAvgCompletion; }
+    public Label getValThroughput() { return valThroughput; }
+    public Label getValMakespan() { return valMakespan; }
+    public TableView<ProcessMetric> getTableCpu() { return tableCpu; }
 
     public void setAlgorithmClientForTesting(AlgorithmClient client) { this.algorithmClient = client != null ? client : new UnavailableAlgorithmClient(); }
     public void triggerRun() { handleRun(); }
@@ -646,7 +650,7 @@ public class CpuController implements Initializable {
             mainController.closeModal();
         }
         this.cpuPayload = canonicalPayload;
-        updateDataSummary();
+        updateProcessCountFromPayload();
         if (run) handleRun();
     }
 
@@ -682,7 +686,7 @@ public class CpuController implements Initializable {
                 if (txtMlfqQ2 != null) txtMlfqQ2.setText(String.valueOf(request.getMlfqQ2()));
                 if (txtMlfqBoost != null) txtMlfqBoost.setText(String.valueOf(request.getMlfqBoost()));
             }
-            updateDataSummary();
+            updateProcessCountFromPayload();
             if (run) handleRun();
         });
     }
@@ -863,11 +867,23 @@ public class CpuController implements Initializable {
         });
     }
 
-    private void updateDataSummary() {
-        if (cpuDataSummary != null) {
+    public void updateProcessCountFromPayload() {
+        if (cpuProcessCount == null) return;
+        try {
+            if (cpuPayload == null || cpuPayload.isBlank()) {
+                cpuProcessCount.setText("—");
+                return;
+            }
             var data = JsonParser.parseString(cpuPayload);
-            var processes = data.isJsonArray() ? data.getAsJsonArray() : data.getAsJsonObject().getAsJsonArray("processes");
-            cpuDataSummary.setText(processes.size() + " tiến trình • JSON");
+            if (data.isJsonArray()) {
+                cpuProcessCount.setText(String.valueOf(data.getAsJsonArray().size()));
+            } else if (data.isJsonObject() && data.getAsJsonObject().has("processes") && data.getAsJsonObject().get("processes").isJsonArray()) {
+                cpuProcessCount.setText(String.valueOf(data.getAsJsonObject().getAsJsonArray("processes").size()));
+            } else {
+                cpuProcessCount.setText("—");
+            }
+        } catch (Exception ex) {
+            cpuProcessCount.setText("—");
         }
     }
 
@@ -887,23 +903,7 @@ public class CpuController implements Initializable {
         if (cpuProcessCount != null) cpuProcessCount.setText(String.valueOf(res.getMetrics().size()));
         if (badgeCpuAlg != null) badgeCpuAlg.setText(res.getAlgorithm());
 
-        // Header quantum metric: specific to algorithm
-        if (cpuQuantumMetric != null) {
-            String alg = res.getAlgorithm();
-            if ("RR".equalsIgnoreCase(alg) || "Round Robin".equalsIgnoreCase(alg)) {
-                cpuQuantumMetric.setText(String.valueOf(res.getQuantum()));
-            } else if ("MLFQ".equalsIgnoreCase(alg)) {
-                String q0 = txtMlfqQ0 != null ? txtMlfqQ0.getText() : "2";
-                String q1 = txtMlfqQ1 != null ? txtMlfqQ1.getText() : "4";
-                String q2 = txtMlfqQ2 != null ? txtMlfqQ2.getText() : "8";
-                cpuQuantumMetric.setText(q0 + "/" + q1 + "/" + q2);
-            } else {
-                cpuQuantumMetric.setText("N/A");
-            }
-        }
-
         // Analytical metrics displayed with 2 decimals consistently
-        if (avgWaitMetric != null) avgWaitMetric.setText(String.format(Locale.US, "%.2f", res.getAvgWait()));
         if (valAvgWait != null) valAvgWait.setText(String.format(Locale.US, "%.2f", res.getAvgWait()));
         if (valAvgCompletion != null) valAvgCompletion.setText(String.format(Locale.US, "%.2f", res.getAvgCompletion()));
         if (valThroughput != null) valThroughput.setText(String.format(Locale.US, "%.2f", res.getThroughput()));
@@ -1067,7 +1067,7 @@ public class CpuController implements Initializable {
             if (txtMlfqQ2 != null) txtMlfqQ2.setText(String.valueOf(finalQ2));
             if (txtMlfqBoost != null) txtMlfqBoost.setText(String.valueOf(finalBoost));
             updateParamContainers();
-            updateDataSummary();
+            updateProcessCountFromPayload();
 
             try {
                 var parser = new com.algorithmstudio.service.input.CpuInputParser();
@@ -1078,8 +1078,6 @@ public class CpuController implements Initializable {
                     tableData.add(new ProcessMetric(p.getName(), p.getArrival(), p.getBurst(), p.getPriority(), 0, 0));
                 }
                 if (cpuProcessCount != null) cpuProcessCount.setText(String.valueOf(req.getProcesses().size()));
-                if (cpuQuantumMetric != null) cpuQuantumMetric.setText(String.valueOf(finalQuantum));
-                if (avgWaitMetric != null) avgWaitMetric.setText("—");
                 if (valAvgWait != null) valAvgWait.setText("—");
                 if (valAvgCompletion != null) valAvgCompletion.setText("—");
                 if (valThroughput != null) valThroughput.setText("—");

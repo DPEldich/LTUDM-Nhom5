@@ -225,7 +225,7 @@ public class ClientJavaFxSmokeTest {
                 runBtnField.setAccessible(true);
                 Button btnRun = (Button) runBtnField.get(controller);
 
-                Field avgWaitField = CpuController.class.getDeclaredField("avgWaitMetric");
+                Field avgWaitField = CpuController.class.getDeclaredField("valAvgWait");
                 avgWaitField.setAccessible(true);
                 Label avgWaitLabel = (Label) avgWaitField.get(controller);
 

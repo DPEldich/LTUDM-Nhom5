@@ -84,6 +84,13 @@ public class IconHelper {
         ICON_PATHS.put("flag", "M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zm0 7v-7");
         ICON_PATHS.put("eye", "M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z");
         ICON_PATHS.put("eye-off", "M9.88 9.88a3 3 0 1 0 4.24 4.24M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61M2 2l20 20");
+        ICON_PATHS.put("trash-2", "M3 6h18m-2 0v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-6 5v6m4-6v6");
+        ICON_PATHS.put("link-2", "M9 17H7A5 5 0 0 1 7 7h2m6 10h2a5 5 0 0 0 0-10h-2m-7 5h8");
+        ICON_PATHS.put("link-2-off", "M9 17H7A5 5 0 0 1 7 7m8 0h2a5 5 0 0 1 4 8m-9-3h6M2 2l20 20");
+        ICON_PATHS.put("chevron-left", "M15 18l-6-6 6-6");
+        ICON_PATHS.put("chevron-right", "M9 18l6-6-6-6");
+        ICON_PATHS.put("alert-circle", "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 6v4m0 4h.01");
+        ICON_PATHS.put("search", "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm10 2l-4.35-4.35");
     }
 
     /**

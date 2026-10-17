@@ -396,7 +396,7 @@ public final class CpuAdv01cUiValidationRunner extends Application {
         fx(() -> {
             CpuResponse res = cpu.getCurrentResponse();
             require(res.getMakespan() == 25, "FCFS makespan = 25");
-            require("N/A".equals(cpu.getCpuQuantumMetric().getText()), "FCFS header quantum is N/A");
+            require(!cpu.getContainerQuantum().isVisible(), "FCFS has no quantum parameter");
             require(cpu.getGanttChartPane().getTrack().getChildren().size() == 6, "FCFS 6 processes non-preemptive = 6 segments");
         });
 
@@ -409,7 +409,7 @@ public final class CpuAdv01cUiValidationRunner extends Application {
         fx(() -> {
             CpuResponse res = cpu.getCurrentResponse();
             require(res.getMakespan() == 25, "SJF makespan = 25");
-            require("N/A".equals(cpu.getCpuQuantumMetric().getText()), "SJF header quantum is N/A");
+            require(!cpu.getContainerQuantum().isVisible(), "SJF has no quantum parameter");
             require(cpu.getGanttChartPane().getTrack().getChildren().size() == 6, "SJF non-preemptive = 6 segments");
         });
 
@@ -422,7 +422,7 @@ public final class CpuAdv01cUiValidationRunner extends Application {
         fx(() -> {
             CpuResponse res = cpu.getCurrentResponse();
             require(res.getMakespan() == 25, "Priority makespan = 25");
-            require("N/A".equals(cpu.getCpuQuantumMetric().getText()), "Priority header quantum is N/A");
+            require(!cpu.getContainerQuantum().isVisible(), "Priority has no quantum parameter");
             require(cpu.getGanttChartPane().getTrack().getChildren().size() == 6, "Priority non-preemptive = 6 segments");
         });
 
@@ -441,7 +441,7 @@ public final class CpuAdv01cUiValidationRunner extends Application {
         fx(() -> {
             CpuResponse res = cpu.getCurrentResponse();
             require(res.getMakespan() == 25, "RR makespan = 25");
-            require("3".equals(cpu.getCpuQuantumMetric().getText()), "RR header quantum is 3");
+            require(cpu.getContainerQuantum().isVisible() && "3".equals(cpu.getTxtQuantum().getText()), "RR quantum is 3");
             require(label("valAvgWait").getText().equals("9.67"), "RR Avg WT formatted 9.67 (58/6 true math proof)");
             require(label("valAvgCompletion").getText().equals("16.67"), "RR Avg CT formatted 16.67 (100/6 true math proof)");
             require(res.getSegments().size() == 10, "RR segment count is exactly 10");
@@ -458,7 +458,7 @@ public final class CpuAdv01cUiValidationRunner extends Application {
         fx(() -> {
             CpuResponse res = cpu.getCurrentResponse();
             require(res.getMakespan() == 25, "SRTF makespan = 25");
-            require("N/A".equals(cpu.getCpuQuantumMetric().getText()), "SRTF header quantum is N/A");
+            require(!cpu.getContainerQuantum().isVisible(), "SRTF has no quantum parameter");
             require(res.getSegments().size() > 0, "SRTF generated valid segments");
         });
 
@@ -475,7 +475,7 @@ public final class CpuAdv01cUiValidationRunner extends Application {
         fx(() -> {
             CpuResponse res = cpu.getCurrentResponse();
             require(res.getMakespan() == 25, "MLFQ makespan = 25");
-            require("2/4/8".equals(cpu.getCpuQuantumMetric().getText()), "MLFQ header quantum metric displays 2/4/8");
+            require(cpu.getContainerMlfq().isVisible() && "2".equals(cpu.getTxtMlfqQ0().getText()) && "4".equals(cpu.getTxtMlfqQ1().getText()) && "8".equals(cpu.getTxtMlfqQ2().getText()), "MLFQ quantum parameters are 2/4/8");
             require(res.getSegments().size() > 0, "MLFQ generated valid segments");
         });
     }

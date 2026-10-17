@@ -4,43 +4,27 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+<VBox fx:id="cpuRoot" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.algorithmstudio.controller.CpuController"
-      styleClass="cpu-workspace">
+      styleClass="cpu-workspace"
+      minHeight="0">
 
-    <!-- COMPACT PAGE HEADER & SUMMARY KPI STRIP -->
-    <HBox styleClass="cpu-header">
+    <!-- COMPACT PAGE HEADER -->
+    <HBox styleClass="cpu-header" alignment="CENTER_LEFT">
         <VBox spacing="3" HBox.hgrow="ALWAYS">
             <Label text="Lập lịch CPU" styleClass="page-title" />
             <Label text="Mô phỏng và phân tích điều phối tiến trình." styleClass="subtitle" maxWidth="800" wrapText="true" />
         </VBox>
-
-        <HBox spacing="8" alignment="CENTER_RIGHT">
-            <HBox styleClass="cpu-kpi-chip" minWidth="-Infinity">
-                <Label text="Tiến trình:" styleClass="cpu-kpi-label" />
-                <Label fx:id="cpuProcessCount" text="6" styleClass="cpu-kpi-val" />
-            </HBox>
-
-            <HBox styleClass="cpu-kpi-chip" minWidth="-Infinity">
-                <Label text="Quantum:" styleClass="cpu-kpi-label" />
-                <Label fx:id="cpuQuantumMetric" text="3" styleClass="cpu-kpi-val" />
-            </HBox>
-
-            <HBox styleClass="cpu-kpi-chip" minWidth="-Infinity">
-                <Label text="Chờ TB:" styleClass="cpu-kpi-label" />
-                <Label fx:id="avgWaitMetric" text="9.67" styleClass="cpu-kpi-val" />
-            </HBox>
-        </HBox>
     </HBox>
 
     <!-- MAIN ANALYTICAL WORKSPACE: SPLIT INSPECTOR + VISUALIZATION -->
-    <HBox styleClass="cpu-main-split" VBox.vgrow="ALWAYS">
+    <HBox styleClass="cpu-main-split" VBox.vgrow="ALWAYS" minWidth="0" minHeight="0">
         
         <!-- LEFT: SCHEDULING INSPECTOR -->
-        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+        <ScrollPane fx:id="scrollCpuInspector" fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
                     styleClass="cpu-inspector-scroll"
-                    minWidth="280" prefWidth="320" maxWidth="350" minHeight="0">
-            <VBox styleClass="cpu-inspector" prefWidth="320" minWidth="280" maxWidth="350">
+                    minWidth="280" prefWidth="300" maxWidth="320" minHeight="0">
+            <VBox styleClass="cpu-inspector" prefWidth="300" minWidth="280" maxWidth="320">
                 
                 <!-- Section 1: Algorithm Selection (2 rows x 3 columns) -->
                 <VBox styleClass="cpu-inspector-section">
@@ -49,45 +33,63 @@
                         <Label text="Thuật toán" styleClass="section-title" />
                     </HBox>
 
-                    <GridPane fx:id="gridCpuAlgorithms" styleClass="cpu-alg-grid" hgap="8" vgap="8">
+                    <GridPane fx:id="gridCpuAlgorithms" styleClass="cpu-alg-grid" hgap="8" vgap="8" alignment="CENTER">
                         <columnConstraints>
-                            <ColumnConstraints percentWidth="33.333333" hgrow="ALWAYS" />
-                            <ColumnConstraints percentWidth="33.333333" hgrow="ALWAYS" />
-                            <ColumnConstraints percentWidth="33.333333" hgrow="ALWAYS" />
+                            <ColumnConstraints percentWidth="33.333333" halignment="CENTER" hgrow="ALWAYS" />
+                            <ColumnConstraints percentWidth="33.333333" halignment="CENTER" hgrow="ALWAYS" />
+                            <ColumnConstraints percentWidth="33.333333" halignment="CENTER" hgrow="ALWAYS" />
                         </columnConstraints>
                         <rowConstraints>
-                            <RowConstraints minHeight="36" prefHeight="36" maxHeight="36" vgrow="NEVER" />
-                            <RowConstraints minHeight="36" prefHeight="36" maxHeight="36" vgrow="NEVER" />
+                            <RowConstraints minHeight="36" prefHeight="38" maxHeight="40" valignment="CENTER" vgrow="NEVER" />
+                            <RowConstraints minHeight="36" prefHeight="38" maxHeight="40" valignment="CENTER" vgrow="NEVER" />
                         </rowConstraints>
                         <fx:define>
                             <ToggleGroup fx:id="algToggleGroup" />
                         </fx:define>
                         <!-- Row 0: FCFS, SJF, Priority -->
                         <ToggleButton fx:id="btnAlgFcfs" text="FCFS" toggleGroup="$algToggleGroup"
-                                      styleClass="cpu-alg-toggle" maxWidth="Infinity" maxHeight="Infinity"
+                                      styleClass="cpu-alg-toggle"
+                                      minHeight="36" prefHeight="38" maxHeight="40" maxWidth="Infinity"
                                       GridPane.columnIndex="0" GridPane.rowIndex="0"
-                                      accessibleText="Thuật toán điều phối FCFS (First Come First Served)" />
+                                      accessibleText="Thuật toán điều phối FCFS (First Come First Served)">
+                            <tooltip><Tooltip text="First-Come First-Served (FCFS)" /></tooltip>
+                        </ToggleButton>
                         <ToggleButton fx:id="btnAlgSjf" text="SJF" toggleGroup="$algToggleGroup"
-                                      styleClass="cpu-alg-toggle" maxWidth="Infinity" maxHeight="Infinity"
+                                      styleClass="cpu-alg-toggle"
+                                      minHeight="36" prefHeight="38" maxHeight="40" maxWidth="Infinity"
                                       GridPane.columnIndex="1" GridPane.rowIndex="0"
-                                      accessibleText="Thuật toán điều phối SJF (Shortest Job First)" />
+                                      accessibleText="Thuật toán điều phối SJF (Shortest Job First)">
+                            <tooltip><Tooltip text="Shortest Job First (SJF)" /></tooltip>
+                        </ToggleButton>
                         <ToggleButton fx:id="btnAlgPriority" text="Priority" toggleGroup="$algToggleGroup"
-                                      styleClass="cpu-alg-toggle" maxWidth="Infinity" maxHeight="Infinity"
+                                      styleClass="cpu-alg-toggle"
+                                      minHeight="36" prefHeight="38" maxHeight="40" maxWidth="Infinity"
                                       GridPane.columnIndex="2" GridPane.rowIndex="0"
-                                      accessibleText="Thuật toán điều phối theo Độ ưu tiên (Priority)" />
+                                      accessibleText="Thuật toán điều phối theo Độ ưu tiên (Priority)">
+                            <tooltip><Tooltip text="Priority Scheduling (Độ ưu tiên)" /></tooltip>
+                        </ToggleButton>
                         <!-- Row 1: RR, SRTF, MLFQ -->
                         <ToggleButton fx:id="btnAlgRr" text="RR" toggleGroup="$algToggleGroup" selected="true"
-                                      styleClass="cpu-alg-toggle" maxWidth="Infinity" maxHeight="Infinity"
+                                      styleClass="cpu-alg-toggle"
+                                      minHeight="36" prefHeight="38" maxHeight="40" maxWidth="Infinity"
                                       GridPane.columnIndex="0" GridPane.rowIndex="1"
-                                      accessibleText="Thuật toán điều phối Round Robin (RR)" />
+                                      accessibleText="Thuật toán điều phối Round Robin (RR)">
+                            <tooltip><Tooltip text="Round Robin (RR)" /></tooltip>
+                        </ToggleButton>
                         <ToggleButton fx:id="btnAlgSrtf" text="SRTF" toggleGroup="$algToggleGroup"
-                                      styleClass="cpu-alg-toggle" maxWidth="Infinity" maxHeight="Infinity"
+                                      styleClass="cpu-alg-toggle"
+                                      minHeight="36" prefHeight="38" maxHeight="40" maxWidth="Infinity"
                                       GridPane.columnIndex="1" GridPane.rowIndex="1"
-                                      accessibleText="Thuật toán điều phối SRTF (Shortest Remaining Time First)" />
+                                      accessibleText="Thuật toán điều phối SRTF (Shortest Remaining Time First)">
+                            <tooltip><Tooltip text="Shortest Remaining Time First (SRTF)" /></tooltip>
+                        </ToggleButton>
                         <ToggleButton fx:id="btnAlgMlfq" text="MLFQ" toggleGroup="$algToggleGroup"
-                                      styleClass="cpu-alg-toggle" maxWidth="Infinity" maxHeight="Infinity"
+                                      styleClass="cpu-alg-toggle"
+                                      minHeight="36" prefHeight="38" maxHeight="40" maxWidth="Infinity"
                                       GridPane.columnIndex="2" GridPane.rowIndex="1"
-                                      accessibleText="Thuật toán điều phối MLFQ (Multi-Level Feedback Queue)" />
+                                      accessibleText="Thuật toán điều phối MLFQ (Multi-Level Feedback Queue)">
+                            <tooltip><Tooltip text="Multi-Level Feedback Queue (MLFQ)" /></tooltip>
+                        </ToggleButton>
                     </GridPane>
                 </VBox>
 
@@ -147,13 +149,18 @@
                     <VBox fx:id="containerNoParams" spacing="6" visible="false" managed="false">
                         <Label text="Không có tham số cần cấu hình cho thuật toán này." styleClass="caption-subtle" wrapText="true" />
                     </VBox>
+
+                    <!-- Dynamic Process Count directly beneath parameters, BEFORE Section 3 data section title -->
+                    <HBox alignment="CENTER_LEFT" spacing="6" styleClass="cpu-process-count-row">
+                        <Label text="Tiến trình:" styleClass="cpu-process-count-label" />
+                        <Label fx:id="cpuProcessCount" text="6" styleClass="cpu-process-count-val" />
+                    </HBox>
                 </VBox>
 
                 <!-- Section 3: Processes Input -->
                 <VBox styleClass="cpu-inspector-section" spacing="8">
                     <Label text="Dữ liệu tiến trình" styleClass="section-title" />
-                    <Label fx:id="cpuDataSummary" text="6 tiến trình • JSON" styleClass="caption" wrapText="true" />
-                    <Button fx:id="btnAdvancedCpu" text="Mở nhập liệu nâng cao" styleClass="btn-secondary" maxWidth="Infinity" accessibleText="Mở cửa sổ nhập dữ liệu tiến trình" />
+                    <Button fx:id="btnAdvancedCpu" text="Mở nhập liệu nâng cao" styleClass="btn, btn-secondary" maxWidth="Infinity" accessibleText="Mở cửa sổ nhập dữ liệu tiến trình" />
                 </VBox>
                 <!-- Section 4: Actions -->
                 <VBox spacing="8" styleClass="cpu-inspector-section">
@@ -171,7 +178,7 @@
         </ScrollPane>
 
         <!-- CENTER / RIGHT: GANTT + METRICS + TABLE -->
-        <VBox styleClass="cpu-visualization" HBox.hgrow="ALWAYS">
+        <VBox styleClass="cpu-visualization" HBox.hgrow="ALWAYS" minWidth="0" minHeight="0" VBox.vgrow="ALWAYS">
             
             <!-- 1. Gantt Timeline Card -->
             <VBox styleClass="cpu-gantt-section">
@@ -192,11 +199,11 @@
                 </FlowPane>
 
                 <!-- Gantt Chart Container -->
-                <StackPane fx:id="ganttContainer" styleClass="cpu-gantt-frame" minHeight="145" prefHeight="150" />
+                <StackPane fx:id="ganttContainer" styleClass="cpu-gantt-frame" minHeight="153" prefHeight="158" />
             </VBox>
 
             <!-- 2. Compact Metrics Strip (UX-01 Hierarchy: Values Stronger Than Labels) -->
-            <HBox styleClass="cpu-metrics-strip">
+            <FlowPane styleClass="cpu-metrics-strip" hgap="12" vgap="6" alignment="CENTER_LEFT" minWidth="0">
                 <HBox styleClass="cpu-metric-item" minWidth="-Infinity">
                     <Label text="TG chờ TB" styleClass="cpu-metric-label" minWidth="-Infinity" />
                     <Label fx:id="valAvgWait" text="9.67" styleClass="cpu-metric-value" minWidth="-Infinity" />
@@ -222,17 +229,18 @@
                     <Label text="Makespan" styleClass="cpu-metric-label" minWidth="-Infinity" />
                     <Label fx:id="valMakespan" text="25" styleClass="cpu-metric-value" minWidth="-Infinity" />
                 </HBox>
-            </HBox>
+            </FlowPane>
 
             <!-- 3. Process Result Table -->
-            <VBox styleClass="cpu-table-section" VBox.vgrow="ALWAYS">
+            <VBox styleClass="cpu-table-section" VBox.vgrow="ALWAYS" minWidth="0" minHeight="0">
                 <HBox alignment="CENTER_LEFT" spacing="10">
                     <StackPane fx:id="iconTableCard" styleClass="section-icon-box" />
-                    <VBox spacing="1" HBox.hgrow="ALWAYS">
+                    <VBox spacing="1" HBox.hgrow="ALWAYS" minWidth="0">
                         <Label text="Bảng tiến trình" styleClass="section-title" />
-                        <Label text="Chi tiết thời gian chờ, hoàn tất và thực thi." styleClass="caption" />
+                        <Label text="Chi tiết thời gian chờ, hoàn tất và thực thi." styleClass="caption" wrapText="true" />
                     </VBox>
                     <Button fx:id="btnExportCpu" text="Xuất CSV" styleClass="btn, btn-secondary"
+                            minWidth="-Infinity"
                             accessibleText="Xuất kết quả bảng tiến trình ra file CSV">
                         <tooltip>
                             <Tooltip text="Xuất toàn bộ bảng kết quả ra tệp CSV" />
@@ -240,18 +248,15 @@
                     </Button>
                 </HBox>
 
-                <TableView fx:id="tableCpu" styleClass="data-table" minHeight="120" VBox.vgrow="ALWAYS">
+                <TableView fx:id="tableCpu" styleClass="data-table, cpu-table" minWidth="0" minHeight="80" prefHeight="130" VBox.vgrow="ALWAYS">
                     <columns>
-                        <TableColumn fx:id="colProcess" text="PROCESS" prefWidth="120" />
-                        <TableColumn fx:id="colArrival" text="ARRIVAL" prefWidth="90" />
-                        <TableColumn fx:id="colBurst" text="BURST" prefWidth="90" />
-                        <TableColumn fx:id="colPriority" text="PRIORITY" prefWidth="90" />
-                        <TableColumn fx:id="colCompletion" text="COMPLETION" prefWidth="110" />
-                        <TableColumn fx:id="colWaiting" text="WAITING" prefWidth="110" />
+                        <TableColumn fx:id="colProcess" text="PROCESS" minWidth="95" prefWidth="120" />
+                        <TableColumn fx:id="colArrival" text="ARRIVAL" minWidth="90" prefWidth="95" />
+                        <TableColumn fx:id="colBurst" text="BURST" minWidth="80" prefWidth="90" />
+                        <TableColumn fx:id="colPriority" text="PRIORITY" minWidth="95" prefWidth="95" />
+                        <TableColumn fx:id="colCompletion" text="COMPLETION" minWidth="120" prefWidth="125" />
+                        <TableColumn fx:id="colWaiting" text="WAITING" minWidth="95" prefWidth="110" />
                     </columns>
-                    <columnResizePolicy>
-                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
-                    </columnResizePolicy>
                 </TableView>
             </VBox>
         </VBox>
