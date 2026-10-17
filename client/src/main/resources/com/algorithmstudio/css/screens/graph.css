@@ -1,53 +1,56 @@
 /* =============================================================================
    ALGORITHM STUDIO — GRAPH WORKSPACE (GRAPH.CSS)
-   Architecture: Screen Layer — Graph Analysis Workspace View
+   Architecture: Screen Layer — Graph Analysis Workspace View (Task DDNN-01)
    Language: JavaFX 17 CSS (Design Tokens & Semantic Components)
    ============================================================================= */
 
 /* -----------------------------------------------------------------------------
-   1. Workspace Layout
+   1. Workspace Layout & Tab Background
    ----------------------------------------------------------------------------- */
 .graph-workspace {
-    -fx-padding: 10px 14px 12px 14px;
-    -fx-spacing: 10px;
-    -fx-background-color: transparent;
+    -fx-padding: 12px 16px 14px 16px;
+    -fx-spacing: 12px;
+    -fx-background-color: #E9E9EA;
+    -fx-background-radius: 12px;
+}
+.root.theme-dark .graph-workspace,
+.theme-dark .graph-workspace {
+    -fx-background-color: #0A0C21;
+    -fx-background-radius: 12px;
 }
 
 /* -----------------------------------------------------------------------------
-   2. Page Header & KPI Chips
+   2. Page Header & Typography (+1px Scale)
    ----------------------------------------------------------------------------- */
 .graph-header {
     -fx-spacing: 16px;
     -fx-alignment: CENTER_LEFT;
 }
 
-.graph-kpi-chip {
-    -fx-background-color: -color-bg-surface;
-    -fx-border-color: -color-separator;
-    -fx-border-width: 1px;
-    -fx-border-radius: 6px;
-    -fx-background-radius: 6px;
-    -fx-padding: 3px 10px;
-    -fx-spacing: 6px;
-    -fx-alignment: CENTER_LEFT;
+.graph-workspace .page-title {
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5A6399;
+}
+.root.theme-dark .graph-workspace .page-title,
+.theme-dark .graph-workspace .page-title {
+    -fx-text-fill: #B6BCD4;
 }
 
-.graph-kpi-label {
-    -fx-font-size: 12px;
+.graph-workspace .subtitle {
+    -fx-font-size: 14px;
     -fx-text-fill: -color-fg-muted;
 }
-
-.graph-kpi-val {
-    -fx-font-size: 14px;
-    -fx-font-weight: bold;
-    -fx-text-fill: -color-fg-strong;
+.root.theme-dark .graph-workspace .subtitle,
+.theme-dark .graph-workspace .subtitle {
+    -fx-text-fill: #7E85A6;
 }
 
 /* -----------------------------------------------------------------------------
    3. Split Layout (Inspector + Visualization)
    ----------------------------------------------------------------------------- */
 .graph-main-split {
-    -fx-spacing: 14px;
+    -fx-spacing: 16px;
     -fx-alignment: TOP_LEFT;
 }
 
@@ -55,23 +58,38 @@
    4. Left Configuration Inspector
    ----------------------------------------------------------------------------- */
 .graph-inspector-scroll {
-    -fx-background-color: transparent;
-    -fx-background: transparent;
-    -fx-border-color: transparent;
+    -fx-background-color: #E6E9EE;
+    -fx-background: #E6E9EE;
+    -fx-border-color: #D3D8E2;
+    -fx-border-width: 1px;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
     -fx-padding: 0;
+}
+.root.theme-dark .graph-workspace .graph-inspector-scroll,
+.theme-dark .graph-workspace .graph-inspector-scroll {
+    -fx-background-color: #0A0C21;
+    -fx-background: #0A0C21;
+    -fx-border-color: #2C3352;
 }
 .graph-inspector-scroll > .viewport {
     -fx-background-color: transparent;
 }
 
 .graph-inspector {
-    -fx-background-color: -color-bg-surface;
-    -fx-border-color: -color-separator;
-    -fx-border-width: 1px;
-    -fx-border-radius: 12px;
-    -fx-background-radius: 12px;
+    -fx-background-color: transparent;
     -fx-padding: 14px;
-    -fx-spacing: 12px;
+    -fx-spacing: 14px;
+}
+
+.graph-workspace .section-title {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5A6399;
+}
+.root.theme-dark .graph-workspace .section-title,
+.theme-dark .graph-workspace .section-title {
+    -fx-text-fill: #B6BCD4;
 }
 
 .graph-inspector-section {
@@ -79,116 +97,72 @@
 }
 
 .graph-field-label {
-    -fx-font-size: 12px;
+    -fx-font-size: 13px;
     -fx-font-weight: bold;
-    -fx-text-fill: -color-fg-default;
+    -fx-text-fill: #5A6399;
+}
+.root.theme-dark .graph-workspace .graph-field-label,
+.theme-dark .graph-workspace .graph-field-label {
+    -fx-text-fill: #B6BCD4;
 }
 
-/* Compact Upload Dropzone */
-.graph-upload-box {
-    -fx-background-color: -color-bg-base;
-    -fx-border-color: -color-border;
+/* Dynamic Vertex & Edge Stat Cards in Inspector */
+.graph-stats-container {
+    -fx-spacing: 10px;
+}
+
+.graph-stat-card {
+    -fx-background-color: #DDE1E8;
+    -fx-border-color: #CBD2DE;
     -fx-border-width: 1px;
     -fx-border-radius: 8px;
     -fx-background-radius: 8px;
-    -fx-padding: 12px 14px;
-    -fx-spacing: 8px;
+    -fx-padding: 8px 12px;
     -fx-alignment: CENTER;
+    -fx-spacing: 2px;
 }
-.graph-upload-box:hover {
-    -fx-border-color: -color-accent-fill;
-    -fx-background-color: -color-bg-control-hover;
-}
-.graph-upload-box:pressed {
-    -fx-background-color: -color-bg-control-pressed;
-}
-.graph-upload-box:focused {
-    -fx-border-color: -color-focus;
-    -fx-border-width: 2px;
-    -fx-padding: 11px 13px;
+.root.theme-dark .graph-workspace .graph-stat-card,
+.theme-dark .graph-workspace .graph-stat-card {
+    -fx-background-color: #141832;
+    -fx-border-color: #2C3352;
 }
 
-/* Advanced JSON TitledPane */
-.graph-advanced-pane {
-    -fx-background-color: transparent;
-    -fx-text-fill: -color-fg-default;
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
-}
-.graph-advanced-pane > .title {
-    -fx-background-color: -color-bg-control;
-    -fx-border-color: -color-border;
-    -fx-border-width: 1px;
-    -fx-border-radius: 6px;
-    -fx-background-radius: 6px;
-    -fx-padding: 6px 10px;
-}
-.graph-advanced-pane > .title:hover {
-    -fx-background-color: -color-bg-control-hover;
-}
-.graph-advanced-pane > .title:focused {
-    -fx-border-color: -color-focus;
-    -fx-border-width: 2px;
-    -fx-padding: 5px 9px;
-}
-.graph-advanced-pane > .content {
-    -fx-background-color: transparent;
-    -fx-border-color: transparent;
-    -fx-padding: 8px 0 0 0;
-}
-
-.graph-payload-input {
-    -fx-font-family: "Cascadia Code", "Consolas", "JetBrains Mono", monospace;
+.graph-stat-label {
     -fx-font-size: 13px;
-    -fx-font-weight: normal;
-    -fx-text-fill: -color-fg-default;
-    -fx-background-color: -color-bg-base;
-    -fx-border-color: -color-border;
-    -fx-border-width: 1px;
-    -fx-border-radius: 6px;
-    -fx-background-radius: 6px;
-    -fx-padding: 10px 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5A6399;
 }
-.graph-payload-input:hover {
-    -fx-border-color: -color-fg-muted;
-}
-.graph-payload-input:focused {
-    -fx-border-color: -color-focus;
-    -fx-border-width: 2px;
-    -fx-padding: 9px 11px;
-}
-.graph-payload-input:disabled {
-    -fx-opacity: 0.55;
-    -fx-background-color: -color-bg-control;
-    -fx-border-color: -color-separator;
-    -fx-text-fill: -color-fg-muted;
+.root.theme-dark .graph-workspace .graph-stat-label,
+.theme-dark .graph-workspace .graph-stat-label {
+    -fx-text-fill: #7E85A6;
 }
 
-.graph-notice-box {
-    -fx-background-color: -color-bg-base;
-    -fx-border-color: -color-separator;
-    -fx-border-width: 1px;
-    -fx-border-radius: 6px;
-    -fx-background-radius: 6px;
-    -fx-padding: 6px 10px;
-    -fx-spacing: 6px;
+.graph-stat-val {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5A6399;
 }
-.graph-notice-box .label {
-    -fx-text-fill: -color-fg-muted;
-    -fx-font-size: 11px;
+.root.theme-dark .graph-workspace .graph-stat-val,
+.theme-dark .graph-workspace .graph-stat-val {
+    -fx-text-fill: #B6BCD4;
 }
 
 /* -----------------------------------------------------------------------------
    5. Center/Right Visualization Pane
    ----------------------------------------------------------------------------- */
 .graph-visualization {
-    -fx-background-color: -color-bg-surface;
-    -fx-border-color: -color-separator;
+    -fx-background-color: #E6E9EE;
+    -fx-border-color: #D3D8E2;
     -fx-border-width: 1px;
     -fx-border-radius: 12px;
     -fx-background-radius: 12px;
-    -fx-padding: 10px 14px;
+    -fx-padding: 12px 14px;
     -fx-spacing: 10px;
+}
+.root.theme-dark .graph-workspace .graph-visualization,
+.theme-dark .graph-workspace .graph-visualization {
+    -fx-background-color: #0A0C21;
+    -fx-border-color: #2C3352;
 }
 
 .graph-canvas-toolbar {
@@ -196,160 +170,285 @@
     -fx-alignment: CENTER_LEFT;
 }
 
-.graph-legend-box {
-    -fx-spacing: 10px;
-    -fx-alignment: CENTER_LEFT;
-}
-
-.graph-legend-item {
-    -fx-spacing: 6px;
-    -fx-alignment: CENTER_LEFT;
-}
-
-.graph-legend-line-default {
-    -fx-stroke: -color-border;
-    -fx-stroke-width: 2px;
-}
-
-.graph-legend-line-path {
-    -fx-stroke: -color-accent-fill;
-    -fx-stroke-width: 3.5px;
-}
-
 /* Canvas viewport frame */
 .graph-canvas-frame {
-    -fx-background-color: -color-bg-base;
-    -fx-border-color: -color-separator;
+    -fx-background-color: #F0F3F7;
+    -fx-border-color: #CBD2DE;
     -fx-border-width: 1px;
     -fx-border-radius: 8px;
     -fx-background-radius: 8px;
     -fx-alignment: CENTER;
 }
+.root.theme-dark .graph-workspace .graph-canvas-frame,
+.theme-dark .graph-workspace .graph-canvas-frame {
+    -fx-background-color: #141832;
+    -fx-border-color: #2C3352;
+}
 
 /* -----------------------------------------------------------------------------
-   6. Result Strip (UX-01 Hierarchy: Result First, Metadata Quiet)
+   6. Result Strip (Two Rows, Left Aligned)
    ----------------------------------------------------------------------------- */
 .graph-result-strip {
-    -fx-background-color: -color-bg-control;
-    -fx-border-color: -color-border;
+    -fx-background-color: #DDE1E8;
+    -fx-border-color: #CBD2DE;
     -fx-border-width: 1px;
     -fx-border-radius: 8px;
     -fx-background-radius: 8px;
-    -fx-padding: 6px 12px;
-    -fx-spacing: 5px;
+    -fx-padding: 8px 14px;
+    -fx-spacing: 8px;
+}
+.root.theme-dark .graph-workspace .graph-result-strip,
+.theme-dark .graph-workspace .graph-result-strip {
+    -fx-background-color: #141832;
+    -fx-border-color: #2C3352;
 }
 
-.graph-result-primary-label {
-    -fx-font-size: 12px;
+.graph-result-label {
+    -fx-font-size: 13px;
     -fx-font-weight: bold;
-    -fx-text-fill: -color-fg-muted;
+    -fx-text-fill: #5A6399;
 }
-
-.graph-result-cost-val {
-    -fx-font-size: 16px;
-    -fx-font-weight: bold;
-    -fx-text-fill: -color-accent-fill;
+.root.theme-dark .graph-workspace .graph-result-label,
+.theme-dark .graph-workspace .graph-result-label {
+    -fx-text-fill: #B6BCD4;
 }
 
 .graph-path-chip {
-    -fx-background-color: -color-bg-surface;
-    -fx-border-color: -color-border;
+    -fx-background-color: #E6E9EE;
+    -fx-border-color: #CBD2DE;
     -fx-border-width: 1px;
     -fx-border-radius: 6px;
     -fx-background-radius: 6px;
-    -fx-padding: 4px 10px;
-    -fx-font-size: 13px;
-    -fx-text-fill: -color-fg-strong;
+    -fx-padding: 5px 12px;
+    -fx-font-size: 14px;
+    -fx-text-fill: #5A6399;
     -fx-font-weight: bold;
 }
-
-.graph-result-meta-row {
-    -fx-spacing: 6px;
-    -fx-alignment: CENTER_LEFT;
+.root.theme-dark .graph-workspace .graph-path-chip,
+.theme-dark .graph-workspace .graph-path-chip {
+    -fx-background-color: #141832;
+    -fx-border-color: #2C3352;
+    -fx-text-fill: #B6BCD4;
 }
 
-.graph-meta-label {
-    -fx-font-size: 11px;
-    -fx-text-fill: -color-fg-muted;
+.graph-result-cost-val {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5A6399;
 }
-
-.graph-meta-val {
-    -fx-font-size: 12px;
-    -fx-font-weight: normal;
-    -fx-text-fill: -color-fg-default;
-}
-
-.graph-meta-sep {
-    -fx-font-size: 11px;
-    -fx-text-fill: -color-separator;
-    -fx-padding: 0 4px;
+.root.theme-dark .graph-workspace .graph-result-cost-val,
+.theme-dark .graph-workspace .graph-result-cost-val {
+    -fx-text-fill: #B6BCD4;
 }
 
 /* -----------------------------------------------------------------------------
-   7. Graph Canvas Presentation Elements (Refined for Theme Adaptability)
+   7. Form Controls, Buttons & Anti-Clipping Standards
+   ----------------------------------------------------------------------------- */
+.graph-workspace .button,
+.graph-workspace .btn-primary,
+.graph-workspace .btn-secondary {
+    -fx-font-size: 14px;
+    -fx-min-height: 38px;
+    -fx-pref-height: 40px;
+    -fx-padding: 6px 14px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-alignment: CENTER;
+}
+
+.graph-workspace .btn-primary {
+    -fx-background-color: #5A6399;
+    -fx-border-color: #4B5383;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+}
+.graph-workspace .btn-primary:hover {
+    -fx-background-color: #4D5586;
+}
+.graph-workspace .btn-primary:pressed {
+    -fx-background-color: #404770;
+}
+.root.theme-dark .graph-workspace .btn-primary,
+.theme-dark .graph-workspace .btn-primary {
+    -fx-background-color: #7986CB;
+    -fx-border-color: #5C6BC0;
+    -fx-text-fill: #0A0C21;
+}
+.root.theme-dark .graph-workspace .btn-primary:hover,
+.theme-dark .graph-workspace .btn-primary:hover {
+    -fx-background-color: #9FA8DA;
+}
+.root.theme-dark .graph-workspace .btn-primary:pressed,
+.theme-dark .graph-workspace .btn-primary:pressed {
+    -fx-background-color: #5C6BC0;
+}
+
+.graph-workspace .btn-secondary {
+    -fx-background-color: #DDE1E8;
+    -fx-border-color: #CBD2DE;
+    -fx-text-fill: #5A6399;
+    -fx-font-weight: 600;
+}
+.graph-workspace .btn-secondary:hover {
+    -fx-background-color: #D3D8E2;
+}
+.graph-workspace .btn-secondary:pressed {
+    -fx-background-color: #C5CBD6;
+}
+.root.theme-dark .graph-workspace .btn-secondary,
+.theme-dark .graph-workspace .btn-secondary {
+    -fx-background-color: #141832;
+    -fx-border-color: #2C3352;
+    -fx-text-fill: #B6BCD4;
+}
+.root.theme-dark .graph-workspace .btn-secondary:hover,
+.theme-dark .graph-workspace .btn-secondary:hover {
+    -fx-background-color: #22284C;
+}
+.root.theme-dark .graph-workspace .btn-secondary:pressed,
+.theme-dark .graph-workspace .btn-secondary:pressed {
+    -fx-background-color: #151934;
+}
+
+.graph-workspace .text-field,
+.graph-workspace .combo-box {
+    -fx-font-size: 14px;
+    -fx-min-height: 36px;
+    -fx-pref-height: 38px;
+    -fx-background-color: #E6E9EE;
+    -fx-border-color: #CBD2DE;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-text-fill: #5A6399;
+}
+.graph-workspace .combo-box .cell {
+    -fx-text-fill: #5A6399;
+}
+.root.theme-dark .graph-workspace .text-field,
+.theme-dark .graph-workspace .text-field,
+.root.theme-dark .graph-workspace .combo-box,
+.theme-dark .graph-workspace .combo-box {
+    -fx-background-color: #0A0C21;
+    -fx-border-color: #2C3352;
+    -fx-text-fill: #B6BCD4;
+}
+.root.theme-dark .graph-workspace .combo-box .cell,
+.theme-dark .graph-workspace .combo-box .cell {
+    -fx-text-fill: #B6BCD4;
+}
+
+/* -----------------------------------------------------------------------------
+   8. Graph Canvas Presentation Elements
    ----------------------------------------------------------------------------- */
 .graph-canvas-pane {
     -fx-background-color: transparent;
 }
 
 .graph-edge {
-    -fx-stroke: -color-border;
+    -fx-stroke: #CBD2DE;
     -fx-stroke-width: 2px;
+}
+.root.theme-dark .graph-workspace .graph-edge,
+.theme-dark .graph-workspace .graph-edge {
+    -fx-stroke: #2C3352;
 }
 
 .graph-edge-path {
-    -fx-stroke: -color-accent-fill;
+    -fx-stroke: #3F51B5;
+    -fx-stroke-width: 4px;
+}
+.root.theme-dark .graph-workspace .graph-edge-path,
+.theme-dark .graph-workspace .graph-edge-path {
+    -fx-stroke: #7986CB;
     -fx-stroke-width: 4px;
 }
 
 .graph-edge-arrow {
-    -fx-fill: -color-border;
-    -fx-stroke: -color-border;
+    -fx-fill: #CBD2DE;
+    -fx-stroke: #CBD2DE;
+}
+.root.theme-dark .graph-workspace .graph-edge-arrow,
+.theme-dark .graph-workspace .graph-edge-arrow {
+    -fx-fill: #2C3352;
+    -fx-stroke: #2C3352;
 }
 
 .graph-edge-arrow-path {
-    -fx-fill: -color-accent-fill;
-    -fx-stroke: -color-accent-fill;
+    -fx-fill: #3F51B5;
+    -fx-stroke: #3F51B5;
+}
+.root.theme-dark .graph-workspace .graph-edge-arrow-path,
+.theme-dark .graph-workspace .graph-edge-arrow-path {
+    -fx-fill: #7986CB;
+    -fx-stroke: #7986CB;
 }
 
-
 .graph-weight-badge {
-    -fx-background-color: -color-bg-surface;
-    -fx-border-color: -color-border;
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #CBD2DE;
     -fx-border-width: 1px;
     -fx-border-radius: 6px;
     -fx-background-radius: 6px;
     -fx-alignment: CENTER;
 }
+.root.theme-dark .graph-workspace .graph-weight-badge,
+.theme-dark .graph-workspace .graph-weight-badge {
+    -fx-background-color: #141832;
+    -fx-border-color: #2C3352;
+}
 
 .graph-weight-label {
-    -fx-font-size: 12px;
+    -fx-font-size: 13px; /* was 12px (+1px) */
     -fx-font-weight: bold;
-    -fx-text-fill: -color-fg-muted;
+    -fx-text-fill: #5A6399;
+}
+.root.theme-dark .graph-workspace .graph-weight-label,
+.theme-dark .graph-workspace .graph-weight-label {
+    -fx-text-fill: #B6BCD4;
 }
 
 .graph-node {
-    -fx-background-color: -color-bg-surface;
-    -fx-border-color: -color-border;
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #CBD2DE;
     -fx-border-width: 2px;
     -fx-border-radius: 22px;
     -fx-background-radius: 22px;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.06), 6, 0, 0, 2);
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.08), 6, 0, 0, 2);
+}
+.root.theme-dark .graph-workspace .graph-node,
+.theme-dark .graph-workspace .graph-node {
+    -fx-background-color: #141832;
+    -fx-border-color: #2C3352;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.40), 6, 0, 0, 2);
 }
 
 .graph-node-path {
-    -fx-background-color: -fx-color-accent-soft;
-    -fx-border-color: -color-accent-fill;
+    -fx-background-color: #E8F0FE;
+    -fx-border-color: #3F51B5;
     -fx-border-width: 2.5px;
-    -fx-effect: dropshadow(gaussian, rgba(0, 113, 227, 0.22), 8, 0, 0, 2);
+    -fx-effect: dropshadow(gaussian, rgba(63, 81, 181, 0.35), 8, 0, 0, 2);
+}
+.root.theme-dark .graph-workspace .graph-node-path,
+.theme-dark .graph-workspace .graph-node-path {
+    -fx-background-color: rgba(121, 134, 203, 0.25);
+    -fx-border-color: #7986CB;
+    -fx-effect: dropshadow(gaussian, rgba(121, 134, 203, 0.40), 8, 0, 0, 2);
 }
 
 .graph-node-label {
-    -fx-font-size: 13px;
+    -fx-font-size: 14px; /* was 13px (+1px) */
     -fx-font-weight: bold;
-    -fx-text-fill: -color-fg-strong;
+    -fx-text-fill: #5A6399;
+}
+.root.theme-dark .graph-workspace .graph-node-label,
+.theme-dark .graph-workspace .graph-node-label {
+    -fx-text-fill: #B6BCD4;
 }
 
 .graph-node-path .graph-node-label {
-    -fx-text-fill: -color-accent-fg;
+    -fx-text-fill: #3F51B5;
+}
+.root.theme-dark .graph-workspace .graph-node-path .graph-node-label,
+.theme-dark .graph-workspace .graph-node-path .graph-node-label {
+    -fx-text-fill: #FFFFFF;
 }

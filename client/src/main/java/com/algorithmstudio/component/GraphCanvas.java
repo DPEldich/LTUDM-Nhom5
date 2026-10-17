@@ -33,9 +33,14 @@ public class GraphCanvas extends Pane {
     public GraphCanvas() {
         contentGroup.getTransforms().setAll(scaleTransform);
         this.getChildren().add(contentGroup);
-        this.setMinSize(300, 200);
+        this.setMinSize(0, 0);
         this.setPrefSize(1180, 580);
         this.getStyleClass().add("graph-canvas-pane");
+
+        javafx.scene.shape.Rectangle clip = new javafx.scene.shape.Rectangle();
+        clip.widthProperty().bind(this.widthProperty());
+        clip.heightProperty().bind(this.heightProperty());
+        this.setClip(clip);
     }
 
     @Override
@@ -48,8 +53,8 @@ public class GraphCanvas extends Pane {
             double scaleX = w / 1180.0;
             double scaleY = h / 580.0;
             double scale = Math.min(scaleX, scaleY);
-            // Allow responsive scaling from compact laptop up to high-DPI desktop
-            scale = Math.max(0.40, Math.min(scale, 1.30));
+            // Allow responsive scaling from compact laptop up to high-DPI desktop without forcing overflow
+            scale = Math.max(0.15, Math.min(scale, 1.30));
             scaleTransform.setX(scale);
             scaleTransform.setY(scale);
 
@@ -112,10 +117,10 @@ public class GraphCanvas extends Pane {
 
             // Weight badge
             StackPane badge = new StackPane();
-            badge.setLayoutX(eg.badgeCenterX() - 14);
-            badge.setLayoutY(eg.badgeCenterY() - 10);
-            badge.setMinWidth(28);
-            badge.setPrefHeight(20);
+            badge.setLayoutX(eg.badgeCenterX() - 15);
+            badge.setLayoutY(eg.badgeCenterY() - 11);
+            badge.setMinWidth(30);
+            badge.setPrefHeight(22);
             badge.getStyleClass().add("graph-weight-badge");
 
             Label lblWeight = new Label(String.valueOf(eg.weight()));

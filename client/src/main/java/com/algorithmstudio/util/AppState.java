@@ -108,15 +108,67 @@ public class AppState {
         }
     }
 
+    private String pendingGraphAlgorithm;
+    private String pendingCpuAlgorithm;
+    private boolean suppressCalculationOnNavigation = false;
+
     public String getCurrentView() {
         return currentView;
     }
 
     public void navigateTo(String viewId) {
+        navigateTo(viewId, null);
+    }
+
+    public void navigateToFromOverview(String viewId) {
+        this.suppressCalculationOnNavigation = true;
+        navigateTo(viewId, null);
+    }
+
+    public void navigateTo(String viewId, String targetAlgorithm) {
+        if ("graph".equalsIgnoreCase(viewId) && targetAlgorithm != null) {
+            this.pendingGraphAlgorithm = targetAlgorithm;
+            this.suppressCalculationOnNavigation = true;
+        } else if ("cpu".equalsIgnoreCase(viewId) && targetAlgorithm != null) {
+            this.pendingCpuAlgorithm = targetAlgorithm;
+            this.suppressCalculationOnNavigation = true;
+        }
         this.currentView = viewId;
         for (Consumer<String> l : List.copyOf(navigationListeners)) {
             l.accept(viewId);
         }
+    }
+
+    public boolean isSuppressCalculationOnNavigation() {
+        return suppressCalculationOnNavigation;
+    }
+
+    public void setSuppressCalculationOnNavigation(boolean suppress) {
+        this.suppressCalculationOnNavigation = suppress;
+    }
+
+    public void clearSuppressCalculationOnNavigation() {
+        this.suppressCalculationOnNavigation = false;
+    }
+
+    public String getPendingGraphAlgorithm() {
+        return pendingGraphAlgorithm;
+    }
+
+    public String consumePendingGraphAlgorithm() {
+        String alg = pendingGraphAlgorithm;
+        pendingGraphAlgorithm = null;
+        return alg;
+    }
+
+    public String getPendingCpuAlgorithm() {
+        return pendingCpuAlgorithm;
+    }
+
+    public String consumePendingCpuAlgorithm() {
+        String alg = pendingCpuAlgorithm;
+        pendingCpuAlgorithm = null;
+        return alg;
     }
 
     public void addUserListener(Consumer<User> listener) {

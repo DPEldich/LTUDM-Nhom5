@@ -5,59 +5,52 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.shape.*?>
 
-<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+<VBox fx:id="graphRoot" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.algorithmstudio.controller.GraphController"
       spacing="16" styleClass="page-container, graph-workspace">
 
-    <!-- 1. COMPACT PAGE HEADER & SUMMARY KPI CHIPS -->
-    <HBox styleClass="graph-header">
+    <!-- 1. COMPACT PAGE HEADER -->
+    <HBox styleClass="graph-header" alignment="CENTER_LEFT">
         <VBox spacing="3" HBox.hgrow="ALWAYS">
             <Label text="Đường đi ngắn nhất" styleClass="page-title" />
             <Label text="Nhập dữ liệu, chọn tham số và xem đường đi tối ưu."
                    styleClass="subtitle" maxWidth="800" wrapText="true" />
         </VBox>
-
-        <HBox spacing="8" alignment="CENTER_RIGHT">
-            <HBox styleClass="graph-kpi-chip" minWidth="-Infinity">
-                <Label text="Đỉnh:" styleClass="graph-kpi-label" />
-                <Label fx:id="graphNodeCount" text="12" styleClass="graph-kpi-val" />
-            </HBox>
-            <HBox styleClass="graph-kpi-chip" minWidth="-Infinity">
-                <Label text="Cạnh:" styleClass="graph-kpi-label" />
-                <Label fx:id="graphEdgeCount" text="18" styleClass="graph-kpi-val" />
-            </HBox>
-            <HBox styleClass="graph-kpi-chip" minWidth="-Infinity">
-                <Label text="Chi phí:" styleClass="graph-kpi-label" />
-                <Label fx:id="graphCost" text="—" styleClass="graph-kpi-val, text-accent" />
-            </HBox>
-        </HBox>
     </HBox>
 
     <!-- 2. MAIN WORKSPACE SPLIT (Inspector + Visualization) -->
-    <HBox styleClass="graph-main-split" VBox.vgrow="ALWAYS" spacing="16">
+    <HBox styleClass="graph-main-split" VBox.vgrow="ALWAYS" spacing="16" minWidth="0">
 
         <!-- LEFT COLUMN: CONFIGURATION INSPECTOR -->
-        <ScrollPane styleClass="graph-inspector-scroll" fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
-                    minWidth="250" prefWidth="268" maxWidth="290">
-            <VBox styleClass="graph-inspector" spacing="14">
+        <ScrollPane fx:id="inspectorScrollPane" styleClass="graph-inspector-scroll" fitToWidth="true" fitToHeight="true"
+                    hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                    minWidth="260" prefWidth="280" maxWidth="310" HBox.hgrow="NEVER">
+            <VBox fx:id="inspectorContainer" styleClass="graph-inspector" spacing="14">
 
                 <!-- Header -->
                 <HBox alignment="CENTER_LEFT" spacing="10">
                     <StackPane fx:id="iconRequestCard" styleClass="section-icon-box, info" minWidth="-Infinity" />
-                    <VBox spacing="1" HBox.hgrow="ALWAYS" minWidth="0">
-                        <Label text="Cấu hình phân tích" styleClass="section-title" />
-                        <Label text="Tham số &amp; dữ liệu" styleClass="caption" />
-                    </VBox>
+                    <Label text="Cấu hình phân tích" styleClass="section-title" />
                 </HBox>
 
                 <!-- Section: Data -->
                 <VBox styleClass="graph-inspector-section" spacing="8">
                     <Label text="Dữ liệu" styleClass="section-title" />
-                    <Label fx:id="graphDataSummary" text="12 đỉnh • 18 cạnh • JSON" styleClass="caption" wrapText="true" />
+                    <HBox spacing="10" alignment="CENTER" styleClass="graph-stats-container">
+                        <VBox styleClass="graph-stat-card" HBox.hgrow="ALWAYS" alignment="CENTER" spacing="2">
+                            <Label text="Đỉnh" styleClass="graph-stat-label" />
+                            <Label fx:id="graphNodeCount" id="graphNodeCount" text="12" styleClass="graph-stat-val" />
+                        </VBox>
+                        <VBox styleClass="graph-stat-card" HBox.hgrow="ALWAYS" alignment="CENTER" spacing="2">
+                            <Label text="Cạnh" styleClass="graph-stat-label" />
+                            <Label fx:id="graphEdgeCount" id="graphEdgeCount" text="18" styleClass="graph-stat-val" />
+                        </VBox>
+                    </HBox>
                     <Button fx:id="btnAdvancedGraph" text="Mở nhập liệu nâng cao" styleClass="btn-secondary" maxWidth="Infinity" accessibleText="Mở cửa sổ nhập liệu đồ thị" />
                 </VBox>
+
                 <!-- Section: Query Parameters -->
-                <VBox styleClass="graph-inspector-section">
+                <VBox styleClass="graph-inspector-section" spacing="8">
                     <Label text="Tham số truy vấn" styleClass="section-title" />
                     <GridPane hgap="8" vgap="8">
                         <columnConstraints>
@@ -98,78 +91,41 @@
                     <Button fx:id="btnGraphReset" text="Khôi phục mặc định" styleClass="btn-secondary" maxWidth="Infinity"
                             accessibleText="Khôi phục dữ liệu đồ thị mặc định" />
                 </VBox>
-
-                <!-- Architecture Hint Box -->
-                <HBox fx:id="noticeBox" spacing="8" alignment="CENTER_LEFT" styleClass="graph-notice-box">
-                    <Label text="Tính toán kết quả trực quan trên đồ thị."
-                           styleClass="caption" wrapText="true" />
-                </HBox>
             </VBox>
         </ScrollPane>
 
         <!-- RIGHT COLUMN: VISUALIZATION & RESULTS -->
-        <VBox styleClass="graph-visualization" HBox.hgrow="ALWAYS" spacing="12">
+        <VBox fx:id="visualizationContainer" styleClass="graph-visualization" HBox.hgrow="ALWAYS" spacing="12" minWidth="0">
 
             <!-- Toolbar & Meta Controls -->
-            <HBox styleClass="graph-canvas-toolbar" alignment="CENTER_LEFT">
-                <StackPane fx:id="iconVisualCard" styleClass="section-icon-box, info" minWidth="-Infinity" />
-                <VBox spacing="1" minWidth="-Infinity">
-                    <Label text="Trực quan đồ thị" styleClass="section-title" />
-                    <Label text="Sơ đồ đỉnh và cạnh" styleClass="caption" />
-                </VBox>
-                <HBox fx:id="badgeServerResult" styleClass="status-badge, success" spacing="4" alignment="CENTER" minWidth="-Infinity">
-                    <Label text="Kết quả tính toán" styleClass="caption" />
-                </HBox>
-
-                <Region HBox.hgrow="ALWAYS" />
-
-                <!-- Legend -->
-                <HBox styleClass="graph-legend-box" minWidth="-Infinity">
-                    <HBox fx:id="legendSwatchDefault" styleClass="graph-legend-item" minWidth="-Infinity">
-                        <Line startX="0" startY="0" endX="18" endY="0" styleClass="graph-legend-line-default" />
-                        <Label text="Cạnh" styleClass="caption" />
-                    </HBox>
-                    <HBox fx:id="legendSwatchPath" styleClass="graph-legend-item" minWidth="-Infinity">
-                        <Line startX="0" startY="0" endX="18" endY="0" styleClass="graph-legend-line-path" />
-                        <Label text="Đường đi tối ưu" styleClass="caption" />
+            <VBox fx:id="toolbarContainer" spacing="8" minWidth="0">
+                <HBox fx:id="graphCanvasToolbar" styleClass="graph-canvas-toolbar" alignment="CENTER_LEFT" spacing="10" minWidth="0">
+                    <StackPane fx:id="iconVisualCard" styleClass="section-icon-box, info" minWidth="-Infinity" />
+                    <Label text="Trực quan đồ thị" styleClass="section-title" minWidth="-Infinity" />
+                    <Region fx:id="toolbarSpacer" HBox.hgrow="ALWAYS" minWidth="8" />
+                    <HBox fx:id="toolbarActionsBox" spacing="8" alignment="CENTER_RIGHT" minWidth="-Infinity">
+                        <Button fx:id="btnExportGraph" text="Xuất PNG" styleClass="btn-secondary" minWidth="-Infinity"
+                                accessibleText="Xuất ảnh sơ đồ đồ thị định dạng PNG" />
+                        <Button fx:id="btnGraphSimulate" text="Mô phỏng từng bước" styleClass="btn-secondary" minWidth="-Infinity"
+                                accessibleText="Mở cửa sổ mô phỏng từng bước thuật toán tìm đường đi" />
                     </HBox>
                 </HBox>
-
-                <Button fx:id="btnExportGraph" text="Xuất PNG" styleClass="btn-secondary" minWidth="-Infinity"
-                        accessibleText="Xuất ảnh sơ đồ đồ thị định dạng PNG" />
-                <Button fx:id="btnGraphSimulate" text="Mô phỏng từng bước" styleClass="btn-secondary" minWidth="-Infinity"
-                        accessibleText="Mở cửa sổ mô phỏng từng bước thuật toán tìm đường đi" />
-            </HBox>
+            </VBox>
 
             <!-- Responsive Canvas Viewport Frame -->
-            <StackPane styleClass="graph-canvas-frame" VBox.vgrow="ALWAYS" minHeight="180">
-                <StackPane fx:id="graphCanvasContainer" alignment="CENTER" />
+            <StackPane styleClass="graph-canvas-frame" VBox.vgrow="ALWAYS" minHeight="180" minWidth="0">
+                <StackPane fx:id="graphCanvasContainer" alignment="CENTER" minWidth="0" />
             </StackPane>
 
-            <!-- Result Strip (UX-01 Hierarchy: Result First, Metadata Quiet) -->
-            <VBox styleClass="graph-result-strip" spacing="6" minHeight="-Infinity">
-                <!-- Primary Prominent Result: Path & Total Cost -->
-                <HBox spacing="16" alignment="CENTER_LEFT">
-                    <HBox spacing="8" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS" minWidth="0">
-                        <Label text="Đường đi ngắn nhất:" styleClass="graph-result-primary-label" minWidth="-Infinity" />
-                        <Label fx:id="resultPath" text="—" styleClass="graph-path-chip, mono-font" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
-                    </HBox>
-                    <HBox spacing="6" alignment="CENTER_RIGHT" minWidth="-Infinity">
-                        <Label text="Tổng chi phí:" styleClass="graph-result-primary-label" />
-                        <Label fx:id="resultCost" text="—" styleClass="graph-result-cost-val" />
-                    </HBox>
+            <!-- Result Strip: Two rows, left aligned -->
+            <VBox styleClass="graph-result-strip" spacing="8" minHeight="-Infinity" minWidth="0">
+                <HBox spacing="8" alignment="CENTER_LEFT" minWidth="0">
+                    <Label text="Đường đi ngắn nhất:" styleClass="graph-result-label" minWidth="-Infinity" />
+                    <Label fx:id="resultPath" id="resultPath" text="—" styleClass="graph-path-chip, mono-font" wrapText="true" maxWidth="Infinity" HBox.hgrow="ALWAYS" minWidth="0" />
                 </HBox>
-
-                <!-- Secondary Metadata: Quiet Supporting Context -->
-                <HBox spacing="6" alignment="CENTER_LEFT" styleClass="graph-result-meta-row">
-                    <Label text="Thuật toán:" styleClass="graph-meta-label" />
-                    <Label fx:id="resultAlgorithm" text="Dijkstra" styleClass="graph-meta-val" />
-                    <Label text="•" styleClass="graph-meta-sep" />
-                    <Label text="Nguồn:" styleClass="graph-meta-label" />
-                    <Label fx:id="resultSource" text="A" styleClass="graph-meta-val" />
-                    <Label text="•" styleClass="graph-meta-sep" />
-                    <Label text="Đích:" styleClass="graph-meta-label" />
-                    <Label fx:id="resultDestination" text="L" styleClass="graph-meta-val" />
+                <HBox spacing="8" alignment="CENTER_LEFT" minWidth="0">
+                    <Label text="Tổng chi phí:" styleClass="graph-result-label" minWidth="-Infinity" />
+                    <Label fx:id="resultCost" id="resultCost" text="—" styleClass="graph-result-cost-val" minWidth="-Infinity" />
                 </HBox>
             </VBox>
         </VBox>

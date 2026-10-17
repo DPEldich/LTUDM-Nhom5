@@ -33,7 +33,7 @@ class OwnerGraphFxEpochTest {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/graph.fxml"));
                 loader.setControllerFactory(type -> controller);
                 loader.load();
-                var field = GraphController.class.getDeclaredField("graphCost");
+                var field = GraphController.class.getDeclaredField("resultCost");
                 field.setAccessible(true);
                 Label cost = (Label) field.get(controller);
                 loaded.complete(new Object[]{cost, cost.getText(), controller.getActiveTask()});

@@ -42,7 +42,7 @@ public final class AdvancedInputUiValidationRunner extends Application {
             main.getSharedInputModalController().selectTab(0);
             screenshot("graph_parse_error"); button("btnCancel").fire();
         }); pause();
-        fx(() -> { require(label("graphDataSummary").getText().equals("12 đỉnh • 18 cạnh • JSON"), "Cancel preserves committed graph"); button("btnAdvancedGraph").fire(); }); pause();
+        fx(() -> { require(label("graphNodeCount").getText().equals("12") && label("graphEdgeCount").getText().equals("18"), "Cancel preserves committed graph"); button("btnAdvancedGraph").fire(); }); pause();
         fx(() -> {
             ((TextField)scene.lookup("#inputSource")).setText("B"); button("inputValidate").fire();
             require(!button("btnApply").isDisabled(), "Updated source validates"); screenshot("graph_valid_light"); button("btnApply").fire();

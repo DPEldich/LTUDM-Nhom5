@@ -1,5 +1,7 @@
 package com.algorithmstudio.controller;
 
+import com.algorithmstudio.util.AppState;
+
 import com.algorithmstudio.component.GanttChartPane;
 import com.algorithmstudio.model.CpuRequest;
 import com.algorithmstudio.model.CpuResponse;
@@ -375,7 +377,17 @@ public class CpuController implements Initializable {
 
         // Default initial state
         updateParamContainers();
-        handleReset();
+        String pendingAlg = AppState.getInstance().getPendingCpuAlgorithm();
+        boolean suppressExecution = AppState.getInstance().isSuppressCalculationOnNavigation() || pendingAlg != null;
+        if (suppressExecution) {
+            setupDefaultState();
+            if (pendingAlg != null) {
+                setSelectedAlgorithm(pendingAlg);
+                AppState.getInstance().consumePendingCpuAlgorithm();
+            }
+        } else {
+            handleReset();
+        }
     }
 
     public void updateParamContainers() {
@@ -445,7 +457,7 @@ public class CpuController implements Initializable {
         updateParamContainers();
     }
 
-    private void handleReset() {
+    public void setupDefaultState() {
         cancelPendingTasks();
         if (mainController != null && mainController.isCpuSimulationModalActive()) {
             mainController.closeModal();
@@ -460,6 +472,10 @@ public class CpuController implements Initializable {
         if (txtMlfqBoost != null) txtMlfqBoost.setText("20");
         setSelectedAlgorithm("RR");
         updateParamContainers();
+    }
+
+    private void handleReset() {
+        setupDefaultState();
         executeSchedulingAsync(true);
     }
 

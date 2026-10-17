@@ -546,6 +546,31 @@ public class MainController implements Initializable {
             }
             contentScrollPane.setVvalue(0.0);
 
+            if ("graph".equalsIgnoreCase(viewId)) {
+                String pendingAlg = AppState.getInstance().consumePendingGraphAlgorithm();
+                Object ctrl = controllerCache.get("graph");
+                if (ctrl instanceof GraphController gc) {
+                    if (AppState.getInstance().isSuppressCalculationOnNavigation()) {
+                        gc.cancelPendingTasks();
+                    }
+                    if (pendingAlg != null) {
+                        gc.setSelectedAlgorithm(pendingAlg);
+                    }
+                }
+            } else if ("cpu".equalsIgnoreCase(viewId)) {
+                String pendingAlg = AppState.getInstance().consumePendingCpuAlgorithm();
+                Object ctrl = controllerCache.get("cpu");
+                if (ctrl instanceof CpuController cc) {
+                    if (AppState.getInstance().isSuppressCalculationOnNavigation()) {
+                        cc.cancelPendingTasks();
+                    }
+                    if (pendingAlg != null) {
+                        cc.setSelectedAlgorithm(pendingAlg);
+                    }
+                }
+            }
+            AppState.getInstance().clearSuppressCalculationOnNavigation();
+
             Object datasetsCtrl = controllerCache.get("datasets");
             if (datasetsCtrl instanceof DatasetsController dc) {
                 if ("datasets".equalsIgnoreCase(viewId)) {

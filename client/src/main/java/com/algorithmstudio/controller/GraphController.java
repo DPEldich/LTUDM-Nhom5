@@ -16,8 +16,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 import javafx.scene.image.WritableImage;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.StackPane;
+import javafx.scene.layout.*;
 import javafx.stage.FileChooser;
 
 import javax.imageio.ImageIO;
@@ -31,9 +30,9 @@ import java.util.concurrent.atomic.AtomicLong;
 
 public class GraphController implements Initializable {
 
+    @FXML private VBox graphRoot;
     @FXML private Label graphNodeCount;
     @FXML private Label graphEdgeCount;
-    @FXML private Label graphCost;
 
     @FXML private StackPane iconRequestCard;
 
@@ -41,7 +40,6 @@ public class GraphController implements Initializable {
     @FXML private TextField destinationNode;
     @FXML private ComboBox<String> graphAlgorithm;
     @FXML private ComboBox<String> graphMode;
-    @FXML private Label graphDataSummary;
     @FXML private Button btnAdvancedGraph;
     private String graphPayload = DEFAULT_PAYLOAD;
     private MainController mainController;
@@ -50,21 +48,19 @@ public class GraphController implements Initializable {
     @FXML private Button btnGraphRun;
 
     @FXML private StackPane iconVisualCard;
-    @FXML private HBox badgeServerResult;
     @FXML private Button btnExportGraph;
     @FXML private Button btnGraphSimulate;
 
+    @FXML private VBox toolbarContainer;
+    @FXML private HBox graphCanvasToolbar;
+    @FXML private HBox toolbarActionsBox;
+    @FXML private Region toolbarSpacer;
+    @FXML private VBox visualizationContainer;
+
     @FXML private StackPane graphCanvasContainer;
 
-    @FXML private Label resultAlgorithm;
-    @FXML private Label resultSource;
-    @FXML private Label resultDestination;
     @FXML private Label resultCost;
     @FXML private Label resultPath;
-
-    @FXML private HBox legendSwatchDefault;
-    @FXML private HBox legendSwatchPath;
-    @FXML private HBox noticeBox;
 
     private GraphCanvas graphCanvas;
     private AlgorithmClient algorithmClient = com.algorithmstudio.service.remote.RemoteAlgorithmClient.getInstance();
@@ -134,9 +130,6 @@ public class GraphController implements Initializable {
         if (iconVisualCard != null && iconVisualCard.getChildren().isEmpty()) {
             iconVisualCard.getChildren().add(IconHelper.createIcon("network", 16, "icon-info"));
         }
-        if (badgeServerResult != null && badgeServerResult.getChildren().size() <= 1) {
-            badgeServerResult.getChildren().add(0, IconHelper.createIcon("check-circle-2", 12, "icon-success"));
-        }
         if (btnExportGraph != null) {
             btnExportGraph.setGraphic(IconHelper.createIcon("download", 14, "icon"));
         }
@@ -145,8 +138,22 @@ public class GraphController implements Initializable {
             btnGraphSimulate.setOnAction(e -> handleOpenSimulation());
         }
 
-        if (noticeBox != null && noticeBox.getChildren().size() <= 1) {
-            noticeBox.getChildren().add(0, IconHelper.createIcon("info", 16, "icon-warning"));
+        if (graphRoot != null) {
+            graphRoot.widthProperty().addListener((obs, oldW, newW) -> {
+                if (newW != null) {
+                    updateLayoutResponsiveness(newW.doubleValue());
+                }
+            });
+            if (graphRoot.getWidth() > 0) {
+                updateLayoutResponsiveness(graphRoot.getWidth());
+            }
+        }
+        if (visualizationContainer != null) {
+            visualizationContainer.widthProperty().addListener((obs, oldW, newW) -> {
+                if (newW != null) {
+                    updateToolbarResponsiveness(newW.doubleValue());
+                }
+            });
         }
 
         // Setup handlers
@@ -166,8 +173,18 @@ public class GraphController implements Initializable {
         // Invalidate execution version and cancel background task on navigation away
         AppState.getInstance().addNavigationListener(navListener);
 
-        // Initial default state rendering (genuine background execution)
-        handleReset();
+        // Initial default state rendering (suppressed if navigating from Overview)
+        String pendingAlg = AppState.getInstance().getPendingGraphAlgorithm();
+        boolean suppressExecution = AppState.getInstance().isSuppressCalculationOnNavigation() || pendingAlg != null;
+        if (suppressExecution) {
+            setupDefaultState();
+            if (pendingAlg != null) {
+                setSelectedAlgorithm(pendingAlg);
+                AppState.getInstance().consumePendingGraphAlgorithm();
+            }
+        } else {
+            handleReset();
+        }
     }
 
     private void setBusy(boolean busy) {
@@ -207,7 +224,7 @@ public class GraphController implements Initializable {
         }
     }
 
-    private void handleReset() {
+    public void setupDefaultState() {
         cancelPendingTasks();
         graphPayload = DEFAULT_PAYLOAD;
         updateDataSummary();
@@ -215,7 +232,15 @@ public class GraphController implements Initializable {
         if (destinationNode != null) destinationNode.setText("L");
         if (graphAlgorithm != null) graphAlgorithm.setValue("Dijkstra");
         if (graphMode != null) graphMode.setValue("Undirected");
+        if (resultCost != null) resultCost.setText("—");
+        if (resultPath != null) {
+            resultPath.setText("—");
+            resultPath.setTooltip(null);
+        }
+    }
 
+    private void handleReset() {
+        setupDefaultState();
         executeCalculationAsync(true);
     }
 
@@ -356,19 +381,62 @@ public class GraphController implements Initializable {
         }
     }
 
-    private void updateDataSummary() {
-        try {
-            var json = JsonParser.parseString(graphPayload).getAsJsonObject();
-            int nodesCount = json.has("nodes") && json.get("nodes").isJsonArray() ? json.getAsJsonArray("nodes").size() : 0;
-            int edgesCount = json.has("edges") && json.get("edges").isJsonArray() ? json.getAsJsonArray("edges").size() : 0;
-            if (graphDataSummary != null) {
-                graphDataSummary.setText(nodesCount + " đỉnh • " + edgesCount + " cạnh • JSON");
+    public void updateLayoutResponsiveness(double rootWidth) {
+        if (toolbarContainer == null || graphCanvasToolbar == null || toolbarActionsBox == null) return;
+        boolean narrow = rootWidth > 0 && rootWidth < 900;
+        applyToolbarResponsiveState(narrow);
+    }
+
+    public void updateToolbarResponsiveness(double width) {
+        if (toolbarContainer == null || graphCanvasToolbar == null || toolbarActionsBox == null) return;
+        boolean narrow = width > 0 && width < 600;
+        applyToolbarResponsiveState(narrow);
+    }
+
+    private void applyToolbarResponsiveState(boolean narrow) {
+        if (narrow) {
+            if (graphCanvasToolbar.getChildren().contains(toolbarActionsBox)) {
+                graphCanvasToolbar.getChildren().remove(toolbarActionsBox);
+                if (toolbarSpacer != null) toolbarSpacer.setVisible(false);
+                toolbarActionsBox.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+                toolbarContainer.getChildren().add(toolbarActionsBox);
             }
-        } catch (Exception ignored) {
+        } else {
+            if (!graphCanvasToolbar.getChildren().contains(toolbarActionsBox)) {
+                toolbarContainer.getChildren().remove(toolbarActionsBox);
+                if (toolbarSpacer != null) toolbarSpacer.setVisible(true);
+                toolbarActionsBox.setAlignment(javafx.geometry.Pos.CENTER_RIGHT);
+                graphCanvasToolbar.getChildren().add(toolbarActionsBox);
+            }
         }
     }
 
-    private void applyResponse(GraphResponse res) {
+    private void updateDataSummary() {
+        if (graphPayload == null || graphPayload.isBlank()) {
+            if (graphNodeCount != null) graphNodeCount.setText("—");
+            if (graphEdgeCount != null) graphEdgeCount.setText("—");
+            return;
+        }
+        try {
+            var json = JsonParser.parseString(graphPayload).getAsJsonObject();
+            boolean hasNodes = json.has("nodes") && json.get("nodes").isJsonArray();
+            boolean hasEdges = json.has("edges") && json.get("edges").isJsonArray();
+            if (hasNodes && hasEdges) {
+                int nodesCount = json.getAsJsonArray("nodes").size();
+                int edgesCount = json.getAsJsonArray("edges").size();
+                if (graphNodeCount != null) graphNodeCount.setText(String.valueOf(nodesCount));
+                if (graphEdgeCount != null) graphEdgeCount.setText(String.valueOf(edgesCount));
+            } else {
+                if (graphNodeCount != null) graphNodeCount.setText("—");
+                if (graphEdgeCount != null) graphEdgeCount.setText("—");
+            }
+        } catch (Exception ignored) {
+            if (graphNodeCount != null) graphNodeCount.setText("—");
+            if (graphEdgeCount != null) graphEdgeCount.setText("—");
+        }
+    }
+
+    public void applyResponse(GraphResponse res) {
         if (res == null) return;
 
         if (graphNodeCount != null) {
@@ -378,31 +446,25 @@ public class GraphController implements Initializable {
             graphEdgeCount.setText(String.valueOf(res.getEdges() != null ? res.getEdges().size() : 0));
         }
 
-        if (resultAlgorithm != null) {
-            resultAlgorithm.setText(res.getAlgorithm());
-        }
-        if (resultSource != null) {
-            resultSource.setText(res.getSource());
-        }
-        if (resultDestination != null) {
-            resultDestination.setText(res.getDestination());
-        }
-
         long cost = res.getSolveResult() != null ? res.getSolveResult().totalCost() : res.getTotalCost();
         boolean hasPath = cost >= 0 && res.getPath() != null && !res.getPath().isEmpty();
 
         if (hasPath) {
             String costStr = String.valueOf(cost);
-            if (graphCost != null) graphCost.setText(costStr);
             if (resultCost != null) resultCost.setText(costStr);
 
             String pathStr = String.join(" → ", res.getPath());
-            if (resultPath != null) resultPath.setText(pathStr);
+            if (resultPath != null) {
+                resultPath.setText(pathStr);
+                resultPath.setTooltip(new Tooltip(pathStr));
+            }
         } else {
             // NO_PATH display standard
-            if (graphCost != null) graphCost.setText("—");
             if (resultCost != null) resultCost.setText("—");
-            if (resultPath != null) resultPath.setText("Không có đường đi");
+            if (resultPath != null) {
+                resultPath.setText("Không có đường đi");
+                resultPath.setTooltip(new Tooltip("Không tìm thấy đường đi"));
+            }
         }
 
         if (graphCanvas != null) {
@@ -489,7 +551,15 @@ public class GraphController implements Initializable {
     }
 
     public Label getGraphCost() {
-        return graphCost;
+        return resultCost;
+    }
+
+    public Label getGraphNodeCount() {
+        return graphNodeCount;
+    }
+
+    public Label getGraphEdgeCount() {
+        return graphEdgeCount;
     }
 
     public GraphCanvas getGraphCanvas() {
@@ -502,6 +572,14 @@ public class GraphController implements Initializable {
 
     public Button getBtnGraphSimulate() {
         return btnGraphSimulate;
+    }
+
+    public VBox getToolbarContainer() {
+        return toolbarContainer;
+    }
+
+    public HBox getToolbarActionsBox() {
+        return toolbarActionsBox;
     }
 
     public void triggerOpenSimulation() {
@@ -618,16 +696,29 @@ public class GraphController implements Initializable {
                 }
                 if (graphNodeCount != null) graphNodeCount.setText(String.valueOf(req.getNodes().size()));
                 if (graphEdgeCount != null) graphEdgeCount.setText(String.valueOf(req.getEdges().size()));
-                if (graphCost != null) graphCost.setText("—");
                 if (resultCost != null) resultCost.setText("—");
-                if (resultPath != null) resultPath.setText("Chưa phân tích");
-                if (resultAlgorithm != null) resultAlgorithm.setText(finalAlg);
-                if (resultSource != null) resultSource.setText(finalSrc);
-                if (resultDestination != null) resultDestination.setText(finalDst);
+                if (resultPath != null) {
+                    resultPath.setText("Chưa phân tích");
+                    resultPath.setTooltip(null);
+                }
             } catch (Exception ignored) {}
         };
         if (Platform.isFxApplicationThread()) applyDataset.run();
         else Platform.runLater(applyDataset);
+    }
+
+    public void setSelectedAlgorithm(String alg) {
+        if (alg == null || graphAlgorithm == null) return;
+        for (String item : graphAlgorithm.getItems()) {
+            if (item.equalsIgnoreCase(alg.trim())) {
+                graphAlgorithm.setValue(item);
+                return;
+            }
+        }
+    }
+
+    public String getSelectedAlgorithm() {
+        return graphAlgorithm != null ? graphAlgorithm.getValue() : "Dijkstra";
     }
 
     public void dispose() {

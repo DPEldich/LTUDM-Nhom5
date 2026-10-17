@@ -50,79 +50,6 @@
     -fx-background-color: -color-bg-control-hover;
 }
 
-/* -----------------------------------------------------------------------------
-   3. Overview Screen Components
-   ----------------------------------------------------------------------------- */
-.overview-kpi-chip {
-    -fx-background-color: -color-bg-surface;
-    -fx-border-color: -color-separator;
-    -fx-border-width: 1px;
-    -fx-border-radius: 8px;
-    -fx-background-radius: 8px;
-    -fx-padding: 6px 12px;
-    -fx-spacing: 8px;
-    -fx-alignment: CENTER_LEFT;
-}
-
-.overview-kpi-label {
-    -fx-font-size: 12px;
-    -fx-text-fill: -color-fg-muted;
-}
-
-.overview-kpi-val {
-    -fx-font-size: 13px;
-    -fx-font-weight: bold;
-    -fx-text-fill: -color-fg-strong;
-}
-
-.overview-card {
-    -fx-background-color: -color-bg-surface;
-    -fx-border-color: -color-separator;
-    -fx-border-width: 1px;
-    -fx-border-radius: 12px;
-    -fx-background-radius: 12px;
-    -fx-padding: 18px 20px;
-    -fx-spacing: 14px;
-}
-
-.overview-metric-strip {
-    -fx-background-color: -color-bg-control;
-    -fx-border-color: -color-border;
-    -fx-border-width: 1px;
-    -fx-border-radius: 8px;
-    -fx-background-radius: 8px;
-    -fx-padding: 8px 12px;
-    -fx-spacing: 12px;
-    -fx-alignment: CENTER_LEFT;
-}
-
-.overview-metric-cell {
-    -fx-spacing: 2px;
-    -fx-alignment: CENTER_LEFT;
-}
-
-.overview-metric-key {
-    -fx-font-size: 12px;
-    -fx-text-fill: -color-fg-muted;
-}
-
-.overview-metric-val {
-    -fx-font-size: 13px;
-    -fx-font-weight: bold;
-    -fx-text-fill: -color-fg-strong;
-}
-
-.overview-chip {
-    -fx-background-color: -color-bg-control;
-    -fx-border-color: -color-border;
-    -fx-border-width: 1px;
-    -fx-border-radius: 6px;
-    -fx-background-radius: 6px;
-    -fx-padding: 4px 10px;
-    -fx-font-size: 12px;
-    -fx-text-fill: -color-fg-default;
-}
-
 .landing-recent-card {
     -fx-background-color: -color-bg-surface;
     -fx-border-color: -color-separator;
@@ -136,20 +63,439 @@
     -fx-padding: 16px 12px;
 }
 
-.activity-summary-table {
-    -fx-background-color: -color-bg-surface;
-    -fx-border-color: -color-separator;
+/* -----------------------------------------------------------------------------
+   3. Overview Screen Components & Theme Palette
+   Scoped with .overview-page to guarantee specificity priority over cpu.css & global styles
+   ----------------------------------------------------------------------------- */
+.overview-page {
+    -fx-background-color: #E9E9EA;
+    -fx-background-radius: 12px;
+}
+.root.theme-dark .overview-page,
+.theme-dark .overview-page {
+    -fx-background-color: #0A0C21;
+    -fx-background-radius: 12px;
+}
+
+.overview-page .overview-page-title,
+.overview-page .page-title {
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5A6399;
+}
+.root.theme-dark .overview-page .overview-page-title,
+.theme-dark .overview-page .overview-page-title,
+.root.theme-dark .overview-page .page-title,
+.theme-dark .overview-page .page-title {
+    -fx-text-fill: #B6BCD4;
+}
+
+.overview-page .section-title.overview-run-title,
+.overview-page .overview-run-title {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5A6399;
+}
+.root.theme-dark .overview-page .section-title.overview-run-title,
+.theme-dark .overview-page .section-title.overview-run-title,
+.root.theme-dark .overview-page .overview-run-title,
+.theme-dark .overview-page .overview-run-title {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #B6BCD4;
+}
+
+.overview-page .overview-card {
+    -fx-background-color: #E6E9EE;
+    -fx-border-color: #D3D8E2;
     -fx-border-width: 1px;
     -fx-border-radius: 12px;
     -fx-background-radius: 12px;
-    -fx-padding: 14px 18px;
-    -fx-spacing: 8px;
+    -fx-padding: 18px 20px;
+    -fx-spacing: 12px;
+    -fx-effect: null;
+}
+.root.theme-dark .overview-page .overview-card,
+.theme-dark .overview-page .overview-card {
+    -fx-background-color: #11152F;
+    -fx-border-color: #2C3352;
 }
 
-.activity-table-header {
-    -fx-padding: 0 0 6px 0;
-}
-
-.activity-row-title {
+.overview-page .overview-card .section-title,
+.overview-page .section-title {
+    -fx-font-size: 17px;
     -fx-font-weight: bold;
+    -fx-text-fill: #5A6399;
+}
+.root.theme-dark .overview-page .overview-card .section-title,
+.theme-dark .overview-page .overview-card .section-title,
+.root.theme-dark .overview-page .section-title,
+.theme-dark .overview-page .section-title {
+    -fx-text-fill: #B6BCD4;
+}
+
+.overview-page .overview-icon-box {
+    -fx-background-color: #DDE1E8;
+    -fx-border-color: #CBD2DE;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-min-width: 32px;
+    -fx-min-height: 32px;
+    -fx-max-width: 32px;
+    -fx-max-height: 32px;
+    -fx-alignment: CENTER;
+}
+.root.theme-dark .overview-page .overview-icon-box,
+.theme-dark .overview-page .overview-icon-box {
+    -fx-background-color: #181D3A;
+    -fx-border-color: #2C3352;
+}
+
+.overview-page .overview-icon-box .icon-svg {
+    -fx-stroke: #5A6399;
+}
+.root.theme-dark .overview-page .overview-icon-box .icon-svg,
+.theme-dark .overview-page .overview-icon-box .icon-svg {
+    -fx-stroke: #B6BCD4;
+}
+
+.overview-page .overview-metric-strip {
+    -fx-background-color: #DDE1E8;
+    -fx-border-color: #CBD2DE;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 8px 12px;
+    -fx-spacing: 12px;
+    -fx-alignment: CENTER_LEFT;
+}
+.root.theme-dark .overview-page .overview-metric-strip,
+.theme-dark .overview-page .overview-metric-strip {
+    -fx-background-color: #181D3A;
+    -fx-border-color: #2C3352;
+}
+
+.overview-page .overview-metric-cell {
+    -fx-spacing: 2px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.overview-page .overview-metric-key {
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-fg-muted;
+}
+.root.theme-dark .overview-page .overview-metric-key,
+.theme-dark .overview-page .overview-metric-key {
+    -fx-text-fill: #7E85A6;
+}
+
+.overview-page .overview-metric-val {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5A6399;
+}
+.root.theme-dark .overview-page .overview-metric-val,
+.theme-dark .overview-page .overview-metric-val {
+    -fx-text-fill: #B6BCD4;
+}
+
+.overview-page .overview-chip {
+    -fx-background-color: #DDE1E8;
+    -fx-border-color: #CBD2DE;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-padding: 4px 10px;
+    -fx-font-size: 13px;
+    -fx-text-fill: #5A6399;
+}
+.root.theme-dark .overview-page .overview-chip,
+.theme-dark .overview-page .overview-chip {
+    -fx-background-color: #181D3A;
+    -fx-border-color: #2C3352;
+    -fx-text-fill: #B6BCD4;
+}
+
+.overview-page .overview-sample-badge {
+    -fx-background-color: #DDE1E8;
+    -fx-border-color: #CBD2DE;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-padding: 3px 8px;
+    -fx-font-size: 13px;
+    -fx-text-fill: #5A6399;
+}
+.root.theme-dark .overview-page .overview-sample-badge,
+.theme-dark .overview-page .overview-sample-badge {
+    -fx-background-color: #181D3A;
+    -fx-border-color: #2C3352;
+    -fx-text-fill: #B6BCD4;
+}
+
+/* -----------------------------------------------------------------------------
+   4. Overview Form Controls: ComboBox & CPU Algorithm Toggles
+   Enforced with .overview-page to overcome cpu.css and components.css
+   ----------------------------------------------------------------------------- */
+.overview-page .combo-box,
+.overview-page .overview-combobox {
+    -fx-background-color: #DDE1E8;
+    -fx-border-color: #CBD2DE;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-pref-height: 36px;
+    -fx-min-height: 36px;
+    -fx-font-size: 14px;
+}
+.overview-page .combo-box .list-cell,
+.overview-page .overview-combobox .list-cell {
+    -fx-text-fill: #5A6399;
+    -fx-font-size: 14px;
+}
+.overview-page .combo-box .arrow,
+.overview-page .overview-combobox .arrow {
+    -fx-background-color: #5A6399;
+}
+.overview-page .combo-box:hover,
+.overview-page .overview-combobox:hover {
+    -fx-background-color: #D3D8E2;
+    -fx-border-color: #B5BFD0;
+}
+.overview-page .combo-box:focused,
+.overview-page .overview-combobox:focused {
+    -fx-border-color: #5A6399;
+    -fx-border-width: 2px;
+}
+
+.overview-page .combo-box-popup .list-view {
+    -fx-background-color: #E6E9EE;
+    -fx-border-color: #CBD2DE;
+    -fx-border-width: 1px;
+}
+.overview-page .combo-box-popup .list-cell {
+    -fx-font-size: 14px;
+    -fx-text-fill: #5A6399;
+}
+.overview-page .combo-box-popup .list-cell:filled:selected {
+    -fx-background-color: #5A6399;
+    -fx-text-fill: #FFFFFF;
+}
+
+.root.theme-dark .overview-page .combo-box,
+.theme-dark .overview-page .combo-box,
+.root.theme-dark .overview-page .overview-combobox,
+.theme-dark .overview-page .overview-combobox {
+    -fx-background-color: #181D3A;
+    -fx-border-color: #2C3352;
+}
+.root.theme-dark .overview-page .combo-box .list-cell,
+.theme-dark .overview-page .combo-box .list-cell,
+.root.theme-dark .overview-page .overview-combobox .list-cell,
+.theme-dark .overview-page .overview-combobox .list-cell {
+    -fx-text-fill: #B6BCD4;
+}
+.root.theme-dark .overview-page .combo-box .arrow,
+.theme-dark .overview-page .combo-box .arrow,
+.root.theme-dark .overview-page .overview-combobox .arrow,
+.theme-dark .overview-page .overview-combobox .arrow {
+    -fx-background-color: #B6BCD4;
+}
+.root.theme-dark .overview-page .combo-box:hover,
+.theme-dark .overview-page .combo-box:hover,
+.root.theme-dark .overview-page .overview-combobox:hover,
+.theme-dark .overview-page .overview-combobox:hover {
+    -fx-background-color: #21274C;
+    -fx-border-color: #3B456E;
+}
+.root.theme-dark .overview-page .combo-box:focused,
+.theme-dark .overview-page .combo-box:focused,
+.root.theme-dark .overview-page .overview-combobox:focused,
+.theme-dark .overview-page .overview-combobox:focused {
+    -fx-border-color: #B6BCD4;
+    -fx-border-width: 2px;
+}
+.root.theme-dark .overview-page .combo-box-popup .list-view,
+.theme-dark .overview-page .combo-box-popup .list-view {
+    -fx-background-color: #11152F;
+    -fx-border-color: #2C3352;
+    -fx-border-width: 1px;
+}
+.root.theme-dark .overview-page .combo-box-popup .list-cell,
+.theme-dark .overview-page .combo-box-popup .list-cell {
+    -fx-font-size: 14px;
+    -fx-text-fill: #B6BCD4;
+}
+.root.theme-dark .overview-page .combo-box-popup .list-cell:filled:hover,
+.theme-dark .overview-page .combo-box-popup .list-cell:filled:hover {
+    -fx-background-color: #181D3A;
+    -fx-text-fill: #B6BCD4;
+}
+.root.theme-dark .overview-page .combo-box-popup .list-cell:filled:selected,
+.theme-dark .overview-page .combo-box-popup .list-cell:filled:selected {
+    -fx-background-color: #30395F;
+    -fx-text-fill: #B6BCD4;
+}
+
+/* CPU Algorithm Toggle Buttons (Higher specificity than cpu.css) */
+.overview-page .cpu-alg-toggle,
+.overview-page .overview-alg-toggle {
+    -fx-background-color: #DDE1E8;
+    -fx-text-fill: #5A6399;
+    -fx-font-size: 13px;
+    -fx-font-weight: normal;
+    -fx-padding: 0 4px;
+    -fx-background-radius: 18px;
+    -fx-border-radius: 18px;
+    -fx-border-color: #CBD2DE;
+    -fx-border-width: 1px;
+    -fx-alignment: CENTER;
+    -fx-pref-height: 36px;
+    -fx-min-height: 36px;
+    -fx-max-height: 36px;
+    -fx-effect: null;
+}
+.overview-page .cpu-alg-toggle:hover,
+.overview-page .overview-alg-toggle:hover {
+    -fx-background-color: #D3D8E2;
+    -fx-text-fill: #343958;
+    -fx-border-color: #B5BFD0;
+}
+.overview-page .cpu-alg-toggle:selected,
+.overview-page .overview-alg-toggle:selected {
+    -fx-background-color: #CDD2E7;
+    -fx-text-fill: #5A6399;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-border-color: #B5BEDB;
+    -fx-border-width: 1px;
+    -fx-background-radius: 18px;
+    -fx-border-radius: 18px;
+    -fx-effect: null;
+}
+.overview-page .cpu-alg-toggle:selected:hover,
+.overview-page .overview-alg-toggle:selected:hover {
+    -fx-background-color: #BFC5DC;
+    -fx-text-fill: #5A6399;
+    -fx-border-color: #A8B1D0;
+}
+.overview-page .cpu-alg-toggle:focused,
+.overview-page .overview-alg-toggle:focused,
+.overview-page .cpu-alg-toggle:selected:focused,
+.overview-page .overview-alg-toggle:selected:focused {
+    -fx-border-color: #5A6399;
+    -fx-border-width: 2px;
+}
+
+.root.theme-dark .overview-page .cpu-alg-toggle,
+.theme-dark .overview-page .cpu-alg-toggle,
+.root.theme-dark .overview-page .overview-alg-toggle,
+.theme-dark .overview-page .overview-alg-toggle {
+    -fx-background-color: #181D3A;
+    -fx-text-fill: #B6BCD4;
+    -fx-border-color: #2C3352;
+    -fx-background-radius: 18px;
+    -fx-border-radius: 18px;
+}
+.root.theme-dark .overview-page .cpu-alg-toggle:hover,
+.theme-dark .overview-page .cpu-alg-toggle:hover,
+.root.theme-dark .overview-page .overview-alg-toggle:hover,
+.theme-dark .overview-page .overview-alg-toggle:hover {
+    -fx-background-color: #21274C;
+    -fx-text-fill: #FFFFFF;
+    -fx-border-color: #3B456E;
+}
+.root.theme-dark .overview-page .cpu-alg-toggle:selected,
+.theme-dark .overview-page .cpu-alg-toggle:selected,
+.root.theme-dark .overview-page .overview-alg-toggle:selected,
+.theme-dark .overview-page .overview-alg-toggle:selected {
+    -fx-background-color: #30395F;
+    -fx-text-fill: #B6BCD4;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-border-color: #4A568D;
+    -fx-border-width: 1px;
+    -fx-background-radius: 18px;
+    -fx-border-radius: 18px;
+    -fx-effect: null;
+}
+.root.theme-dark .overview-page .cpu-alg-toggle:selected:hover,
+.theme-dark .overview-page .cpu-alg-toggle:selected:hover,
+.root.theme-dark .overview-page .overview-alg-toggle:selected:hover,
+.theme-dark .overview-page .overview-alg-toggle:selected:hover {
+    -fx-background-color: #3B4675;
+    -fx-text-fill: #B6BCD4;
+    -fx-border-color: #55629F;
+}
+.root.theme-dark .overview-page .cpu-alg-toggle:focused,
+.theme-dark .overview-page .cpu-alg-toggle:focused,
+.root.theme-dark .overview-page .overview-alg-toggle:focused,
+.theme-dark .overview-page .overview-alg-toggle:focused,
+.root.theme-dark .overview-page .cpu-alg-toggle:selected:focused,
+.theme-dark .overview-page .cpu-alg-toggle:selected:focused,
+.root.theme-dark .overview-page .overview-alg-toggle:selected:focused,
+.theme-dark .overview-page .overview-alg-toggle:selected:focused {
+    -fx-border-color: #B6BCD4;
+    -fx-border-width: 2px;
+}
+
+/* -----------------------------------------------------------------------------
+   5. Overview Action Buttons
+   ----------------------------------------------------------------------------- */
+.overview-page .btn-primary {
+    -fx-background-color: #5A6399;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+    -fx-border-color: #484F7A;
+    -fx-border-width: 1px;
+    -fx-padding: 6px 16px;
+    -fx-min-height: 40px;
+    -fx-pref-height: 40px;
+}
+.overview-page .btn-primary:hover {
+    -fx-background-color: #4E5685;
+    -fx-text-fill: #FFFFFF;
+}
+.overview-page .btn-primary:pressed {
+    -fx-background-color: #3E456A;
+    -fx-text-fill: #FFFFFF;
+}
+.overview-page .btn-primary:focused {
+    -fx-border-color: #3E456A;
+    -fx-border-width: 2px;
+}
+
+.root.theme-dark .overview-page .btn-primary,
+.theme-dark .overview-page .btn-primary {
+    -fx-background-color: #222A54;
+    -fx-text-fill: #B6BCD4;
+    -fx-border-color: #363F69;
+    -fx-border-width: 1px;
+    -fx-min-height: 40px;
+    -fx-pref-height: 40px;
+    -fx-padding: 6px 16px;
+}
+.root.theme-dark .overview-page .btn-primary:hover,
+.theme-dark .overview-page .btn-primary:hover {
+    -fx-background-color: #2D376E;
+    -fx-border-color: #46528A;
+    -fx-text-fill: #B6BCD4;
+}
+.root.theme-dark .overview-page .btn-primary:pressed,
+.theme-dark .overview-page .btn-primary:pressed {
+    -fx-background-color: #181D3A;
+    -fx-text-fill: #B6BCD4;
+}
+.root.theme-dark .overview-page .btn-primary:focused,
+.theme-dark .overview-page .btn-primary:focused {
+    -fx-border-color: #B6BCD4;
+    -fx-border-width: 2px;
+}
+.root.theme-dark .overview-page .btn-primary .icon-svg,
+.theme-dark .overview-page .btn-primary .icon-svg {
+    -fx-stroke: #B6BCD4;
 }

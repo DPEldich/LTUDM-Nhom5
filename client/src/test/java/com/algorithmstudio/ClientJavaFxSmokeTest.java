@@ -135,7 +135,7 @@ public class ClientJavaFxSmokeTest {
                 loader.setControllerFactory(type -> controller);
                 Parent root = loader.load();
 
-                Field costField = GraphController.class.getDeclaredField("graphCost");
+                Field costField = GraphController.class.getDeclaredField("resultCost");
                 costField.setAccessible(true);
                 Label costLabel = (Label) costField.get(controller);
 
