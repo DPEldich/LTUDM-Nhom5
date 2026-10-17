@@ -15,14 +15,14 @@ public enum OperationType {
     AUTH_LOGOUT(true),
     PROFILE_UPDATE(true),
     PASSWORD_CHANGE(true),
-    GRAPH_VALIDATE(true),
-    CPU_VALIDATE(true),
-    GRAPH_SOLVE(true),
-    CPU_SCHEDULE(true),
+    GRAPH_VALIDATE(false),
+    CPU_VALIDATE(false),
+    GRAPH_SOLVE(false),
+    CPU_SCHEDULE(false),
     CPU_COMPARE(true),
     GRAPH_TRACE(true),
     CPU_TRACE(true),
-    DATASET_LIST(true),
+    DATASET_LIST(false),
     DATASET_GET(true),
     DATASET_LOAD(true),
     DATASET_CREATE(true),
@@ -38,7 +38,9 @@ public enum OperationType {
 
     /**
      * Whether this operation requires an authenticated principal.
-     * Per OPERATION_SCHEMAS: Only PING, AUTH_REGISTER, AUTH_LOGIN work without principal after encrypted handshake.
+     * Unauthenticated/Trial allowed operations: PING, AUTH_REGISTER, AUTH_LOGIN,
+     * GRAPH_VALIDATE, CPU_VALIDATE, GRAPH_SOLVE, CPU_SCHEDULE, DATASET_LIST.
+     * All remaining operations require an authenticated principal.
      */
     public boolean isRequiresPrincipal() {
         return requiresPrincipal;

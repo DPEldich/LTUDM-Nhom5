@@ -212,6 +212,10 @@ public class AlgorithmService {
 
     public CpuCompareResponseDto compareCpu(CpuCompareInputDto dto, ConnectionContext context) throws Exception {
         checkCancellation(context);
+        if (context == null || !context.isAuthenticated()) {
+            throw new AlgorithmException(ErrorCode.UNAUTHENTICATED,
+                    "Thao tác so sánh CPU yêu cầu đăng nhập trước khi thực thi.");
+        }
         CpuRequest dummyRequest = AlgorithmMappingAdapter.toCpuRequestForCompare(dto);
         checkCpuBudgets(dummyRequest);
         List<InputDiagnostic> diagnostics = cpuValidator.validate(dummyRequest);
@@ -271,6 +275,10 @@ public class AlgorithmService {
 
     public GraphTraceResponseDto traceGraph(GraphTraceRequestDto dto, ConnectionContext context) throws Exception {
         checkCancellation(context);
+        if (context == null || !context.isAuthenticated()) {
+            throw new AlgorithmException(ErrorCode.UNAUTHENTICATED,
+                    "Thao tác mô phỏng đồ thị từng bước yêu cầu đăng nhập trước khi thực thi.");
+        }
 
         GraphTraceOptionsDto reqOpt = dto.getOptions();
         int reqV = (reqOpt != null && reqOpt.getMaxVertices() > 0)
@@ -339,7 +347,10 @@ public class AlgorithmService {
 
     public CpuTraceResponseDto traceCpu(CpuInputDto dto, ConnectionContext context) throws Exception {
         checkCancellation(context);
-
+        if (context == null || !context.isAuthenticated()) {
+            throw new AlgorithmException(ErrorCode.UNAUTHENTICATED,
+                    "Thao tác mô phỏng CPU từng bước yêu cầu đăng nhập trước khi thực thi.");
+        }
         CpuRequest request = AlgorithmMappingAdapter.toCpuRequest(dto);
         checkCpuBudgets(request);
         List<InputDiagnostic> diagnostics = cpuValidator.validate(request);

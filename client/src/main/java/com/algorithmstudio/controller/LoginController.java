@@ -1,5 +1,7 @@
 package com.algorithmstudio.controller;
 
+import com.algorithmstudio.util.AppSceneTransition;
+
 import com.algorithmstudio.App;
 import com.algorithmstudio.protocol.dto.auth.RegisterRequestDto;
 import com.algorithmstudio.service.remote.ClientErrorMapper;
@@ -66,6 +68,7 @@ public class LoginController implements Initializable {
     @FXML private Label errLoginPassword;
 
     @FXML private Button btnSubmitLogin;
+    @FXML private Button btnUseTrial;
     @FXML private Label msgLogin;
 
     // Register Form Elements
@@ -133,6 +136,7 @@ public class LoginController implements Initializable {
     public Label getLblLoginPassword() { return lblLoginPassword; }
     public Label getErrLoginPassword() { return errLoginPassword; }
     public Button getBtnSubmitLogin() { return btnSubmitLogin; }
+    public Button getBtnUseTrial() { return btnUseTrial; }
     public Label getMsgLogin() { return msgLogin; }
     public TextField getRegUsername() { return regUsername; }
     public PasswordField getRegPassword() { return regPassword; }
@@ -223,7 +227,29 @@ public class LoginController implements Initializable {
         if (tabLogin != null) tabLogin.setOnAction(e -> setTab("login"));
         if (tabRegister != null) tabRegister.setOnAction(e -> setTab("register"));
         if (btnSubmitLogin != null) btnSubmitLogin.setOnAction(e -> handleLogin());
+        if (btnUseTrial != null) btnUseTrial.setOnAction(e -> handleUseTrial());
         if (btnSubmitRegister != null) btnSubmitRegister.setOnAction(e -> handleRegister());
+    }
+
+    private void handleUseTrial() {
+        if (disposed || submitting || AppSceneTransition.isActive()) {
+            return;
+        }
+        try {
+            submitting = true;
+            if (btnUseTrial != null) btnUseTrial.setDisable(true);
+            if (btnSubmitLogin != null) btnSubmitLogin.setDisable(true);
+            App.enterTrial();
+        } catch (RuntimeException failure) {
+            submitting = false;
+            if (btnUseTrial != null) btnUseTrial.setDisable(false);
+            if (btnSubmitLogin != null) btnSubmitLogin.setDisable(false);
+            if (msgLogin != null) {
+                msgLogin.setText("Không thể mở Chương trình Trải nghiệm. Vui lòng thử lại.");
+                msgLogin.setVisible(true);
+                msgLogin.setManaged(true);
+            }
+        }
     }
 
     private void setupFloatingLabelsAndErrors() {
@@ -823,6 +849,9 @@ public class LoginController implements Initializable {
             btnSubmitLogin.setDisable(true);
             btnSubmitLogin.setText("Đang đăng nhập…");
         }
+        if (btnUseTrial != null) {
+            btnUseTrial.setDisable(true);
+        }
 
         ClientSessionCoordinator.LoginTicket ticket = ClientSessionCoordinator.getInstance().loginWithTicket(u, p);
         final long expectedGen = ticket.generation();
@@ -841,6 +870,9 @@ public class LoginController implements Initializable {
                 if (btnSubmitLogin != null) {
                     btnSubmitLogin.setDisable(false);
                     btnSubmitLogin.setText("Đăng nhập");
+                }
+                if (btnUseTrial != null) {
+                    btnUseTrial.setDisable(false);
                 }
 
                 if (ex != null) {

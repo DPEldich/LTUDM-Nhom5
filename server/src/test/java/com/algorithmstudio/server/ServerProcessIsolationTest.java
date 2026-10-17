@@ -10,6 +10,8 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.net.BindException;
+import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -204,11 +206,37 @@ public class ServerProcessIsolationTest {
                 reader.close();
             } catch (Exception ignored) {}
 
+            assertFalse(serverProcess.isAlive(), "Server JVM must terminate before port cleanup verification");
+
             // Verify that the port is freed and can be bound by a new ServerSocket
+            // Under Windows, TIME_WAIT or kernel socket teardown can require brief settling time before rebind
             if (serverPort > 0) {
-                try (ServerSocket probe = new ServerSocket(serverPort)) {
-                    assertTrue(probe.isBound());
-                    assertEquals(serverPort, probe.getLocalPort());
+                boolean rebound = false;
+                long rebindDeadline = System.currentTimeMillis() + 5000;
+                BindException lastBindException = null;
+                while (System.currentTimeMillis() < rebindDeadline) {
+                    try (ServerSocket probe = new ServerSocket()) {
+                        probe.setReuseAddress(false);
+                        probe.bind(new InetSocketAddress(serverPort));
+                        assertTrue(probe.isBound());
+                        assertEquals(serverPort, probe.getLocalPort());
+                        rebound = true;
+                        break;
+                    } catch (BindException be) {
+                        lastBindException = be;
+                        try {
+                            Thread.sleep(100);
+                        } catch (InterruptedException ie) {
+                            Thread.currentThread().interrupt();
+                            break;
+                        }
+                    }
+                }
+                if (!rebound) {
+                    if (lastBindException != null) {
+                        throw lastBindException;
+                    }
+                    fail("Server port " + serverPort + " was not freed within 5 seconds after server process termination");
                 }
             }
         }

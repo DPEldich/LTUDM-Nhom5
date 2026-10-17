@@ -806,4 +806,93 @@ public class ServerDatasetTcpIntegrationTest {
         assertFalse(hugePageResp.isOk());
         assertEquals(ErrorCode.BAD_REQUEST.name(), hugePageResp.getError().getCode());
     }
+
+    @Test
+    @Order(10)
+    @DisplayName("Trial / Unauthenticated: DATASET_LIST only returns PUBLIC datasets, hides private datasets and count, search does not leak private, DATASET_GET/LOAD are UNAUTHENTICATED")
+    void testTrialUnauthenticatedDatasetPrivacyAndAccess() throws Exception {
+        // 0. Create deterministic public and private dataset fixtures with unique tokens
+        String secretToken = "SecretOmega" + UUID.randomUUID().toString().substring(0, 8);
+        String publicToken = "PublicOmega" + UUID.randomUUID().toString().substring(0, 8);
+
+        DatasetCreateRequestDto createPriv = new DatasetCreateRequestDto(
+                UUID.randomUUID().toString(), "CPU", "Private-" + secretToken, "Top Secret", "PRIVATE", validCpuCanonical(), validCpuMetadata()
+        );
+        ResponseEnvelope<?> respPriv = clientAlice.send(RequestEnvelope.of(OperationType.DATASET_CREATE, createPriv), OperationType.DATASET_CREATE).get(10, TimeUnit.SECONDS);
+        assertTrue(respPriv.isOk(), "Alice creates private fixture");
+        String privateDatasetId = ((DatasetDetailDto) respPriv.getData()).getId();
+
+        DatasetCreateRequestDto createPub = new DatasetCreateRequestDto(
+                UUID.randomUUID().toString(), "CPU", "Public-" + publicToken, "Open Access", "PUBLIC", validCpuCanonical(), validCpuMetadata()
+        );
+        ResponseEnvelope<?> respPub = clientAlice.send(RequestEnvelope.of(OperationType.DATASET_CREATE, createPub), OperationType.DATASET_CREATE).get(10, TimeUnit.SECONDS);
+        assertTrue(respPub.isOk(), "Alice creates public fixture");
+        String publicDatasetId = ((DatasetDetailDto) respPub.getData()).getId();
+
+        ClientTransportConfig clientConfig = ClientTransportConfig.of("127.0.0.1", serverPort, keyManager.getPublicKeyPin());
+        try (ClientAsyncTransport unauthClient = new ClientAsyncTransport(clientConfig)) {
+            // 1. Unauthenticated DATASET_LIST succeeds and contains public dataset, but excludes private dataset
+            DatasetListRequestDto listReq = new DatasetListRequestDto("ALL", "ALL", "", 1, 100);
+            ResponseEnvelope<?> listResp = unauthClient.send(RequestEnvelope.of(OperationType.DATASET_LIST, listReq), OperationType.DATASET_LIST).get(10, TimeUnit.SECONDS);
+            assertTrue(listResp.isOk(), "Unauthenticated DATASET_LIST must succeed");
+            DatasetListResponseDto listData = (DatasetListResponseDto) listResp.getData();
+            assertNotNull(listData);
+
+            List<String> visibleIds = listData.getItems().stream().map(DatasetSummaryDto::getId).toList();
+            assertTrue(visibleIds.contains(publicDatasetId), "Public dataset ID must be present in unauthenticated list");
+            assertFalse(visibleIds.contains(privateDatasetId), "Private dataset ID MUST NOT be present in unauthenticated list");
+            assertFalse(visibleIds.contains(alicePrivateGraphId), "Alice's earlier private dataset must not be present");
+            assertFalse(visibleIds.contains(bobPrivateCpuId), "Bob's earlier private dataset must not be present");
+
+            // All returned items MUST be PUBLIC and isOwner must be false
+            for (DatasetSummaryDto summary : listData.getItems()) {
+                assertEquals("PUBLIC", summary.getVisibility(), "Unauthenticated listing must only contain PUBLIC datasets");
+                assertFalse(summary.isOwner(), "Unauthenticated user cannot be owner");
+            }
+
+            // 2. Requesting PRIVATE visibility filter as unauthenticated caller yields ZERO private records
+            DatasetListRequestDto reqPrivateFilter = new DatasetListRequestDto("ALL", "PRIVATE", "", 1, 100);
+            ResponseEnvelope<?> privResp = unauthClient.send(RequestEnvelope.of(OperationType.DATASET_LIST, reqPrivateFilter), OperationType.DATASET_LIST).get(10, TimeUnit.SECONDS);
+            assertTrue(privResp.isOk());
+            DatasetListResponseDto privData = (DatasetListResponseDto) privResp.getData();
+            for (DatasetSummaryDto summary : privData.getItems()) {
+                assertEquals("PUBLIC", summary.getVisibility(), "Even when PRIVATE requested, server must strictly return PUBLIC only");
+            }
+            assertFalse(privData.getItems().stream().anyMatch(d -> d.getId().equals(privateDatasetId)));
+
+            // 3. Search query matching unique private token yields ZERO results and total 0
+            DatasetListRequestDto searchPrivateReq = new DatasetListRequestDto("ALL", "ALL", secretToken, 1, 100);
+            ResponseEnvelope<?> searchPrivResp = unauthClient.send(RequestEnvelope.of(OperationType.DATASET_LIST, searchPrivateReq), OperationType.DATASET_LIST).get(10, TimeUnit.SECONDS);
+            assertTrue(searchPrivResp.isOk());
+            DatasetListResponseDto searchPrivData = (DatasetListResponseDto) searchPrivResp.getData();
+            assertEquals(0, searchPrivData.getItems().size(), "Search for unique private term must return 0 results");
+            assertEquals(0L, searchPrivData.getTotal(), "Search for unique private term total count must be 0");
+
+            // 4. Search query matching unique public token yields EXACTLY the 1 public dataset
+            DatasetListRequestDto searchPubReq = new DatasetListRequestDto("ALL", "ALL", publicToken, 1, 100);
+            ResponseEnvelope<?> searchPubResp = unauthClient.send(RequestEnvelope.of(OperationType.DATASET_LIST, searchPubReq), OperationType.DATASET_LIST).get(10, TimeUnit.SECONDS);
+            assertTrue(searchPubResp.isOk());
+            DatasetListResponseDto searchPubData = (DatasetListResponseDto) searchPubResp.getData();
+            assertEquals(1, searchPubData.getItems().size(), "Search for unique public term must return exactly 1 result");
+            assertEquals(publicDatasetId, searchPubData.getItems().get(0).getId());
+
+            // 5. Unauthenticated DATASET_GET on public dataset is strictly rejected with UNAUTHENTICATED
+            DatasetGetRequestDto getPubReq = new DatasetGetRequestDto(publicDatasetId);
+            ResponseEnvelope<?> getPubResp = unauthClient.send(RequestEnvelope.of(OperationType.DATASET_GET, getPubReq), OperationType.DATASET_GET).get(10, TimeUnit.SECONDS);
+            assertFalse(getPubResp.isOk());
+            assertEquals(ErrorCode.UNAUTHENTICATED.name(), getPubResp.getError().getCode());
+
+            // 6. Unauthenticated DATASET_GET on private dataset is strictly rejected with UNAUTHENTICATED
+            DatasetGetRequestDto getPrivReq = new DatasetGetRequestDto(privateDatasetId);
+            ResponseEnvelope<?> getPrivResp = unauthClient.send(RequestEnvelope.of(OperationType.DATASET_GET, getPrivReq), OperationType.DATASET_GET).get(10, TimeUnit.SECONDS);
+            assertFalse(getPrivResp.isOk());
+            assertEquals(ErrorCode.UNAUTHENTICATED.name(), getPrivResp.getError().getCode());
+
+            // 7. Unauthenticated DATASET_LOAD on public dataset is strictly rejected with UNAUTHENTICATED
+            DatasetLoadRequestDto loadReq = new DatasetLoadRequestDto(publicDatasetId, UUID.randomUUID().toString());
+            ResponseEnvelope<?> loadResp = unauthClient.send(RequestEnvelope.of(OperationType.DATASET_LOAD, loadReq), OperationType.DATASET_LOAD).get(10, TimeUnit.SECONDS);
+            assertFalse(loadResp.isOk());
+            assertEquals(ErrorCode.UNAUTHENTICATED.name(), loadResp.getError().getCode());
+        }
+    }
 }

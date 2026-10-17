@@ -41,6 +41,7 @@ public class GraphController implements Initializable {
     @FXML private ComboBox<String> graphAlgorithm;
     @FXML private ComboBox<String> graphMode;
     @FXML private Button btnAdvancedGraph;
+    @FXML private StackPane wrapperAdvancedGraph;
     private String graphPayload = DEFAULT_PAYLOAD;
     private MainController mainController;
 
@@ -50,6 +51,7 @@ public class GraphController implements Initializable {
     @FXML private StackPane iconVisualCard;
     @FXML private Button btnExportGraph;
     @FXML private Button btnGraphSimulate;
+    @FXML private StackPane wrapperGraphSimulate;
 
     @FXML private VBox toolbarContainer;
     @FXML private HBox graphCanvasToolbar;
@@ -170,6 +172,10 @@ public class GraphController implements Initializable {
             btnAdvancedGraph.setOnAction(e -> openAdvancedInput());
         }
 
+        // Configure Trial mode lock wrappers (TRIAL-05)
+        com.algorithmstudio.util.TrialLockHelper.setupLockWrapper(wrapperAdvancedGraph, btnAdvancedGraph);
+        com.algorithmstudio.util.TrialLockHelper.setupLockWrapper(wrapperGraphSimulate, btnGraphSimulate);
+
         // Invalidate execution version and cancel background task on navigation away
         AppState.getInstance().addNavigationListener(navListener);
 
@@ -200,12 +206,16 @@ public class GraphController implements Initializable {
             }
         }
         if (btnGraphSimulate != null) {
-            btnGraphSimulate.setDisable(busy);
+            btnGraphSimulate.setDisable(busy || AppState.getInstance().isTrial());
+        }
+        if (btnAdvancedGraph != null) {
+            btnAdvancedGraph.setDisable(busy || AppState.getInstance().isTrial());
         }
     }
 
     private final java.util.function.Consumer<com.algorithmstudio.service.remote.ClientSessionCoordinator.SessionState> sessionListener = state -> {
-        if (state != com.algorithmstudio.service.remote.ClientSessionCoordinator.SessionState.AUTHENTICATED) {
+        if (!AppState.getInstance().isTrial()
+                && state != com.algorithmstudio.service.remote.ClientSessionCoordinator.SessionState.AUTHENTICATED) {
             cancelPendingTasks();
             if (mainController != null && mainController.isGraphSimulationModalActive()) mainController.closeModal();
         }
@@ -237,6 +247,8 @@ public class GraphController implements Initializable {
             resultPath.setText("—");
             resultPath.setTooltip(null);
         }
+        com.algorithmstudio.util.TrialLockHelper.syncLockState(wrapperAdvancedGraph, btnAdvancedGraph);
+        com.algorithmstudio.util.TrialLockHelper.syncLockState(wrapperGraphSimulate, btnGraphSimulate);
     }
 
     private void handleReset() {
@@ -333,6 +345,11 @@ public class GraphController implements Initializable {
     }
 
     public void openAdvancedInput() {
+        if (AppState.getInstance().isTrial()) {
+            com.algorithmstudio.util.TrialLockHelper.showTrialLoginPrompt(
+                    btnAdvancedGraph != null && btnAdvancedGraph.getScene() != null ? btnAdvancedGraph.getScene().getWindow() : null);
+            return;
+        }
         if (mainController == null) return;
         SharedInputModalController shell = mainController.openSharedInputModal("Nhập liệu đồ thị",
                 "Nạp file, nhập tay và chuẩn hóa dữ liệu trước khi phân tích.", btnAdvancedGraph);
@@ -358,6 +375,11 @@ public class GraphController implements Initializable {
     }
 
     private void handleOpenSimulation() {
+        if (AppState.getInstance().isTrial()) {
+            com.algorithmstudio.util.TrialLockHelper.showTrialLoginPrompt(
+                    btnGraphSimulate != null && btnGraphSimulate.getScene() != null ? btnGraphSimulate.getScene().getWindow() : null);
+            return;
+        }
         if (this.busy) {
             return;
         }
@@ -726,5 +748,21 @@ public class GraphController implements Initializable {
         cancelPendingTasks();
         AppState.getInstance().removeNavigationListener(navListener);
         executor.shutdownNow();
+    }
+
+    public StackPane getWrapperAdvancedGraph() {
+        return wrapperAdvancedGraph;
+    }
+
+    public StackPane getWrapperGraphSimulate() {
+        return wrapperGraphSimulate;
+    }
+
+    public Button getBtnAdvancedGraph() {
+        return btnAdvancedGraph;
+    }
+
+    public Button getBtnExportGraph() {
+        return btnExportGraph;
     }
 }

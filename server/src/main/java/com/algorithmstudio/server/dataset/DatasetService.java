@@ -99,7 +99,7 @@ public class DatasetService {
     // =========================================================================
 
     public DatasetListResponseDto list(DatasetListRequestDto req, ConnectionContext ctx) throws SQLException {
-        UUID userId = requireAuthenticated(ctx);
+        UUID userId = (ctx != null && ctx.isAuthenticated()) ? ctx.getPrincipal().getUserId() : null;
         if (req == null) {
             req = new DatasetListRequestDto();
         }

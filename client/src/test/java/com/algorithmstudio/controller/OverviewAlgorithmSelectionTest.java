@@ -189,6 +189,7 @@ public class OverviewAlgorithmSelectionTest {
         CompletableFuture<MainController> mainFuture = new CompletableFuture<>();
         Platform.runLater(() -> {
             try {
+                AppState.getInstance().resetForTesting();
                 AppState.getInstance().setCurrentUser(new User("demouser", "", "Demo User", "other", null));
                 AppState.getInstance().setCurrentTheme("light");
 

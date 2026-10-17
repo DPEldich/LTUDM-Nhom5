@@ -155,6 +155,7 @@ public class App extends Application {
      */
     public static void logout() {
         if (AppSceneTransition.isActive()) return;
+        com.algorithmstudio.util.TrialLockHelper.closeActiveDialog();
         com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().logout();
         AppState.getInstance().setCurrentUser(null);
         AppSceneTransition.start(primaryStage, "Đang trở về màn hình đăng nhập", App::showLoginView);
@@ -162,6 +163,25 @@ public class App extends Application {
 
     public static void enterWorkspace() {
         AppSceneTransition.start(primaryStage, "Đang mở không gian làm việc", App::showMainView);
+    }
+
+    /**
+     * Enters the Trial experience mode and transitions into the Main Workspace.
+     */
+    public static void enterTrial() {
+        if (AppSceneTransition.isActive()) return;
+        com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().enterTrial();
+        AppSceneTransition.start(primaryStage, "Đang mở không gian trải nghiệm", App::showMainView);
+    }
+
+    /**
+     * Exits the Trial experience mode and cleanly returns to the Login screen.
+     */
+    public static void exitTrialToLogin() {
+        if (AppSceneTransition.isActive()) return;
+        com.algorithmstudio.util.TrialLockHelper.closeActiveDialog();
+        com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().exitTrial();
+        AppSceneTransition.start(primaryStage, "Đang trở về màn hình đăng nhập", App::showLoginView);
     }
 
     public static Stage getPrimaryStage() {

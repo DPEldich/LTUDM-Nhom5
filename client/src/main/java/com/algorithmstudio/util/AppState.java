@@ -2,7 +2,6 @@ package com.algorithmstudio.util;
 
 import com.algorithmstudio.model.User;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -12,27 +11,71 @@ import java.util.function.Consumer;
  */
 public class AppState {
 
+    public enum AccessMode {
+        LOGIN,
+        TRIAL,
+        AUTHENTICATED
+    }
+
     private static final AppState INSTANCE = new AppState();
 
-    private User currentUser;
-    private final List<User> users = new ArrayList<>();
-    private String currentTheme = "light";
-    private boolean sidebarCollapsed = false;
-    private String currentView = "landing";
+    private volatile User currentUser;
+    private final List<User> users = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private volatile String currentTheme = "light";
+    private volatile boolean sidebarCollapsed = false;
+    private volatile String currentView = "landing";
+    private volatile AccessMode accessMode = AccessMode.LOGIN;
+    private final java.util.concurrent.atomic.AtomicLong sessionGeneration = new java.util.concurrent.atomic.AtomicLong(1);
 
-    private final List<Consumer<User>> userListeners = new ArrayList<>();
-    private final List<Consumer<String>> themeListeners = new ArrayList<>();
-    private final List<Consumer<String>> navigationListeners = new ArrayList<>();
-    private final List<Consumer<Boolean>> sidebarListeners = new ArrayList<>();
+    private final List<Consumer<User>> userListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final List<Consumer<String>> themeListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final List<Consumer<String>> navigationListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final List<Consumer<Boolean>> sidebarListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
 
-    private com.algorithmstudio.protocol.dto.auth.PublicProfileDto currentProfile;
+    private volatile com.algorithmstudio.protocol.dto.auth.PublicProfileDto currentProfile;
 
     private AppState() {
-        currentUser = null; // Login is required before entering the app
+        currentUser = null; // Workspace entry requires login or explicit Trial mode.
     }
 
     public static AppState getInstance() {
         return INSTANCE;
+    }
+
+    public AccessMode getAccessMode() {
+        return accessMode;
+    }
+
+    public boolean isTrial() {
+        return accessMode == AccessMode.TRIAL;
+    }
+
+    public synchronized void enterTrial() {
+        this.accessMode = AccessMode.TRIAL;
+        this.currentUser = null;
+        this.currentProfile = null;
+        this.pendingGraphAlgorithm = null;
+        this.pendingCpuAlgorithm = null;
+        this.suppressCalculationOnNavigation = false;
+        this.currentView = "overview";
+        this.sessionGeneration.incrementAndGet();
+        notifyUserListeners();
+    }
+
+    public synchronized void exitToLogin() {
+        this.accessMode = AccessMode.LOGIN;
+        this.currentUser = null;
+        this.currentProfile = null;
+        this.pendingGraphAlgorithm = null;
+        this.pendingCpuAlgorithm = null;
+        this.suppressCalculationOnNavigation = false;
+        this.currentView = "landing";
+        this.sessionGeneration.incrementAndGet();
+        notifyUserListeners();
+    }
+
+    public long getSessionGeneration() {
+        return sessionGeneration.get();
     }
 
     public User getCurrentUser() {
@@ -43,6 +86,14 @@ public class AppState {
         this.currentUser = user;
         if (user == null) {
             this.currentProfile = null;
+            this.pendingGraphAlgorithm = null;
+            this.pendingCpuAlgorithm = null;
+            this.suppressCalculationOnNavigation = false;
+            if (this.accessMode == AccessMode.AUTHENTICATED) {
+                this.accessMode = AccessMode.LOGIN;
+            }
+        } else {
+            this.accessMode = AccessMode.AUTHENTICATED;
         }
         notifyUserListeners();
     }
@@ -55,8 +106,15 @@ public class AppState {
         this.currentProfile = profile;
         if (profile != null) {
             this.currentUser = new User(profile.getUsername(), "", profile.getFullName(), profile.getGender(), profile.getDob());
+            this.accessMode = AccessMode.AUTHENTICATED;
         } else {
             this.currentUser = null;
+            this.pendingGraphAlgorithm = null;
+            this.pendingCpuAlgorithm = null;
+            this.suppressCalculationOnNavigation = false;
+            if (this.accessMode == AccessMode.AUTHENTICATED) {
+                this.accessMode = AccessMode.LOGIN;
+            }
         }
         notifyUserListeners();
     }
@@ -108,9 +166,9 @@ public class AppState {
         }
     }
 
-    private String pendingGraphAlgorithm;
-    private String pendingCpuAlgorithm;
-    private boolean suppressCalculationOnNavigation = false;
+    private volatile String pendingGraphAlgorithm;
+    private volatile String pendingCpuAlgorithm;
+    private volatile boolean suppressCalculationOnNavigation = false;
 
     public String getCurrentView() {
         return currentView;
@@ -126,6 +184,10 @@ public class AppState {
     }
 
     public void navigateTo(String viewId, String targetAlgorithm) {
+        if (isTrial() && "account".equalsIgnoreCase(viewId)) {
+            // Strictly block navigating into Account view in Trial mode
+            return;
+        }
         if ("graph".equalsIgnoreCase(viewId) && targetAlgorithm != null) {
             this.pendingGraphAlgorithm = targetAlgorithm;
             this.suppressCalculationOnNavigation = true;
@@ -210,5 +272,22 @@ public class AppState {
 
     public void addSidebarListener(Consumer<Boolean> listener) {
         sidebarListeners.add(listener);
+    }
+
+    public void resetForTesting() {
+        currentUser = null;
+        currentProfile = null;
+        accessMode = AccessMode.LOGIN;
+        currentView = "landing";
+        currentTheme = "light";
+        sidebarCollapsed = false;
+        pendingGraphAlgorithm = null;
+        pendingCpuAlgorithm = null;
+        suppressCalculationOnNavigation = false;
+        navigationListeners.clear();
+        userListeners.clear();
+        themeListeners.clear();
+        sidebarListeners.clear();
+        sessionGeneration.incrementAndGet();
     }
 }

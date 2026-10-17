@@ -21,7 +21,7 @@ Hệ thống xác thực của AlgoVisual Server được thiết kế tuân th�
    - Chống vét cạn tài khoản (User Enumeration Defense): Thực hiện dummy hash 600,000 vòng lặp khi tên đăng nhập không tồn tại nhằm duy trì độ trễ tương đương.
 3. **Quản lý phiên gắn liền với kết nối (Connection-Bound Principal)**:
    - Trạng thái người dùng (`principal`) được lưu trực tiếp trên đối tượng kết nối `ConnectionContext` của socket hiện thời.
-   - Cổng bảo vệ nghiệp vụ (`Authentication Gate`): Mọi thao tác ngoài `PING`, `AUTH_REGISTER`, `AUTH_LOGIN` khi chưa đăng nhập đều bị từ chối với `ErrorCode.UNAUTHENTICATED`.
+   - Cổng bảo vệ nghiệp vụ (`Authentication Gate`): Mọi thao tác ngoài allowlist chưa đăng nhập (`PING`, `AUTH_REGISTER`, `AUTH_LOGIN`, cùng 5 thao tác thuộc Chế độ dùng thử `USE-TRIAL`: `GRAPH_VALIDATE`, `CPU_VALIDATE`, `GRAPH_SOLVE`, `CPU_SCHEDULE`, và `DATASET_LIST` - với danh sách bộ dữ liệu công khai `PUBLIC` duy nhất, không làm lộ bản ghi/số lượng riêng tư) khi chưa đăng nhập đều bị từ chối với `ErrorCode.UNAUTHENTICATED`.
    - `AUTH_REGISTER`: Lưu thông tin vào CSDL nhưng **không tự động đăng nhập** (theo đúng bổ sung quy chuẩn `OPERATION_SCHEMAS.md`).
    - `AUTH_LOGIN`: Xác thực thông tin qua DB và gán định danh phiên trên kết nối hiện tại một cách nguyên tử thông qua `context.tryBindPrincipal(...)`. Nếu kết nối bị đóng hoặc yêu cầu bị hủy, từ chối gán danh tính muộn (late auth binding).
    - Socket mới kết nối không bao giờ kế thừa phiên của socket cũ.

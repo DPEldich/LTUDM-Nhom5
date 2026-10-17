@@ -207,14 +207,19 @@ public class ServerAlgorithmTcpIntegrationTest {
     // =========================================================================
 
     @Test
-    @DisplayName("Algorithm operations return UNAUTHENTICATED without login")
-    void testAlgorithmOperationsRequireAuthentication() throws Exception {
+    @DisplayName("Trial allows basic validation while trace still requires authentication")
+    void testTrialAllowsValidationButProtectsTrace() throws Exception {
         try (ClientAsyncTransport client = createClient()) {
             GraphInputDto graph = createHandOracleGraph();
             RequestEnvelope<GraphInputDto> req = RequestEnvelope.of(OperationType.GRAPH_VALIDATE, graph);
             ResponseEnvelope<?> resp = client.send(req, OperationType.GRAPH_VALIDATE).get(5, TimeUnit.SECONDS);
 
             assertNotNull(resp);
+            assertTrue(resp.isOk(), "Trial may validate a graph without logging in");
+
+            RequestEnvelope<GraphTraceRequestDto> trace = RequestEnvelope.of(
+                    OperationType.GRAPH_TRACE, new GraphTraceRequestDto(graph, null));
+            resp = client.send(trace, OperationType.GRAPH_TRACE).get(5, TimeUnit.SECONDS);
             assertFalse(resp.isOk());
             assertNotNull(resp.getError());
             assertEquals(ErrorCode.UNAUTHENTICATED.name(), resp.getError().getCode());

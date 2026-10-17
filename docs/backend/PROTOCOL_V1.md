@@ -371,6 +371,8 @@ Hệ thống định nghĩa chính xác **21 operations** thuộc 6 nhóm:
 
 ### 7.1 Định dạng Đầu vào của Cạnh Đồ thị (Edge Input Shape)
 
+**Bổ sung USE-TRIAL (17/10/2026):** Sau bắt tay mã hóa, kết nối chưa có principal được dùng `PING`, `AUTH_REGISTER`, `AUTH_LOGIN`, `GRAPH_VALIDATE`, `CPU_VALIDATE`, `GRAPH_SOLVE`, `CPU_SCHEDULE`, `DATASET_LIST`. Danh sách dataset chỉ trả bản tóm tắt công khai; bộ lọc PRIVATE trả danh sách rỗng, tìm kiếm/tổng số không gồm dữ liệu riêng tư. Mười ba operation còn lại yêu cầu principal, gồm compare, trace, xem chi tiết/nạp/thay đổi dataset và thao tác tài khoản. Trial không tạo tài khoản hoặc principal giả. Xem bảng quyền hiện hành trong `OPERATION_SCHEMAS.md` và đặc tả `Trial.md`.
+
 Trong các payload yêu cầu đồ thị (`GRAPH_VALIDATE`, `GRAPH_SOLVE`, `GRAPH_TRACE`, `DATASET_CREATE`, `DATASET_UPDATE`), trường `edges` chấp nhận 1 trong 2 định dạng:
 1. **Dạng Mảng Tuple (Mặc định chuẩn):** `[u, v, weight]` với `u`: String (bắt buộc), `v`: String (bắt buộc), `weight`: Integer $\ge 0$ (bắt buộc). Ví dụ: `["A", "B", 4]`.
 2. **Dạng Object (Tương thích):** `{"u": "A", "v": "B", "weight": 4}` hoặc `{"from": "A", "to": "B", "weight": 4}`.

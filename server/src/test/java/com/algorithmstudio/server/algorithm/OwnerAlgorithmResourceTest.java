@@ -21,7 +21,9 @@ class OwnerAlgorithmResourceTest {
  }
  @Test void aggregateTimelineOverflowIsResourceLimitForTrace() {
   List<ProcessInputDto> processes=List.of(new ProcessInputDto("P1",0,Integer.MAX_VALUE,1),new ProcessInputDto("P2",0,1,1),new ProcessInputDto("P3",0,1,1),new ProcessInputDto("P4",0,1,1));
-  var error=assertThrows(AlgorithmException.class,()->new AlgorithmService().traceCpu(input(processes),null));
-  assertEquals(ErrorCode.RESOURCE_LIMIT,error.getErrorCode());
+  try (var fixture=AuthenticatedAlgorithmContext.open()) {
+   var error=assertThrows(AlgorithmException.class,()->new AlgorithmService().traceCpu(input(processes),fixture.context));
+   assertEquals(ErrorCode.RESOURCE_LIMIT,error.getErrorCode());
+  }
  }
 }

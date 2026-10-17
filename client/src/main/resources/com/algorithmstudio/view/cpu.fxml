@@ -160,16 +160,20 @@
                 <!-- Section 3: Processes Input -->
                 <VBox styleClass="cpu-inspector-section" spacing="8">
                     <Label text="Dữ liệu tiến trình" styleClass="section-title" />
-                    <Button fx:id="btnAdvancedCpu" text="Mở nhập liệu nâng cao" styleClass="btn, btn-secondary" maxWidth="Infinity" accessibleText="Mở cửa sổ nhập dữ liệu tiến trình" />
+                    <StackPane fx:id="wrapperAdvancedCpu" styleClass="trial-lock-wrapper" maxWidth="Infinity">
+                        <Button fx:id="btnAdvancedCpu" text="Mở nhập liệu nâng cao" styleClass="btn, btn-secondary" maxWidth="Infinity" accessibleText="Mở cửa sổ nhập dữ liệu tiến trình" />
+                    </StackPane>
                 </VBox>
                 <!-- Section 4: Actions -->
                 <VBox spacing="8" styleClass="cpu-inspector-section">
                     <Button fx:id="btnCpuRun" text="Chạy lập lịch" styleClass="btn, btn-primary"
                             maxWidth="Infinity" defaultButton="true"
                             accessibleText="Chạy mô phỏng lập lịch CPU" />
-                    <Button fx:id="btnCpuCompare" text="Compare Algorithms" styleClass="btn, btn-secondary"
-                            maxWidth="Infinity"
-                            accessibleText="So sánh 6 thuật toán lập lịch CPU" />
+                    <StackPane fx:id="wrapperCpuCompare" styleClass="trial-lock-wrapper" maxWidth="Infinity">
+                        <Button fx:id="btnCpuCompare" text="Compare Algorithms" styleClass="btn, btn-secondary"
+                                maxWidth="Infinity"
+                                accessibleText="So sánh 6 thuật toán lập lịch CPU" />
+                    </StackPane>
                     <Button fx:id="btnCpuReset" text="Khôi phục mặc định" styleClass="btn, btn-secondary"
                             maxWidth="Infinity"
                             accessibleText="Khôi phục dữ liệu tiến trình mặc định" />
@@ -193,8 +197,10 @@
                     <Region fx:id="ganttHeaderSpacer" />
                     <HBox fx:id="ganttHeaderActions" alignment="CENTER_RIGHT" spacing="8">
                         <Label fx:id="badgeCpuAlg" text="Round Robin" styleClass="badge, success" minWidth="-Infinity" />
-                        <Button fx:id="btnCpuSimulate" text="Mô phỏng từng bước" styleClass="btn, btn-secondary, cpu-btn-simulate"
-                                accessibleText="Mở cửa sổ mô phỏng từng bước thuật toán CPU" />
+                        <StackPane fx:id="wrapperCpuSimulate" styleClass="trial-lock-wrapper">
+                            <Button fx:id="btnCpuSimulate" text="Mô phỏng từng bước" styleClass="btn, btn-secondary, cpu-btn-simulate"
+                                    accessibleText="Mở cửa sổ mô phỏng từng bước thuật toán CPU" />
+                        </StackPane>
                     </HBox>
                 </FlowPane>
 
@@ -239,13 +245,15 @@
                         <Label text="Bảng tiến trình" styleClass="section-title" />
                         <Label text="Chi tiết thời gian chờ, hoàn tất và thực thi." styleClass="caption" wrapText="true" />
                     </VBox>
-                    <Button fx:id="btnExportCpu" text="Xuất CSV" styleClass="btn, btn-secondary"
-                            minWidth="-Infinity"
-                            accessibleText="Xuất kết quả bảng tiến trình ra file CSV">
-                        <tooltip>
-                            <Tooltip text="Xuất toàn bộ bảng kết quả ra tệp CSV" />
-                        </tooltip>
-                    </Button>
+                    <StackPane fx:id="wrapperExportCpu" styleClass="trial-lock-wrapper">
+                        <Button fx:id="btnExportCpu" text="Xuất CSV" styleClass="btn, btn-secondary"
+                                minWidth="-Infinity"
+                                accessibleText="Xuất kết quả bảng tiến trình ra file CSV">
+                            <tooltip>
+                                <Tooltip text="Xuất toàn bộ bảng kết quả ra tệp CSV" />
+                            </tooltip>
+                        </Button>
+                    </StackPane>
                 </HBox>
 
                 <TableView fx:id="tableCpu" styleClass="data-table, cpu-table" minWidth="0" minHeight="80" prefHeight="130" VBox.vgrow="ALWAYS">

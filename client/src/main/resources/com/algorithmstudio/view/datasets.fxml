@@ -46,10 +46,14 @@
 
         <!-- Add Actions (Kept secondary to avoid misleading persistence) -->
         <HBox alignment="CENTER_LEFT" spacing="8" styleClass="datasets-toolbar-actions">
-            <Button fx:id="btnAddGraphDataset" text="Thêm Graph" styleClass="btn-secondary, btn-compact"
-                    accessibleText="Thêm mới bộ dữ liệu đồ thị mẫu" />
-            <Button fx:id="btnAddCpuDataset" text="Thêm CPU" styleClass="btn-secondary, btn-compact"
-                    accessibleText="Thêm mới bộ dữ liệu CPU mẫu" />
+            <StackPane fx:id="wrapperAddGraph" styleClass="trial-lock-wrapper">
+                <Button fx:id="btnAddGraphDataset" text="Thêm Graph" styleClass="btn-secondary, btn-compact"
+                        accessibleText="Thêm mới bộ dữ liệu đồ thị mẫu" />
+            </StackPane>
+            <StackPane fx:id="wrapperAddCpu" styleClass="trial-lock-wrapper">
+                <Button fx:id="btnAddCpuDataset" text="Thêm CPU" styleClass="btn-secondary, btn-compact"
+                        accessibleText="Thêm mới bộ dữ liệu CPU mẫu" />
+            </StackPane>
         </HBox>
     </FlowPane>
 

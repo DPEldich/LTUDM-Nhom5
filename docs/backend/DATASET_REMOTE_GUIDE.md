@@ -5,6 +5,8 @@
 
 ### 1. TỔNG QUAN KIẾN TRÚC KHO DỮ LIỆU TỪ XA (OVERVIEW)
 
+**USE-TRIAL — 17/10/2026:** Kết nối chưa đăng nhập được gọi `DATASET_LIST` để xem, tìm kiếm, lọc và phân trang danh sách công khai. Không trả canonicalData/configMetadata, không có quyền chủ sở hữu; tổng số và tìm kiếm không gồm dữ liệu riêng tư. Bộ lọc PRIVATE trả rỗng. `DATASET_GET`, `DATASET_LOAD` và mọi thao tác thay đổi dữ liệu vẫn yêu cầu principal. Trên giao diện Trial, Thêm Graph/Thêm CPU và bốn thao tác trong card vẫn hiện nhưng bị khóa; chọn vùng khóa mở dialog yêu cầu đăng nhập. Quyền hiện có của tài khoản đăng nhập được giữ nguyên.
+
 Kho dữ liệu bài toán thuật toán (`datasets`) trong AlgoVisual đã được chuyển đổi hoàn toàn từ các thẻ tĩnh cục bộ (hardcoded stub cards) sang phân hệ **Thư viện Dữ liệu từ xa đích thực (Authoritative Remote Dataset Library)** kết nối qua giao thức mã hóa TCP v1 (`protocol`):
 
 1. **Không tính toán và không giả lập cục bộ (Authoritative Server Validation & Zero Local Fallback)**:

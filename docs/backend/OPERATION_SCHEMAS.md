@@ -1,6 +1,6 @@
 # Operation schemas v1 — Owner supplement
 
-Normative supplement to PROTOCOL_V1.md, owner review 2026-10-07. All payloads are objects. Unknown fields are errors. UUIDs are canonical UUID strings; timestamps ISO-8601 UTC, dates ISO local date. Required fields cannot be absent/null unless specified. Only PING/AUTH_REGISTER/AUTH_LOGIN work without principal after encrypted handshake.
+Normative supplement to PROTOCOL_V1.md, owner review 2026-10-07 and USE-TRIAL phase (Trial.md). All payloads are objects. Unknown fields are errors. UUIDs are canonical UUID strings; timestamps ISO-8601 UTC, dates ISO local date. Required fields cannot be absent/null unless specified. Without an authenticated principal after encrypted handshake, only PING, AUTH_REGISTER, AUTH_LOGIN, and the five USE-TRIAL operations (GRAPH_VALIDATE, CPU_VALIDATE, GRAPH_SOLVE, CPU_SCHEDULE, DATASET_LIST - restricted strictly to PUBLIC visibility without exposing private counts or records) are permitted. All 13 other operations strictly require an authenticated principal (requiresPrincipal = true) and return UNAUTHENTICATED error otherwise.
 
 ## Common payloads
 
@@ -14,29 +14,29 @@ DatasetSummary: id, ownerId nullable for system seed, ownerUsername nullable for
 
 ## Exact operation payload/response table
 
-| Operation | Payload | Successful data |
-|---|---|---|
-| PING | {} | {status:READY,serverTime:timestamp,protocolVersion:1}; no false DB readiness |
-| AUTH_REGISTER | username,password,fullName; gender/dob optional | {profile:PublicProfile}; register does not implicitly login |
-| AUTH_LOGIN | username,password | {profile:PublicProfile}; binds principal to this connection |
-| AUTH_ME | {} | {profile:PublicProfile} |
-| AUTH_LOGOUT | {} | {success:true}, then graceful close/invalidate |
-| PROFILE_UPDATE | fullName,gender,dob nullable | {profile:PublicProfile}; username immutable |
-| PASSWORD_CHANGE | currentPassword,newPassword | {success:true}; invalidate other sessions, retain current |
-| GRAPH_VALIDATE | GraphInput | {valid:boolean,diagnostics:list}; each diagnostic field,severity,message |
-| CPU_VALIDATE | CpuInput | {valid:boolean,diagnostics:list} |
-| GRAPH_SOLVE | GraphInput | Graph result including nodes, edges with IDs, algorithm,mode,source,destination,status,path,pathEdgeIds,totalCost,message |
-| CPU_SCHEDULE | CpuInput | CpuResponse metrics,segments,averages,makespan,throughput per shared DTO |
-| CPU_COMPARE | CpuInput minus algorithm | all six entries, ranking/best sets and configuration snapshot; preserve current competition ties |
-| GRAPH_TRACE | GraphInput plus optional options | solveResult,frames,options; full GraphTrace domain data mapped losslessly |
-| CPU_TRACE | CpuInput | snapshot,frames,checkpoints,response and bounded counters; full CpuSimulationTrace domain data |
-| DATASET_LIST | optional type ALL/GRAPH/CPU default ALL,visibility ALL/PRIVATE/PUBLIC default ALL,search<=100 default empty,page>=1 default1,pageSize1..100 default10 | items:DatasetSummary[],total:long,page,pageSize; only own or public datasets |
-| DATASET_GET | datasetId | DatasetDetail; preview never increments usage |
-| DATASET_LOAD | datasetId,idempotencyKey1..64 | DatasetDetail originally loaded, subject to current access check; one usage increment |
-| DATASET_CREATE | idempotencyKey,type,title1..100,description0..1000,visibility,canonicalData,configMetadata | DatasetDetail; owner from principal |
-| DATASET_UPDATE | idempotencyKey,datasetId,version,title,description,visibility,canonicalData,configMetadata | DatasetDetail at next version; type immutable |
-| DATASET_DELETE | datasetId | {success:true}; owner only; no blind auto retry |
-| DATASET_SET_VISIBILITY | datasetId,version,visibility | DatasetSummary at next version; owner only; no blind auto retry |
+| Operation | Payload | Successful data | Auth Required |
+|---|---|---|---|
+| PING | {} | {status:READY,serverTime:timestamp,protocolVersion:1}; no false DB readiness | No |
+| AUTH_REGISTER | username,password,fullName; gender/dob optional | {profile:PublicProfile}; register does not implicitly login | No |
+| AUTH_LOGIN | username,password | {profile:PublicProfile}; binds principal to this connection | No |
+| AUTH_ME | {} | {profile:PublicProfile} | Yes |
+| AUTH_LOGOUT | {} | {success:true}, then graceful close/invalidate | Yes |
+| PROFILE_UPDATE | fullName,gender,dob nullable | {profile:PublicProfile}; username immutable | Yes |
+| PASSWORD_CHANGE | currentPassword,newPassword | {success:true}; invalidate other sessions, retain current | Yes |
+| GRAPH_VALIDATE | GraphInput | {valid:boolean,diagnostics:list}; each diagnostic field,severity,message | No (Trial) |
+| CPU_VALIDATE | CpuInput | {valid:boolean,diagnostics:list} | No (Trial) |
+| GRAPH_SOLVE | GraphInput | Graph result including nodes, edges with IDs, algorithm,mode,source,destination,status,path,pathEdgeIds,totalCost,message | No (Trial) |
+| CPU_SCHEDULE | CpuInput | CpuResponse metrics,segments,averages,makespan,throughput per shared DTO | No (Trial) |
+| CPU_COMPARE | CpuInput minus algorithm | all six entries, ranking/best sets and configuration snapshot; preserve current competition ties | Yes |
+| GRAPH_TRACE | GraphInput plus optional options | solveResult,frames,options; full GraphTrace domain data mapped losslessly | Yes |
+| CPU_TRACE | CpuInput | snapshot,frames,checkpoints,response and bounded counters; full CpuSimulationTrace domain data | Yes |
+| DATASET_LIST | optional type ALL/GRAPH/CPU default ALL,visibility ALL/PRIVATE/PUBLIC default ALL,search<=100 default empty,page>=1 default1,pageSize1..100 default10 | items:DatasetSummary[],total:long,page,pageSize; authenticated sees own or public datasets; unauthenticated sees PUBLIC only, with totals/search scoped to public data; PRIVATE filter yields empty results | No (Trial, Public Only) |
+| DATASET_GET | datasetId | DatasetDetail; preview never increments usage | Yes |
+| DATASET_LOAD | datasetId,idempotencyKey1..64 | DatasetDetail originally loaded, subject to current access check; one usage increment | Yes |
+| DATASET_CREATE | idempotencyKey,type,title1..100,description0..1000,visibility,canonicalData,configMetadata | DatasetDetail; owner from principal | Yes |
+| DATASET_UPDATE | idempotencyKey,datasetId,version,title,description,visibility,canonicalData,configMetadata | DatasetDetail at next version; type immutable | Yes |
+| DATASET_DELETE | datasetId | {success:true}; owner only; no blind auto retry | Yes |
+| DATASET_SET_VISIBILITY | datasetId,version,visibility | DatasetSummary at next version; owner only; no blind auto retry | Yes |
 
 ## Compatibility and implementation checks
 

@@ -1,5 +1,7 @@
 package com.algorithmstudio.controller;
 
+import com.algorithmstudio.util.TrialLockHelper;
+
 import com.algorithmstudio.model.User;
 import com.algorithmstudio.service.remote.ClientSessionCoordinator;
 import com.algorithmstudio.util.AppState;
@@ -50,6 +52,7 @@ public class MainController implements Initializable {
     @FXML private Button btnNavCpu;
     @FXML private Button btnNavDatasets;
     @FXML private Button btnNavAccount;
+    @FXML private VBox boxAccountNav;
 
     // Bottom Sidebar Account Row
     @FXML private Button sidebarAccountRow;
@@ -58,6 +61,10 @@ public class MainController implements Initializable {
     @FXML private Label sidebarAccountName;
     @FXML private StackPane sidebarAccountChevron;
 
+    // Trial Mode Sidebar Exit (TRIAL-04)
+    @FXML private VBox boxSidebarExitTrial;
+    @FXML private Button btnSidebarExitTrial;
+
     // Status Bar
     @FXML private Circle serverStatusDot;
     @FXML private Label serverStatusText;
@@ -65,6 +72,7 @@ public class MainController implements Initializable {
 
     // Topbar
     @FXML private Label pageTitle;
+    @FXML private Label badgeTrial;
     @FXML private Button btnThemeToggle;
 
     // Center content
@@ -257,6 +265,12 @@ public class MainController implements Initializable {
         // Listen for session state changes
         ClientSessionCoordinator.getInstance().addSessionStateListener(sessionStateListener);
 
+        // Setup Trial Mode Sidebar Exit (TRIAL-04)
+        if (btnSidebarExitTrial != null) {
+            btnSidebarExitTrial.setOnAction(e -> com.algorithmstudio.App.exitTrialToLogin());
+        }
+        syncTrialModeUi();
+
         // Preload modals
         initModals();
 
@@ -394,6 +408,7 @@ public class MainController implements Initializable {
         permanentlyDisposed = true;
         finishSidebarTransition();
         cancelLogoSpin();
+        com.algorithmstudio.util.TrialLockHelper.closeActiveDialog();
 
         // Hide, dispose and clear Account Menu popup
         if (accountMenuPopup != null) {
@@ -494,6 +509,9 @@ public class MainController implements Initializable {
     }
 
     public void showView(String viewId) {
+        if (AppState.getInstance().isTrial() && "account".equalsIgnoreCase(viewId)) {
+            return;
+        }
         if (isCpuComparisonModalActive || isCpuSimulationModalActive || isGraphSimulationModalActive) {
             closeModal();
         }
@@ -657,6 +675,10 @@ public class MainController implements Initializable {
     }
 
     public void openUpdateModal() {
+        if (AppState.getInstance().isTrial()) {
+            TrialLockHelper.showTrialLoginPrompt();
+            return;
+        }
         if (!AppState.getInstance().isLoggedIn()) {
             openAuthModal("login");
             return;
@@ -677,6 +699,10 @@ public class MainController implements Initializable {
     }
 
     public void openApiModal() {
+        if (AppState.getInstance().isTrial()) {
+            TrialLockHelper.showTrialLoginPrompt();
+            return;
+        }
         if (isCpuComparisonModalActive || isCpuSimulationModalActive || isGraphSimulationModalActive) closeModal();
         if (apiModalNode == null) return;
         modalOverlay.getStyleClass().remove("modal-overlay-solid");
@@ -691,6 +717,10 @@ public class MainController implements Initializable {
     }
 
     public SharedInputModalController openSharedInputModal(String title, String subtitle, Node triggerNode) {
+        if (AppState.getInstance().isTrial()) {
+            TrialLockHelper.showTrialLoginPrompt();
+            return null;
+        }
         if (!AppState.getInstance().isLoggedIn()) {
             openAuthModal("login");
             return null;
@@ -771,6 +801,10 @@ public class MainController implements Initializable {
     }
 
     public CpuComparisonModalController openCpuComparisonModal(Node triggerNode) {
+        if (AppState.getInstance().isTrial()) {
+            TrialLockHelper.showTrialLoginPrompt();
+            return null;
+        }
         if (!AppState.getInstance().isLoggedIn()) {
             openAuthModal("login");
             return null;
@@ -817,6 +851,10 @@ public class MainController implements Initializable {
     }
 
     public CpuSimulationModalController openCpuSimulationModal(Node triggerNode) {
+        if (AppState.getInstance().isTrial()) {
+            TrialLockHelper.showTrialLoginPrompt();
+            return null;
+        }
         if (!AppState.getInstance().isLoggedIn()) {
             openAuthModal("login");
             return null;
@@ -863,6 +901,10 @@ public class MainController implements Initializable {
     }
 
     public GraphSimulationModalController openGraphSimulationModal(Node triggerNode) {
+        if (AppState.getInstance().isTrial()) {
+            TrialLockHelper.showTrialLoginPrompt();
+            return null;
+        }
         if (!AppState.getInstance().isLoggedIn()) {
             openAuthModal("login");
             return null;
@@ -1018,6 +1060,7 @@ public class MainController implements Initializable {
     }
 
     private void syncAccountTrigger(User user) {
+        syncTrialModeUi();
         String initials = user != null ? user.getInitials() : "?";
         String displayName = user != null && user.getFullName() != null && !user.getFullName().isBlank()
                 ? user.getFullName()
@@ -1033,6 +1076,41 @@ public class MainController implements Initializable {
             accountMenuPopup.hide();
         }
     }
+
+    public void syncTrialModeUi() {
+        boolean isTrial = AppState.getInstance().isTrial();
+        if (boxAccountNav != null) {
+            boxAccountNav.setVisible(!isTrial);
+            boxAccountNav.setManaged(!isTrial);
+        }
+        if (btnNavAccount != null) {
+            btnNavAccount.setVisible(!isTrial);
+            btnNavAccount.setManaged(!isTrial);
+        }
+        if (sidebarAccountRow != null) {
+            sidebarAccountRow.setVisible(!isTrial);
+            sidebarAccountRow.setManaged(!isTrial);
+        }
+        if (boxSidebarExitTrial != null) {
+            boxSidebarExitTrial.setVisible(isTrial);
+            boxSidebarExitTrial.setManaged(isTrial);
+        }
+        if (badgeTrial != null) {
+            badgeTrial.setVisible(isTrial);
+            badgeTrial.setManaged(isTrial);
+        }
+    }
+
+    public Button getBtnSidebarExitTrial() { return btnSidebarExitTrial; }
+    public Label getBadgeTrial() { return badgeTrial; }
+    public VBox getBoxAccountNav() { return boxAccountNav; }
+    public VBox getBoxSidebarExitTrial() { return boxSidebarExitTrial; }
+    public Button getBtnNavOverview() { return btnNavOverview; }
+    public Button getBtnNavGraph() { return btnNavGraph; }
+    public Button getBtnNavCpu() { return btnNavCpu; }
+    public Button getBtnNavDatasets() { return btnNavDatasets; }
+    public Button getBtnNavAccount() { return btnNavAccount; }
+    public Button getSidebarAccountRow() { return sidebarAccountRow; }
 
     private void showAccountMenu() {
         if (sidebarAccountRow == null) return;
@@ -1070,13 +1148,19 @@ public class MainController implements Initializable {
                 serverStatusDot.setStyle("-fx-fill: -color-success;");
                 serverStatusText.setText("Máy chủ trực tuyến");
             }
+            case TRIAL_CONNECTED -> {
+                serverStatusDot.setStyle("-fx-fill: -color-success;");
+                serverStatusText.setText("Chế độ dùng thử (Máy chủ trực tuyến)");
+            }
             case CONNECTING -> {
                 serverStatusDot.setStyle("-fx-fill: -color-warning;");
                 serverStatusText.setText("Đang kết nối máy chủ...");
             }
             case DISCONNECTED -> {
                 serverStatusDot.setStyle("-fx-fill: -color-danger;");
-                serverStatusText.setText("Mất kết nối máy chủ");
+                serverStatusText.setText(AppState.getInstance().isTrial()
+                        ? "Mất kết nối máy chủ (Dùng thử)"
+                        : "Mất kết nối máy chủ");
             }
         }
     }

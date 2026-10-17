@@ -901,3 +901,67 @@
     -fx-padding: 0 36px;
     -fx-font-size: 14.5px;
 }
+
+/* =========================================================================
+   Trial Entry Button: pastel green text, transparent background/border,
+   hover, pressed, keyboard focus, and dark theme support (TRIAL-04)
+   ========================================================================= */
+.trial-entry-container {
+    -fx-alignment: CENTER;
+    -fx-padding: 4px 0 0 0;
+}
+
+.btn-trial-text {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-text-fill: #70aa9c;
+    -fx-font-size: 13.5px;
+    -fx-font-weight: 600;
+    -fx-font-family: "Segoe UI", system-ui, sans-serif;
+    -fx-cursor: hand;
+    -fx-padding: 6px 14px;
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+}
+
+.btn-trial-text:hover {
+    -fx-text-fill: #518d7f;
+    -fx-background-color: rgba(112, 170, 156, 0.08);
+    -fx-underline: true;
+}
+
+.btn-trial-text:pressed {
+    -fx-text-fill: #3e7165;
+    -fx-background-color: rgba(112, 170, 156, 0.16);
+}
+
+.btn-trial-text:focused {
+    -fx-border-color: rgba(112, 170, 156, 0.5);
+    -fx-border-width: 1.5px;
+    -fx-border-style: solid;
+    -fx-border-radius: 6px;
+}
+
+.btn-trial-text:disabled {
+    -fx-opacity: 0.5;
+    -fx-cursor: default;
+}
+
+.theme-dark .btn-trial-text {
+    -fx-text-fill: #7ee0b9;
+}
+
+.theme-dark .btn-trial-text:hover {
+    -fx-text-fill: #a2eed0;
+    -fx-background-color: rgba(126, 224, 185, 0.12);
+}
+
+.theme-dark .btn-trial-text:pressed {
+    -fx-text-fill: #c6f6e2;
+    -fx-background-color: rgba(126, 224, 185, 0.22);
+}
+
+.theme-dark .btn-trial-text:focused {
+    -fx-border-color: rgba(126, 224, 185, 0.6);
+}

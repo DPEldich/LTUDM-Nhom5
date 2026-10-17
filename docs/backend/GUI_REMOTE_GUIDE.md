@@ -5,6 +5,8 @@
 
 ### 1. TỔNG QUAN KIẾN TRÚC GUI TỪ XA (OVERVIEW)
 
+**USE-TRIAL — 17/10/2026:** Nút chữ xanh pastel `Use Trial` dưới Đăng nhập mở Tổng quan ở trạng thái chưa xác thực, với bốn tab Tổng quan/Đường đi ngắn nhất/Lập lịch CPU/Bộ dữ liệu. Trial tiếp tục gọi server qua kênh mã hóa, không tính toán local. Các chức năng bị khóa vẫn hiện dưới dạng control disabled; wrapper nhận click/Enter/Space mở dialog “Đăng nhập để sử dụng tính năng này”, có Hủy và Đăng nhập. Hủy/Escape giữ dữ liệu; Đăng nhập và nút Thoát cuối sidebar kết thúc Trial, dispose workspace, hủy tác vụ và trở về Form đăng nhập. Lỗi mạng vẫn hiển thị trong Trial để thử lại. Xem ma trận quyền tại `Trial.md` và bằng chứng tại `docs/trial/`.
+
 Hệ thống giao diện người dùng JavaFX (`client`) trong AlgoVisual đã được chuyển đổi hoàn toàn từ mô hình tính toán cục bộ/giả lập sang mô hình **Client-Server từ xa đích thực**:
 - **Không có tính toán thuật toán cục bộ trong sản xuất (Zero Local Fallback)**: Mọi thao tác kiểm tra tính hợp lệ và giải thuật đồ thị / lập lịch CPU đều được ủy quyền 100% cho máy chủ `AlgoVisualServer` thông qua giao thức nhị phân mã hóa chuẩn v1 (`protocol`).
 - **Phụ thuộc phân hệ sản xuất tinh gọn**: Phân hệ `client/pom.xml` chỉ phụ thuộc vào `protocol` ở phạm vi biên dịch/chạy sản xuất (`compile`). Phân hệ `algorithm-core` được cách ly tuyệt đối trong `<scope>test</scope>` (chỉ dùng cho các runner kiểm thử chất lượng giao diện hoặc fixture kiểm thử).

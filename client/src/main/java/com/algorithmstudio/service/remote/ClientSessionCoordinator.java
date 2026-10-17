@@ -30,7 +30,7 @@ import java.util.function.Consumer;
  * Central Client Session Coordinator (BE-08).
  *
  * Responsibilities:
- * 1. Single entry-point for client session lifecycle (DISCONNECTED, CONNECTING, AUTHENTICATED).
+ * 1. Single entry-point for lifecycle (DISCONNECTED, CONNECTING, AUTHENTICATED, TRIAL_CONNECTED).
  * 2. Strictly non-blocking off-FX application thread operations via bounded background executor.
  * 3. Enforces generation-token epoch safety: late callbacks from previous epochs are rejected.
  * 4. Honest offline state: on disconnect or logout, clears principal and notifies UI listeners.
@@ -41,7 +41,8 @@ public class ClientSessionCoordinator implements AutoCloseable {
     public enum SessionState {
         DISCONNECTED,
         CONNECTING,
-        AUTHENTICATED
+        AUTHENTICATED,
+        TRIAL_CONNECTED
     }
 
     private static final ClientSessionCoordinator INSTANCE = new ClientSessionCoordinator();
@@ -257,6 +258,14 @@ public class ClientSessionCoordinator implements AutoCloseable {
             else lease.closed.completeExceptionally(failure);
         });
         return lease.closed;
+    }
+
+    private void closeActiveTransportOnlyUnderLock() {
+        if (activeTransport != null) {
+            ClientAsyncTransport toClose = activeTransport;
+            activeTransport = null;
+            closeTransportSafely(toClose);
+        }
     }
 
     private void closeTransportUnderLock() {
@@ -491,8 +500,49 @@ public class ClientSessionCoordinator implements AutoCloseable {
     }
 
     /**
+     * Enters trial session: closes any existing authenticated session, increments generation epoch,
+     * and switches AppState to TRIAL without setting a user/profile.
+     */
+    public void enterTrial() {
+        synchronized (lock) {
+            closeTransportUnderLock();
+            sessionGeneration.incrementAndGet();
+            this.currentProfile = null;
+            setStateUnderLock(SessionState.DISCONNECTED);
+            AppState.getInstance().enterTrial();
+        }
+    }
+
+    /**
+     * Exits trial session: cleanly closes transport, increments generation epoch,
+     * and resets AppState to LOGIN.
+     */
+    public void exitTrial() {
+        synchronized (lock) {
+            closeTransportUnderLock();
+            sessionGeneration.incrementAndGet();
+            this.currentProfile = null;
+            setStateUnderLock(SessionState.DISCONNECTED);
+            AppState.getInstance().exitToLogin();
+        }
+    }
+
+    /**
+     * Returns true if the operation is permitted without authentication in Trial mode.
+     */
+    public static boolean isTrialAllowedOperation(OperationType op) {
+        if (op == null) return false;
+        return op == OperationType.PING
+                || op == OperationType.GRAPH_VALIDATE
+                || op == OperationType.GRAPH_SOLVE
+                || op == OperationType.CPU_VALIDATE
+                || op == OperationType.CPU_SCHEDULE
+                || op == OperationType.DATASET_LIST;
+    }
+
+    /**
      * Submits an asynchronous typed request envelope via the coordinator's transport.
-     * Enforces authentication invariant, generation check, and forwards cancellation.
+     * Enforces authentication invariant (or Trial allowlist), generation check, and forwards cancellation.
      */
     public <T> CompletableFuture<ResponseEnvelope<T>> send(RequestEnvelope<?> request, OperationType expectedOp) {
         Objects.requireNonNull(request, "request cannot be null");
@@ -500,15 +550,30 @@ public class ClientSessionCoordinator implements AutoCloseable {
 
         final ClientAsyncTransport transport;
         final long gen;
+        final boolean isTrial;
         synchronized (lock) {
-            if (!isAuthenticated()) {
+            isTrial = !isAuthenticated() && state != SessionState.CONNECTING
+                    && AppState.getInstance().isTrial();
+            boolean trialAllowed = isTrial
+                    && OperationType.fromString(request.getOperation()) == expectedOp
+                    && isTrialAllowedOperation(expectedOp);
+            if (!isAuthenticated() && !trialAllowed) {
                 return CompletableFuture.failedFuture(new ProtocolSyntaxException(
                         ErrorCode.UNAUTHENTICATED, "Yêu cầu đăng nhập để thực hiện thao tác qua máy chủ."));
             }
             if (activeTransport == null) {
-                return CompletableFuture.failedFuture(new TransportException("Mất kết nối mạng đến máy chủ."));
+                if (trialAllowed) {
+                    try {
+                        transport = getOrCreateTransportUnderLock();
+                    } catch (RejectedExecutionException failure) {
+                        return CompletableFuture.failedFuture(failure);
+                    }
+                } else {
+                    return CompletableFuture.failedFuture(new TransportException("Mất kết nối mạng đến máy chủ."));
+                }
+            } else {
+                transport = activeTransport;
             }
-            transport = activeTransport;
             gen = sessionGeneration.get();
         }
 
@@ -517,19 +582,27 @@ public class ClientSessionCoordinator implements AutoCloseable {
 
         rawFuture.whenComplete((resp, ex) -> {
             synchronized (lock) {
-                if (gen != sessionGeneration.get() || transport != this.activeTransport || state != SessionState.AUTHENTICATED) {
+                if (gen != sessionGeneration.get() || transport != this.activeTransport || (!isTrial && state != SessionState.AUTHENTICATED)) {
                     deliveryFuture.completeExceptionally(new CancellationException(
                             "Phiên làm việc đã thay đổi hoặc đã đăng xuất; phản hồi cũ bị loại bỏ."));
                     return;
                 }
 
                 if (ex != null) {
-                    this.currentProfile = null;
-                    setStateUnderLock(SessionState.DISCONNECTED);
-                    closeTransportUnderLock();
-                    syncAppStateUser(null);
+                    if (!isTrial) {
+                        this.currentProfile = null;
+                        setStateUnderLock(SessionState.DISCONNECTED);
+                        syncAppStateUser(null);
+                        closeTransportUnderLock();
+                    } else {
+                        setStateUnderLock(SessionState.DISCONNECTED);
+                        closeActiveTransportOnlyUnderLock();
+                    }
                     deliveryFuture.completeExceptionally(ex);
                 } else {
+                    if (isTrial) {
+                        setStateUnderLock(SessionState.TRIAL_CONNECTED);
+                    }
                     deliveryFuture.complete(resp);
                 }
             }

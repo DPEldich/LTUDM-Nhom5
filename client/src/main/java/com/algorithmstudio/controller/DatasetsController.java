@@ -13,6 +13,7 @@ import com.algorithmstudio.service.remote.RemoteDatasetClient;
 import com.algorithmstudio.util.AppState;
 import com.algorithmstudio.util.DialogHelper;
 import com.algorithmstudio.util.IconHelper;
+import com.algorithmstudio.util.TrialLockHelper;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonArray;
@@ -52,7 +53,9 @@ public class DatasetsController implements Initializable {
     @FXML private StackPane iconGraphDatasets;
     @FXML private StackPane iconCpuDatasets;
     @FXML private Button btnAddGraphDataset;
+    @FXML private StackPane wrapperAddGraph;
     @FXML private Button btnAddCpuDataset;
+    @FXML private StackPane wrapperAddCpu;
     @FXML private Button btnRunGraph1;
     @FXML private Button btnShareGraph2;
     @FXML private Button btnRunCpu1;
@@ -176,6 +179,8 @@ public class DatasetsController implements Initializable {
             btnAddCpuDataset.setTooltip(new Tooltip("Lưu cấu hình CPU hiện tại"));
             btnAddCpuDataset.setOnAction(e -> handleAddCpuDataset());
         }
+        com.algorithmstudio.util.TrialLockHelper.setupLockWrapper(wrapperAddGraph, btnAddGraphDataset);
+        com.algorithmstudio.util.TrialLockHelper.setupLockWrapper(wrapperAddCpu, btnAddCpuDataset);
 
         // 3. States & Action Icons
         if (emptyStateIcon != null) {
@@ -262,14 +267,21 @@ public class DatasetsController implements Initializable {
     }
 
     private void onSessionStateChanged(com.algorithmstudio.service.remote.ClientSessionCoordinator.SessionState state) {
+        if (disposed) return;
         if (!Platform.isFxApplicationThread()) {
             Platform.runLater(() -> onSessionStateChanged(state));
             return;
         }
+        // Connection confirmation is not a new session. Cancelling the request that
+        // established Trial connectivity would close its shared transport and can
+        // invalidate a freshly authenticated session as well.
+        if (state == com.algorithmstudio.service.remote.ClientSessionCoordinator.SessionState.AUTHENTICATED
+                || state == com.algorithmstudio.service.remote.ClientSessionCoordinator.SessionState.TRIAL_CONNECTED) return;
         cancelInFlightWork();
         closeActiveDialogs();
         if (viewActive && !disposed) {
-            fetchDatasets();
+            renderError(new IllegalStateException(state == com.algorithmstudio.service.remote.ClientSessionCoordinator.SessionState.CONNECTING
+                    ? "Đang kết nối máy chủ. Vui lòng thử lại sau." : "Mất kết nối máy chủ. Vui lòng thử lại."));
         }
     }
 
@@ -811,10 +823,11 @@ public class DatasetsController implements Initializable {
         btnLoad.setAccessibleText("Nạp bộ dữ liệu: " + item.getTitle());
         btnLoad.setMinWidth(Region.USE_PREF_SIZE);
         btnLoad.setOnAction(e -> handleLoadDataset(item));
-        actionsBox.getChildren().add(btnLoad);
+        actionsBox.getChildren().add(AppState.getInstance().isTrial()
+                ? TrialLockHelper.createLockWrapper(btnLoad) : btnLoad);
 
         // Owner mutations (only if owner and NOT a system seed)
-        boolean canMutate = item.isOwner() && !isSystemSeed;
+        boolean canMutate = AppState.getInstance().isTrial() || (item.isOwner() && !isSystemSeed);
         if (canMutate) {
             boolean isPub = "PUBLIC".equalsIgnoreCase(item.getVisibility());
             Button btnVis = new Button(isPub ? "Thu hồi" : "Chia sẻ");
@@ -824,7 +837,8 @@ public class DatasetsController implements Initializable {
             btnVis.setAccessibleText((isPub ? "Thu hồi quyền chia sẻ: " : "Chia sẻ công khai: ") + item.getTitle());
             btnVis.setMinWidth(Region.USE_PREF_SIZE);
             btnVis.setOnAction(e -> handleToggleVisibility(item));
-            actionsBox.getChildren().add(btnVis);
+            actionsBox.getChildren().add(AppState.getInstance().isTrial()
+                    ? TrialLockHelper.createLockWrapper(btnVis) : btnVis);
 
             Button btnEdit = new Button("Sửa");
             btnEdit.getStyleClass().addAll("btn-secondary", "btn-compact", "dataset-action-btn", "dataset-btn-edit");
@@ -833,7 +847,8 @@ public class DatasetsController implements Initializable {
             btnEdit.setAccessibleText("Chỉnh sửa bộ dữ liệu: " + item.getTitle());
             btnEdit.setMinWidth(Region.USE_PREF_SIZE);
             btnEdit.setOnAction(e -> handleEditDataset(item));
-            actionsBox.getChildren().add(btnEdit);
+            actionsBox.getChildren().add(AppState.getInstance().isTrial()
+                    ? TrialLockHelper.createLockWrapper(btnEdit) : btnEdit);
 
             Button btnDelete = new Button("Xóa");
             btnDelete.getStyleClass().addAll("btn-secondary", "btn-compact", "dataset-action-btn", "dataset-btn-delete", "btn-danger");
@@ -842,7 +857,8 @@ public class DatasetsController implements Initializable {
             btnDelete.setAccessibleText("Xóa bộ dữ liệu: " + item.getTitle());
             btnDelete.setMinWidth(Region.USE_PREF_SIZE);
             btnDelete.setOnAction(e -> handleDeleteDataset(item));
-            actionsBox.getChildren().add(btnDelete);
+            actionsBox.getChildren().add(AppState.getInstance().isTrial()
+                    ? TrialLockHelper.createLockWrapper(btnDelete) : btnDelete);
         }
 
         topSection.getChildren().addAll(iconPane, titleAndBadgesBox, actionsBox);
@@ -929,6 +945,10 @@ public class DatasetsController implements Initializable {
     }
 
     private void handleLoadDataset(DatasetSummaryDto item) {
+        if (AppState.getInstance().isTrial()) {
+            TrialLockHelper.showTrialLoginPrompt();
+            return;
+        }
         String idempotencyKey = UUID.randomUUID().toString();
         long epoch = requestEpoch.get();
         long generation = controllerGeneration.get();
@@ -963,6 +983,10 @@ public class DatasetsController implements Initializable {
     }
 
     private void handleAddGraphDataset() {
+        if (AppState.getInstance().isTrial()) {
+            TrialLockHelper.showTrialLoginPrompt();
+            return;
+        }
         if (!AppState.getInstance().isLoggedIn()) {
             if (mainController != null) mainController.openAuthModal("login");
             return;
@@ -1013,6 +1037,10 @@ public class DatasetsController implements Initializable {
     }
 
     private void handleAddCpuDataset() {
+        if (AppState.getInstance().isTrial()) {
+            TrialLockHelper.showTrialLoginPrompt();
+            return;
+        }
         if (!AppState.getInstance().isLoggedIn()) {
             if (mainController != null) mainController.openAuthModal("login");
             return;
@@ -1192,6 +1220,10 @@ public class DatasetsController implements Initializable {
     }
 
     private void handleEditDataset(DatasetSummaryDto item) {
+        if (AppState.getInstance().isTrial()) {
+            TrialLockHelper.showTrialLoginPrompt();
+            return;
+        }
         long epoch = requestEpoch.get();
         long generation = controllerGeneration.get();
         long sessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
@@ -1344,6 +1376,10 @@ public class DatasetsController implements Initializable {
     }
 
     private void handleToggleVisibility(DatasetSummaryDto item) {
+        if (AppState.getInstance().isTrial()) {
+            TrialLockHelper.showTrialLoginPrompt();
+            return;
+        }
         boolean isPub = "PUBLIC".equalsIgnoreCase(item.getVisibility());
         String targetVis = isPub ? "PRIVATE" : "PUBLIC";
         String actionLabel = isPub ? "Thu hồi" : "Chia sẻ";
@@ -1391,6 +1427,10 @@ public class DatasetsController implements Initializable {
     }
 
     private void handleDeleteDataset(DatasetSummaryDto item) {
+        if (AppState.getInstance().isTrial()) {
+            TrialLockHelper.showTrialLoginPrompt();
+            return;
+        }
         Alert confirm = DialogHelper.createConfirmation(
                 "Xác nhận xóa bộ dữ liệu",
                 "Bạn có chắc chắn muốn xóa bộ dữ liệu \"" + item.getTitle() + "\"?",
@@ -1421,4 +1461,9 @@ public class DatasetsController implements Initializable {
                     }));
         }
     }
+
+    public StackPane getWrapperAddGraph() { return wrapperAddGraph; }
+    public StackPane getWrapperAddCpu() { return wrapperAddCpu; }
+    public Button getBtnAddGraphDataset() { return btnAddGraphDataset; }
+    public Button getBtnAddCpuDataset() { return btnAddCpuDataset; }
 }

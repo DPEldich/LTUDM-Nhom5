@@ -81,6 +81,12 @@
                         <Button fx:id="btnSubmitLogin" id="btnSubmitLogin" text="Đăng nhập" styleClass="btn-primary, lavender-btn-primary"
                                 accessibleText="Đăng nhập vào hệ thống" />
                     </HBox>
+
+                    <!-- Use Trial Entry Button (TRIAL-04): Pastel green text button -->
+                    <HBox alignment="CENTER" styleClass="trial-entry-container">
+                        <Button fx:id="btnUseTrial" id="btnUseTrial" text="Use Trial" styleClass="btn-trial-text"
+                                accessibleText="Sử dụng chương trình trải nghiệm" focusTraversable="true" />
+                    </HBox>
                 </VBox>
 
                 <!-- Panel 2: Register Form -->

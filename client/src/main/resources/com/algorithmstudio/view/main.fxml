@@ -50,7 +50,7 @@
 
                 <Region prefHeight="8" />
 
-                <VBox spacing="4">
+                <VBox fx:id="boxAccountNav" spacing="4">
                     <Button fx:id="btnNavAccount" text="Tài khoản" styleClass="nav-button" maxWidth="Infinity" accessibleText="Quản lý tài khoản">
                         <tooltip><Tooltip text="Quản lý tài khoản cá nhân" /></tooltip>
                     </Button>
@@ -73,6 +73,14 @@
                         </HBox>
                     </graphic>
                 </Button>
+
+                <!-- Trial Mode Exit Button (TRIAL-04): Bottom of sidebar, shown in Trial mode -->
+                <VBox fx:id="boxSidebarExitTrial" styleClass="sidebar-exit-trial-box" visible="false" managed="false">
+                    <Button fx:id="btnSidebarExitTrial" id="btnSidebarExitTrial" text="Thoát" styleClass="btn-sidebar-exit-trial" maxWidth="Infinity"
+                            accessibleText="Thoát chương trình trải nghiệm và quay về màn hình đăng nhập">
+                        <tooltip><Tooltip text="Thoát chương trình trải nghiệm và quay về đăng nhập" /></tooltip>
+                    </Button>
+                </VBox>
             </VBox>
         </left>
 
@@ -81,8 +89,9 @@
             <BorderPane>
                 <!-- TOP: Shell Header: 44px (surface continuous with sidebar) -->
                 <top>
-                    <HBox styleClass="topbar, shell-header" alignment="CENTER_LEFT" minHeight="44" prefHeight="44" maxHeight="44">
+                    <HBox styleClass="topbar, shell-header" alignment="CENTER_LEFT" minHeight="44" prefHeight="44" maxHeight="44" spacing="12">
                         <Label fx:id="pageTitle" text="Tổng quan" styleClass="topbar-title" />
+                        <Label fx:id="badgeTrial" id="badgeTrial" text="Chương trình Trải nghiệm" styleClass="trial-badge" visible="false" managed="false" />
                         <Region HBox.hgrow="ALWAYS" />
                         <Button fx:id="btnThemeToggle" styleClass="btn-icon, shell-theme-toggle" accessibleText="Chuyển đổi giao diện sáng / tối">
                             <tooltip>

@@ -391,3 +391,73 @@
 .theme-dark .account-avatar-text {
     -fx-text-fill: #0A0C21;
 }
+
+/* -----------------------------------------------------------------------------
+   8. Trial Mode Shell Indicators & Sidebar Exit Button (TRIAL-04)
+   ----------------------------------------------------------------------------- */
+.trial-badge {
+    -fx-background-color: rgba(16, 185, 129, 0.15);
+    -fx-text-fill: #059669;
+    -fx-background-radius: 999px;
+    -fx-border-color: rgba(16, 185, 129, 0.35);
+    -fx-border-radius: 999px;
+    -fx-border-width: 1px;
+    -fx-padding: 3px 10px;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: 600;
+    -fx-alignment: CENTER;
+}
+
+.root.theme-dark .trial-badge,
+.theme-dark .trial-badge {
+    -fx-background-color: rgba(52, 211, 153, 0.20);
+    -fx-text-fill: #34d399;
+    -fx-border-color: rgba(52, 211, 153, 0.45);
+}
+
+.sidebar-exit-trial-box {
+    -fx-padding: 8px 0 0 0;
+}
+
+.btn-sidebar-exit-trial {
+    -fx-background-color: transparent;
+    -fx-border-color: -color-separator;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: 600;
+    -fx-padding: 6px 12px;
+    -fx-cursor: hand;
+    -fx-alignment: CENTER;
+}
+
+.btn-sidebar-exit-trial:hover {
+    -fx-background-color: rgba(239, 68, 68, 0.12);
+    -fx-text-fill: #dc2626;
+    -fx-border-color: rgba(239, 68, 68, 0.35);
+}
+
+.btn-sidebar-exit-trial:pressed {
+    -fx-background-color: rgba(239, 68, 68, 0.20);
+    -fx-text-fill: #b91c1c;
+}
+
+.theme-dark .btn-sidebar-exit-trial:hover {
+    -fx-text-fill: #f87171;
+    -fx-background-color: rgba(248, 113, 113, 0.15);
+    -fx-border-color: rgba(248, 113, 113, 0.4);
+}
+
+.trial-lock-wrapper {
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
+}
+
+.trial-lock-wrapper:focused {
+    -fx-border-color: rgba(16, 185, 129, 0.6);
+    -fx-border-width: 1.5px;
+    -fx-border-style: solid;
+    -fx-border-radius: 6px;
+}

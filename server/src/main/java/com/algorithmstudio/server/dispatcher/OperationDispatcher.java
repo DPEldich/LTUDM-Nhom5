@@ -17,8 +17,9 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * Invariants:
  * 1. Allowlist enforcement: only recognized 21 operations.
- * 2. Auth gate enforcement: only PING, AUTH_REGISTER, AUTH_LOGIN are unauthenticated.
- *    All other operations return UNAUTHENTICATED before any handler execution if principal is absent.
+ * 2. Auth gate enforcement: only operations with requiresPrincipal=false are unauthenticated,
+ *    including basic Trial algorithms and public dataset listing. Protected operations return
+ *    UNAUTHENTICATED before handler execution if the principal is absent.
  * 3. Real PING handler: returns {status: READY, serverTime: <ISO-8601>, protocolVersion: 1}.
  * 4. Injection registry for tests: allows deterministic testing of concurrency, cancellation, and errors.
  * 5. Production fallback: unconfigured business/auth handlers return honest INTERNAL_ERROR
@@ -83,7 +84,7 @@ public final class OperationDispatcher {
                             "Thao tác không thuộc danh mục 21 operations hợp lệ: '" + request.getOperation() + "'.", false));
         }
 
-        // 3. Auth gate check: only PING, AUTH_REGISTER, AUTH_LOGIN work without principal
+        // 3. Auth gate check: only unauthenticated/Trial-allowed operations work without principal
         if (op.isRequiresPrincipal() && !context.isAuthenticated()) {
             return ResponseEnvelope.failure(request.getRequestId(),
                     ErrorPayload.of(ErrorCode.UNAUTHENTICATED,

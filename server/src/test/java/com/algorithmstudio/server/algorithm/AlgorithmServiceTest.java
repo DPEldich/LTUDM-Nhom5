@@ -19,6 +19,13 @@ import static org.junit.jupiter.api.Assertions.*;
 public class AlgorithmServiceTest {
 
     private AlgorithmService service;
+    private final List<AuthenticatedAlgorithmContext> authenticatedContexts = new ArrayList<>();
+
+    @org.junit.jupiter.api.AfterEach
+    void closeAuthenticatedContexts() {
+        authenticatedContexts.forEach(AuthenticatedAlgorithmContext::close);
+        authenticatedContexts.clear();
+    }
 
     @BeforeEach
     void setUp() {
@@ -47,6 +54,12 @@ public class AlgorithmServiceTest {
                 new ProcessInputDto("P4", 3, 3, 4)
         );
         return new CpuInputDto(algorithm, procs, 3, "Lower number = higher priority", 2, 4, 8, 20);
+    }
+
+    private ConnectionContext createAuthenticatedContext() {
+        AuthenticatedAlgorithmContext fixture = AuthenticatedAlgorithmContext.open();
+        authenticatedContexts.add(fixture);
+        return fixture.context;
     }
 
     @Test
@@ -188,7 +201,7 @@ public class AlgorithmServiceTest {
         CpuCompareInputDto compareInput = new CpuCompareInputDto(
                 procs, 3, "Lower number = higher priority", 2, 4, 8, 20
         );
-        CpuCompareResponseDto compResp = service.compareCpu(compareInput, null);
+        CpuCompareResponseDto compResp = service.compareCpu(compareInput, createAuthenticatedContext());
         assertNotNull(compResp);
         assertEquals(6, compResp.getEntries().size());
         assertNotNull(compResp.getSnapshot());
@@ -211,7 +224,7 @@ public class AlgorithmServiceTest {
         GraphTraceOptionsDto clientOptions = new GraphTraceOptionsDto(500, 500, 5000);
         GraphTraceRequestDto traceReq = new GraphTraceRequestDto(baseGraph, clientOptions);
 
-        GraphTraceResponseDto traceResp = service.traceGraph(traceReq, null);
+        GraphTraceResponseDto traceResp = service.traceGraph(traceReq, createAuthenticatedContext());
         assertNotNull(traceResp);
         assertNotNull(traceResp.getFrames());
         assertFalse(traceResp.getFrames().isEmpty());
@@ -228,7 +241,7 @@ public class AlgorithmServiceTest {
         GraphInputDto largeGraph = new GraphInputDto("Dijkstra", "Directed", "N0", "N44", largeNodes, largeEdges);
         GraphTraceRequestDto largeTraceReq = new GraphTraceRequestDto(largeGraph, clientOptions);
 
-        AlgorithmException ex = assertThrows(AlgorithmException.class, () -> service.traceGraph(largeTraceReq, null));
+        AlgorithmException ex = assertThrows(AlgorithmException.class, () -> service.traceGraph(largeTraceReq, createAuthenticatedContext()));
         assertEquals(ErrorCode.RESOURCE_LIMIT, ex.getErrorCode());
         assertTrue(ex.getMessage().contains("vượt quá trần"));
     }
@@ -244,7 +257,7 @@ public class AlgorithmServiceTest {
                 new ProcessInputDto("P4", 0, 35, 1)
         );
         CpuInputDto cpuInput = new CpuInputDto("RR", procs, 1, "Lower number = higher priority", 2, 4, 8, 20);
-        CpuTraceResponseDto traceResp = service.traceCpu(cpuInput, null);
+        CpuTraceResponseDto traceResp = service.traceCpu(cpuInput, createAuthenticatedContext());
 
         assertNotNull(traceResp);
         assertNotNull(traceResp.getFrames());
@@ -315,7 +328,7 @@ public class AlgorithmServiceTest {
         GraphInputDto graph = new GraphInputDto("Dijkstra", "Directed", nodes.get(0), nodes.get(9), nodes, edges);
         GraphTraceRequestDto traceReq = new GraphTraceRequestDto(graph, new GraphTraceOptionsDto(40, 120, 2000));
 
-        AlgorithmException ex = assertThrows(AlgorithmException.class, () -> service.traceGraph(traceReq, null));
+        AlgorithmException ex = assertThrows(AlgorithmException.class, () -> service.traceGraph(traceReq, createAuthenticatedContext()));
         assertEquals(ErrorCode.RESOURCE_LIMIT, ex.getErrorCode());
         assertTrue(ex.getMessage().contains("vượt quá giới hạn tối đa cho phép"));
     }

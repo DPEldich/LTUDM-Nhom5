@@ -46,7 +46,9 @@
                             <Label fx:id="graphEdgeCount" id="graphEdgeCount" text="18" styleClass="graph-stat-val" />
                         </VBox>
                     </HBox>
-                    <Button fx:id="btnAdvancedGraph" text="Mở nhập liệu nâng cao" styleClass="btn-secondary" maxWidth="Infinity" accessibleText="Mở cửa sổ nhập liệu đồ thị" />
+                    <StackPane fx:id="wrapperAdvancedGraph" styleClass="trial-lock-wrapper" maxWidth="Infinity">
+                        <Button fx:id="btnAdvancedGraph" text="Mở nhập liệu nâng cao" styleClass="btn-secondary" maxWidth="Infinity" accessibleText="Mở cửa sổ nhập liệu đồ thị" />
+                    </StackPane>
                 </VBox>
 
                 <!-- Section: Query Parameters -->
@@ -106,8 +108,10 @@
                     <HBox fx:id="toolbarActionsBox" spacing="8" alignment="CENTER_RIGHT" minWidth="-Infinity">
                         <Button fx:id="btnExportGraph" text="Xuất PNG" styleClass="btn-secondary" minWidth="-Infinity"
                                 accessibleText="Xuất ảnh sơ đồ đồ thị định dạng PNG" />
-                        <Button fx:id="btnGraphSimulate" text="Mô phỏng từng bước" styleClass="btn-secondary" minWidth="-Infinity"
-                                accessibleText="Mở cửa sổ mô phỏng từng bước thuật toán tìm đường đi" />
+                        <StackPane fx:id="wrapperGraphSimulate" styleClass="trial-lock-wrapper">
+                            <Button fx:id="btnGraphSimulate" text="Mô phỏng từng bước" styleClass="btn-secondary" minWidth="-Infinity"
+                                    accessibleText="Mở cửa sổ mô phỏng từng bước thuật toán tìm đường đi" />
+                        </StackPane>
                     </HBox>
                 </HBox>
             </VBox>

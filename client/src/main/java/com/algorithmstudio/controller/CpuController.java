@@ -82,18 +82,21 @@ public class CpuController implements Initializable {
     @FXML private VBox containerNoParams;
 
     @FXML private Button btnAdvancedCpu;
+    @FXML private StackPane wrapperAdvancedCpu;
     private String cpuPayload = DEFAULT_PAYLOAD;
     private MainController mainController;
 
     @FXML private Button btnCpuReset;
     @FXML private Button btnCpuRun;
     @FXML private Button btnCpuCompare;
+    @FXML private StackPane wrapperCpuCompare;
 
     @FXML private FlowPane ganttHeaderBox;
     @FXML private HBox ganttHeaderTitleBox;
     @FXML private Region ganttHeaderSpacer;
     @FXML private HBox ganttHeaderActions;
     @FXML private Button btnCpuSimulate;
+    @FXML private StackPane wrapperCpuSimulate;
 
     @FXML private StackPane iconGanttCard;
     @FXML private Label badgeCpuAlg;
@@ -106,6 +109,7 @@ public class CpuController implements Initializable {
 
     @FXML private StackPane iconTableCard;
     @FXML private Button btnExportCpu;
+    @FXML private StackPane wrapperExportCpu;
 
     @FXML private TableView<ProcessMetric> tableCpu;
     @FXML private TableColumn<ProcessMetric, String> colProcess;
@@ -372,6 +376,12 @@ public class CpuController implements Initializable {
         if (btnExportCpu != null) btnExportCpu.setOnAction(e -> handleExportCsv());
         if (btnAdvancedCpu != null) btnAdvancedCpu.setOnAction(e -> openAdvancedInput());
 
+        // Configure Trial mode lock wrappers (TRIAL-05)
+        com.algorithmstudio.util.TrialLockHelper.setupLockWrapper(wrapperAdvancedCpu, btnAdvancedCpu);
+        com.algorithmstudio.util.TrialLockHelper.setupLockWrapper(wrapperCpuCompare, btnCpuCompare);
+        com.algorithmstudio.util.TrialLockHelper.setupLockWrapper(wrapperCpuSimulate, btnCpuSimulate);
+        com.algorithmstudio.util.TrialLockHelper.setupLockWrapper(wrapperExportCpu, btnExportCpu);
+
         // Default initial state
         updateParamContainers();
         String pendingAlg = AppState.getInstance().getPendingCpuAlgorithm();
@@ -424,14 +434,21 @@ public class CpuController implements Initializable {
                 btnCpuRun.setGraphic(IconHelper.createIcon("play", 14, "icon-white"));
             }
         }
+        boolean isTrial = AppState.getInstance().isTrial();
         if (btnCpuReset != null) {
             btnCpuReset.setDisable(busy);
         }
         if (btnCpuCompare != null) {
-            btnCpuCompare.setDisable(busy);
+            btnCpuCompare.setDisable(busy || isTrial);
         }
         if (btnCpuSimulate != null) {
-            btnCpuSimulate.setDisable(busy);
+            btnCpuSimulate.setDisable(busy || isTrial);
+        }
+        if (btnAdvancedCpu != null) {
+            btnAdvancedCpu.setDisable(busy || isTrial);
+        }
+        if (btnExportCpu != null) {
+            btnExportCpu.setDisable(busy || isTrial);
         }
     }
 
@@ -469,6 +486,10 @@ public class CpuController implements Initializable {
         if (txtMlfqBoost != null) txtMlfqBoost.setText("20");
         setSelectedAlgorithm("RR");
         updateParamContainers();
+        com.algorithmstudio.util.TrialLockHelper.syncLockState(wrapperAdvancedCpu, btnAdvancedCpu);
+        com.algorithmstudio.util.TrialLockHelper.syncLockState(wrapperCpuCompare, btnCpuCompare);
+        com.algorithmstudio.util.TrialLockHelper.syncLockState(wrapperCpuSimulate, btnCpuSimulate);
+        com.algorithmstudio.util.TrialLockHelper.syncLockState(wrapperExportCpu, btnExportCpu);
     }
 
     private void handleReset() {
@@ -535,7 +556,8 @@ public class CpuController implements Initializable {
     }
 
     private final java.util.function.Consumer<com.algorithmstudio.service.remote.ClientSessionCoordinator.SessionState> sessionListener = state -> {
-        if (state != com.algorithmstudio.service.remote.ClientSessionCoordinator.SessionState.AUTHENTICATED) {
+        if (!AppState.getInstance().isTrial()
+                && state != com.algorithmstudio.service.remote.ClientSessionCoordinator.SessionState.AUTHENTICATED) {
             cancelPendingTasks();
             if (mainController != null && mainController.isCpuComparisonModalActive()) mainController.closeModal();
         }
@@ -614,6 +636,10 @@ public class CpuController implements Initializable {
     }
     public SimulationTraceProvider getSimulationTraceProvider() { return simulationTraceProvider; }
     public Button getBtnAdvancedCpu() { return btnAdvancedCpu; }
+    public StackPane getWrapperAdvancedCpu() { return wrapperAdvancedCpu; }
+    public StackPane getWrapperCpuCompare() { return wrapperCpuCompare; }
+    public StackPane getWrapperCpuSimulate() { return wrapperCpuSimulate; }
+    public StackPane getWrapperExportCpu() { return wrapperExportCpu; }
     public String getCpuPayload() { return cpuPayload; }
     public TextField getTxtQuantum() { return txtQuantum; }
     public ToggleButton getBtnAlgFcfs() { return btnAlgFcfs; }
@@ -657,6 +683,10 @@ public class CpuController implements Initializable {
     public void setMainController(MainController controller) { this.mainController = controller; }
 
     public void openAdvancedInput() {
+        if (com.algorithmstudio.util.AppState.getInstance().isTrial()) {
+            com.algorithmstudio.util.TrialLockHelper.showTrialRestrictionDialog();
+            return;
+        }
         if (mainController == null) return;
         SharedInputModalController shell = mainController.openSharedInputModal("Nhập dữ liệu tiến trình",
                 "Nạp, chuẩn hóa và kiểm tra danh sách tiến trình trước khi lập lịch.", btnAdvancedCpu);
@@ -692,6 +722,10 @@ public class CpuController implements Initializable {
     }
 
     public void openCpuComparisonModal() {
+        if (com.algorithmstudio.util.AppState.getInstance().isTrial()) {
+            com.algorithmstudio.util.TrialLockHelper.showTrialRestrictionDialog();
+            return;
+        }
         if (this.busy) {
             return;
         }
@@ -777,6 +811,10 @@ public class CpuController implements Initializable {
     }
 
     public void openCpuSimulationModal() {
+        if (com.algorithmstudio.util.AppState.getInstance().isTrial()) {
+            com.algorithmstudio.util.TrialLockHelper.showTrialRestrictionDialog();
+            return;
+        }
         if (this.busy) {
             return;
         }
@@ -914,6 +952,10 @@ public class CpuController implements Initializable {
     }
 
     private void handleExportCsv() {
+        if (com.algorithmstudio.util.AppState.getInstance().isTrial()) {
+            com.algorithmstudio.util.TrialLockHelper.showTrialRestrictionDialog();
+            return;
+        }
         if (currentResponse == null || currentResponse.getMetrics().isEmpty()) {
             showAlert(Alert.AlertType.WARNING, "Cảnh báo", "Không có dữ liệu để xuất.");
             return;
