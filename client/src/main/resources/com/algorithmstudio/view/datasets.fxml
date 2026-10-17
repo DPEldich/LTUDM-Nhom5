@@ -6,7 +6,7 @@
 
 <VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.algorithmstudio.controller.DatasetsController"
-      spacing="20" styleClass="datasets-workspace">
+      spacing="12" styleClass="datasets-workspace">
 
     <!-- 1. COMPACT WORKSPACE HEADER -->
     <VBox spacing="6" styleClass="datasets-header">
@@ -54,7 +54,7 @@
     </FlowPane>
 
     <!-- 3. DATASET LIBRARY LIST CONTAINER -->
-    <VBox spacing="16" styleClass="datasets-library">
+    <VBox spacing="10" styleClass="datasets-library">
 
         <!-- SECTION 1: GRAPH DATASETS -->
         <VBox fx:id="sectionGraph" spacing="8" styleClass="dataset-section">
@@ -104,10 +104,12 @@
         </VBox>
 
         <!-- PAGINATION BAR -->
-        <HBox fx:id="paginationBox" alignment="CENTER" spacing="16" styleClass="dataset-pagination" visible="false" managed="false">
-            <Button fx:id="btnPrevPage" text="Trang trước" styleClass="btn-secondary, btn-compact" />
-            <Label fx:id="lblPageInfo" text="Trang 1 / 1" styleClass="dataset-meta" />
-            <Button fx:id="btnNextPage" text="Trang sau" styleClass="btn-secondary, btn-compact" />
+        <HBox fx:id="paginationBox" alignment="CENTER" spacing="12" styleClass="dataset-pagination" visible="false" managed="false">
+            <Button fx:id="btnPrevPage" text="Trước" styleClass="btn-secondary, btn-compact, pager-nav-btn"
+                    accessibleText="Trang trước" />
+            <HBox fx:id="pagerNumbersBox" alignment="CENTER" spacing="2" styleClass="pager-numbers-container" />
+            <Button fx:id="btnNextPage" text="Tiếp theo" styleClass="btn-secondary, btn-compact, pager-nav-btn"
+                    accessibleText="Trang tiếp theo" />
         </HBox>
     </VBox>
 </VBox>

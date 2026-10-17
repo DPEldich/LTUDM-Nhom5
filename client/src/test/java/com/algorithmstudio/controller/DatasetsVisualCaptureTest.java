@@ -19,7 +19,10 @@ import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.control.*;
 import javafx.scene.image.WritableImage;
+import javafx.scene.layout.Border;
+import javafx.scene.layout.BorderStroke;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -36,6 +39,7 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.MessageDigest;
@@ -64,39 +68,39 @@ public class DatasetsVisualCaptureTest {
     private static Thread.UncaughtExceptionHandler previousHandler;
 
     private static File getTargetOutputDir() {
-        File dir = new File("../target/datasets-ui-01/screenshots");
+        File dir = new File("../target/datasets-ui-02/screenshots");
         if (!dir.exists()) {
             dir.mkdirs();
         }
         if (!dir.exists()) {
-            dir = new File("target/datasets-ui-01/screenshots");
+            dir = new File("target/datasets-ui-02/screenshots");
             dir.mkdirs();
         }
         return dir;
     }
 
     private static File getMeasurementFile() {
-        File dir = new File("../target/datasets-ui-01");
+        File dir = new File("../target/datasets-ui-02");
         if (!dir.exists()) {
             dir.mkdirs();
         }
         if (!dir.exists()) {
-            dir = new File("target/datasets-ui-01");
+            dir = new File("target/datasets-ui-02");
             dir.mkdirs();
         }
         return new File(dir, "measurements.txt");
     }
 
     private static File getReportFile() {
-        File dir = new File("../target/datasets-ui-01");
+        File dir = new File("../target/datasets-ui-02");
         if (!dir.exists()) {
             dir.mkdirs();
         }
         if (!dir.exists()) {
-            dir = new File("target/datasets-ui-01");
+            dir = new File("target/datasets-ui-02");
             dir.mkdirs();
         }
-        return new File(dir, "DATASETS-UI-01-REPORT.md");
+        return new File(dir, "DATASETS-UI-02-REPORT.md");
     }
 
     @BeforeAll
@@ -246,23 +250,7 @@ public class DatasetsVisualCaptureTest {
                 "2026-01-02T00:00:00Z"
         ));
 
-        // 3. Non-owner PUBLIC Graph (ownerId != "demouser", visibility PUBLIC, only 1 action button: Nạp)
-        list.add(new DatasetSummaryDto(
-                "nonowner-graph",
-                "user-456",
-                "tranthib",
-                false,
-                "GRAPH",
-                "Mạng giao thông liên tỉnh (Trần Thị B)",
-                "Bộ dữ liệu đồ thị giao thông thực tế gồm 20 nút giao thông và kết nối đa chiều.",
-                "PUBLIC",
-                3,
-                88L,
-                "2026-01-03T00:00:00Z",
-                "2026-01-03T00:00:00Z"
-        ));
-
-        // 4. System Seed CPU (ownerId == null, type CPU)
+        // 3. System Seed CPU (ownerId == null, type CPU) - placed on page 1 so both Graph & CPU appear
         list.add(new DatasetSummaryDto(
                 "seed-cpu-rr",
                 null,
@@ -276,6 +264,22 @@ public class DatasetsVisualCaptureTest {
                 27L,
                 "2026-01-01T00:00:00Z",
                 "2026-01-01T00:00:00Z"
+        ));
+
+        // 4. Non-owner PUBLIC Graph (ownerId != "demouser", visibility PUBLIC, only 1 action button: Nạp)
+        list.add(new DatasetSummaryDto(
+                "nonowner-graph",
+                "user-456",
+                "tranthib",
+                false,
+                "GRAPH",
+                "Mạng giao thông liên tỉnh (Trần Thị B)",
+                "Bộ dữ liệu đồ thị giao thông thực tế gồm 20 nút giao thông và kết nối đa chiều.",
+                "PUBLIC",
+                3,
+                88L,
+                "2026-01-03T00:00:00Z",
+                "2026-01-03T00:00:00Z"
         ));
 
         // 5. Owner PRIVATE CPU (ownerId == "demouser", visibility PRIVATE, empty description to verify placeholder omission)
@@ -443,11 +447,23 @@ public class DatasetsVisualCaptureTest {
 
     private static class ControlledDatasetClient extends RemoteDatasetClient {
         private final List<DatasetSummaryDto> allDatasets;
+        private final java.util.concurrent.atomic.AtomicInteger listCallCount = new java.util.concurrent.atomic.AtomicInteger(0);
         private volatile boolean simulateEmpty = false;
         private volatile boolean simulateError = false;
 
         public ControlledDatasetClient(List<DatasetSummaryDto> datasets) {
             this.allDatasets = new ArrayList<>(datasets);
+        }
+
+        public int getListCallCount() {
+            return listCallCount.get();
+        }
+
+        public void setAllDatasets(List<DatasetSummaryDto> datasets) {
+            this.allDatasets.clear();
+            if (datasets != null) {
+                this.allDatasets.addAll(datasets);
+            }
         }
 
         public void setSimulateEmpty(boolean simulateEmpty) {
@@ -460,6 +476,9 @@ public class DatasetsVisualCaptureTest {
 
         @Override
         public CompletableFuture<DatasetListResponseDto> listAsync(DatasetListRequestDto request) {
+            listCallCount.incrementAndGet();
+            int pageSize = (request != null && request.getPageSize() > 0) ? request.getPageSize() : 3;
+
             if (simulateError) {
                 CompletableFuture<DatasetListResponseDto> f = new CompletableFuture<>();
                 f.completeExceptionally(new RuntimeException("Mất kết nối máy chủ kiểm thử"));
@@ -467,7 +486,8 @@ public class DatasetsVisualCaptureTest {
             }
 
             if (simulateEmpty) {
-                return CompletableFuture.completedFuture(new DatasetListResponseDto(Collections.emptyList(), 0, 1, 10));
+                int page = (request != null && request.getPage() > 0) ? request.getPage() : 1;
+                return CompletableFuture.completedFuture(new DatasetListResponseDto(Collections.emptyList(), 0, page, pageSize));
             }
 
             String typeFilter = request != null ? request.getType() : null;
@@ -490,7 +510,6 @@ public class DatasetsVisualCaptureTest {
                 filtered.add(d);
             }
 
-            int pageSize = 10;
             int page = request != null ? Math.max(1, request.getPage()) : 1;
             int fromIndex = Math.min((page - 1) * pageSize, filtered.size());
             int toIndex = Math.min(fromIndex + pageSize, filtered.size());
@@ -566,17 +585,17 @@ public class DatasetsVisualCaptureTest {
     }
 
     @Test
-    @DisplayName("DATASETS-UI-01: Full Visual QA, Layout Measurements, and Theme Verification")
+    @DisplayName("DATASETS-UI-02: Full Visual QA, Layout Measurements, and Theme Verification")
     void testDatasetsVisualAndContract() throws Exception {
         StringBuilder report = new StringBuilder();
         StringBuilder measurements = new StringBuilder();
 
-        report.append("# DATASETS-UI-01 Execution Report\n\n");
+        report.append("# DATASETS-UI-02 Execution Report\n\n");
         report.append("- Date: 2026-10-17\n");
-        report.append("- Task: DATASETS-UI-01\n");
+        report.append("- Task: DATASETS-UI-02\n");
         report.append("- Executor: Antigravity Task Runner\n\n");
 
-        measurements.append("DATASETS-UI-01 MEASUREMENT REPORT\n");
+        measurements.append("DATASETS-UI-02 MEASUREMENT REPORT\n");
         measurements.append("==================================\n\n");
 
         final ControlledDatasetClient testClient = new ControlledDatasetClient(createTestDatasets());
@@ -763,6 +782,20 @@ public class DatasetsVisualCaptureTest {
                         }
                     }
 
+                    // 8. Verify skinText fullcontent (no truncation/ellipsis) for all labels
+                    measurements.append("\n--- 5. SKINTEXT FULLCONTENT & FIT VERIFICATION ---\n");
+                    for (String css : List.of(".dataset-name", ".dataset-description", ".dataset-meta", ".badge")) {
+                        for (Node ln : datasetsWorkspace.lookupAll(css)) {
+                            if (ln instanceof Label l) {
+                                for (Node gn : l.lookupAll(".text")) {
+                                    if (gn instanceof Text t) {
+                                        assertEquals(l.getText(), t.getText(), "Skin text must match full label text without truncation for " + css);
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                 } catch (Exception e) {
                     throw new RuntimeException(e);
                 }
@@ -777,9 +810,31 @@ public class DatasetsVisualCaptureTest {
                         && graph != null && cpu != null && (!graph.getChildren().isEmpty() || !cpu.getChildren().isEmpty());
             });
 
-            // 8. Capture Snapshot 1: Desktop Light (1366x900)
+            // 8. Verify 3 cards on page 1, viewport clearance, and capture Snapshot 1: Desktop Light (1366x900)
             runFx(() -> {
                 try {
+                    measurements.append("\n--- 6. DESKTOP 1366x900 VIEWPORT FIT & HEADROOM ---\n");
+                    VBox graphBox = (VBox) currentScene.lookup("#containerGraphRows");
+                    VBox cpuBox = (VBox) currentScene.lookup("#containerCpuRows");
+                    assertNotNull(graphBox);
+                    assertNotNull(cpuBox);
+                    int totalCards = graphBox.getChildren().size() + cpuBox.getChildren().size();
+                    assertEquals(3, totalCards, "Desktop page 1 must render exactly 3 normal cards across Graph and CPU");
+
+                    Node paginationBox = currentScene.lookup("#paginationBox");
+                    assertNotNull(paginationBox, "paginationBox must exist");
+                    assertTrue(paginationBox.isVisible(), "paginationBox must be visible on page 1");
+                    assertTrue(paginationBox.isManaged(), "paginationBox must be managed on page 1");
+
+                    Bounds pagerBounds = paginationBox.localToScene(paginationBox.getBoundsInLocal());
+                    double pagerMaxY = pagerBounds.getMaxY();
+                    double headroom = 900.0 - pagerMaxY;
+                    measurements.append(String.format("Pagination Box Scene MaxY: %.1f (Viewport Height: 900.0, Headroom: %.1fpx)\n",
+                            pagerMaxY, headroom));
+                    assertTrue(pagerMaxY <= 885.0,
+                            String.format("3 normal cards + pagination bar must fit in 1366x900 desktop viewport without scrolling (maxY=%.1f <= 885.0, headroom=%.1fpx)",
+                                    pagerMaxY, headroom));
+
                     saveSnapshot(mainRootHolder[0], 1366, 900, "light", "01_desktop_light_1366x900.png", report);
                 } catch (Exception e) {
                     throw new RuntimeException(e);
@@ -867,15 +922,69 @@ public class DatasetsVisualCaptureTest {
 
             // STEP 7: Long Vietnamese Text Wrapping Snapshot (1366x900 Light)
             runFx(() -> {
+                TextField sf = (TextField) currentScene.lookup("#searchField");
+                if (sf != null) {
+                    sf.setText("giải thuật nâng cao");
+                }
+            });
+
+            waitForCondition("Long Vietnamese dataset filtered and loaded", () -> {
+                Node loading = currentScene.lookup("#loadingStateBox");
+                VBox graph = (VBox) currentScene.lookup("#containerGraphRows");
+                return loading != null && !loading.isVisible()
+                        && graph != null && graph.getChildren().size() == 1;
+            });
+
+            runFx(() -> {
                 try {
                     prepareScene(mainRootHolder[0], 1366, 900, "light");
+
+                    // Verify no overlap between long name glyphs and action buttons
+                    for (Node rowNode : currentScene.getRoot().lookupAll(".dataset-row")) {
+                        for (Node nameNode : rowNode.lookupAll(".dataset-name")) {
+                            for (Node glyph : nameNode.lookupAll(".text")) {
+                                Bounds tb = glyph.localToScene(glyph.getBoundsInLocal());
+                                for (Node act : rowNode.lookupAll(".dataset-actions .button")) {
+                                    Bounds ab = act.localToScene(act.getBoundsInLocal());
+                                    assertFalse(tb.intersects(ab), "Long dataset name glyph must not overlap action button");
+                                }
+                            }
+                        }
+                        for (Node descNode : rowNode.lookupAll(".dataset-description")) {
+                            for (Node glyph : descNode.lookupAll(".text")) {
+                                Bounds db = glyph.localToScene(glyph.getBoundsInLocal());
+                                for (Node act : rowNode.lookupAll(".dataset-actions .button")) {
+                                    Bounds ab = act.localToScene(act.getBoundsInLocal());
+                                    assertFalse(db.intersects(ab), "Long dataset description glyph must not overlap action button");
+                                }
+                            }
+                        }
+                    }
+
                     saveSnapshot(mainRootHolder[0], 1366, 900, "light", "05_long_vietnamese_text_and_wrap.png", report);
                 } catch (Exception e) {
                     throw new RuntimeException(e);
                 }
             });
 
-            // STEP 8: Pagination Controls & Navigation Verification
+            // Reset search field to return to full list
+            runFx(() -> {
+                TextField sf = (TextField) currentScene.lookup("#searchField");
+                if (sf != null) {
+                    sf.setText("");
+                }
+            });
+
+            waitForCondition("Returned to full list on page 1", () -> {
+                Node loading = currentScene.lookup("#loadingStateBox");
+                VBox graph = (VBox) currentScene.lookup("#containerGraphRows");
+                VBox cpu = (VBox) currentScene.lookup("#containerCpuRows");
+                return loading != null && !loading.isVisible()
+                        && graph != null && cpu != null
+                        && (graph.getChildren().size() + cpu.getChildren().size() == 3);
+            });
+
+            // STEP 8: Pagination Controls & Navigation Verification (14 items = 5 pages)
             runFx(() -> {
                 try {
                     prepareScene(mainRootHolder[0], 1366, 900, "light");
@@ -886,11 +995,11 @@ public class DatasetsVisualCaptureTest {
 
                     Node paginationBox = currentScene.lookup("#paginationBox");
                     assertNotNull(paginationBox, "paginationBox must exist");
-                    assertTrue(paginationBox.isVisible(), "paginationBox must be visible with >10 items");
+                    assertTrue(paginationBox.isVisible(), "paginationBox must be visible with 14 items");
 
-                    Label lblPageInfo = (Label) currentScene.lookup("#lblPageInfo");
-                    assertNotNull(lblPageInfo);
-                    assertTrue(lblPageInfo.getText().contains("Trang 1 / 2"), "Page info must indicate Trang 1 / 2");
+                    HBox pagerNumbers = (HBox) currentScene.lookup("#pagerNumbersBox");
+                    assertNotNull(pagerNumbers, "pagerNumbersBox must exist");
+                    assertEquals(5, pagerNumbers.getChildren().size(), "14 items with pageSize 3 must show 5 page buttons");
 
                     Button btnNext = (Button) currentScene.lookup("#btnNextPage");
                     Button btnPrev = (Button) currentScene.lookup("#btnPrevPage");
@@ -899,80 +1008,253 @@ public class DatasetsVisualCaptureTest {
                     assertFalse(btnNext.isDisabled(), "Next button must be enabled on page 1");
                     assertTrue(btnPrev.isDisabled(), "Prev button must be disabled on page 1");
 
+                    Button btn1 = (Button) pagerNumbers.getChildren().get(0);
+                    assertTrue(btn1.getStyleClass().contains("pager-current"), "Page 1 button must have pager-current");
+
                     saveSnapshot(mainRootHolder[0], 1366, 900, "light", "06_scrolled_to_bottom_pagination.png", report);
+
+                    // Test Focused Pager: current button focused has BOTH 1px focus ring AND 2px underline
+                    Button btn2 = (Button) pagerNumbers.getChildren().get(1);
+                    javafx.css.PseudoClass focusedPc = javafx.css.PseudoClass.getPseudoClass("focused");
+                    btn1.pseudoClassStateChanged(focusedPc, true);
+                    mainRootHolder[0].applyCss();
+                    mainRootHolder[0].layout();
+
+                    Border borderCurrentLight = btn1.getBorder();
+                    assertNotNull(borderCurrentLight, "Focused current page button must have a border");
+                    List<BorderStroke> strokesCurrentLight = borderCurrentLight.getStrokes();
+                    assertEquals(2, strokesCurrentLight.size(), "Focused current button must have 2 border strokes (focus ring + underline)");
+
+                    // Stroke 1: 1px focus ring
+                    BorderStroke ringStrokeLight = strokesCurrentLight.get(0);
+                    assertEquals(1.0, ringStrokeLight.getWidths().getTop(), 0.01, "Focus ring top must be 1px");
+                    assertEquals(1.0, ringStrokeLight.getWidths().getRight(), 0.01, "Focus ring right must be 1px");
+                    assertEquals(1.0, ringStrokeLight.getWidths().getBottom(), 0.01, "Focus ring bottom must be 1px");
+                    assertEquals(1.0, ringStrokeLight.getWidths().getLeft(), 0.01, "Focus ring left must be 1px");
+
+                    // Stroke 2: 2px underline
+                    BorderStroke underlineStrokeLight = strokesCurrentLight.get(1);
+                    assertEquals(0.0, underlineStrokeLight.getWidths().getTop(), 0.01, "Underline top must be 0px");
+                    assertEquals(0.0, underlineStrokeLight.getWidths().getRight(), 0.01, "Underline right must be 0px");
+                    assertEquals(2.0, underlineStrokeLight.getWidths().getBottom(), 0.01, "Underline bottom must be 2px");
+                    assertEquals(0.0, underlineStrokeLight.getWidths().getLeft(), 0.01, "Underline left must be 0px");
+
+                    // Non-current button focused: 1px focus ring ONLY, no 2px underline
+                    btn1.pseudoClassStateChanged(focusedPc, false);
+                    btn2.pseudoClassStateChanged(focusedPc, true);
+                    mainRootHolder[0].applyCss();
+                    mainRootHolder[0].layout();
+
+                    Border borderNonCurrentLight = btn2.getBorder();
+                    assertNotNull(borderNonCurrentLight);
+                    List<BorderStroke> strokesNonCurrentLight = borderNonCurrentLight.getStrokes();
+                    assertEquals(1, strokesNonCurrentLight.size(), "Non-current focused button must have only 1 border stroke (focus ring, no underline)");
+                    BorderStroke nonCurrentRing = strokesNonCurrentLight.get(0);
+                    assertEquals(1.0, nonCurrentRing.getWidths().getTop(), 0.01);
+                    assertEquals(1.0, nonCurrentRing.getWidths().getBottom(), 0.01);
+                    assertFalse(btn2.getStyleClass().contains("pager-current"), "Non-current button must not have pager-current class");
+
+                    // Re-focus current button & verify click on current page emits NO new request
+                    btn2.pseudoClassStateChanged(focusedPc, false);
+                    btn1.pseudoClassStateChanged(focusedPc, true);
+                    mainRootHolder[0].applyCss();
+                    mainRootHolder[0].layout();
+                    int callsBeforeCurrentClick = testClient.getListCallCount();
+                    btn1.fire();
+                    assertEquals(callsBeforeCurrentClick, testClient.getListCallCount(), "Clicking current page button must not emit a new request");
+
+                    saveSnapshot(mainRootHolder[0], 1366, 900, "light", "11_focused_pager_current_light.png", report);
+
+                    // Switch to Dark theme and verify focused current button in Dark mode
+                    prepareScene(mainRootHolder[0], 1366, 900, "dark");
+                    btn1.pseudoClassStateChanged(focusedPc, true);
+                    mainRootHolder[0].applyCss();
+                    mainRootHolder[0].layout();
+
+                    Border borderCurrentDark = btn1.getBorder();
+                    assertNotNull(borderCurrentDark);
+                    List<BorderStroke> strokesCurrentDark = borderCurrentDark.getStrokes();
+                    assertEquals(2, strokesCurrentDark.size(), "Focused current button in Dark theme must have 2 border strokes");
+                    assertEquals(1.0, strokesCurrentDark.get(0).getWidths().getTop(), 0.01);
+                    assertEquals(2.0, strokesCurrentDark.get(1).getWidths().getBottom(), 0.01);
+
+                    saveSnapshot(mainRootHolder[0], 1366, 900, "dark", "12_focused_pager_current_dark.png", report);
+
+                    // Restore Light theme and clear pseudo-class
+                    btn1.pseudoClassStateChanged(focusedPc, false);
+                    prepareScene(mainRootHolder[0], 1366, 900, "light");
                 } catch (Exception e) {
                     throw new RuntimeException(e);
                 }
             });
 
-            // Test Pagination Navigation: Next page
+            // Navigation Next: page 1 -> page 2
             runFx(() -> {
-                try {
-                    Field dispField = DatasetsController.class.getDeclaredField("disposed");
-                    dispField.setAccessible(true);
-                    assertFalse((boolean) dispField.get(dcHolder[0]), "DatasetsController must not be disposed before pagination test");
-
-                    Field vaField = DatasetsController.class.getDeclaredField("viewActive");
-                    vaField.setAccessible(true);
-                    assertTrue((boolean) vaField.get(dcHolder[0]), "DatasetsController must be viewActive before pagination test");
-
-                    Field btnNextField = DatasetsController.class.getDeclaredField("btnNextPage");
-                    btnNextField.setAccessible(true);
-                    Button ctrlBtnNext = (Button) btnNextField.get(dcHolder[0]);
-                    Button lookedUpBtnNext = (Button) currentScene.lookup("#btnNextPage");
-                    assertSame(ctrlBtnNext, lookedUpBtnNext, "Button looked up from scene must be identical to controller-backed field");
-
-                    assertNotNull(ctrlBtnNext, "Next button must not be null");
-                    ctrlBtnNext.fire();
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
+                Button btnNext = (Button) currentScene.lookup("#btnNextPage");
+                assertNotNull(btnNext);
+                btnNext.fire();
             });
 
             waitForCondition("Pagination navigated to Page 2", () -> {
-                Label lblPageInfo = (Label) currentScene.lookup("#lblPageInfo");
-                Button btnNext = (Button) currentScene.lookup("#btnNextPage");
-                Button btnPrev = (Button) currentScene.lookup("#btnPrevPage");
                 Node loading = currentScene.lookup("#loadingStateBox");
+                HBox pagerNumbers = (HBox) currentScene.lookup("#pagerNumbersBox");
+                Button btnPrev = (Button) currentScene.lookup("#btnPrevPage");
+                Button btnNext = (Button) currentScene.lookup("#btnNextPage");
                 return loading != null && !loading.isVisible()
-                        && lblPageInfo != null && lblPageInfo.getText().contains("Trang 2 / 2")
-                        && btnNext != null && btnNext.isDisable()
-                        && btnPrev != null && !btnPrev.isDisable();
+                        && dcHolder[0].getCurrentPage() == 2
+                        && btnPrev != null && !btnPrev.isDisabled()
+                        && btnNext != null && !btnNext.isDisabled()
+                        && pagerNumbers != null && pagerNumbers.getChildren().size() == 5
+                        && pagerNumbers.getChildren().get(1).getStyleClass().contains("pager-current");
             });
 
-            // Test Pagination Navigation: Back to Previous page
+            // Jump to Last Page (Page 5) via page button
+            runFx(() -> {
+                HBox pagerNumbers = (HBox) currentScene.lookup("#pagerNumbersBox");
+                Button btn5 = (Button) pagerNumbers.getChildren().get(4);
+                btn5.fire();
+            });
+
+            waitForCondition("Pagination navigated to Page 5 (Last Page)", () -> {
+                Node loading = currentScene.lookup("#loadingStateBox");
+                HBox pagerNumbers = (HBox) currentScene.lookup("#pagerNumbersBox");
+                Button btnPrev = (Button) currentScene.lookup("#btnPrevPage");
+                Button btnNext = (Button) currentScene.lookup("#btnNextPage");
+                return loading != null && !loading.isVisible()
+                        && dcHolder[0].getCurrentPage() == 5
+                        && btnPrev != null && !btnPrev.isDisabled()
+                        && btnNext != null && btnNext.isDisabled()
+                        && pagerNumbers != null && pagerNumbers.getChildren().get(4).getStyleClass().contains("pager-current");
+            });
+
+            // Save Last Page Snapshot (07_last_page_desktop_light.png)
             runFx(() -> {
                 try {
-                    Field dispField = DatasetsController.class.getDeclaredField("disposed");
-                    dispField.setAccessible(true);
-                    assertFalse((boolean) dispField.get(dcHolder[0]), "DatasetsController must not be disposed before pagination test");
-
-                    Field vaField = DatasetsController.class.getDeclaredField("viewActive");
-                    vaField.setAccessible(true);
-                    assertTrue((boolean) vaField.get(dcHolder[0]), "DatasetsController must be viewActive before pagination test");
-
-                    Field btnPrevField = DatasetsController.class.getDeclaredField("btnPrevPage");
-                    btnPrevField.setAccessible(true);
-                    Button ctrlBtnPrev = (Button) btnPrevField.get(dcHolder[0]);
-                    Button lookedUpBtnPrev = (Button) currentScene.lookup("#btnPrevPage");
-                    assertSame(ctrlBtnPrev, lookedUpBtnPrev, "Button looked up from scene must be identical to controller-backed field");
-
-                    assertNotNull(ctrlBtnPrev, "Prev button must not be null");
-                    ctrlBtnPrev.fire();
+                    prepareScene(mainRootHolder[0], 1366, 900, "light");
+                    saveSnapshot(mainRootHolder[0], 1366, 900, "light", "07_last_page_desktop_light.png", report);
                 } catch (Exception e) {
                     throw new RuntimeException(e);
                 }
             });
 
-            waitForCondition("Pagination returned to Page 1", () -> {
-                Label lblPageInfo = (Label) currentScene.lookup("#lblPageInfo");
-                Button btnNext = (Button) currentScene.lookup("#btnNextPage");
+            // Navigation Prev: page 5 -> page 4
+            runFx(() -> {
                 Button btnPrev = (Button) currentScene.lookup("#btnPrevPage");
+                btnPrev.fire();
+            });
+
+            waitForCondition("Pagination navigated back to Page 4", () -> {
                 Node loading = currentScene.lookup("#loadingStateBox");
+                HBox pagerNumbers = (HBox) currentScene.lookup("#pagerNumbersBox");
                 return loading != null && !loading.isVisible()
-                        && lblPageInfo != null && lblPageInfo.getText().contains("Trang 1 / 2")
-                        && btnNext != null && !btnNext.isDisable()
-                        && btnPrev != null && btnPrev.isDisable();
+                        && dcHolder[0].getCurrentPage() == 4
+                        && pagerNumbers != null && pagerNumbers.getChildren().get(3).getStyleClass().contains("pager-current");
+            });
+
+            // Return to Page 1
+            runFx(() -> {
+                HBox pagerNumbers = (HBox) currentScene.lookup("#pagerNumbersBox");
+                Button btn1 = (Button) pagerNumbers.getChildren().get(0);
+                btn1.fire();
+            });
+
+            waitForCondition("Pagination returned to Page 1", () -> {
+                Node loading = currentScene.lookup("#loadingStateBox");
+                HBox pagerNumbers = (HBox) currentScene.lookup("#pagerNumbersBox");
+                Button btnPrev = (Button) currentScene.lookup("#btnPrevPage");
+                return loading != null && !loading.isVisible()
+                        && dcHolder[0].getCurrentPage() == 1
+                        && btnPrev != null && btnPrev.isDisabled()
+                        && pagerNumbers != null && pagerNumbers.getChildren().get(0).getStyleClass().contains("pager-current");
+            });
+
+            // STEP 8b: Many Pages with Ellipsis in Dark Mode (30 items = 10 pages)
+            List<DatasetSummaryDto> thirtyItems = new ArrayList<>();
+            for (int i = 1; i <= 30; i++) {
+                thirtyItems.add(new DatasetSummaryDto(
+                        "item-" + i,
+                        (i % 2 == 0) ? "demouser" : null,
+                        (i % 2 == 0) ? "demouser" : null,
+                        i % 2 == 0,
+                        (i % 3 == 0) ? "CPU" : "GRAPH",
+                        "Bộ dữ liệu thuật toán mẫu số " + i,
+                        "Mô tả chi tiết cho bộ dữ liệu thuật toán số " + i + " nhằm kiểm thử hiển thị dấu ba chấm.",
+                        "PUBLIC",
+                        1,
+                        (long) i,
+                        "2026-01-01T00:00:00Z",
+                        "2026-01-01T00:00:00Z"
+                ));
+            }
+            runFx(() -> {
+                testClient.setAllDatasets(thirtyItems);
+                dcHolder[0].onNavigatedTo();
+            });
+
+            waitForCondition("30 items loaded on Page 1", () -> {
+                Node loading = currentScene.lookup("#loadingStateBox");
+                return loading != null && !loading.isVisible() && dcHolder[0].getTotalPages() == 10;
+            });
+
+            // Navigate to Page 5 (produces [1, …, 4, 5, 6, …, 10])
+            runFx(() -> {
+                try {
+                    Method navMethod = DatasetsController.class.getDeclaredMethod("navigateToPage", int.class);
+                    navMethod.setAccessible(true);
+                    navMethod.invoke(dcHolder[0], 5);
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+            });
+
+            waitForCondition("Navigated to Page 5 with Ellipsis", () -> {
+                Node loading = currentScene.lookup("#loadingStateBox");
+                HBox pagerNumbers = (HBox) currentScene.lookup("#pagerNumbersBox");
+                if (loading != null && loading.isVisible()) return false;
+                if (dcHolder[0].getCurrentPage() != 5) return false;
+                if (pagerNumbers == null) return false;
+                int ellipsisCount = 0;
+                for (Node child : pagerNumbers.getChildren()) {
+                    if (child.getStyleClass().contains("pager-ellipsis")) ellipsisCount++;
+                }
+                return ellipsisCount == 2;
+            });
+
+            // Save Snapshot 08: Many pages with ellipsis in Dark mode
+            runFx(() -> {
+                try {
+                    prepareScene(mainRootHolder[0], 1366, 900, "dark");
+                    HBox pagerNumbers = (HBox) currentScene.lookup("#pagerNumbersBox");
+                    assertNotNull(pagerNumbers);
+
+                    int numberBtnCount = 0;
+                    int ellipsisCount = 0;
+                    for (Node child : pagerNumbers.getChildren()) {
+                        if (child.getStyleClass().contains("pager-number-btn")) numberBtnCount++;
+                        if (child.getStyleClass().contains("pager-ellipsis")) {
+                            ellipsisCount++;
+                            assertFalse(child.isFocusTraversable(), "Ellipsis must not be focusable");
+                        }
+                    }
+                    assertEquals(5, numberBtnCount, "Must have 5 page number buttons (1, 4, 5, 6, 10)");
+                    assertEquals(2, ellipsisCount, "Must have exactly 2 ellipses");
+
+                    saveSnapshot(mainRootHolder[0], 1366, 900, "dark", "08_many_pages_ellipsis_dark.png", report);
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+            });
+
+            // Reset back to 14 items Light mode
+            runFx(() -> {
+                testClient.setAllDatasets(createTestDatasets());
+                prepareScene(mainRootHolder[0], 1366, 900, "light");
+                dcHolder[0].onNavigatedTo();
+            });
+
+            waitForCondition("Reset to 14 items Page 1", () -> {
+                Node loading = currentScene.lookup("#loadingStateBox");
+                return loading != null && !loading.isVisible() && dcHolder[0].getTotalPages() == 5;
             });
 
             // STEP 9: Empty State View
@@ -985,13 +1267,15 @@ public class DatasetsVisualCaptureTest {
             waitForCondition("Empty state visible and loading false", () -> {
                 Node loading = currentScene.lookup("#loadingStateBox");
                 Node empty = currentScene.lookup("#emptyStateBox");
+                Node pager = currentScene.lookup("#paginationBox");
                 return loading != null && !loading.isVisible() && !loading.isManaged()
-                        && empty != null && empty.isVisible() && empty.isManaged();
+                        && empty != null && empty.isVisible() && empty.isManaged()
+                        && pager != null && !pager.isVisible() && !pager.isManaged();
             });
 
             runFx(() -> {
                 try {
-                    saveSnapshot(mainRootHolder[0], 1366, 900, "light", "07_empty_state_light.png", report);
+                    saveSnapshot(mainRootHolder[0], 1366, 900, "light", "09_empty_state_light.png", report);
                 } catch (Exception e) {
                     throw new RuntimeException(e);
                 }
@@ -1007,39 +1291,63 @@ public class DatasetsVisualCaptureTest {
             waitForCondition("Error state visible and loading false", () -> {
                 Node loading = currentScene.lookup("#loadingStateBox");
                 Node error = currentScene.lookup("#errorStateBox");
+                Node pager = currentScene.lookup("#paginationBox");
                 return loading != null && !loading.isVisible() && !loading.isManaged()
-                        && error != null && error.isVisible() && error.isManaged();
+                        && error != null && error.isVisible() && error.isManaged()
+                        && pager != null && !pager.isVisible() && !pager.isManaged();
             });
 
             runFx(() -> {
                 try {
-                    saveSnapshot(mainRootHolder[0], 1366, 900, "dark", "08_error_retry_state_dark.png", report);
+                    saveSnapshot(mainRootHolder[0], 1366, 900, "dark", "10_error_retry_state_dark.png", report);
                 } catch (Exception e) {
                     throw new RuntimeException(e);
                 }
             });
 
             // STEP 11: Verify Screenshots Distinctness and Write Reports
-            File f01 = new File(getTargetOutputDir(), "01_desktop_light_1366x900.png");
-            File f07 = new File(getTargetOutputDir(), "07_empty_state_light.png");
-            File f08 = new File(getTargetOutputDir(), "08_error_retry_state_dark.png");
+            String[] expectedFilenames = new String[] {
+                    "01_desktop_light_1366x900.png",
+                    "02_desktop_dark_1366x900.png",
+                    "03_compact_expanded_light_1000x680.png",
+                    "04_compact_collapsed_dark_1000x680.png",
+                    "05_long_vietnamese_text_and_wrap.png",
+                    "06_scrolled_to_bottom_pagination.png",
+                    "07_last_page_desktop_light.png",
+                    "08_many_pages_ellipsis_dark.png",
+                    "09_empty_state_light.png",
+                    "10_error_retry_state_dark.png",
+                    "11_focused_pager_current_light.png",
+                    "12_focused_pager_current_dark.png"
+            };
 
-            assertTrue(f01.exists() && f01.length() > 0, "01_desktop_light_1366x900.png must exist and be non-empty");
-            assertTrue(f07.exists() && f07.length() > 0, "07_empty_state_light.png must exist and be non-empty");
-            assertTrue(f08.exists() && f08.length() > 0, "08_error_retry_state_dark.png must exist and be non-empty");
-
-            String hash01 = getFileSha256(f01);
-            String hash07 = getFileSha256(f07);
-            String hash08 = getFileSha256(f08);
-
-            assertNotEquals(hash01, hash07, "Loaded list (01) and Empty state (07) screenshots must have distinct contents");
-            assertNotEquals(hash01, hash08, "Loaded list (01) and Error state (08) screenshots must have distinct contents");
-            assertNotEquals(hash07, hash08, "Empty state (07) and Error state (08) screenshots must have distinct contents");
-
+            Map<String, String> hashes = new LinkedHashMap<>();
             report.append("\n## Distinct Screenshot Hashes\n");
-            report.append(String.format("- `01_desktop_light_1366x900.png`: %s (%d bytes)\n", hash01, f01.length()));
-            report.append(String.format("- `07_empty_state_light.png`: %s (%d bytes)\n", hash07, f07.length()));
-            report.append(String.format("- `08_error_retry_state_dark.png`: %s (%d bytes)\n", hash08, f08.length()));
+
+            for (String fn : expectedFilenames) {
+                File f = new File(getTargetOutputDir(), fn);
+                assertTrue(f.exists(), fn + " must exist");
+                assertTrue(f.length() > 0, fn + " must be non-empty");
+                String h = getFileSha256(f);
+                hashes.put(fn, h);
+                report.append(String.format("- `%s`: %s (%d bytes)\n", fn, h, f.length()));
+            }
+
+            assertEquals(12, hashes.size(), "Must have captured all 12 distinct screenshots");
+
+            // Verify key distinctness invariants
+            assertNotEquals(hashes.get("01_desktop_light_1366x900.png"), hashes.get("02_desktop_dark_1366x900.png"),
+                    "Light desktop (01) and Dark desktop (02) must be visually distinct");
+            assertNotEquals(hashes.get("01_desktop_light_1366x900.png"), hashes.get("09_empty_state_light.png"),
+                    "Loaded desktop (01) and Empty state (09) must be visually distinct");
+            assertNotEquals(hashes.get("01_desktop_light_1366x900.png"), hashes.get("10_error_retry_state_dark.png"),
+                    "Loaded desktop (01) and Error state (10) must be visually distinct");
+            assertNotEquals(hashes.get("09_empty_state_light.png"), hashes.get("10_error_retry_state_dark.png"),
+                    "Empty state (09) and Error state (10) must be visually distinct");
+            assertNotEquals(hashes.get("01_desktop_light_1366x900.png"), hashes.get("07_last_page_desktop_light.png"),
+                    "Page 1 (01) and Last page (07) must be visually distinct");
+            assertNotEquals(hashes.get("06_scrolled_to_bottom_pagination.png"), hashes.get("08_many_pages_ellipsis_dark.png"),
+                    "5-page strip (06) and 10-page ellipsis strip (08) must be visually distinct");
 
             // Write measurement & report files
             try (FileWriter fw = new FileWriter(getMeasurementFile(), StandardCharsets.UTF_8)) {

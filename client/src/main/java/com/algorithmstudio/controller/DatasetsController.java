@@ -45,7 +45,7 @@ import java.util.function.Consumer;
 public class DatasetsController implements Initializable {
 
     private static final Gson GSON = new Gson();
-    private static final int PAGE_SIZE = 10;
+    public static final int PAGE_SIZE = 3;
 
     // --- Original 8 FXML bindings & Row Placeholders (Protected Contracts) ---
     @FXML private StackPane iconGraphDatasets;
@@ -93,7 +93,7 @@ public class DatasetsController implements Initializable {
 
     @FXML private HBox paginationBox;
     @FXML private Button btnPrevPage;
-    @FXML private Label lblPageInfo;
+    @FXML private HBox pagerNumbersBox;
     @FXML private Button btnNextPage;
 
     // --- State and Concurrency Management ---
@@ -103,6 +103,7 @@ public class DatasetsController implements Initializable {
     private MainController mainController;
     private int currentPage = 1;
     private int totalPages = 1;
+    private int clampRetries = 0;
     private final AtomicLong requestEpoch = new AtomicLong(0);
     private final AtomicLong controllerGeneration = new AtomicLong(0);
     private final ScheduledThreadPoolExecutor workerExecutor = createWorkerExecutor();
@@ -132,6 +133,7 @@ public class DatasetsController implements Initializable {
     private final Consumer<com.algorithmstudio.service.remote.ClientSessionCoordinator.SessionState> sessionListener = this::onSessionStateChanged;
     private volatile boolean disposed = false;
     private volatile boolean viewActive = false;
+    private volatile boolean isLoading = false;
 
     private Dialog<?> activeDialog;
     private CompletableFuture<?> activeDialogFuture;
@@ -142,6 +144,10 @@ public class DatasetsController implements Initializable {
 
     public boolean isViewActive() {
         return viewActive;
+    }
+
+    public boolean isLoading() {
+        return isLoading;
     }
 
     public void setViewActiveForTesting(boolean active) {
@@ -188,22 +194,16 @@ public class DatasetsController implements Initializable {
 
         // 4. Pagination Controls
         if (btnPrevPage != null) {
-            btnPrevPage.setGraphic(IconHelper.createIcon("chevron-left", 13, "icon"));
-            btnPrevPage.setOnAction(e -> {
-                if (currentPage > 1) {
-                    currentPage--;
-                    fetchDatasets();
-                }
-            });
+            btnPrevPage.setGraphic(IconHelper.createIcon("chevron-left", 14, "icon"));
+            btnPrevPage.setGraphicTextGap(6);
+            btnPrevPage.setContentDisplay(ContentDisplay.LEFT);
+            btnPrevPage.setOnAction(e -> navigateToPage(currentPage - 1));
         }
         if (btnNextPage != null) {
-            btnNextPage.setGraphic(IconHelper.createIcon("chevron-right", 13, "icon"));
-            btnNextPage.setOnAction(e -> {
-                if (currentPage < totalPages) {
-                    currentPage++;
-                    fetchDatasets();
-                }
-            });
+            btnNextPage.setGraphic(IconHelper.createIcon("chevron-right", 14, "icon"));
+            btnNextPage.setGraphicTextGap(6);
+            btnNextPage.setContentDisplay(ContentDisplay.RIGHT);
+            btnNextPage.setOnAction(e -> navigateToPage(currentPage + 1));
         }
 
         // 5. Filter & Search listeners
@@ -283,6 +283,7 @@ public class DatasetsController implements Initializable {
         pendingRequests.clear();
         requestEpoch.incrementAndGet();
         controllerGeneration.incrementAndGet();
+        isLoading = false;
         if (searchDebounceTask != null && !searchDebounceTask.isDone()) {
             searchDebounceTask.cancel(true);
             searchDebounceTask = null;
@@ -327,7 +328,15 @@ public class DatasetsController implements Initializable {
     }
 
     private void fetchDatasets() {
+        fetchDatasets(false);
+    }
+
+    private void fetchDatasets(boolean isRecursiveClamp) {
         if (disposed || !viewActive) return;
+        if (!isRecursiveClamp) {
+            clampRetries = 0;
+        }
+        isLoading = true;
         long epoch = requestEpoch.incrementAndGet();
         long generation = controllerGeneration.incrementAndGet();
         long sessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
@@ -351,7 +360,11 @@ public class DatasetsController implements Initializable {
 
         CompletableFuture<DatasetListResponseDto> rawFuture;
         try { rawFuture = datasetClient.listAsync(request); }
-        catch (RuntimeException error) { renderError(error); return; }
+        catch (RuntimeException error) {
+            isLoading = false;
+            renderError(error);
+            return;
+        }
         this.inFlightRawRequest = rawFuture;
         trackRequest(rawFuture);
 
@@ -368,7 +381,7 @@ public class DatasetsController implements Initializable {
                 if (ex != null) {
                     renderError(ex);
                 } else {
-                    renderSuccess(result);
+                    renderSuccess(result, request);
                 }
             });
         });
@@ -399,9 +412,19 @@ public class DatasetsController implements Initializable {
             paginationBox.setVisible(false);
             paginationBox.setManaged(false);
         }
+        if (btnPrevPage != null) {
+            btnPrevPage.setDisable(true);
+        }
+        if (btnNextPage != null) {
+            btnNextPage.setDisable(true);
+        }
+        if (pagerNumbersBox != null) {
+            pagerNumbersBox.setDisable(true);
+        }
     }
 
     private void renderError(Throwable ex) {
+        isLoading = false;
         if (loadingStateBox != null) {
             loadingStateBox.setVisible(false);
             loadingStateBox.setManaged(false);
@@ -438,7 +461,123 @@ public class DatasetsController implements Initializable {
         }
     }
 
-    private void renderSuccess(DatasetListResponseDto result) {
+    public int getCurrentPage() {
+        return currentPage;
+    }
+
+    public int getTotalPages() {
+        return totalPages;
+    }
+
+    private void navigateToPage(int targetPage) {
+        if (disposed || !viewActive) return;
+        if (isLoading) return;
+        if (targetPage < 1 || targetPage > totalPages) return;
+        if (targetPage == currentPage) return;
+        if (inFlightRawRequest != null && !inFlightRawRequest.isDone()) return;
+        this.currentPage = targetPage;
+        fetchDatasets(false);
+    }
+
+    private void renderSuccess(DatasetListResponseDto result, DatasetListRequestDto request) {
+        if (result == null) {
+            renderError(new IllegalArgumentException("Phản hồi danh sách bộ dữ liệu không được null."));
+            return;
+        }
+
+        // 1. Validate pageSize against request contract (must be exactly PAGE_SIZE = 3)
+        if (result.getPageSize() != PAGE_SIZE) {
+            renderError(new IllegalArgumentException("Kích thước trang không hợp lệ: " + result.getPageSize() + ", yêu cầu chính xác " + PAGE_SIZE));
+            return;
+        }
+
+        // 2. Validate page against request page
+        if (result.getPage() != request.getPage()) {
+            renderError(new IllegalArgumentException("Số trang phản hồi (" + result.getPage() + ") không khớp với trang yêu cầu (" + request.getPage() + ")."));
+            return;
+        }
+
+        // 3. Validate total
+        long total = result.getTotal();
+        if (total < 0) {
+            renderError(new IllegalArgumentException("Tổng số bộ dữ liệu không hợp lệ: " + total));
+            return;
+        }
+
+        // 4. Validate items list
+        if (result.getItems() == null) {
+            renderError(new IllegalArgumentException("Danh sách bộ dữ liệu không được null."));
+            return;
+        }
+
+        // 5. Validate items count never exceeds PAGE_SIZE
+        if (result.getItems().size() > PAGE_SIZE) {
+            renderError(new IllegalArgumentException("Số lượng bộ dữ liệu trong trang (" + result.getItems().size() + ") vượt quá kích thước trang tối đa (" + PAGE_SIZE + ")."));
+            return;
+        }
+
+        // 6. Validate items count vs total
+        if (result.getItems().size() > total) {
+            renderError(new IllegalArgumentException("Số lượng bộ dữ liệu trong trang (" + result.getItems().size() + ") vượt quá tổng số mẫu (" + total + ")."));
+            return;
+        }
+
+        // 7. Validate total == 0 vs items
+        if (total == 0 && !result.getItems().isEmpty()) {
+            renderError(new IllegalArgumentException("Tổng số bộ dữ liệu bằng 0 nhưng danh sách không rỗng."));
+            return;
+        }
+
+        // 8. Validate individual items (non-null, id, valid type, matching filter)
+        for (DatasetSummaryDto item : result.getItems()) {
+            if (item == null) {
+                renderError(new IllegalArgumentException("Phát hiện mẫu dữ liệu null trong danh sách."));
+                return;
+            }
+            if (item.getId() == null || item.getId().isBlank()) {
+                renderError(new IllegalArgumentException("Mẫu dữ liệu thiếu ID hợp lệ."));
+                return;
+            }
+            String itemType = item.getType();
+            if (itemType == null || (!"GRAPH".equalsIgnoreCase(itemType) && !"CPU".equalsIgnoreCase(itemType))) {
+                renderError(new IllegalArgumentException("Loại bộ dữ liệu không xác định hoặc không hợp lệ: " + itemType));
+                return;
+            }
+            if (!"ALL".equalsIgnoreCase(request.getType()) && !request.getType().equalsIgnoreCase(itemType)) {
+                renderError(new IllegalArgumentException("Loại bộ dữ liệu " + itemType + " không khớp bộ lọc đã chọn (" + request.getType() + ")."));
+                return;
+            }
+        }
+
+        // 9. Compute totalPages for total > 0
+        int computedTotalPages = total == 0 ? 1 : (int) Math.ceil((double) total / PAGE_SIZE);
+
+        // 10. Bounded last-page clamp: only when response page matches requested page but exceeds new totalPages
+        if (total > 0 && result.getPage() == request.getPage() && result.getPage() > computedTotalPages) {
+            if (clampRetries < 2) {
+                clampRetries++;
+                currentPage = computedTotalPages;
+                fetchDatasets(true);
+                return;
+            } else {
+                clampRetries = 0;
+                renderError(new IllegalStateException("Không thể xác định trang dữ liệu hợp lệ sau khi điều chỉnh phân trang."));
+                return;
+            }
+        }
+
+        // 11. Consistency check: if total > 0 and page <= totalPages, items must not be empty!
+        if (total > 0 && result.getItems().isEmpty()) {
+            renderError(new IllegalStateException("Không có dữ liệu trên trang hợp lệ (" + result.getPage() + " / " + computedTotalPages + ") dù tổng số là " + total + "."));
+            return;
+        }
+
+        // At this point, response is completely valid and consistent
+        clampRetries = 0;
+        totalPages = computedTotalPages;
+        currentPage = result.getPage();
+        isLoading = false;
+
         if (loadingStateBox != null) {
             loadingStateBox.setVisible(false);
             loadingStateBox.setManaged(false);
@@ -448,31 +587,14 @@ public class DatasetsController implements Initializable {
             errorStateBox.setManaged(false);
         }
 
-        long total = result.getTotal();
-        totalPages = Math.max(1, (int) Math.ceil((double) total / result.getPageSize()));
-        currentPage = result.getPage();
-
         if (lblSummaryCount != null) {
             lblSummaryCount.setText(total + " bộ dữ liệu");
         }
 
-        // Update pagination
-        if (lblPageInfo != null) {
-            lblPageInfo.setText("Trang " + currentPage + " / " + totalPages);
-        }
-        if (btnPrevPage != null) {
-            btnPrevPage.setDisable(currentPage <= 1);
-        }
-        if (btnNextPage != null) {
-            btnNextPage.setDisable(currentPage >= totalPages);
-        }
-        if (paginationBox != null) {
-            boolean showPagination = totalPages > 1;
-            paginationBox.setVisible(showPagination);
-            paginationBox.setManaged(showPagination);
-        }
-
-        if (result.getItems() == null || result.getItems().isEmpty()) {
+        // True Empty State (total == 0)
+        if (total == 0) {
+            currentPage = 1;
+            totalPages = 1;
             if (emptyStateBox != null) {
                 emptyStateBox.setVisible(true);
                 emptyStateBox.setManaged(true);
@@ -485,13 +607,20 @@ public class DatasetsController implements Initializable {
                 sectionCpu.setVisible(false);
                 sectionCpu.setManaged(false);
             }
+            if (paginationBox != null) {
+                paginationBox.setVisible(false);
+                paginationBox.setManaged(false);
+            }
             return;
         }
 
+        // Populated state
         if (emptyStateBox != null) {
             emptyStateBox.setVisible(false);
             emptyStateBox.setManaged(false);
         }
+
+        renderPagination();
 
         List<DatasetSummaryDto> graphItems = new ArrayList<>();
         List<DatasetSummaryDto> cpuItems = new ArrayList<>();
@@ -536,25 +665,73 @@ public class DatasetsController implements Initializable {
         }
     }
 
+    private void renderPagination() {
+        if (paginationBox == null) return;
+        if (totalPages <= 0 || (emptyStateBox != null && emptyStateBox.isVisible())) {
+            paginationBox.setVisible(false);
+            paginationBox.setManaged(false);
+            return;
+        }
+
+        paginationBox.setVisible(true);
+        paginationBox.setManaged(true);
+
+        if (btnPrevPage != null) {
+            btnPrevPage.setDisable(currentPage <= 1);
+        }
+        if (btnNextPage != null) {
+            btnNextPage.setDisable(currentPage >= totalPages);
+        }
+
+        if (pagerNumbersBox != null) {
+            pagerNumbersBox.setDisable(false);
+            pagerNumbersBox.getChildren().clear();
+            List<DatasetPaginationHelper.PageItem> items = DatasetPaginationHelper.computePageItems(currentPage, totalPages);
+            for (DatasetPaginationHelper.PageItem item : items) {
+                if (item.isEllipsis()) {
+                    Label ellipsis = new Label("…");
+                    ellipsis.getStyleClass().add("pager-ellipsis");
+                    ellipsis.setFocusTraversable(false);
+                    ellipsis.setMouseTransparent(true);
+                    pagerNumbersBox.getChildren().add(ellipsis);
+                } else {
+                    int pageNum = item.getPageNumber();
+                    Button pageBtn = new Button(String.valueOf(pageNum));
+                    pageBtn.getStyleClass().add("pager-number-btn");
+                    pageBtn.setFocusTraversable(true);
+                    if (pageNum == currentPage) {
+                        pageBtn.getStyleClass().add("pager-current");
+                        pageBtn.setAccessibleText("Trang " + pageNum + ", trang hiện tại");
+                        pageBtn.setAccessibleRoleDescription("Trang hiện tại");
+                    } else {
+                        pageBtn.setAccessibleText("Trang " + pageNum);
+                    }
+                    pageBtn.setOnAction(e -> navigateToPage(pageNum));
+                    pagerNumbersBox.getChildren().add(pageBtn);
+                }
+            }
+        }
+    }
+
     private Node createDatasetRow(DatasetSummaryDto item, boolean isGraph) {
         VBox row = new VBox();
-        row.setSpacing(10);
+        row.setSpacing(6);
         row.getStyleClass().add("dataset-row");
 
         HBox topSection = new HBox();
         topSection.setAlignment(Pos.TOP_LEFT);
-        topSection.setSpacing(14);
+        topSection.setSpacing(12);
 
         // Leading icon
         StackPane iconPane = new StackPane();
         iconPane.getStyleClass().addAll("dataset-row-icon", isGraph ? "dataset-row-icon-graph" : "dataset-row-icon-cpu");
         iconPane.getChildren().setAll(IconHelper.createIcon(isGraph ? "route" : "cpu", 16, isGraph ? "icon-info" : "icon-success"));
 
-        // Content
-        VBox contentBox = new VBox();
-        contentBox.setSpacing(6);
-        contentBox.setMinWidth(0);
-        HBox.setHgrow(contentBox, javafx.scene.layout.Priority.ALWAYS);
+        // Left info container: title + badges
+        VBox titleAndBadgesBox = new VBox();
+        titleAndBadgesBox.setSpacing(4);
+        titleAndBadgesBox.setMinWidth(0);
+        HBox.setHgrow(titleAndBadgesBox, javafx.scene.layout.Priority.ALWAYS);
 
         // Name in its own VBox row
         Label nameLbl = new Label(item.getTitle());
@@ -562,8 +739,8 @@ public class DatasetsController implements Initializable {
         nameLbl.setWrapText(true);
         nameLbl.setMinWidth(0);
         nameLbl.setMinHeight(Region.USE_PREF_SIZE);
-        nameLbl.maxWidthProperty().bind(contentBox.widthProperty());
-        contentBox.getChildren().add(nameLbl);
+        nameLbl.maxWidthProperty().bind(titleAndBadgesBox.widthProperty());
+        titleAndBadgesBox.getChildren().add(nameLbl);
 
         // Status badges in separate wrapping FlowPane
         FlowPane badgesBox = new FlowPane();
@@ -571,9 +748,9 @@ public class DatasetsController implements Initializable {
         badgesBox.setHgap(8);
         badgesBox.setVgap(4);
         badgesBox.getStyleClass().add("dataset-badges");
-        badgesBox.prefWrapLengthProperty().bind(contentBox.widthProperty());
+        badgesBox.prefWrapLengthProperty().bind(titleAndBadgesBox.widthProperty());
 
-        // Visibility & Owner Badges (type badge omitted to eliminate duplication with section title)
+        // Visibility & Owner Badges
         boolean isSystemSeed = item.getOwnerId() == null;
         if (isSystemSeed) {
             Label seedBadge = new Label("Hệ thống");
@@ -599,77 +776,25 @@ public class DatasetsController implements Initializable {
             badgesBox.getChildren().add(ownBadge);
         }
 
-        contentBox.getChildren().add(badgesBox);
+        titleAndBadgesBox.getChildren().add(badgesBox);
 
-        // Description: Only rendered if present and non-blank
-        if (item.getDescription() != null && !item.getDescription().isBlank()) {
-            Label descLbl = new Label(item.getDescription().trim());
-            descLbl.getStyleClass().add("dataset-description");
-            descLbl.setWrapText(true);
-            descLbl.setMinWidth(0);
-            descLbl.setMinHeight(Region.USE_PREF_SIZE);
-            descLbl.maxWidthProperty().bind(contentBox.widthProperty());
-            contentBox.getChildren().add(descLbl);
-        }
-
-        // Meta row: only non-redundant metadata
-        FlowPane metaRow = new FlowPane();
-        metaRow.setAlignment(Pos.CENTER_LEFT);
-        metaRow.setHgap(8);
-        metaRow.setVgap(4);
-        metaRow.getStyleClass().add("dataset-meta-row");
-        metaRow.prefWrapLengthProperty().bind(contentBox.widthProperty());
-
-        boolean hasPreviousMeta = false;
-
-        // Author (omitted for system seed to eliminate duplication with System badge)
-        if (!isSystemSeed && item.getOwnerUsername() != null && !item.getOwnerUsername().isBlank()) {
-            Label metaAuthor = new Label("Bởi " + item.getOwnerUsername());
-            metaAuthor.getStyleClass().add("dataset-meta");
-            metaAuthor.setWrapText(true);
-            metaAuthor.setMinWidth(Region.USE_PREF_SIZE);
-            metaAuthor.maxWidthProperty().bind(contentBox.widthProperty());
-            metaRow.getChildren().add(metaAuthor);
-            hasPreviousMeta = true;
-        }
-
-        // Usage count
-        if (item.getUsageCount() >= 0) {
-            if (hasPreviousMeta) {
-                Label bullet = new Label("•");
-                bullet.getStyleClass().add("dataset-meta-bullet");
-                metaRow.getChildren().add(bullet);
-            }
-            Label metaUsage = new Label(item.getUsageCount() + " lượt nạp");
-            metaUsage.getStyleClass().add("dataset-meta");
-            metaRow.getChildren().add(metaUsage);
-            hasPreviousMeta = true;
-        }
-
-        // Version
-        if (item.getVersion() > 0) {
-            if (hasPreviousMeta) {
-                Label bullet = new Label("•");
-                bullet.getStyleClass().add("dataset-meta-bullet");
-                metaRow.getChildren().add(bullet);
-            }
-            Label metaVersion = new Label("v" + item.getVersion());
-            metaVersion.getStyleClass().add("dataset-meta");
-            metaRow.getChildren().add(metaVersion);
-            hasPreviousMeta = true;
-        }
-
-        if (hasPreviousMeta) {
-            contentBox.getChildren().add(metaRow);
-        }
-
-        // Actions
+        // Actions: Top-right cluster with exclusive width and responsive wrapping
         FlowPane actionsBox = new FlowPane();
-        actionsBox.setAlignment(Pos.CENTER_RIGHT);
+        actionsBox.setAlignment(Pos.TOP_RIGHT);
         actionsBox.setHgap(8);
         actionsBox.setVgap(6);
         actionsBox.getStyleClass().add("dataset-actions");
         actionsBox.setMinWidth(Region.USE_PREF_SIZE);
+        actionsBox.prefWrapLengthProperty().bind(
+                javafx.beans.binding.Bindings.when(row.widthProperty().lessThan(750))
+                        .then(180.0)
+                        .otherwise(350.0)
+        );
+        actionsBox.maxWidthProperty().bind(
+                javafx.beans.binding.Bindings.when(row.widthProperty().lessThan(750))
+                        .then(180.0)
+                        .otherwise(350.0)
+        );
 
         Button btnLoad = new Button("Nạp");
         btnLoad.getStyleClass().addAll("btn-secondary", "btn-compact", "dataset-action-btn", "dataset-btn-load");
@@ -712,8 +837,86 @@ public class DatasetsController implements Initializable {
             actionsBox.getChildren().add(btnDelete);
         }
 
-        topSection.getChildren().addAll(iconPane, contentBox);
-        row.getChildren().addAll(topSection, actionsBox);
+        topSection.getChildren().addAll(iconPane, titleAndBadgesBox, actionsBox);
+
+        // Details (Description & Meta) positioned below topSection with left indent to align with title
+        VBox detailsBox = new VBox();
+        detailsBox.setSpacing(4);
+        detailsBox.setMinWidth(0);
+        detailsBox.getStyleClass().add("dataset-details-box");
+        detailsBox.setPadding(new Insets(0, 0, 0, 48));
+
+        boolean hasDetails = false;
+
+        // Description: Only rendered if present and non-blank
+        if (item.getDescription() != null && !item.getDescription().isBlank()) {
+            Label descLbl = new Label(item.getDescription().trim());
+            descLbl.getStyleClass().add("dataset-description");
+            descLbl.setWrapText(true);
+            descLbl.setMinWidth(0);
+            descLbl.setMinHeight(Region.USE_PREF_SIZE);
+            descLbl.maxWidthProperty().bind(detailsBox.widthProperty());
+            detailsBox.getChildren().add(descLbl);
+            hasDetails = true;
+        }
+
+        // Meta row: only non-redundant metadata
+        FlowPane metaRow = new FlowPane();
+        metaRow.setAlignment(Pos.CENTER_LEFT);
+        metaRow.setHgap(8);
+        metaRow.setVgap(4);
+        metaRow.getStyleClass().add("dataset-meta-row");
+        metaRow.prefWrapLengthProperty().bind(detailsBox.widthProperty());
+
+        boolean hasPreviousMeta = false;
+
+        // Author (omitted for system seed to eliminate duplication with System badge)
+        if (!isSystemSeed && item.getOwnerUsername() != null && !item.getOwnerUsername().isBlank()) {
+            Label metaAuthor = new Label("Bởi " + item.getOwnerUsername());
+            metaAuthor.getStyleClass().add("dataset-meta");
+            metaAuthor.setWrapText(true);
+            metaAuthor.setMinWidth(Region.USE_PREF_SIZE);
+            metaAuthor.maxWidthProperty().bind(detailsBox.widthProperty());
+            metaRow.getChildren().add(metaAuthor);
+            hasPreviousMeta = true;
+        }
+
+        // Usage count
+        if (item.getUsageCount() >= 0) {
+            if (hasPreviousMeta) {
+                Label bullet = new Label("•");
+                bullet.getStyleClass().add("dataset-meta-bullet");
+                metaRow.getChildren().add(bullet);
+            }
+            Label metaUsage = new Label(item.getUsageCount() + " lượt nạp");
+            metaUsage.getStyleClass().add("dataset-meta");
+            metaRow.getChildren().add(metaUsage);
+            hasPreviousMeta = true;
+        }
+
+        // Version
+        if (item.getVersion() > 0) {
+            if (hasPreviousMeta) {
+                Label bullet = new Label("•");
+                bullet.getStyleClass().add("dataset-meta-bullet");
+                metaRow.getChildren().add(bullet);
+            }
+            Label metaVersion = new Label("v" + item.getVersion());
+            metaVersion.getStyleClass().add("dataset-meta");
+            metaRow.getChildren().add(metaVersion);
+            hasPreviousMeta = true;
+        }
+
+        if (hasPreviousMeta) {
+            detailsBox.getChildren().add(metaRow);
+            hasDetails = true;
+        }
+
+        if (hasDetails) {
+            row.getChildren().addAll(topSection, detailsBox);
+        } else {
+            row.getChildren().add(topSection);
+        }
         return row;
     }
 
