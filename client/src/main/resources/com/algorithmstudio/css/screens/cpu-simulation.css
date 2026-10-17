@@ -270,6 +270,40 @@
     -fx-padding: 8px 10px;
 }
 
+/* Gantt Header Return to Running Button (Manual mode action) */
+.simulation-return-btn {
+    -fx-min-height: 28px;
+    -fx-pref-height: 28px;
+    -fx-max-height: 28px;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-background-color: -color-bg-control;
+    -fx-border-color: -color-separator;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-padding: 0 10px;
+    -fx-text-fill: -color-fg-default;
+    -fx-cursor: hand;
+    -fx-alignment: CENTER;
+}
+
+.simulation-return-btn:hover {
+    -fx-background-color: -color-bg-control-hover;
+    -fx-border-color: -color-accent-fill;
+    -fx-text-fill: -color-accent-fill;
+}
+
+.simulation-return-btn:pressed {
+    -fx-background-color: -color-bg-control;
+    -fx-border-color: -color-accent-fill;
+}
+
+.simulation-return-btn:focused {
+    -fx-border-color: -color-accent-fill;
+    -fx-effect: dropshadow(gaussian, rgba(59, 130, 246, 0.35), 4, 0, 0, 0);
+}
+
 /* Gantt Playhead Cursor */
 .gantt-playhead {
     -fx-background-color: -color-sim-playhead;

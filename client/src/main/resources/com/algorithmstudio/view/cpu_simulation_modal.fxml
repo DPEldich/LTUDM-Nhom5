@@ -65,10 +65,16 @@
 
                 <!-- Replay Gantt Chart Card -->
                 <VBox styleClass="simulation-card" spacing="8">
-                    <VBox spacing="2">
-                        <Label text="Giản đồ Gantt chạy dần" styleClass="simulation-card-title" />
-                        <Label text="Khối đang chạy mở rộng theo tiến độ • Vạch đỏ thể hiện con trỏ thời gian" styleClass="simulation-card-sub" wrapText="true" />
-                    </VBox>
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <VBox spacing="2" HBox.hgrow="ALWAYS">
+                            <Label text="Giản đồ Gantt chạy dần" styleClass="simulation-card-title" />
+                            <Label text="Khối đang chạy mở rộng theo tiến độ • Vạch đỏ thể hiện con trỏ thời gian" styleClass="simulation-card-sub" wrapText="true" />
+                        </VBox>
+                        <Button fx:id="btnReturnToRunning" text="Về vị trí đang chạy"
+                                styleClass="simulation-return-btn"
+                                visible="false" managed="false"
+                                accessibleText="Về vị trí đang chạy và tiếp tục tự cuộn" />
+                    </HBox>
                     <StackPane fx:id="ganttReplayContainer" styleClass="simulation-gantt-frame" minHeight="145" prefHeight="150" />
                 </VBox>
 

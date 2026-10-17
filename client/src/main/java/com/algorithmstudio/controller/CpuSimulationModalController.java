@@ -88,6 +88,7 @@ public class CpuSimulationModalController implements Initializable {
 
     // Gantt Container
     @FXML private StackPane ganttReplayContainer;
+    @FXML private Button btnReturnToRunning;
     private final CpuReplayGanttPane replayGanttPane = new CpuReplayGanttPane();
 
     // Middle Cards Container
@@ -185,6 +186,16 @@ public class CpuSimulationModalController implements Initializable {
         if (ganttReplayContainer != null) {
             ganttReplayContainer.getChildren().setAll(replayGanttPane);
         }
+
+        // Setup Return to Running Button
+        if (btnReturnToRunning != null) {
+            btnReturnToRunning.setOnAction(e -> handleReturnToRunning());
+            btnReturnToRunning.setTooltip(new Tooltip("Quay lại vị trí tiến trình đang chạy và bật tự cuộn"));
+            btnReturnToRunning.setAccessibleText("Về vị trí đang chạy và tiếp tục tự cuộn");
+            btnReturnToRunning.setVisible(false);
+            btnReturnToRunning.setManaged(false);
+        }
+        replayGanttPane.followPlayheadProperty().addListener((obs, oldVal, newVal) -> updateReturnButtonVisibility());
 
         // Setup Persistent Virtualized Queue Views
         setupQueueComponents();
@@ -301,11 +312,27 @@ public class CpuSimulationModalController implements Initializable {
         updateView(session.getView());
     }
 
+    private void handleReturnToRunning() {
+        replayGanttPane.returnToRunning();
+        updateReturnButtonVisibility();
+    }
+
+    public void updateReturnButtonVisibility() {
+        if (btnReturnToRunning == null) return;
+        boolean hasTrace = (currentTrace != null && session != null);
+        boolean isReadyOrActive = (readyScrollPane != null && readyScrollPane.isVisible());
+        boolean isManual = !replayGanttPane.isFollowPlayhead();
+        boolean show = hasTrace && isReadyOrActive && isManual;
+        btnReturnToRunning.setVisible(show);
+        btnReturnToRunning.setManaged(show);
+    }
+
     private void handleStepNext() {
         if (session == null || !session.getView().canStepNext()) return;
         stopTimeline();
         session.stepNext();
         updateView(session.getView());
+        replayGanttPane.revealStepPlayhead();
     }
 
     private void handleStepPrevious() {
@@ -313,13 +340,16 @@ public class CpuSimulationModalController implements Initializable {
         stopTimeline();
         session.stepPrevious();
         updateView(session.getView());
+        replayGanttPane.revealStepPlayhead();
     }
 
     private void handleReset() {
         if (session == null || !session.getView().canReset()) return;
         stopTimeline();
         session.reset();
+        replayGanttPane.resetToBeginning();
         updateView(session.getView());
+        updateReturnButtonVisibility();
     }
 
     private double parseSpeed(String label) {
@@ -464,6 +494,7 @@ public class CpuSimulationModalController implements Initializable {
 
         // Initial view render at Frame 0
         updateView(session.getView());
+        updateReturnButtonVisibility();
 
         // Focus close button initially
         Platform.runLater(this::requestFocusInitial);
@@ -556,6 +587,7 @@ public class CpuSimulationModalController implements Initializable {
 
         // 7. Footer Controls Capabilities & Labels
         updateControlButtons(view);
+        updateReturnButtonVisibility();
 
         this.lastRenderedFrameIndex = frameIdx;
         this.lastRenderedState = st;
@@ -1050,6 +1082,9 @@ public class CpuSimulationModalController implements Initializable {
 
         // Ready / Playing / Paused / Finished: all visible enabled interactables
         if (btnCloseHeader != null && !btnCloseHeader.isDisable()) list.add(btnCloseHeader);
+        if (btnReturnToRunning != null && btnReturnToRunning.isVisible() && !btnReturnToRunning.isDisable()) {
+            list.add(btnReturnToRunning);
+        }
         if (readyScrollPane != null && !readyScrollPane.isDisable()) list.add(readyScrollPane);
 
         boolean isMlfq = currentSnapshot != null && "MLFQ".equalsIgnoreCase(currentSnapshot.getAlgorithm());
@@ -1142,6 +1177,7 @@ public class CpuSimulationModalController implements Initializable {
         if (lblRunningQuantumInfo != null) {
             lblRunningQuantumInfo.setText("");
         }
+        updateReturnButtonVisibility();
     }
 
     public boolean isCancelled() {
@@ -1166,6 +1202,7 @@ public class CpuSimulationModalController implements Initializable {
     public Button getBtnCloseHeader() { return btnCloseHeader; }
     public Button getBtnErrorClose() { return btnErrorClose; }
     public Button getBtnModalClose() { return btnModalClose; }
+    public Button getBtnReturnToRunning() { return btnReturnToRunning; }
     public Button getBtnPrev() { return btnPrev; }
     public Button getBtnPlayPause() { return btnPlayPause; }
     public Button getBtnNext() { return btnNext; }

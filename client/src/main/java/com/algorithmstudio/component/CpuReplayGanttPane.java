@@ -4,14 +4,27 @@ import com.algorithmstudio.model.CpuResponse;
 import com.algorithmstudio.model.GanttSegment;
 import com.algorithmstudio.service.cpu.CpuSimulationTrace;
 import com.algorithmstudio.service.cpu.replay.CpuReplayView;
+import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.DoubleBinding;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.event.EventDispatcher;
+import javafx.event.EventHandler;
+import javafx.geometry.Bounds;
+import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.OverrunStyle;
+import javafx.scene.control.ScrollBar;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tooltip;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
@@ -60,6 +73,56 @@ public class CpuReplayGanttPane extends VBox {
     private double currentSimulatedTime = 0.0;
     private DoubleBinding contentWidthBinding = null;
 
+    private final BooleanProperty followPlayhead = new SimpleBooleanProperty(true);
+    private boolean isProgrammaticScroll = false;
+    private boolean isAdjustingGeometry = false;
+    private boolean deferredScrollPending = false;
+    private boolean hasPendingAdjustment = false;
+    private boolean pendingForceLead = false;
+    private boolean pendingAllowManual = false;
+    private long pendingGeneration = 0L;
+    private long traceGeneration = 0L;
+    private ScrollBar hScrollBar = null;
+
+    private boolean userWheelGesture = false;
+    private boolean userPanGesture = false;
+    private boolean userKeyGesture = false;
+    private boolean userScrollBarGesture = false;
+
+    private double mousePressSceneX = -1.0;
+    private double mousePressSceneY = -1.0;
+
+    // Stable event filters to avoid listener accumulation or node retention
+    private final EventHandler<MouseEvent> panPressFilter = event -> {
+        if (event.getButton() == MouseButton.PRIMARY) {
+            mousePressSceneX = event.getSceneX();
+            mousePressSceneY = event.getSceneY();
+        }
+    };
+    private final EventHandler<MouseEvent> panDragFilter = event -> {
+        if (mousePressSceneX >= 0) {
+            double dx = Math.abs(event.getSceneX() - mousePressSceneX);
+            double dy = Math.abs(event.getSceneY() - mousePressSceneY);
+            if (dx > 4.0 && dx > dy) {
+                userPanGesture = true;
+            }
+        }
+    };
+    private final EventHandler<MouseEvent> panReleaseFilter = event -> {
+        userPanGesture = false;
+        mousePressSceneX = -1.0;
+        mousePressSceneY = -1.0;
+    };
+
+    private final EventHandler<MouseEvent> scrollBarMousePressFilter = event -> {
+        if (event.getButton() == MouseButton.PRIMARY) {
+            userScrollBarGesture = true;
+        }
+    };
+    private final EventHandler<MouseEvent> scrollBarMouseReleaseFilter = event -> {
+        userScrollBarGesture = false;
+    };
+
     public CpuReplayGanttPane() {
         this.setSpacing(6);
         this.setMaxWidth(Double.MAX_VALUE);
@@ -95,6 +158,8 @@ public class CpuReplayGanttPane extends VBox {
         scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scrollPane.setPannable(true);
         scrollPane.getStyleClass().add("gantt-scroll-pane");
+
+        setupScrollControl();
 
         this.getChildren().add(scrollPane);
     }
@@ -155,6 +220,10 @@ public class CpuReplayGanttPane extends VBox {
      */
     public void setTrace(CpuSimulationTrace trace) {
         clear();
+
+        traceGeneration++;
+        setFollowPlayhead(true);
+        applyHvalue(scrollPane.getHmin());
 
         if (trace == null) {
             return;
@@ -287,6 +356,7 @@ public class CpuReplayGanttPane extends VBox {
 
         track.setData(this.makespan, cachedSegments, RULER_RIGHT_PADDING);
         updateSimulatedTime(0.0);
+        hookScrollBar();
     }
 
     /**
@@ -347,13 +417,25 @@ public class CpuReplayGanttPane extends VBox {
 
         track.requestLayout();
         timelineAxis.requestLayout();
+        adjustViewportForPlayhead(false, false);
     }
 
     /**
      * Clears all rendered nodes, cached data, and unbinds geometry bindings cleanly.
      */
     public void clear() {
+        traceGeneration++;
+        clearPendingAdjustment();
+        setFollowPlayhead(true);
+        applyHvalue(scrollPane.getHmin());
+        unhookScrollBar();
         unbindWidths();
+        userWheelGesture = false;
+        userPanGesture = false;
+        userKeyGesture = false;
+        userScrollBarGesture = false;
+        mousePressSceneX = -1.0;
+        mousePressSceneY = -1.0;
         cachedSegments.clear();
         segmentBlocks.clear();
         nameLabels.clear();
@@ -364,6 +446,333 @@ public class CpuReplayGanttPane extends VBox {
         track.getChildren().clear();
         timelineAxis.getChildren().clear();
         currentSimulatedTime = 0.0;
+    }
+
+    private static boolean isScrollKey(KeyCode code) {
+        return code == KeyCode.LEFT || code == KeyCode.RIGHT
+                || code == KeyCode.PAGE_UP || code == KeyCode.PAGE_DOWN
+                || code == KeyCode.HOME || code == KeyCode.END;
+    }
+
+    private void setupScrollControl() {
+        // Scoped EventDispatcher wrapper to arm transient wheel and key gesture state during
+        // event dispatch and reliably clear flags in finally block, even if a descendant or skin
+        // consumes the event.
+        EventDispatcher originalDispatcher = scrollPane.getEventDispatcher();
+        scrollPane.setEventDispatcher((event, tail) -> {
+            boolean isWheel = false;
+            boolean isKey = false;
+
+            if (event instanceof ScrollEvent se) {
+                if (Math.abs(se.getDeltaX()) > 0.001 || Math.abs(se.getTextDeltaX()) > 0.001) {
+                    isWheel = true;
+                    userWheelGesture = true;
+                }
+            } else if (event instanceof KeyEvent ke) {
+                if (isScrollKey(ke.getCode())) {
+                    isKey = true;
+                    userKeyGesture = true;
+                }
+            }
+
+            try {
+                return originalDispatcher.dispatchEvent(event, tail);
+            } finally {
+                if (isWheel) {
+                    userWheelGesture = false;
+                }
+                if (isKey) {
+                    userKeyGesture = false;
+                }
+            }
+        });
+
+        // Mouse filters to detect horizontal panning drag on scrollPane
+        scrollPane.addEventFilter(MouseEvent.MOUSE_PRESSED, panPressFilter);
+        scrollPane.addEventFilter(MouseEvent.MOUSE_DRAGGED, panDragFilter);
+        scrollPane.addEventFilter(MouseEvent.MOUSE_RELEASED, panReleaseFilter);
+
+        // Hook scrollbar when skin becomes available, unhook on old skin
+        scrollPane.skinProperty().addListener((obs, oldSkin, newSkin) -> {
+            unhookScrollBar();
+            if (newSkin != null) {
+                Platform.runLater(this::hookScrollBar);
+            }
+        });
+
+        // Viewport bounds changes (resizing, sidebar collapse/expand, stage show)
+        scrollPane.viewportBoundsProperty().addListener((obs, oldBounds, newBounds) -> {
+            hookScrollBar();
+            if (newBounds != null && newBounds.getWidth() > 10.0) {
+                handleGeometryChanged();
+            }
+        });
+
+        // Content & Track width changes after layout
+        chartContent.widthProperty().addListener((obs, oldW, newW) -> {
+            if (newW != null && newW.doubleValue() > 0.0) {
+                handleGeometryChanged();
+            }
+        });
+        track.widthProperty().addListener((obs, oldW, newW) -> {
+            if (newW != null && newW.doubleValue() > 0.0) {
+                handleGeometryChanged();
+            }
+        });
+
+        // Listen for scrollbar value changes: only disable follow on real horizontal offset
+        // change attributable to an armed user gesture!
+        scrollPane.hvalueProperty().addListener((obs, oldVal, newVal) -> {
+            if (isProgrammaticScroll || isAdjustingGeometry) {
+                return;
+            }
+            double delta = Math.abs(newVal.doubleValue() - oldVal.doubleValue());
+            if (delta > 1e-5 && isUserHorizontalGesture()) {
+                setFollowPlayhead(false);
+            }
+        });
+    }
+
+    private boolean isUserHorizontalGesture() {
+        if (isProgrammaticScroll || isAdjustingGeometry) {
+            return false;
+        }
+        if (userWheelGesture || userPanGesture || userKeyGesture || userScrollBarGesture) {
+            return true;
+        }
+        if (hScrollBar != null && hScrollBar.isPressed()) {
+            return true;
+        }
+        return false;
+    }
+
+    private ScrollBar findHorizontalScrollBar() {
+        for (Node node : scrollPane.lookupAll(".scroll-bar")) {
+            if (node instanceof ScrollBar sb && sb.getOrientation() == Orientation.HORIZONTAL) {
+                return sb;
+            }
+        }
+        return null;
+    }
+
+    private void hookScrollBar() {
+        ScrollBar currentBar = findHorizontalScrollBar();
+        if (currentBar == hScrollBar) {
+            return;
+        }
+        unhookScrollBar();
+        if (currentBar != null) {
+            this.hScrollBar = currentBar;
+            this.hScrollBar.addEventFilter(MouseEvent.MOUSE_PRESSED, scrollBarMousePressFilter);
+            this.hScrollBar.addEventFilter(MouseEvent.MOUSE_RELEASED, scrollBarMouseReleaseFilter);
+        }
+    }
+
+    private void unhookScrollBar() {
+        if (hScrollBar != null) {
+            hScrollBar.removeEventFilter(MouseEvent.MOUSE_PRESSED, scrollBarMousePressFilter);
+            hScrollBar.removeEventFilter(MouseEvent.MOUSE_RELEASED, scrollBarMouseReleaseFilter);
+            hScrollBar = null;
+        }
+        userScrollBarGesture = false;
+    }
+
+    private void handleGeometryChanged() {
+        if (cachedSegments.isEmpty()) {
+            return;
+        }
+        isAdjustingGeometry = true;
+        try {
+            if (hasPendingAdjustment && pendingGeneration == traceGeneration) {
+                boolean force = pendingForceLead;
+                boolean allow = pendingAllowManual;
+                clearPendingAdjustment();
+                adjustViewportForPlayhead(force, allow);
+            } else if (followPlayhead.get()) {
+                adjustViewportForPlayhead(false, false);
+            }
+            // In manual mode without pending reveal: stays put!
+        } finally {
+            isAdjustingGeometry = false;
+        }
+    }
+
+    public void adjustViewportForPlayhead(boolean forceLead, boolean allowManualReveal) {
+        if (cachedSegments.isEmpty()) {
+            return;
+        }
+        if (!followPlayhead.get() && !allowManualReveal) {
+            return;
+        }
+
+        Bounds vpBounds = scrollPane.getViewportBounds();
+        double viewportW = vpBounds != null ? vpBounds.getWidth() : 0.0;
+        double contentW = chartContent.getWidth();
+
+        if (viewportW <= 10.0 || contentW <= 0.0) {
+            // Geometry not yet established; store pending request and coalesce one runLater attempt.
+            storePendingAdjustment(forceLead, allowManualReveal);
+            scheduleDeferredScrollOnce();
+            return;
+        }
+
+        // Geometry is valid; clear pending adjustment for this generation
+        clearPendingAdjustment();
+
+        double overflow = Math.max(0.0, contentW - viewportW);
+        if (overflow <= 0.0) {
+            applyHvalue(scrollPane.getHmin());
+            return;
+        }
+
+        double hmin = scrollPane.getHmin();
+        double hmax = scrollPane.getHmax();
+
+        double insetLeft = track.getInsets().getLeft();
+        double insetRight = track.getInsets().getRight();
+        double trackW = track.getWidth() > 10.0 ? track.getWidth() : contentW;
+        double scale = CpuGanttScrollHelper.computeScale(trackW, insetLeft, insetRight, RULER_RIGHT_PADDING, makespan);
+        double playheadContentX = CpuGanttScrollHelper.computePlayheadContentX(track.getLayoutX(), insetLeft, currentSimulatedTime, scale);
+
+        double curH = scrollPane.getHvalue();
+        double curOffset = CpuGanttScrollHelper.hvalueToPixelOffset(curH, hmin, hmax, overflow);
+
+        double targetOffset = CpuGanttScrollHelper.computeTargetPixelOffset(
+                playheadContentX,
+                curOffset,
+                viewportW,
+                overflow,
+                forceLead
+        );
+
+        double targetH = CpuGanttScrollHelper.pixelOffsetToHvalue(targetOffset, hmin, hmax, overflow);
+        if (!Double.isNaN(targetH) && Math.abs(targetH - curH) > 1e-4) {
+            applyHvalue(targetH);
+        }
+    }
+
+    private void applyHvalue(double targetH) {
+        if (Double.isNaN(targetH) || Double.isInfinite(targetH)) return;
+        isProgrammaticScroll = true;
+        try {
+            scrollPane.setHvalue(targetH);
+        } finally {
+            isProgrammaticScroll = false;
+        }
+    }
+
+    private void storePendingAdjustment(boolean forceLead, boolean allowManualReveal) {
+        if (pendingGeneration != traceGeneration) {
+            hasPendingAdjustment = true;
+            pendingForceLead = forceLead;
+            pendingAllowManual = allowManualReveal;
+            pendingGeneration = traceGeneration;
+        } else {
+            hasPendingAdjustment = true;
+            if (forceLead) pendingForceLead = true;
+            if (allowManualReveal) pendingAllowManual = true;
+        }
+    }
+
+    private void clearPendingAdjustment() {
+        hasPendingAdjustment = false;
+        pendingForceLead = false;
+        pendingAllowManual = false;
+    }
+
+    private void scheduleDeferredScrollOnce() {
+        if (deferredScrollPending) {
+            return;
+        }
+        deferredScrollPending = true;
+        final long gen = traceGeneration;
+        Platform.runLater(() -> {
+            deferredScrollPending = false;
+            if (gen != traceGeneration) {
+                // Stale callback from older trace, do not execute or recurse
+                return;
+            }
+            Bounds vpBounds = scrollPane.getViewportBounds();
+            double vpW = vpBounds != null ? vpBounds.getWidth() : 0.0;
+            double cW = chartContent.getWidth();
+            if (vpW > 10.0 && cW > 0.0) {
+                boolean force = pendingForceLead;
+                boolean allow = pendingAllowManual;
+                clearPendingAdjustment();
+                adjustViewportForPlayhead(force, allow);
+            }
+            // If still invalid, do not call scheduleDeferredScrollOnce again.
+            // Await actual layout/geometry events via listeners!
+        });
+    }
+
+    public void returnToRunning() {
+        setFollowPlayhead(true);
+        adjustViewportForPlayhead(true, true);
+    }
+
+    public void revealStepPlayhead() {
+        adjustViewportForPlayhead(false, true);
+    }
+
+    public void resetToBeginning() {
+        traceGeneration++;
+        clearPendingAdjustment();
+        setFollowPlayhead(true);
+        applyHvalue(scrollPane.getHmin());
+        userWheelGesture = false;
+        userPanGesture = false;
+        userKeyGesture = false;
+        userScrollBarGesture = false;
+        mousePressSceneX = -1.0;
+        mousePressSceneY = -1.0;
+        updateSimulatedTime(0.0);
+    }
+
+    public BooleanProperty followPlayheadProperty() {
+        return followPlayhead;
+    }
+
+    public boolean isFollowPlayhead() {
+        return followPlayhead.get();
+    }
+
+    public void setFollowPlayhead(boolean follow) {
+        this.followPlayhead.set(follow);
+    }
+
+    public double getPlayheadContentX() {
+        double insetLeft = track.getInsets().getLeft();
+        double insetRight = track.getInsets().getRight();
+        double trackW = track.getWidth() > 10.0 ? track.getWidth() : chartContent.getWidth();
+        double scale = CpuGanttScrollHelper.computeScale(trackW, insetLeft, insetRight, RULER_RIGHT_PADDING, makespan);
+        return CpuGanttScrollHelper.computePlayheadContentX(track.getLayoutX(), insetLeft, currentSimulatedTime, scale);
+    }
+
+    public Node getViewportNode() {
+        return scrollPane.lookup(".viewport");
+    }
+
+    public Bounds getPlayheadBoundsInViewport() {
+        Region ph = track.getPlayhead();
+        if (ph == null || scrollPane.getScene() == null) {
+            return null;
+        }
+        Bounds sceneBounds = ph.localToScene(ph.getBoundsInLocal());
+        Node vp = getViewportNode();
+        if (vp != null) {
+            return vp.sceneToLocal(sceneBounds);
+        }
+        return scrollPane.sceneToLocal(sceneBounds);
+    }
+
+    public double getPlayheadViewportX() {
+        double contentX = getPlayheadContentX();
+        Bounds vpBounds = scrollPane.getViewportBounds();
+        double viewportW = vpBounds != null ? vpBounds.getWidth() : 0.0;
+        double overflow = Math.max(0.0, chartContent.getWidth() - viewportW);
+        double curOffset = CpuGanttScrollHelper.hvalueToPixelOffset(scrollPane.getHvalue(), scrollPane.getHmin(), scrollPane.getHmax(), overflow);
+        return contentX - curOffset;
     }
 
     // =========================================================================
