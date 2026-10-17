@@ -1106,10 +1106,10 @@ public class CpuController implements Initializable {
         if (suppressAlerts) {
             return;
         }
-        Alert alert = new Alert(type);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(msg);
+        javafx.stage.Window owner = btnExportCpu != null && btnExportCpu.getScene() != null
+                ? btnExportCpu.getScene().getWindow()
+                : null;
+        Alert alert = com.algorithmstudio.util.DialogHelper.createAlert(type, title, null, msg, owner);
         alert.show();
     }
 }

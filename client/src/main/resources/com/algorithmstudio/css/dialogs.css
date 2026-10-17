@@ -1,0 +1,612 @@
+/* =============================================================================
+   ALGORITHM STUDIO — DIALOGS AND ALERTS STYLESHEET (DIALOGS.CSS)
+   Architecture: Dialog UI Phase DIALOG-UI-01
+   Design Language: Soft Profile, Pill Buttons, High Typography Hierarchy
+   Palette Contract:
+     - Light: Surface #E6E9EE, Foreground #5A6399
+     - Dark:  Surface #0A0C21, Foreground #B6BCD4
+   ============================================================================= */
+
+/* -----------------------------------------------------------------------------
+   1. Dialog Window & Surface Container (Supports both self-root and descendant classes)
+   ----------------------------------------------------------------------------- */
+.custom-dialog-pane,
+.custom-dialog-pane.theme-light,
+.theme-light .custom-dialog-pane,
+.dialog-root-pane,
+.dialog-root-pane.theme-light,
+.theme-light .dialog-root-pane,
+.update-modal-surface,
+.update-modal-surface.theme-light,
+.theme-light .update-modal-surface {
+    -color-fg-default: #5A6399;
+    -color-danger: #C72E0F;
+    -fx-background-color: #E6E9EE;
+    -fx-background-radius: 28px;
+    -fx-border-radius: 28px;
+    -fx-border-color: #CBD2DE;
+    -fx-border-width: 1px;
+    -fx-padding: 24px 28px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.22), 28, 0, 0, 8);
+}
+
+.custom-dialog-pane.theme-dark,
+.theme-dark .custom-dialog-pane,
+.dialog-root-pane.theme-dark,
+.theme-dark .dialog-root-pane,
+.update-modal-surface.theme-dark,
+.theme-dark .update-modal-surface {
+    -color-fg-default: #B6BCD4;
+    -color-danger: #E05252;
+    -fx-background-color: #0A0C21;
+    -fx-border-color: #2C3352;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.70), 32, 0, 0, 10);
+}
+
+/* -----------------------------------------------------------------------------
+   2. Dialog Header, Typography & Icon
+   ----------------------------------------------------------------------------- */
+.dialog-header-box {
+    -fx-alignment: CENTER_LEFT;
+    -fx-spacing: 12px;
+    -fx-padding: 0 0 16px 0;
+}
+
+.dialog-header-title {
+    -fx-font-family: "Segoe UI", -apple-system, system-ui, sans-serif;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5A6399;
+    -fx-wrap-text: true;
+}
+
+.custom-dialog-pane.theme-dark .dialog-header-title,
+.theme-dark .dialog-header-title,
+.update-modal-surface.theme-dark .dialog-header-title {
+    -fx-text-fill: #B6BCD4;
+}
+
+.dialog-header-desc {
+    -fx-font-family: "Segoe UI", -apple-system, system-ui, sans-serif;
+    -fx-font-size: 13px;
+    -fx-text-fill: #69719D;
+    -fx-wrap-text: true;
+}
+
+.custom-dialog-pane.theme-dark .dialog-header-desc,
+.theme-dark .dialog-header-desc,
+.update-modal-surface.theme-dark .dialog-header-desc {
+    -fx-text-fill: #8E96B5;
+}
+
+.dialog-icon-container {
+    -fx-min-width: 38px;
+    -fx-min-height: 38px;
+    -fx-max-width: 38px;
+    -fx-max-height: 38px;
+    -fx-background-radius: 999px;
+    -fx-alignment: CENTER;
+    -fx-background-color: rgba(90, 99, 153, 0.12);
+}
+
+.custom-dialog-pane.theme-dark .dialog-icon-container,
+.theme-dark .dialog-icon-container,
+.update-modal-surface.theme-dark .dialog-icon-container {
+    -fx-background-color: rgba(182, 188, 212, 0.12);
+}
+
+.dialog-icon-container.icon-info {
+    -fx-background-color: rgba(90, 99, 153, 0.14);
+}
+
+.dialog-icon-container.icon-warning {
+    -fx-background-color: rgba(180, 115, 0, 0.16);
+}
+
+.dialog-icon-container.icon-danger {
+    -fx-background-color: rgba(199, 46, 15, 0.16);
+}
+
+/* Explicitly scoped close button (Must not inherit action button padding!) */
+.custom-dialog-pane .dialog-close-btn,
+.update-modal-surface .dialog-close-btn,
+.dialog-close-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 999px;
+    -fx-border-radius: 999px;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-min-width: 32px;
+    -fx-min-height: 32px;
+    -fx-pref-width: 32px;
+    -fx-pref-height: 32px;
+    -fx-max-width: 32px;
+    -fx-max-height: 32px;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.dialog-close-btn:hover {
+    -fx-background-color: rgba(90, 99, 153, 0.14);
+}
+
+.custom-dialog-pane.theme-dark .dialog-close-btn:hover,
+.theme-dark .dialog-close-btn:hover,
+.update-modal-surface.theme-dark .dialog-close-btn:hover {
+    -fx-background-color: rgba(182, 188, 212, 0.18);
+}
+
+/* -----------------------------------------------------------------------------
+   3. Dialog Content Area & Form Fields
+   ----------------------------------------------------------------------------- */
+.dialog-content-scroll {
+    -fx-background: transparent;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.dialog-content-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.dialog-content-body {
+    -fx-padding: 8px 0 16px 0;
+    -fx-spacing: 14px;
+}
+
+.dialog-message-label {
+    -fx-font-family: "Segoe UI", -apple-system, system-ui, sans-serif;
+    -fx-font-size: 14px;
+    -fx-text-fill: #5A6399;
+    -fx-line-spacing: 3px;
+    -fx-wrap-text: true;
+}
+
+.custom-dialog-pane.theme-dark .dialog-message-label,
+.theme-dark .dialog-message-label,
+.update-modal-surface.theme-dark .dialog-message-label {
+    -fx-text-fill: #B6BCD4;
+}
+
+.dialog-field-label {
+    -fx-font-family: "Segoe UI", -apple-system, system-ui, sans-serif;
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #5A6399;
+}
+
+.custom-dialog-pane.theme-dark .dialog-field-label,
+.theme-dark .dialog-field-label,
+.update-modal-surface.theme-dark .dialog-field-label {
+    -fx-text-fill: #B6BCD4;
+}
+
+.custom-dialog-pane .text-field,
+.custom-dialog-pane .text-area,
+.custom-dialog-pane .combo-box,
+.update-modal-surface .field,
+.update-modal-surface .password-field,
+.update-modal-surface .combo-field {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-border-color: #CBD2DE;
+    -fx-border-width: 1px;
+    -fx-padding: 8px 12px;
+    -fx-font-size: 13px;
+    -fx-text-fill: #1F2438;
+}
+
+.custom-dialog-pane.theme-dark .text-field,
+.theme-dark .custom-dialog-pane .text-field,
+.custom-dialog-pane.theme-dark .text-area,
+.theme-dark .custom-dialog-pane .text-area,
+.custom-dialog-pane.theme-dark .combo-box,
+.theme-dark .custom-dialog-pane .combo-box,
+.update-modal-surface.theme-dark .field,
+.theme-dark .update-modal-surface .field,
+.update-modal-surface.theme-dark .password-field,
+.theme-dark .update-modal-surface .password-field,
+.update-modal-surface.theme-dark .combo-field,
+.theme-dark .update-modal-surface .combo-field {
+    -fx-background-color: #121533;
+    -fx-border-color: #2C3352;
+    -fx-text-fill: #E2E6F5;
+}
+
+.custom-dialog-pane .text-field:focused,
+.custom-dialog-pane .text-area:focused,
+.custom-dialog-pane .combo-box:focused,
+.update-modal-surface .field:focused,
+.update-modal-surface .password-field:focused,
+.update-modal-surface .combo-field:focused {
+    -fx-border-color: #5A6399;
+    -fx-effect: dropshadow(gaussian, rgba(90, 99, 153, 0.25), 8, 0, 0, 0);
+}
+
+.custom-dialog-pane.theme-dark .text-field:focused,
+.theme-dark .custom-dialog-pane .text-field:focused,
+.custom-dialog-pane.theme-dark .text-area:focused,
+.theme-dark .custom-dialog-pane .text-area:focused,
+.custom-dialog-pane.theme-dark .combo-box:focused,
+.theme-dark .custom-dialog-pane .combo-box:focused,
+.update-modal-surface.theme-dark .field:focused,
+.theme-dark .update-modal-surface .field:focused,
+.update-modal-surface.theme-dark .password-field:focused,
+.theme-dark .update-modal-surface .password-field:focused,
+.update-modal-surface.theme-dark .combo-field:focused,
+.theme-dark .update-modal-surface .combo-field:focused {
+    -fx-border-color: #B6BCD4;
+    -fx-effect: dropshadow(gaussian, rgba(182, 188, 212, 0.25), 8, 0, 0, 0);
+}
+
+/* --- Scoped DatePicker Control (Outer Box) --- */
+.custom-dialog-pane .date-picker,
+.update-modal-surface .date-picker {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-border-color: #CBD2DE;
+    -fx-border-width: 1px;
+    -fx-padding: 0;
+    -fx-pref-height: 38px;
+    -fx-min-height: 38px;
+}
+
+.custom-dialog-pane.theme-dark .date-picker,
+.theme-dark .custom-dialog-pane .date-picker,
+.update-modal-surface.theme-dark .date-picker,
+.theme-dark .update-modal-surface .date-picker {
+    -fx-background-color: #121533;
+    -fx-border-color: #2C3352;
+}
+
+.custom-dialog-pane .date-picker:focused,
+.custom-dialog-pane .date-picker:focus-within,
+.update-modal-surface .date-picker:focused,
+.update-modal-surface .date-picker:focus-within {
+    -fx-border-color: #5A6399;
+    -fx-effect: dropshadow(gaussian, rgba(90, 99, 153, 0.25), 8, 0, 0, 0);
+}
+
+.custom-dialog-pane.theme-dark .date-picker:focused,
+.theme-dark .custom-dialog-pane .date-picker:focused,
+.custom-dialog-pane.theme-dark .date-picker:focus-within,
+.theme-dark .custom-dialog-pane .date-picker:focus-within,
+.update-modal-surface.theme-dark .date-picker:focused,
+.theme-dark .update-modal-surface .date-picker:focused,
+.update-modal-surface.theme-dark .date-picker:focus-within,
+.theme-dark .update-modal-surface .date-picker:focus-within {
+    -fx-border-color: #B6BCD4;
+    -fx-effect: dropshadow(gaussian, rgba(182, 188, 212, 0.25), 8, 0, 0, 0);
+}
+
+/* Inner Editor (TextField inside DatePicker - Consumes full height without double padding) */
+.custom-dialog-pane .date-picker > .text-field,
+.update-modal-surface .date-picker > .text-field {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 10px 0 0 10px;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 0 8px 0 12px;
+    -fx-font-family: "Segoe UI", -apple-system, system-ui, sans-serif;
+    -fx-font-size: 13px;
+    -fx-text-fill: #1F2438;
+    -fx-pref-height: 36px;
+    -fx-min-height: 36px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.custom-dialog-pane.theme-dark .date-picker > .text-field,
+.theme-dark .custom-dialog-pane .date-picker > .text-field,
+.update-modal-surface.theme-dark .date-picker > .text-field,
+.theme-dark .update-modal-surface .date-picker > .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-text-fill: #E2E6F5;
+}
+
+.custom-dialog-pane .date-picker > .text-field:focused,
+.update-modal-surface .date-picker > .text-field:focused,
+.custom-dialog-pane.theme-dark .date-picker > .text-field:focused,
+.theme-dark .custom-dialog-pane .date-picker > .text-field:focused,
+.update-modal-surface.theme-dark .date-picker > .text-field:focused,
+.theme-dark .update-modal-surface .date-picker > .text-field:focused {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-effect: null;
+}
+
+/* Arrow Button & Icon (Calendar popup button inside DatePicker) */
+.custom-dialog-pane .date-picker > .arrow-button,
+.update-modal-surface .date-picker > .arrow-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0 10px 10px 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 0 10px 0 6px;
+    -fx-cursor: hand;
+}
+
+.custom-dialog-pane .date-picker > .arrow-button > .arrow,
+.update-modal-surface .date-picker > .arrow-button > .arrow {
+    -fx-background-color: #5A6399;
+}
+
+.custom-dialog-pane.theme-dark .date-picker > .arrow-button > .arrow,
+.theme-dark .custom-dialog-pane .date-picker > .arrow-button > .arrow,
+.update-modal-surface.theme-dark .date-picker > .arrow-button > .arrow,
+.theme-dark .update-modal-surface .date-picker > .arrow-button > .arrow {
+    -fx-background-color: #B6BCD4;
+}
+
+.custom-dialog-pane .date-picker > .arrow-button:hover > .arrow,
+.update-modal-surface .date-picker > .arrow-button:hover > .arrow {
+    -fx-background-color: #3E4670;
+}
+
+.custom-dialog-pane.theme-dark .date-picker > .arrow-button:hover > .arrow,
+.theme-dark .custom-dialog-pane .date-picker > .arrow-button:hover > .arrow,
+.update-modal-surface.theme-dark .date-picker > .arrow-button:hover > .arrow,
+.theme-dark .update-modal-surface .date-picker > .arrow-button:hover > .arrow {
+    -fx-background-color: #FFFFFF;
+}
+
+.dialog-error-label {
+    -fx-font-family: "Segoe UI", -apple-system, system-ui, sans-serif;
+    -fx-font-size: 13px;
+    -fx-text-fill: #C72E0F;
+    -fx-wrap-text: true;
+}
+
+.custom-dialog-pane.theme-dark .dialog-error-label,
+.theme-dark .dialog-error-label,
+.update-modal-surface.theme-dark .dialog-error-label {
+    -fx-text-fill: #F48771;
+}
+
+/* -----------------------------------------------------------------------------
+   4. Action Buttons (Pill Shapes, Right Aligned)
+   Strictly scoped to button-bar inside custom-dialog-pane and update-modal-surface!
+   Constant 2px border width prevents resizing on focus.
+   Ample min-width & min-height prevent text ellipsis.
+   ----------------------------------------------------------------------------- */
+.custom-dialog-pane .button-bar,
+.custom-dialog-pane .dialog-button-bar,
+.update-modal-surface .dialog-actions {
+    -fx-alignment: CENTER_RIGHT;
+    -fx-spacing: 12px;
+    -fx-padding: 16px 0 0 0;
+}
+
+.custom-dialog-pane .button-bar .container {
+    -fx-spacing: 12px;
+}
+
+/* Action button base styling */
+.custom-dialog-pane .button-bar .button,
+.dialog-btn-primary,
+.dialog-btn-secondary,
+.dialog-btn-danger,
+.btn-primary-pill,
+.btn-secondary-pill,
+.btn-danger-pill {
+    -fx-font-family: "Segoe UI", -apple-system, system-ui, sans-serif;
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-background-radius: 999px;
+    -fx-border-radius: 999px;
+    -fx-border-width: 2px;
+    -fx-border-color: transparent;
+    -fx-padding: 7px 22px;
+    -fx-min-height: 38px;
+    -fx-pref-height: 38px;
+    -fx-min-width: 88px;
+    -fx-cursor: hand;
+}
+
+/* Primary Button (Solid pill) */
+.custom-dialog-pane .button-bar .button:default,
+.dialog-btn-primary,
+.btn-primary-pill {
+    -fx-background-color: #5A6399;
+    -fx-text-fill: #FFFFFF;
+    -fx-border-color: transparent;
+    -fx-min-width: 154px;
+}
+
+.update-modal-surface .dialog-actions .button,
+.update-modal-surface .btn-secondary,
+.update-modal-surface .btn-primary {
+    -fx-min-height: 38px;
+    -fx-pref-height: 38px;
+    -fx-background-radius: 999px;
+    -fx-border-radius: 999px;
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+}
+
+.update-modal-surface .btn-secondary {
+    -fx-min-width: 88px;
+    -fx-pref-width: 88px;
+}
+
+.update-modal-surface .btn-primary {
+    -fx-min-width: 154px;
+    -fx-pref-width: 154px;
+}
+
+.custom-dialog-pane .button-bar .button:default:hover,
+.dialog-btn-primary:hover,
+.btn-primary-pill:hover {
+    -fx-background-color: #4D5585;
+}
+
+.custom-dialog-pane .button-bar .button:default:pressed,
+.dialog-btn-primary:pressed,
+.btn-primary-pill:pressed {
+    -fx-background-color: #404770;
+}
+
+.custom-dialog-pane.theme-dark .button-bar .button:default,
+.theme-dark .custom-dialog-pane .button-bar .button:default,
+.update-modal-surface.theme-dark .dialog-btn-primary,
+.theme-dark .dialog-btn-primary,
+.update-modal-surface.theme-dark .btn-primary-pill,
+.theme-dark .btn-primary-pill {
+    -fx-background-color: #B6BCD4;
+    -fx-text-fill: #0A0C21;
+}
+
+.custom-dialog-pane.theme-dark .button-bar .button:default:hover,
+.theme-dark .custom-dialog-pane .button-bar .button:default:hover,
+.update-modal-surface.theme-dark .dialog-btn-primary:hover,
+.theme-dark .dialog-btn-primary:hover,
+.update-modal-surface.theme-dark .btn-primary-pill:hover,
+.theme-dark .btn-primary-pill:hover {
+    -fx-background-color: #CCD1E6;
+}
+
+.custom-dialog-pane.theme-dark .button-bar .button:default:pressed,
+.theme-dark .custom-dialog-pane .button-bar .button:default:pressed,
+.update-modal-surface.theme-dark .dialog-btn-primary:pressed,
+.theme-dark .dialog-btn-primary:pressed,
+.update-modal-surface.theme-dark .btn-primary-pill:pressed,
+.theme-dark .btn-primary-pill:pressed {
+    -fx-background-color: #A1A8C2;
+}
+
+/* Dark mode primary button icon contrast: match button foreground #0A0C21 */
+.custom-dialog-pane.theme-dark .button-bar .button:default .icon-svg,
+.theme-dark .custom-dialog-pane .button-bar .button:default .icon-svg,
+.update-modal-surface.theme-dark .btn-primary-pill .icon-svg,
+.theme-dark .update-modal-surface .btn-primary-pill .icon-svg,
+.update-modal-surface.theme-dark .dialog-btn-primary .icon-svg,
+.theme-dark .dialog-btn-primary .icon-svg {
+    -fx-stroke: #0A0C21;
+}
+
+/* Secondary Button (Subtle border pill) */
+.custom-dialog-pane .button-bar .button:cancel,
+.dialog-btn-secondary,
+.btn-secondary-pill {
+    -fx-background-color: rgba(90, 99, 153, 0.08);
+    -fx-border-color: rgba(90, 99, 153, 0.35);
+    -fx-border-width: 2px;
+    -fx-text-fill: #5A6399;
+}
+
+.custom-dialog-pane .button-bar .button:cancel:hover,
+.dialog-btn-secondary:hover,
+.btn-secondary-pill:hover {
+    -fx-background-color: rgba(90, 99, 153, 0.16);
+}
+
+.custom-dialog-pane .button-bar .button:cancel:pressed,
+.dialog-btn-secondary:pressed,
+.btn-secondary-pill:pressed {
+    -fx-background-color: rgba(90, 99, 153, 0.24);
+}
+
+.custom-dialog-pane.theme-dark .button-bar .button:cancel,
+.theme-dark .custom-dialog-pane .button-bar .button:cancel,
+.update-modal-surface.theme-dark .dialog-btn-secondary,
+.theme-dark .dialog-btn-secondary,
+.update-modal-surface.theme-dark .btn-secondary-pill,
+.theme-dark .btn-secondary-pill {
+    -fx-background-color: rgba(182, 188, 212, 0.08);
+    -fx-border-color: rgba(182, 188, 212, 0.30);
+    -fx-border-width: 2px;
+    -fx-text-fill: #B6BCD4;
+}
+
+.custom-dialog-pane.theme-dark .button-bar .button:cancel:hover,
+.theme-dark .custom-dialog-pane .button-bar .button:cancel:hover,
+.update-modal-surface.theme-dark .dialog-btn-secondary:hover,
+.theme-dark .dialog-btn-secondary:hover,
+.update-modal-surface.theme-dark .btn-secondary-pill:hover,
+.theme-dark .btn-secondary-pill:hover {
+    -fx-background-color: rgba(182, 188, 212, 0.16);
+}
+
+/* Destructive / Danger Button */
+.dialog-btn-danger,
+.btn-danger-pill {
+    -fx-background-color: #C72E0F;
+    -fx-text-fill: #FFFFFF;
+    -fx-border-color: transparent;
+    -fx-border-width: 2px;
+}
+
+.dialog-btn-danger:hover,
+.btn-danger-pill:hover {
+    -fx-background-color: #A8240A;
+}
+
+.dialog-btn-danger:pressed,
+.btn-danger-pill:pressed {
+    -fx-background-color: #8E1C06;
+}
+
+.custom-dialog-pane.theme-dark .dialog-btn-danger,
+.theme-dark .dialog-btn-danger,
+.update-modal-surface.theme-dark .dialog-btn-danger,
+.theme-dark .btn-danger-pill {
+    -fx-background-color: #E05252;
+    -fx-text-fill: #FFFFFF;
+    -fx-border-color: transparent;
+    -fx-border-width: 2px;
+}
+
+.custom-dialog-pane.theme-dark .dialog-btn-danger:hover,
+.theme-dark .dialog-btn-danger:hover,
+.update-modal-surface.theme-dark .dialog-btn-danger:hover,
+.theme-dark .btn-danger-pill:hover {
+    -fx-background-color: #C93B3B;
+}
+
+/* Button Focus & Disabled states (Maintains constant 2px border width) */
+.custom-dialog-pane .button-bar .button:focused,
+.dialog-btn-primary:focused,
+.dialog-btn-secondary:focused,
+.dialog-btn-danger:focused,
+.btn-primary-pill:focused,
+.btn-secondary-pill:focused,
+.btn-danger-pill:focused {
+    -fx-border-color: #5A6399;
+    -fx-border-width: 2px;
+}
+
+.custom-dialog-pane.theme-dark .button-bar .button:focused,
+.theme-dark .custom-dialog-pane .button-bar .button:focused,
+.custom-dialog-pane.theme-dark .dialog-btn-primary:focused,
+.theme-dark .dialog-btn-primary:focused,
+.custom-dialog-pane.theme-dark .dialog-btn-secondary:focused,
+.theme-dark .dialog-btn-secondary:focused,
+.custom-dialog-pane.theme-dark .dialog-btn-danger:focused,
+.theme-dark .dialog-btn-danger:focused,
+.update-modal-surface.theme-dark .btn-primary-pill:focused,
+.theme-dark .btn-primary-pill:focused,
+.update-modal-surface.theme-dark .btn-secondary-pill:focused,
+.theme-dark .btn-secondary-pill:focused,
+.update-modal-surface.theme-dark .btn-danger-pill:focused,
+.theme-dark .btn-danger-pill:focused {
+    -fx-border-color: #B6BCD4;
+    -fx-border-width: 2px;
+}
+
+.custom-dialog-pane .button-bar .button:disabled,
+.dialog-btn-primary:disabled,
+.dialog-btn-secondary:disabled,
+.dialog-btn-danger:disabled,
+.btn-primary-pill:disabled,
+.btn-secondary-pill:disabled,
+.btn-danger-pill:disabled {
+    -fx-opacity: 0.50;
+    -fx-cursor: default;
+}

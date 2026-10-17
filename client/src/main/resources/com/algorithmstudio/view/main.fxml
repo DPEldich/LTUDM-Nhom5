@@ -63,7 +63,7 @@
                     <tooltip><Tooltip text="Tùy chọn tài khoản cá nhân" /></tooltip>
                     <graphic>
                         <HBox spacing="10" alignment="CENTER_LEFT" maxWidth="Infinity">
-                            <StackPane styleClass="account-avatar">
+                            <StackPane styleClass="account-avatar" minWidth="36" minHeight="36" prefWidth="36" prefHeight="36" maxWidth="36" maxHeight="36">
                                 <Label fx:id="sidebarAvatarText" text="D" styleClass="account-avatar-text" />
                             </StackPane>
                             <VBox fx:id="sidebarAccountCopy" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">

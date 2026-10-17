@@ -44,6 +44,7 @@ public class ClientDelayedResponseAndLifecycleTest {
         } catch (IllegalStateException ignored) {
             // JavaFX Platform already initialized
         }
+        Platform.setImplicitExit(false);
     }
 
     @Test

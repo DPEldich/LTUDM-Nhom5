@@ -494,10 +494,10 @@ public class GraphController implements Initializable {
     }
 
     private void showAlert(Alert.AlertType type, String title, String msg) {
-        Alert alert = new Alert(type);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(msg);
+        javafx.stage.Window owner = btnExportGraph != null && btnExportGraph.getScene() != null
+                ? btnExportGraph.getScene().getWindow()
+                : null;
+        Alert alert = com.algorithmstudio.util.DialogHelper.createAlert(type, title, null, msg, owner);
         alert.showAndWait();
     }
 

@@ -11,6 +11,7 @@ import com.algorithmstudio.protocol.error.ErrorCode;
 import com.algorithmstudio.protocol.error.ProtocolSyntaxException;
 import com.algorithmstudio.service.remote.RemoteDatasetClient;
 import com.algorithmstudio.util.AppState;
+import com.algorithmstudio.util.DialogHelper;
 import com.algorithmstudio.util.IconHelper;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
@@ -292,6 +293,13 @@ public class DatasetsController implements Initializable {
             inFlightRawRequest.cancel(true);
             inFlightRawRequest = null;
         }
+    }
+
+    private javafx.stage.Window getWindow() {
+        if (paginationBox != null && paginationBox.getScene() != null) {
+            return paginationBox.getScene().getWindow();
+        }
+        return com.algorithmstudio.util.ThemeManager.getCurrentWindow();
     }
 
     private void closeActiveDialogs() {
@@ -934,10 +942,7 @@ public class DatasetsController implements Initializable {
                     }
                     if (ex != null) {
                         String msg = ex.getCause() != null ? ex.getCause().getMessage() : ex.getMessage();
-                        Alert alert = new Alert(Alert.AlertType.ERROR);
-                        alert.setTitle("Lỗi nạp dữ liệu");
-                        alert.setHeaderText("Không thể nạp bộ dữ liệu");
-                        alert.setContentText(msg != null ? msg : "Yêu cầu nạp thất bại.");
+                        Alert alert = DialogHelper.createAlert(Alert.AlertType.ERROR, "Lỗi nạp dữ liệu", "Không thể nạp bộ dữ liệu", msg != null ? msg : "Yêu cầu nạp thất bại.", getWindow());
                         alert.showAndWait();
                     } else if (detail != null) {
                         if ("GRAPH".equalsIgnoreCase(detail.getType())) {
@@ -974,11 +979,9 @@ public class DatasetsController implements Initializable {
             JsonObject root = JsonParser.parseString(canonical).getAsJsonObject();
             JsonArray nodes = root.getAsJsonArray("nodes");
             if (nodes == null || nodes.size() < 10) {
-                Alert alert = new Alert(Alert.AlertType.WARNING);
-                alert.setTitle("Cấu hình chưa đủ điều kiện");
-                alert.setHeaderText("Đồ thị cần tối thiểu 10 đỉnh");
-                alert.setContentText("Bộ dữ liệu đồ thị yêu cầu tối thiểu 10 đỉnh (hiện tại có "
-                        + (nodes != null ? nodes.size() : 0) + " đỉnh). Vui lòng thêm đỉnh trong không gian làm việc Đồ thị trước khi lưu.");
+                Alert alert = DialogHelper.createAlert(Alert.AlertType.WARNING, "Cấu hình chưa đủ điều kiện", "Đồ thị cần tối thiểu 10 đỉnh",
+                        "Bộ dữ liệu đồ thị yêu cầu tối thiểu 10 đỉnh (hiện tại có "
+                        + (nodes != null ? nodes.size() : 0) + " đỉnh). Vui lòng thêm đỉnh trong không gian làm việc Đồ thị trước khi lưu.", getWindow());
                 alert.showAndWait();
                 return;
             }
@@ -989,26 +992,19 @@ public class DatasetsController implements Initializable {
             String src = metadata.get("source") != null ? String.valueOf(metadata.get("source")).trim() : null;
             String dst = metadata.get("destination") != null ? String.valueOf(metadata.get("destination")).trim() : null;
             if (src != null && !nodeSet.contains(src)) {
-                Alert alert = new Alert(Alert.AlertType.WARNING);
-                alert.setTitle("Đỉnh xuất phát không hợp lệ");
-                alert.setHeaderText("Đỉnh source không có trong đồ thị");
-                alert.setContentText("Đỉnh xuất phát '" + src + "' không tồn tại trong danh sách đỉnh của đồ thị.");
+                Alert alert = DialogHelper.createAlert(Alert.AlertType.WARNING, "Đỉnh xuất phát không hợp lệ", "Đỉnh source không có trong đồ thị",
+                        "Đỉnh xuất phát '" + src + "' không tồn tại trong danh sách đỉnh của đồ thị.", getWindow());
                 alert.showAndWait();
                 return;
             }
             if (dst != null && !nodeSet.contains(dst)) {
-                Alert alert = new Alert(Alert.AlertType.WARNING);
-                alert.setTitle("Đỉnh đích không hợp lệ");
-                alert.setHeaderText("Đỉnh destination không có trong đồ thị");
-                alert.setContentText("Đỉnh đích '" + dst + "' không tồn tại trong danh sách đỉnh của đồ thị.");
+                Alert alert = DialogHelper.createAlert(Alert.AlertType.WARNING, "Đỉnh đích không hợp lệ", "Đỉnh destination không có trong đồ thị",
+                        "Đỉnh đích '" + dst + "' không tồn tại trong danh sách đỉnh của đồ thị.", getWindow());
                 alert.showAndWait();
                 return;
             }
         } catch (Exception e) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Lỗi dữ liệu đồ thị");
-            alert.setHeaderText("Dữ liệu đồ thị không hợp lệ");
-            alert.setContentText(e.getMessage());
+            Alert alert = DialogHelper.createAlert(Alert.AlertType.ERROR, "Lỗi dữ liệu đồ thị", "Dữ liệu đồ thị không hợp lệ", e.getMessage(), getWindow());
             alert.showAndWait();
             return;
         }
@@ -1030,10 +1026,7 @@ public class DatasetsController implements Initializable {
         try {
             metadata = cc.getConfigMetadata();
         } catch (IllegalArgumentException e) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Lỗi cấu hình CPU");
-            alert.setHeaderText("Cấu hình không hợp lệ");
-            alert.setContentText(e.getMessage());
+            Alert alert = DialogHelper.createAlert(Alert.AlertType.ERROR, "Lỗi cấu hình CPU", "Cấu hình không hợp lệ", e.getMessage(), getWindow());
             alert.showAndWait();
             return;
         }
@@ -1043,19 +1036,14 @@ public class DatasetsController implements Initializable {
             JsonElement root = JsonParser.parseString(canonical);
             JsonArray procs = root.isJsonArray() ? root.getAsJsonArray() : root.getAsJsonObject().getAsJsonArray("processes");
             if (procs == null || procs.size() < 4) {
-                Alert alert = new Alert(Alert.AlertType.WARNING);
-                alert.setTitle("Cấu hình chưa đủ điều kiện");
-                alert.setHeaderText("CPU cần tối thiểu 4 tiến trình");
-                alert.setContentText("Bộ dữ liệu CPU yêu cầu tối thiểu 4 tiến trình (hiện tại có "
-                        + (procs != null ? procs.size() : 0) + " tiến trình). Vui lòng thêm tiến trình trong không gian làm việc CPU trước khi lưu.");
+                Alert alert = DialogHelper.createAlert(Alert.AlertType.WARNING, "Cấu hình chưa đủ điều kiện", "CPU cần tối thiểu 4 tiến trình",
+                        "Bộ dữ liệu CPU yêu cầu tối thiểu 4 tiến trình (hiện tại có "
+                        + (procs != null ? procs.size() : 0) + " tiến trình). Vui lòng thêm tiến trình trong không gian làm việc CPU trước khi lưu.", getWindow());
                 alert.showAndWait();
                 return;
             }
         } catch (Exception e) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Lỗi dữ liệu CPU");
-            alert.setHeaderText("Dữ liệu CPU không hợp lệ");
-            alert.setContentText(e.getMessage());
+            Alert alert = DialogHelper.createAlert(Alert.AlertType.ERROR, "Lỗi dữ liệu CPU", "Dữ liệu CPU không hợp lệ", e.getMessage(), getWindow());
             alert.showAndWait();
             return;
         }
@@ -1066,42 +1054,68 @@ public class DatasetsController implements Initializable {
     private void showSaveDatasetDialog(String type, String canonical, Map<String, Object> metadata) {
         Dialog<ButtonType> dialog = new Dialog<>();
         this.activeDialog = dialog;
-        dialog.setTitle("Lưu bộ dữ liệu " + ("GRAPH".equalsIgnoreCase(type) ? "Đồ thị" : "CPU"));
-        dialog.setHeaderText("Nhập thông tin cho bộ dữ liệu mới");
+        String typeLabel = "GRAPH".equalsIgnoreCase(type) ? "Đồ thị" : "CPU";
+        dialog.setTitle("Lưu bộ dữ liệu " + typeLabel);
 
-        ButtonType btnTypeSave = new ButtonType("Lưu", ButtonBar.ButtonData.OK_DONE);
-        dialog.getDialogPane().getButtonTypes().addAll(btnTypeSave, ButtonType.CANCEL);
+        ButtonType btnTypeSave = new ButtonType("Lưu thay đổi", ButtonBar.ButtonData.OK_DONE);
+        ButtonType btnTypeCancel = new ButtonType("Hủy", ButtonBar.ButtonData.CANCEL_CLOSE);
+        dialog.getDialogPane().getButtonTypes().addAll(btnTypeSave, btnTypeCancel);
+
+        Node headerNode = DialogHelper.createDialogHeader(
+                "Lưu bộ dữ liệu " + typeLabel,
+                "Nhập thông tin cho bộ dữ liệu mới",
+                "database",
+                dialog::close
+        );
+        dialog.getDialogPane().setHeader(headerNode);
 
         GridPane grid = new GridPane();
-        grid.setHgap(10);
-        grid.setVgap(10);
-        grid.setPadding(new Insets(20, 20, 10, 10));
+        grid.setHgap(12);
+        grid.setVgap(12);
+        grid.setPadding(new Insets(16, 20, 10, 10));
 
         TextField txtName = new TextField();
         txtName.setPromptText("Tên bộ dữ liệu (bắt buộc)");
+        txtName.setPrefWidth(320);
 
         TextArea txtDesc = new TextArea();
         txtDesc.setPromptText("Mô tả tóm tắt (tùy chọn)");
         txtDesc.setPrefRowCount(3);
+        txtDesc.setPrefWidth(320);
+        txtDesc.setWrapText(true);
 
         ComboBox<String> cmbVisibility = new ComboBox<>();
         cmbVisibility.getItems().addAll("Riêng tư (Chỉ mình tôi)", "Công khai (Mọi người đều xem được)");
         cmbVisibility.setValue("Riêng tư (Chỉ mình tôi)");
+        cmbVisibility.setMaxWidth(Double.MAX_VALUE);
 
         Label lblError = new Label();
-        lblError.setStyle("-fx-text-fill: -color-danger;");
+        lblError.getStyleClass().add("dialog-error-label");
         lblError.setWrapText(true);
         lblError.setVisible(false);
 
-        grid.add(new Label("Tên bộ dữ liệu:"), 0, 0);
+        Label lblName = new Label("Tên bộ dữ liệu *");
+        lblName.getStyleClass().add("dialog-field-label");
+        Label lblDesc = new Label("Mô tả");
+        lblDesc.getStyleClass().add("dialog-field-label");
+        Label lblVis = new Label("Quyền hiển thị");
+        lblVis.getStyleClass().add("dialog-field-label");
+
+        grid.add(lblName, 0, 0);
         grid.add(txtName, 1, 0);
-        grid.add(new Label("Mô tả:"), 0, 1);
+        grid.add(lblDesc, 0, 1);
         grid.add(txtDesc, 1, 1);
-        grid.add(new Label("Quyền hiển thị:"), 0, 2);
+        grid.add(lblVis, 0, 2);
         grid.add(cmbVisibility, 1, 2);
         grid.add(lblError, 0, 3, 2, 1);
 
-        dialog.getDialogPane().setContent(grid);
+        ScrollPane scroll = new ScrollPane(grid);
+        scroll.getStyleClass().add("dialog-content-scroll");
+        scroll.setFitToWidth(true);
+        scroll.setMaxHeight(380);
+
+        dialog.getDialogPane().setContent(scroll);
+        DialogHelper.styleDialog(dialog, getWindow());
 
         Button saveBtn = (Button) dialog.getDialogPane().lookupButton(btnTypeSave);
         final String[] idempotencyKeyHolder = new String[]{ UUID.randomUUID().toString() };
@@ -1189,10 +1203,7 @@ public class DatasetsController implements Initializable {
                         return;
                     }
                     if (ex != null) {
-                        Alert alert = new Alert(Alert.AlertType.ERROR);
-                        alert.setTitle("Lỗi");
-                        alert.setHeaderText("Không thể tải thông tin bộ dữ liệu");
-                        alert.setContentText(ex.getMessage());
+                        Alert alert = DialogHelper.createAlert(Alert.AlertType.ERROR, "Lỗi", "Không thể tải thông tin bộ dữ liệu", ex.getMessage(), getWindow());
                         alert.showAndWait();
                         return;
                     }
@@ -1204,32 +1215,55 @@ public class DatasetsController implements Initializable {
         Dialog<ButtonType> dialog = new Dialog<>();
         this.activeDialog = dialog;
         dialog.setTitle("Chỉnh sửa bộ dữ liệu");
-        dialog.setHeaderText("Cập nhật thông tin cho \"" + detail.getTitle() + "\"");
 
-        ButtonType btnTypeSave = new ButtonType("Cập nhật", ButtonBar.ButtonData.OK_DONE);
-        dialog.getDialogPane().getButtonTypes().addAll(btnTypeSave, ButtonType.CANCEL);
+        ButtonType btnTypeSave = new ButtonType("Lưu thay đổi", ButtonBar.ButtonData.OK_DONE);
+        ButtonType btnTypeCancel = new ButtonType("Hủy", ButtonBar.ButtonData.CANCEL_CLOSE);
+        dialog.getDialogPane().getButtonTypes().addAll(btnTypeSave, btnTypeCancel);
+
+        Node headerNode = DialogHelper.createDialogHeader(
+                "Chỉnh sửa bộ dữ liệu",
+                "Cập nhật thông tin cho \"" + detail.getTitle() + "\"",
+                "pencil",
+                dialog::close
+        );
+        dialog.getDialogPane().setHeader(headerNode);
 
         GridPane grid = new GridPane();
-        grid.setHgap(10);
-        grid.setVgap(10);
-        grid.setPadding(new Insets(20, 20, 10, 10));
+        grid.setHgap(12);
+        grid.setVgap(12);
+        grid.setPadding(new Insets(16, 20, 10, 10));
 
         TextField txtName = new TextField(detail.getTitle());
+        txtName.setPrefWidth(320);
+
         TextArea txtDesc = new TextArea(detail.getDescription() != null ? detail.getDescription() : "");
         txtDesc.setPrefRowCount(3);
+        txtDesc.setPrefWidth(320);
+        txtDesc.setWrapText(true);
 
         Label lblError = new Label();
-        lblError.setStyle("-fx-text-fill: -color-danger;");
+        lblError.getStyleClass().add("dialog-error-label");
         lblError.setWrapText(true);
         lblError.setVisible(false);
 
-        grid.add(new Label("Tên bộ dữ liệu:"), 0, 0);
+        Label lblName = new Label("Tên bộ dữ liệu *");
+        lblName.getStyleClass().add("dialog-field-label");
+        Label lblDesc = new Label("Mô tả");
+        lblDesc.getStyleClass().add("dialog-field-label");
+
+        grid.add(lblName, 0, 0);
         grid.add(txtName, 1, 0);
-        grid.add(new Label("Mô tả:"), 0, 1);
+        grid.add(lblDesc, 0, 1);
         grid.add(txtDesc, 1, 1);
         grid.add(lblError, 0, 2, 2, 1);
 
-        dialog.getDialogPane().setContent(grid);
+        ScrollPane scroll = new ScrollPane(grid);
+        scroll.getStyleClass().add("dialog-content-scroll");
+        scroll.setFitToWidth(true);
+        scroll.setMaxHeight(380);
+
+        dialog.getDialogPane().setContent(scroll);
+        DialogHelper.styleDialog(dialog, getWindow());
 
         Button saveBtn = (Button) dialog.getDialogPane().lookupButton(btnTypeSave);
         final String[] idempotencyKeyHolder = new String[]{ UUID.randomUUID().toString() };
@@ -1312,17 +1346,24 @@ public class DatasetsController implements Initializable {
     private void handleToggleVisibility(DatasetSummaryDto item) {
         boolean isPub = "PUBLIC".equalsIgnoreCase(item.getVisibility());
         String targetVis = isPub ? "PRIVATE" : "PUBLIC";
+        String actionLabel = isPub ? "Thu hồi" : "Chia sẻ";
         String actionName = isPub ? "thu hồi (chuyển sang Riêng tư)" : "chia sẻ (chuyển sang Công khai)";
 
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-        confirm.setTitle("Xác nhận thay đổi quyền hiển thị");
-        confirm.setHeaderText("Bạn có chắc muốn " + actionName + " bộ dữ liệu \"" + item.getTitle() + "\"?");
-        confirm.setContentText(isPub
+        String content = isPub
                 ? "Bộ dữ liệu này sẽ chỉ hiển thị với riêng bạn."
-                : "Tất cả người dùng khác sẽ có thể xem và nạp bộ dữ liệu này.");
+                : "Tất cả người dùng khác sẽ có thể xem và nạp bộ dữ liệu này.";
+
+        Alert confirm = DialogHelper.createConfirmation(
+                "Xác nhận thay đổi quyền hiển thị",
+                "Bạn có chắc muốn " + actionName + " bộ dữ liệu \"" + item.getTitle() + "\"?",
+                content,
+                actionLabel,
+                false,
+                getWindow()
+        );
 
         Optional<ButtonType> result = confirm.showAndWait();
-        if (result.isPresent() && result.get() == ButtonType.OK) {
+        if (result.isPresent() && (result.get().getButtonData() == ButtonBar.ButtonData.OK_DONE || result.get() == ButtonType.OK)) {
             long epoch = requestEpoch.get();
             long generation = controllerGeneration.get();
             long sessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
@@ -1335,15 +1376,13 @@ public class DatasetsController implements Initializable {
                         }
                         if (ex != null) {
                             Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                            Alert alert = new Alert(Alert.AlertType.ERROR);
-                            alert.setTitle("Lỗi thay đổi quyền hiển thị");
+                            String errHeader = "Không thể thay đổi quyền";
+                            String errMsg = cause.getMessage();
                             if (cause instanceof ProtocolSyntaxException pe && pe.getErrorCode() == ErrorCode.CONFLICT) {
-                                alert.setHeaderText("Xung đột phiên bản");
-                                alert.setContentText("Bộ dữ liệu đã bị cập nhật ở phiên khác. Danh sách sẽ được tự động làm mới.");
-                            } else {
-                                alert.setHeaderText("Không thể thay đổi quyền");
-                                alert.setContentText(cause.getMessage());
+                                errHeader = "Xung đột phiên bản";
+                                errMsg = "Bộ dữ liệu đã bị cập nhật ở phiên khác. Danh sách sẽ được tự động làm mới.";
                             }
+                            Alert alert = DialogHelper.createAlert(Alert.AlertType.ERROR, "Lỗi thay đổi quyền hiển thị", errHeader, errMsg, getWindow());
                             alert.showAndWait();
                         }
                         fetchDatasets();
@@ -1352,13 +1391,17 @@ public class DatasetsController implements Initializable {
     }
 
     private void handleDeleteDataset(DatasetSummaryDto item) {
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-        confirm.setTitle("Xác nhận xóa bộ dữ liệu");
-        confirm.setHeaderText("Bạn có chắc chắn muốn xóa bộ dữ liệu \"" + item.getTitle() + "\"?");
-        confirm.setContentText("Hành động này không thể hoàn tác.");
+        Alert confirm = DialogHelper.createConfirmation(
+                "Xác nhận xóa bộ dữ liệu",
+                "Bạn có chắc chắn muốn xóa bộ dữ liệu \"" + item.getTitle() + "\"?",
+                "Hành động này không thể hoàn tác.",
+                "Xóa",
+                true,
+                getWindow()
+        );
 
         Optional<ButtonType> result = confirm.showAndWait();
-        if (result.isPresent() && result.get() == ButtonType.OK) {
+        if (result.isPresent() && (result.get().getButtonData() == ButtonBar.ButtonData.OK_DONE || result.get() == ButtonType.OK)) {
             long epoch = requestEpoch.get();
             long generation = controllerGeneration.get();
             long sessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
@@ -1371,10 +1414,7 @@ public class DatasetsController implements Initializable {
                         }
                         if (ex != null) {
                             Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                            Alert alert = new Alert(Alert.AlertType.ERROR);
-                            alert.setTitle("Lỗi xóa dữ liệu");
-                            alert.setHeaderText("Không thể xóa bộ dữ liệu");
-                            alert.setContentText(cause.getMessage());
+                            Alert alert = DialogHelper.createAlert(Alert.AlertType.ERROR, "Lỗi xóa dữ liệu", "Không thể xóa bộ dữ liệu", cause.getMessage(), getWindow());
                             alert.showAndWait();
                         }
                         fetchDatasets();

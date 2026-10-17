@@ -77,6 +77,7 @@ public class MainController implements Initializable {
 
     private final Map<String, Node> viewCache = new HashMap<>();
     private final Map<String, Object> controllerCache = new HashMap<>();
+    private com.algorithmstudio.util.AccountMenuPopup accountMenuPopup;
 
     private AuthModalController authModalController;
     private Node authModalNode;
@@ -393,6 +394,12 @@ public class MainController implements Initializable {
         permanentlyDisposed = true;
         finishSidebarTransition();
         cancelLogoSpin();
+
+        // Hide, dispose and clear Account Menu popup
+        if (accountMenuPopup != null) {
+            accountMenuPopup.dispose();
+            accountMenuPopup = null;
+        }
 
         // Unregister AppState listeners
         AppState.getInstance().removeNavigationListener(appNavigationListener);
@@ -1018,57 +1025,42 @@ public class MainController implements Initializable {
 
         if (sidebarAvatarText != null) sidebarAvatarText.setText(initials);
         if (sidebarAccountName != null) sidebarAccountName.setText(displayName);
+        if (sidebarAccountRow != null) {
+            sidebarAccountRow.setAccessibleText("Tùy chọn tài khoản cá nhân: " + displayName);
+            sidebarAccountRow.setTooltip(new Tooltip("Tài khoản: " + displayName));
+        }
+        if (accountMenuPopup != null && accountMenuPopup.isShowing()) {
+            accountMenuPopup.hide();
+        }
     }
 
     private void showAccountMenu() {
-        ContextMenu menu = new ContextMenu();
-        boolean loggedIn = AppState.getInstance().isLoggedIn();
-
-        MenuItem itemProfile = new MenuItem("Quản lý tài khoản");
-        itemProfile.setGraphic(IconHelper.createIcon("user-round", 14, "icon"));
-        itemProfile.setOnAction(e -> AppState.getInstance().navigateTo("account"));
-        menu.getItems().add(itemProfile);
-
-        MenuItem itemDatasets = new MenuItem("Bộ dữ liệu của tôi");
-        itemDatasets.setGraphic(IconHelper.createIcon("database", 14, "icon"));
-        itemDatasets.setOnAction(e -> AppState.getInstance().navigateTo("datasets"));
-        menu.getItems().add(itemDatasets);
-
-        if (loggedIn) {
-            MenuItem itemSettings = new MenuItem("Cập nhật thông tin");
-            itemSettings.setGraphic(IconHelper.createIcon("settings-2", 14, "icon"));
-            itemSettings.setOnAction(e -> openUpdateModal());
-            menu.getItems().add(itemSettings);
-
-            menu.getItems().add(new SeparatorMenuItem());
-
-            MenuItem itemLogout = new MenuItem("Đăng xuất");
-            itemLogout.setGraphic(IconHelper.createIcon("log-out", 14, "icon-danger"));
-            itemLogout.setOnAction(e -> {
-                disposePermanently();
-                com.algorithmstudio.App.logout();
-            });
-            menu.getItems().add(itemLogout);
-        } else {
-            MenuItem itemLogin = new MenuItem("Đăng nhập");
-            itemLogin.setGraphic(IconHelper.createIcon("log-in", 14, "icon"));
-            itemLogin.setOnAction(e -> com.algorithmstudio.App.showLoginView());
-            menu.getItems().add(itemLogin);
-
-            MenuItem itemRegister = new MenuItem("Đăng ký");
-            itemRegister.setGraphic(IconHelper.createIcon("user-plus", 14, "icon"));
-            itemRegister.setOnAction(e -> com.algorithmstudio.App.showLoginView());
-            menu.getItems().add(itemRegister);
+        if (sidebarAccountRow == null) return;
+        if (accountMenuPopup != null && accountMenuPopup.isShowing()) {
+            accountMenuPopup.hide();
+            return;
         }
-
-        if (sidebarAccountRow != null) {
-            boolean collapsed = AppState.getInstance().isSidebarCollapsed();
-            if (collapsed) {
-                menu.show(sidebarAccountRow, Side.RIGHT, 8, -40);
-            } else {
-                menu.show(sidebarAccountRow, Side.TOP, 0, -8);
-            }
+        if (accountMenuPopup == null) {
+            accountMenuPopup = new com.algorithmstudio.util.AccountMenuPopup();
         }
+        boolean collapsed = AppState.getInstance().isSidebarCollapsed();
+        accountMenuPopup.show(
+                sidebarAccountRow,
+                collapsed,
+                () -> AppState.getInstance().navigateTo("account"),
+                () -> AppState.getInstance().navigateTo("datasets"),
+                this::openUpdateModal,
+                () -> {
+                    if (accountMenuPopup != null) {
+                        accountMenuPopup.dispose();
+                        accountMenuPopup = null;
+                    }
+                    disposePermanently();
+                    com.algorithmstudio.App.logout();
+                },
+                com.algorithmstudio.App::showLoginView,
+                com.algorithmstudio.App::showLoginView
+        );
     }
 
     private void updateServerStatus(ClientSessionCoordinator.SessionState state) {

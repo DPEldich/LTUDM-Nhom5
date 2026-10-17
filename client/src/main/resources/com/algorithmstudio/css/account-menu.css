@@ -1,0 +1,239 @@
+/* =============================================================================
+   ALGORITHM STUDIO — ACCOUNT MENU POPUP STYLESHEET (ACCOUNT-MENU.CSS)
+   Architecture: Dialog UI Phase DIALOG-UI-01
+   Design Language: Soft Profile Floating Card, Rounded 20px, Subtle Shadow
+   Palette Contract:
+     - Light: Surface #E6E9EE, Foreground #5A6399
+     - Dark:  Surface #0A0C21, Foreground #B6BCD4
+   ============================================================================= */
+
+/* -----------------------------------------------------------------------------
+   1. Popup Card Container (Supports self-root and descendant classes)
+   ----------------------------------------------------------------------------- */
+.account-menu-card,
+.account-menu-card.theme-light,
+.theme-light .account-menu-card {
+    -color-fg-default: #5A6399;
+    -color-danger: #C72E0F;
+    -fx-background-color: #E6E9EE;
+    -fx-background-radius: 20px;
+    -fx-border-radius: 20px;
+    -fx-border-color: #CBD2DE;
+    -fx-border-width: 1px;
+    -fx-padding: 12px;
+    -fx-min-width: 240px;
+    -fx-pref-width: 260px;
+    -fx-max-width: 320px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 24, 0, 0, 6);
+}
+
+.account-menu-card.theme-dark,
+.theme-dark .account-menu-card {
+    -color-fg-default: #B6BCD4;
+    -color-danger: #E05252;
+    -fx-background-color: #0A0C21;
+    -fx-border-color: #2C3352;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.65), 28, 0, 0, 8);
+}
+
+/* -----------------------------------------------------------------------------
+   2. Header: Avatar + Account Name + Subtitle
+   ----------------------------------------------------------------------------- */
+.account-menu-header {
+    -fx-alignment: CENTER_LEFT;
+    -fx-spacing: 12px;
+    -fx-padding: 4px 6px 10px 6px;
+    -fx-min-width: 0;
+}
+
+.account-menu-avatar {
+    -fx-min-width: 38px;
+    -fx-min-height: 38px;
+    -fx-max-width: 38px;
+    -fx-max-height: 38px;
+    -fx-pref-width: 38px;
+    -fx-pref-height: 38px;
+    -fx-background-radius: 999px;
+    -fx-border-radius: 999px;
+    -fx-background-color: #5A6399;
+    -fx-alignment: CENTER;
+}
+
+.account-menu-card.theme-dark .account-menu-avatar,
+.theme-dark .account-menu-avatar {
+    -fx-background-color: #B6BCD4;
+}
+
+.account-menu-avatar-text {
+    -fx-font-family: "Segoe UI", -apple-system, system-ui, sans-serif;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #FFFFFF;
+    -fx-alignment: CENTER;
+}
+
+.account-menu-card.theme-dark .account-menu-avatar-text,
+.theme-dark .account-menu-avatar-text {
+    -fx-text-fill: #0A0C21;
+}
+
+.account-menu-info {
+    -fx-alignment: CENTER_LEFT;
+    -fx-spacing: 2px;
+    -fx-min-width: 0;
+}
+
+.account-menu-name {
+    -fx-font-family: "Segoe UI", -apple-system, system-ui, sans-serif;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5A6399;
+    -fx-wrap-text: true;
+    -fx-min-width: 0;
+}
+
+.account-menu-card.theme-dark .account-menu-name,
+.theme-dark .account-menu-name {
+    -fx-text-fill: #B6BCD4;
+}
+
+.account-menu-subtitle {
+    -fx-font-family: "Segoe UI", -apple-system, system-ui, sans-serif;
+    -fx-font-size: 12px;
+    -fx-text-fill: #69719D;
+    -fx-min-width: 0;
+}
+
+.account-menu-card.theme-dark .account-menu-subtitle,
+.theme-dark .account-menu-subtitle {
+    -fx-text-fill: #8E96B5;
+}
+
+/* -----------------------------------------------------------------------------
+   3. Separator
+   ----------------------------------------------------------------------------- */
+.account-menu-separator {
+    -fx-min-height: 1px;
+    -fx-pref-height: 1px;
+    -fx-max-height: 1px;
+    -fx-background-color: #CBD2DE;
+    -fx-opacity: 0.8;
+}
+
+.account-menu-card.theme-dark .account-menu-separator,
+.theme-dark .account-menu-separator {
+    -fx-background-color: #2C3352;
+}
+
+/* -----------------------------------------------------------------------------
+   4. Menu Action Items
+   ----------------------------------------------------------------------------- */
+.account-menu-items {
+    -fx-spacing: 3px;
+    -fx-padding: 4px 0 0 0;
+}
+
+.account-menu-item {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-border-color: transparent;
+    -fx-border-width: 1px;
+    -fx-pref-height: 38px;
+    -fx-min-height: 38px;
+    -fx-padding: 0 12px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-font-family: "Segoe UI", -apple-system, system-ui, sans-serif;
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+    -fx-text-fill: #5A6399;
+    -fx-graphic-text-gap: 12px;
+    -fx-cursor: hand;
+}
+
+.account-menu-item:hover {
+    -fx-background-color: rgba(90, 99, 153, 0.12);
+}
+
+.account-menu-item:pressed {
+    -fx-background-color: rgba(90, 99, 153, 0.20);
+}
+
+.account-menu-item:focused {
+    -fx-border-color: #5A6399;
+    -fx-background-color: rgba(90, 99, 153, 0.08);
+}
+
+.account-menu-card.theme-dark .account-menu-item,
+.theme-dark .account-menu-item {
+    -fx-text-fill: #B6BCD4;
+}
+
+.account-menu-card.theme-dark .account-menu-item:hover,
+.theme-dark .account-menu-item:hover {
+    -fx-background-color: rgba(182, 188, 212, 0.12);
+}
+
+.account-menu-card.theme-dark .account-menu-item:pressed,
+.theme-dark .account-menu-item:pressed {
+    -fx-background-color: rgba(182, 188, 212, 0.20);
+}
+
+.account-menu-card.theme-dark .account-menu-item:focused,
+.theme-dark .account-menu-item:focused {
+    -fx-border-color: #B6BCD4;
+    -fx-background-color: rgba(182, 188, 212, 0.08);
+}
+
+/* Danger Item (Logout) */
+.account-menu-item-danger {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-border-color: transparent;
+    -fx-border-width: 1px;
+    -fx-pref-height: 38px;
+    -fx-min-height: 38px;
+    -fx-padding: 0 12px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-font-family: "Segoe UI", -apple-system, system-ui, sans-serif;
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+    -fx-text-fill: #C72E0F;
+    -fx-graphic-text-gap: 12px;
+    -fx-cursor: hand;
+}
+
+.account-menu-item-danger:hover {
+    -fx-background-color: rgba(199, 46, 15, 0.12);
+}
+
+.account-menu-item-danger:pressed {
+    -fx-background-color: rgba(199, 46, 15, 0.20);
+}
+
+.account-menu-item-danger:focused {
+    -fx-border-color: #C72E0F;
+    -fx-background-color: rgba(199, 46, 15, 0.08);
+}
+
+.account-menu-card.theme-dark .account-menu-item-danger,
+.theme-dark .account-menu-item-danger {
+    -fx-text-fill: #E05252;
+}
+
+.account-menu-card.theme-dark .account-menu-item-danger:hover,
+.theme-dark .account-menu-item-danger:hover {
+    -fx-background-color: rgba(224, 82, 82, 0.14);
+}
+
+.account-menu-card.theme-dark .account-menu-item-danger:pressed,
+.theme-dark .account-menu-item-danger:pressed {
+    -fx-background-color: rgba(224, 82, 82, 0.22);
+}
+
+.account-menu-card.theme-dark .account-menu-item-danger:focused,
+.theme-dark .account-menu-item-danger:focused {
+    -fx-border-color: #E05252;
+    -fx-background-color: rgba(224, 82, 82, 0.08);
+}
