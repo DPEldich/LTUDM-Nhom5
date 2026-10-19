@@ -1,5 +1,8 @@
 package com.algorithmstudio.controller;
 
+import com.algorithmstudio.component.GraphLayoutFactory;
+import com.algorithmstudio.component.GraphLayoutSnapshot;
+import com.algorithmstudio.component.GraphNodeMovePolicy;
 import com.algorithmstudio.component.GraphReplayCanvas;
 import com.algorithmstudio.model.GraphRequest;
 import com.algorithmstudio.service.graph.*;
@@ -169,6 +172,7 @@ public class GraphSimulationModalController implements Initializable {
 
     private GraphSimulationSnapshot currentSnapshot;
     private GraphTrace currentTrace;
+    private GraphLayoutSnapshot currentLayout;
     private GraphReplaySession session;
     private Timeline playbackTimeline;
 
@@ -365,16 +369,22 @@ public class GraphSimulationModalController implements Initializable {
     // =========================================================================
 
     public void startSimulation(GraphSimulationSnapshot snapshot) {
+        startSimulation(snapshot, null);
+    }
+
+    public void startSimulation(GraphSimulationSnapshot snapshot, GraphLayoutSnapshot layout) {
         if (workerExecutor.isShutdown()) {
             throw new IllegalStateException("Màn hình mô phỏng đã được đóng hoàn toàn.");
         }
         Objects.requireNonNull(snapshot, "snapshot không được null.");
         long token = sessionToken.incrementAndGet();
         final long sessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
+        final GraphLayoutSnapshot capturedLayout = layout;
         this.cancelled = false;
 
         setLoadingState();
         this.currentSnapshot = snapshot;
+        this.currentLayout = capturedLayout;
 
         if (activeWorkerTask != null && !activeWorkerTask.isDone()) {
             activeWorkerTask.cancel(true);
@@ -417,7 +427,7 @@ public class GraphSimulationModalController implements Initializable {
 
                 Platform.runLater(() -> {
                     if (!cancelled && token == sessionToken.get() && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
-                        setReadyState(snapshot, trace);
+                        setReadyState(snapshot, trace, capturedLayout);
                     }
                 });
             } catch (CancellationException ignored) {
@@ -494,10 +504,36 @@ public class GraphSimulationModalController implements Initializable {
     }
 
     public void setReadyState(GraphSimulationSnapshot snapshot, GraphTrace trace) {
+        setReadyState(snapshot, trace, null);
+    }
+
+    public void setReadyState(GraphSimulationSnapshot snapshot, GraphTrace trace, GraphLayoutSnapshot layout) {
         disposeSession();
 
         this.currentSnapshot = Objects.requireNonNull(snapshot, "Snapshot không được null.");
         this.currentTrace = Objects.requireNonNull(trace, "Trace không được null.");
+
+        // Validate full node-set and layout validity on trace acceptance
+        GraphLayoutSnapshot effectiveLayout;
+        if (layout != null) {
+            List<String> traceNodes = trace.solveResult() != null ? trace.solveResult().nodes() : null;
+            if (traceNodes == null || !new LinkedHashSet<>(traceNodes).equals(layout.getNodeNames())) {
+                setErrorState(new IllegalArgumentException("Bố trí đồ thị không tương thích với kết quả mô phỏng: danh sách đỉnh không khớp."));
+                return;
+            }
+            if (!Double.isFinite(layout.getLogicalWidth()) || layout.getLogicalWidth() <= 0.0 ||
+                    !Double.isFinite(layout.getLogicalHeight()) || layout.getLogicalHeight() <= 0.0 ||
+                    !GraphLayoutFactory.isLayoutValid(layout, GraphNodeMovePolicy.MIN_DISTANCE, GraphNodeMovePolicy.DEFAULT_BOUNDARY_MARGIN)) {
+                setErrorState(new IllegalArgumentException("Bố trí đồ thị không hợp lệ: vi phạm khoảng cách tối thiểu hoặc giới hạn biên."));
+                return;
+            }
+            effectiveLayout = layout;
+        } else {
+            List<String> traceNodes = trace.solveResult() != null && trace.solveResult().nodes() != null
+                    ? trace.solveResult().nodes() : Collections.emptyList();
+            effectiveLayout = GraphLayoutFactory.createInitialLayout(traceNodes, 1L);
+        }
+        this.currentLayout = effectiveLayout;
 
         this.session = new GraphReplaySession(trace);
         if (cmbSpeed != null) {
@@ -511,8 +547,8 @@ public class GraphSimulationModalController implements Initializable {
         String mode = snapshot.getMode();
         String src = snapshot.getSource();
         String dst = snapshot.getDestination();
-        int n = trace.solveResult().nodes().size();
-        int m = trace.solveResult().edges().size();
+        int n = trace.solveResult() != null && trace.solveResult().nodes() != null ? trace.solveResult().nodes().size() : 0;
+        int m = trace.solveResult() != null && trace.solveResult().edges() != null ? trace.solveResult().edges().size() : 0;
         if (lblModalSubtitle != null) {
             lblModalSubtitle.setText(alg + " • " + src + " → " + dst + " • " + mode + " • " + n + " đỉnh, " + m + " cạnh");
         }
@@ -541,10 +577,14 @@ public class GraphSimulationModalController implements Initializable {
         }
 
         // Initialize Replay Canvas
-        replayCanvas.initGraph(trace.solveResult().nodes(), trace.solveResult().edges(), mode);
+        List<String> nodes = trace.solveResult() != null && trace.solveResult().nodes() != null
+                ? trace.solveResult().nodes() : Collections.emptyList();
+        List<GraphEdge> edges = trace.solveResult() != null && trace.solveResult().edges() != null
+                ? trace.solveResult().edges() : Collections.emptyList();
+        replayCanvas.initGraph(nodes, edges, mode, effectiveLayout);
 
         // Initialize Table Process Rows once to preserve identities
-        initVertexRows(trace.solveResult().nodes());
+        initVertexRows(nodes);
 
         // Show Ready View
         if (loadingView != null) {
@@ -952,6 +992,7 @@ public class GraphSimulationModalController implements Initializable {
         }
         this.currentTrace = null;
         this.currentSnapshot = null;
+        this.currentLayout = null;
 
         replayCanvas.clear();
         vertexRows.clear();
@@ -977,6 +1018,7 @@ public class GraphSimulationModalController implements Initializable {
     public VBox getModalRoot() { return modalRoot; }
     public VBox getLoadingView() { return loadingView; }
     public VBox getErrorView() { return errorView; }
+    public Label getLblErrorMessage() { return lblErrorMessage; }
     public ScrollPane getReadyScrollPane() { return readyScrollPane; }
     public Button getBtnCloseHeader() { return btnCloseHeader; }
     public Button getBtnErrorClose() { return btnErrorClose; }
@@ -997,6 +1039,7 @@ public class GraphSimulationModalController implements Initializable {
     public ListView<String> getListFrontier() { return listFrontier; }
     public GraphSimulationSnapshot getCurrentSnapshot() { return currentSnapshot; }
     public GraphTrace getCurrentTrace() { return currentTrace; }
+    public GraphLayoutSnapshot getCurrentLayout() { return currentLayout; }
     public GraphReplaySession getSession() { return session; }
     public Timeline getPlaybackTimeline() { return playbackTimeline; }
     public double getLastKnownBodyWidth() { return lastKnownBodyWidth; }

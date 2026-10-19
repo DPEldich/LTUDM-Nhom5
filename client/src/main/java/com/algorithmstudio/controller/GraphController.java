@@ -75,6 +75,7 @@ public class GraphController implements Initializable {
     });
     private Future<?> activeTask = null;
     private final AtomicLong executionVersion = new AtomicLong(0);
+    private final AtomicLong dataRevision = new AtomicLong(1);
     private boolean busy = false;
     private final java.util.function.Consumer<String> navListener = viewId -> {
         if (!"graph".equalsIgnoreCase(viewId)) {
@@ -227,6 +228,9 @@ public class GraphController implements Initializable {
             activeTask.cancel(true);
             activeTask = null;
         }
+        if (graphCanvas != null) {
+            graphCanvas.endDrag();
+        }
         if (Platform.isFxApplicationThread()) {
             setBusy(false);
         } else {
@@ -236,6 +240,7 @@ public class GraphController implements Initializable {
 
     public void setupDefaultState() {
         cancelPendingTasks();
+        long rev = dataRevision.incrementAndGet();
         graphPayload = DEFAULT_PAYLOAD;
         updateDataSummary();
         if (sourceNode != null) sourceNode.setText("A");
@@ -247,6 +252,7 @@ public class GraphController implements Initializable {
             resultPath.setText("—");
             resultPath.setTooltip(null);
         }
+        renderInitialTopology(DEFAULT_PAYLOAD, "Dijkstra", "Undirected", "A", "L", rev);
         com.algorithmstudio.util.TrialLockHelper.syncLockState(wrapperAdvancedGraph, btnAdvancedGraph);
         com.algorithmstudio.util.TrialLockHelper.syncLockState(wrapperGraphSimulate, btnGraphSimulate);
     }
@@ -271,6 +277,7 @@ public class GraphController implements Initializable {
 
         long token = executionVersion.incrementAndGet();
         final long sessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
+        final long currentRev = dataRevision.get();
         setBusy(true);
 
         String payload = this.graphPayload;
@@ -302,7 +309,9 @@ public class GraphController implements Initializable {
                 GraphResponse res = algorithmClient.solveShortestPath(req);
 
                 Platform.runLater(() -> {
-                    if (token == executionVersion.get() && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
+                    if (token == executionVersion.get()
+                            && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()
+                            && currentRev == dataRevision.get()) {
                         try {
                             applyResponse(res);
                         } finally {
@@ -313,7 +322,9 @@ public class GraphController implements Initializable {
                 });
             } catch (java.util.concurrent.CancellationException | InterruptedException ex) {
                 Platform.runLater(() -> {
-                    if (token == executionVersion.get() && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
+                    if (token == executionVersion.get()
+                            && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()
+                            && currentRev == dataRevision.get()) {
                         setBusy(false);
                         activeTask = null;
                     }
@@ -322,7 +333,9 @@ public class GraphController implements Initializable {
                 if (ex.getCause() instanceof java.util.concurrent.CancellationException
                         || ex.getCause() instanceof InterruptedException) {
                     Platform.runLater(() -> {
-                        if (token == executionVersion.get() && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
+                        if (token == executionVersion.get()
+                                && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()
+                                && currentRev == dataRevision.get()) {
                             setBusy(false);
                             activeTask = null;
                         }
@@ -330,7 +343,9 @@ public class GraphController implements Initializable {
                     return;
                 }
                 Platform.runLater(() -> {
-                    if (token == executionVersion.get() && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
+                    if (token == executionVersion.get()
+                            && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()
+                            && currentRev == dataRevision.get()) {
                         setBusy(false);
                         activeTask = null;
                         showAlert(Alert.AlertType.ERROR, isReset ? "Lỗi" : "Lỗi dữ liệu", ex.getMessage());
@@ -361,11 +376,23 @@ public class GraphController implements Initializable {
                 destinationNode != null ? destinationNode.getText() : "L",
                 this.validationService, (request, run) -> {
             cancelPendingTasks();
+            long rev = dataRevision.incrementAndGet();
             graphPayload = new com.algorithmstudio.service.input.GraphInputParser().canonical(request);
             if (sourceNode != null) sourceNode.setText(request.getSource());
             if (destinationNode != null) destinationNode.setText(request.getDestination());
             if (graphMode != null) graphMode.setValue(request.getMode());
             updateDataSummary();
+            renderInitialTopology(graphPayload,
+                    request.getAlgorithm() != null ? request.getAlgorithm() : "Dijkstra",
+                    request.getMode() != null ? request.getMode() : "Undirected",
+                    request.getSource() != null ? request.getSource() : "A",
+                    request.getDestination() != null ? request.getDestination() : "L",
+                    rev);
+            if (resultCost != null) resultCost.setText("—");
+            if (resultPath != null) {
+                resultPath.setText(run ? "Đang phân tích…" : "Chưa phân tích");
+                resultPath.setTooltip(null);
+            }
             if (run) handleRun();
         });
         if (btnAdvancedGraph != null && btnAdvancedGraph.getScene() != null && btnAdvancedGraph.getScene().getRoot() != null) {
@@ -394,12 +421,40 @@ public class GraphController implements Initializable {
         String src = sourceNode != null ? sourceNode.getText() : null;
         String dst = destinationNode != null ? destinationNode.getText() : null;
 
+        // Verify layout snapshot against current data revision and topology
+        com.algorithmstudio.component.GraphLayoutSnapshot layoutSnapshot = getGraphLayoutSnapshot();
+        if (layoutSnapshot != null) {
+            try {
+                var parser = new com.algorithmstudio.service.input.GraphInputParser();
+                GraphRequest req = parser.parse(payload, "JSON", alg, mode, src, dst);
+                if (req.getNodes() == null || !layoutSnapshot.getNodeNames().equals(new java.util.LinkedHashSet<>(req.getNodes()))) {
+                    layoutSnapshot = null; // Stale topology
+                }
+            } catch (Exception e) {
+                layoutSnapshot = null;
+            }
+        }
+        if (layoutSnapshot == null) {
+            // Attempt to ensure compatible committed topology client-side before launch
+            try {
+                long rev = dataRevision.get();
+                renderInitialTopology(payload, alg != null ? alg : "Dijkstra", mode != null ? mode : "Undirected",
+                        src != null ? src : "A", dst != null ? dst : "L", rev);
+                layoutSnapshot = getGraphLayoutSnapshot();
+            } catch (Exception ignored) {}
+        }
+
+        if (layoutSnapshot == null) {
+            showAlert(Alert.AlertType.ERROR, "Lỗi dữ liệu", "Không thể khởi tạo bố trí đồ thị cho dữ liệu hiện tại.");
+            return;
+        }
+
         com.algorithmstudio.service.graph.GraphSimulationSnapshot snapshot =
                 new com.algorithmstudio.service.graph.GraphSimulationSnapshot(payload, alg, mode, src, dst);
 
         GraphSimulationModalController modalCtrl = mainController.openGraphSimulationModal(btnGraphSimulate);
         if (modalCtrl != null) {
-            modalCtrl.startSimulation(snapshot);
+            modalCtrl.startSimulation(snapshot, layoutSnapshot);
         }
     }
 
@@ -490,10 +545,11 @@ public class GraphController implements Initializable {
         }
 
         if (graphCanvas != null) {
+            long rev = dataRevision.get();
             if (res.getSolveResult() != null) {
-                graphCanvas.renderGraph(res.getSolveResult());
+                graphCanvas.renderGraph(res.getSolveResult(), rev);
             } else {
-                graphCanvas.renderGraph(res);
+                graphCanvas.renderGraph(res, rev);
             }
         }
     }
@@ -683,6 +739,7 @@ public class GraphController implements Initializable {
                 return; // Guard against stale load or session invalidation
             }
 
+            long rev = dataRevision.incrementAndGet();
             this.graphPayload = snapshotPayload;
             if (graphAlgorithm != null) graphAlgorithm.setValue(finalAlg);
             if (graphMode != null) graphMode.setValue(finalMode);
@@ -714,7 +771,7 @@ public class GraphController implements Initializable {
                             java.util.Collections.emptyList(), java.util.Collections.emptyList(),
                             -1L, -1L, "Đã nạp bộ dữ liệu"
                     );
-                    graphCanvas.renderGraph(unloadedResult);
+                    graphCanvas.renderGraph(unloadedResult, rev);
                 }
                 if (graphNodeCount != null) graphNodeCount.setText(String.valueOf(req.getNodes().size()));
                 if (graphEdgeCount != null) graphEdgeCount.setText(String.valueOf(req.getEdges().size()));
@@ -723,7 +780,18 @@ public class GraphController implements Initializable {
                     resultPath.setText("Chưa phân tích");
                     resultPath.setTooltip(null);
                 }
-            } catch (Exception ignored) {}
+            } catch (Exception ex) {
+                if (graphCanvas != null) {
+                    graphCanvas.clear();
+                }
+                if (graphNodeCount != null) graphNodeCount.setText("—");
+                if (graphEdgeCount != null) graphEdgeCount.setText("—");
+                if (resultCost != null) resultCost.setText("—");
+                if (resultPath != null) {
+                    resultPath.setText("Lỗi dữ liệu");
+                    resultPath.setTooltip(null);
+                }
+            }
         };
         if (Platform.isFxApplicationThread()) applyDataset.run();
         else Platform.runLater(applyDataset);
@@ -747,6 +815,9 @@ public class GraphController implements Initializable {
         com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().removeSessionStateListener(sessionListener);
         cancelPendingTasks();
         AppState.getInstance().removeNavigationListener(navListener);
+        if (graphCanvas != null) {
+            graphCanvas.dispose();
+        }
         executor.shutdownNow();
     }
 
@@ -764,5 +835,64 @@ public class GraphController implements Initializable {
 
     public Button getBtnExportGraph() {
         return btnExportGraph;
+    }
+
+    private void renderInitialTopology(String payload, String alg, String mode, String src, String dst, long rev) {
+        if (graphCanvas == null || payload == null || payload.isBlank()) return;
+        try {
+            var parser = new com.algorithmstudio.service.input.GraphInputParser();
+            GraphRequest req = parser.parse(payload, "JSON", alg, mode, src, dst);
+            java.util.List<String> nodes = req.getNodes() != null ? req.getNodes() : java.util.Collections.emptyList();
+            java.util.List<com.algorithmstudio.service.graph.GraphEdge> edges = new java.util.ArrayList<>();
+            if (req.getEdges() != null) {
+                int eId = 1;
+                for (Object[] e : req.getEdges()) {
+                    if (e != null && e.length >= 3) {
+                        String u = String.valueOf(e[0]);
+                        String v = String.valueOf(e[1]);
+                        int w = e[2] instanceof Number n ? n.intValue() : Integer.parseInt(String.valueOf(e[2]));
+                        edges.add(new com.algorithmstudio.service.graph.GraphEdge(eId++, u, v, w));
+                    }
+                }
+            }
+            var initialResult = new com.algorithmstudio.service.graph.GraphSolveResult(
+                    com.algorithmstudio.service.graph.GraphSolveStatus.NO_PATH,
+                    alg, mode, src, dst,
+                    nodes, edges,
+                    java.util.Collections.emptyList(), java.util.Collections.emptyList(),
+                    -1L, 0L, "Khởi tạo dữ liệu"
+            );
+            graphCanvas.renderGraph(initialResult, rev);
+        } catch (Exception ex) {
+            if (graphCanvas != null) {
+                graphCanvas.clear();
+            }
+            if (graphNodeCount != null) graphNodeCount.setText("—");
+            if (graphEdgeCount != null) graphEdgeCount.setText("—");
+            if (resultCost != null) resultCost.setText("—");
+            if (resultPath != null) {
+                resultPath.setText("Lỗi dữ liệu");
+                resultPath.setTooltip(null);
+            }
+        }
+    }
+
+    public long getDataRevision() {
+        return dataRevision.get();
+    }
+
+    public com.algorithmstudio.component.GraphLayoutSnapshot getGraphLayoutSnapshot() {
+        if (graphCanvas == null) {
+            return null;
+        }
+        com.algorithmstudio.component.GraphLayoutSnapshot snap = graphCanvas.getLayoutSnapshot();
+        if (snap == null || snap.getRevision() != dataRevision.get()) {
+            return null;
+        }
+        return snap;
+    }
+
+    public void setGraphCanvasForTesting(GraphCanvas canvas) {
+        this.graphCanvas = canvas;
     }
 }

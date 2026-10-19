@@ -6,27 +6,34 @@ import com.algorithmstudio.service.graph.GraphVertexState;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
 import javafx.scene.control.Label;
+import javafx.scene.control.OverrunStyle;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.*;
+import javafx.scene.transform.Scale;
 
 import java.util.*;
 
 /**
- * Step-by-step visual canvas for the Graph Simulation Modal (SIM-GRAPH-03).
+ * Step-by-step visual canvas for the Graph Simulation Modal (MN-03).
  *
  * <p>Key architecture specifications:
  * <ul>
- *   <li>Maintains persistent cached node and edge-ID scene graph objects across frames.</li>
- *   <li>Only updates CSS styles and text labels on frame transitions — never rebuilds scene graph on tick.</li>
- *   <li>Uses GraphGeometryHelper for deterministic layouts (exact canonical A-L demo, generic circle/ellipse for arbitrary IDs).</li>
- *   <li>Responsive node positioning with constant readable glyph and font sizes (no scaling down to 5px).</li>
- *   <li>Directed arrows, separated parallel curves, self-loops, and exact edge-ID highlighting.</li>
+ *   <li>Renders exact same logical positions, proportions, edge geometries, and weight-label anchors as GraphCanvas.</li>
+ *   <li>Adopts a scaled Group with uniform fit and centering transform policy identical to GraphCanvas.</li>
+ *   <li>All content is guaranteed to stay within the viewport bounds; bounds clip prevents overflow.</li>
+ *   <li>Fixed node bounds (44x44 diameter) centered on logical coordinates.</li>
+ *   <li>Read-only inspection view: no dragging or position editing allowed in replay.</li>
+ *   <li>Maintains persistent cached node and edge-ID scene graph objects across frames and resizes.</li>
+ *   <li>Deterministic compatible fallback layout when supplied snapshot is null.</li>
  * </ul>
  */
 public class GraphReplayCanvas extends Pane {
+
+    private final Group contentGroup = new Group();
+    private final Scale scaleTransform = new Scale(1.0, 1.0, 0, 0);
 
     private final Group edgesGroup = new Group();
     private final Group nodesGroup = new Group();
@@ -34,9 +41,10 @@ public class GraphReplayCanvas extends Pane {
     private List<String> currentNodes = new ArrayList<>();
     private List<GraphEdge> currentEdges = new ArrayList<>();
     private String currentMode = "Undirected";
+    private GraphLayoutSnapshot currentLayout = null;
 
-    private final Map<String, StackPane> nodePanes = new HashMap<>();
-    private final Map<Integer, EdgeVisualRecord> edgeVisuals = new HashMap<>();
+    private final Map<String, StackPane> nodePanes = new LinkedHashMap<>();
+    private final Map<Integer, EdgeVisualRecord> edgeVisuals = new LinkedHashMap<>();
 
     public record EdgeVisualRecord(
             Shape shape,
@@ -47,16 +55,47 @@ public class GraphReplayCanvas extends Pane {
     ) {}
 
     public GraphReplayCanvas() {
-        this.getChildren().addAll(edgesGroup, nodesGroup);
+        contentGroup.getTransforms().setAll(scaleTransform);
+        contentGroup.getChildren().setAll(edgesGroup, nodesGroup);
+        this.getChildren().setAll(contentGroup);
         this.setMinSize(280, 200);
         this.setPrefSize(640, 420);
         this.getStyleClass().add("graph-replay-canvas-pane");
+
+        javafx.scene.shape.Rectangle clip = new javafx.scene.shape.Rectangle();
+        clip.widthProperty().bind(this.widthProperty());
+        clip.heightProperty().bind(this.heightProperty());
+        this.setClip(clip);
     }
 
     /**
-     * Initializes the graph topology once for a simulation session.
+     * Backward-compatible initialization delegating to the layout-aware overload with deterministic fallback.
      */
     public void initGraph(List<String> nodes, List<GraphEdge> edges, String mode) {
+        initGraph(nodes, edges, mode, null);
+    }
+
+    /**
+     * Initializes the graph topology once for a simulation session using the supplied layout snapshot.
+     * Retains exact logical coordinates, fixed diameter 44, and identical edge geometry and weight-label anchors.
+     */
+    public void initGraph(List<String> nodes, List<GraphEdge> edges, String mode, GraphLayoutSnapshot layout) {
+        if (layout != null) {
+            if (!Double.isFinite(layout.getLogicalWidth()) || layout.getLogicalWidth() <= 0.0 ||
+                    !Double.isFinite(layout.getLogicalHeight()) || layout.getLogicalHeight() <= 0.0) {
+                throw new IllegalArgumentException("Invalid layout logical dimensions: "
+                        + layout.getLogicalWidth() + "x" + layout.getLogicalHeight());
+            }
+            Set<String> expectedNodes = nodes != null ? new LinkedHashSet<>(nodes) : Collections.emptySet();
+            if (!layout.getNodeNames().equals(expectedNodes)) {
+                throw new IllegalArgumentException("Incompatible layout node set: expected "
+                        + expectedNodes + ", got " + layout.getNodeNames());
+            }
+            if (!GraphLayoutFactory.isLayoutValid(layout, GraphNodeMovePolicy.MIN_DISTANCE, GraphNodeMovePolicy.DEFAULT_BOUNDARY_MARGIN)) {
+                throw new IllegalArgumentException("Supplied layout violates boundary or minimum distance constraints");
+            }
+        }
+
         clear();
         if (nodes == null || nodes.isEmpty()) {
             return;
@@ -66,11 +105,14 @@ public class GraphReplayCanvas extends Pane {
         this.currentEdges = edges != null ? new ArrayList<>(edges) : Collections.emptyList();
         this.currentMode = mode != null ? mode : "Undirected";
 
-        double w = getWidth() > 0 ? getWidth() : getPrefWidth();
-        double h = getHeight() > 0 ? getHeight() : getPrefHeight();
+        if (layout != null) {
+            this.currentLayout = layout;
+        } else {
+            this.currentLayout = GraphLayoutFactory.createInitialLayout(this.currentNodes, 1L);
+        }
 
-        Map<String, double[]> positions = GraphGeometryHelper.computeNodePositions(currentNodes, w, h);
-        List<GraphGeometryHelper.EdgeGeometry> edgeGeoms = GraphGeometryHelper.computeEdgesGeometry(currentEdges, positions, currentMode);
+        Map<String, double[]> positions = this.currentLayout.toLegacyPositions();
+        List<GraphGeometryHelper.EdgeGeometry> edgeGeoms = GraphGeometryHelper.computeEdgesGeometry(this.currentEdges, positions, this.currentMode);
 
         // 1. Create Edges
         for (GraphGeometryHelper.EdgeGeometry eg : edgeGeoms) {
@@ -92,12 +134,12 @@ public class GraphReplayCanvas extends Pane {
             }
             edgesGroup.getChildren().add(edgeShape);
 
-            // Weight badge
+            // Weight badge - anchors and dimensions match GraphCanvas (-15, -11, 30x22)
             StackPane badge = new StackPane();
-            badge.setLayoutX(eg.badgeCenterX() - 14);
-            badge.setLayoutY(eg.badgeCenterY() - 10);
-            badge.setMinWidth(28);
-            badge.setPrefHeight(20);
+            badge.setLayoutX(eg.badgeCenterX() - 15);
+            badge.setLayoutY(eg.badgeCenterY() - 11);
+            badge.setMinWidth(30);
+            badge.setPrefHeight(22);
             badge.getStyleClass().add("graph-sim-weight-badge");
 
             Label lblWeight = new Label(String.valueOf(eg.weight()));
@@ -113,7 +155,7 @@ public class GraphReplayCanvas extends Pane {
             }
 
             GraphEdge edgeObj = null;
-            for (GraphEdge ge : currentEdges) {
+            for (GraphEdge ge : this.currentEdges) {
                 if (ge.id() == eg.edgeId()) {
                     edgeObj = ge;
                     break;
@@ -122,25 +164,109 @@ public class GraphReplayCanvas extends Pane {
             edgeVisuals.put(eg.edgeId(), new EdgeVisualRecord(edgeShape, arrow, badge, lblWeight, edgeObj));
         }
 
-        // 2. Create Nodes
-        for (String node : currentNodes) {
-            double[] pos = positions.getOrDefault(node, new double[]{100, 100});
+        // 2. Create Nodes with fixed diameter 44 matching GraphCanvas
+        double diameter = GraphGeometryHelper.NODE_RADIUS * 2.0; // 44.0
+        for (String node : this.currentNodes) {
+            GraphLayoutSnapshot.Point2D pt = this.currentLayout.getPosition(node);
+            if (pt == null) {
+                throw new IllegalStateException("Missing coordinates for node: " + node);
+            }
+            double px = pt.x();
+            double py = pt.y();
 
             StackPane nodePane = new StackPane();
-            nodePane.setLayoutX(pos[0] - GraphGeometryHelper.NODE_RADIUS);
-            nodePane.setLayoutY(pos[1] - GraphGeometryHelper.NODE_RADIUS);
-            nodePane.setPrefSize(GraphGeometryHelper.NODE_RADIUS * 2, GraphGeometryHelper.NODE_RADIUS * 2);
+            nodePane.setLayoutX(px - GraphGeometryHelper.NODE_RADIUS);
+            nodePane.setLayoutY(py - GraphGeometryHelper.NODE_RADIUS);
+            nodePane.setMinSize(diameter, diameter);
+            nodePane.setPrefSize(diameter, diameter);
+            nodePane.setMaxSize(diameter, diameter);
             nodePane.setAlignment(Pos.CENTER);
             nodePane.getStyleClass().setAll("graph-sim-node", "graph-sim-node-unvisited");
 
             String displayLabel = node.length() > 4 ? node.substring(0, 3) + "…" : node;
             Label lblNode = new Label(displayLabel);
             lblNode.getStyleClass().add("graph-sim-node-label");
+            lblNode.setMaxWidth(diameter - 4.0);
+            lblNode.setAlignment(Pos.CENTER);
+            lblNode.setTextOverrun(OverrunStyle.ELLIPSIS);
             nodePane.getChildren().add(lblNode);
 
             Tooltip.install(nodePane, new Tooltip("Đỉnh: " + node));
             nodesGroup.getChildren().add(nodePane);
             nodePanes.put(node, nodePane);
+        }
+
+        requestLayout();
+    }
+
+    /**
+     * Updates canvas to the specified immutable layout snapshot, repositioning views.
+     * Validates logical dimensions, vertex compatibility, and geometric validity before accepting.
+     *
+     * @param snapshot the proposed snapshot
+     * @return true if valid and applied, false if rejected
+     */
+    public boolean setLayoutSnapshot(GraphLayoutSnapshot snapshot) {
+        if (snapshot == null) {
+            return false;
+        }
+        if (!Double.isFinite(snapshot.getLogicalWidth()) || snapshot.getLogicalWidth() <= 0.0 ||
+                !Double.isFinite(snapshot.getLogicalHeight()) || snapshot.getLogicalHeight() <= 0.0) {
+            return false;
+        }
+        if (!currentNodes.isEmpty() && !snapshot.getNodeNames().equals(new LinkedHashSet<>(currentNodes))) {
+            return false;
+        }
+        if (!GraphLayoutFactory.isLayoutValid(snapshot, GraphNodeMovePolicy.MIN_DISTANCE, GraphNodeMovePolicy.DEFAULT_BOUNDARY_MARGIN)) {
+            return false;
+        }
+
+        this.currentLayout = snapshot;
+        for (Map.Entry<String, GraphLayoutSnapshot.Point2D> entry : snapshot.getPositions().entrySet()) {
+            StackPane pane = nodePanes.get(entry.getKey());
+            if (pane != null) {
+                pane.setLayoutX(entry.getValue().x() - GraphGeometryHelper.NODE_RADIUS);
+                pane.setLayoutY(entry.getValue().y() - GraphGeometryHelper.NODE_RADIUS);
+            }
+        }
+        updateEdgeGeometries();
+        requestLayout();
+        return true;
+    }
+
+    private void updateEdgeGeometries() {
+        if (currentLayout == null || currentEdges.isEmpty()) return;
+        Map<String, double[]> positions = currentLayout.toLegacyPositions();
+        List<GraphGeometryHelper.EdgeGeometry> geoms = GraphGeometryHelper.computeEdgesGeometry(currentEdges, positions, currentMode);
+        for (GraphGeometryHelper.EdgeGeometry eg : geoms) {
+            EdgeVisualRecord ev = edgeVisuals.get(eg.edgeId());
+            if (ev == null) continue;
+            if (eg.isSelfLoop() && ev.shape() instanceof Circle loop) {
+                loop.setCenterX(eg.loopCenterX());
+                loop.setCenterY(eg.loopCenterY());
+                loop.setRadius(eg.loopRadius());
+            } else if (eg.isCurved() && ev.shape() instanceof QuadCurve curve) {
+                curve.setStartX(eg.startX());
+                curve.setStartY(eg.startY());
+                curve.setControlX(eg.controlX());
+                curve.setControlY(eg.controlY());
+                curve.setEndX(eg.endX());
+                curve.setEndY(eg.endY());
+            } else if (ev.shape() instanceof Line line) {
+                line.setStartX(eg.startX());
+                line.setStartY(eg.startY());
+                line.setEndX(eg.endX());
+                line.setEndY(eg.endY());
+            }
+            ev.badge().setLayoutX(eg.badgeCenterX() - 15);
+            ev.badge().setLayoutY(eg.badgeCenterY() - 11);
+            if (ev.arrow() != null && eg.arrowPoints() != null && eg.arrowPoints().length >= 6) {
+                ev.arrow().getPoints().setAll(
+                        eg.arrowPoints()[0], eg.arrowPoints()[1],
+                        eg.arrowPoints()[2], eg.arrowPoints()[3],
+                        eg.arrowPoints()[4], eg.arrowPoints()[5]
+                );
+            }
         }
     }
 
@@ -213,54 +339,24 @@ public class GraphReplayCanvas extends Pane {
         super.layoutChildren();
         double w = getWidth();
         double h = getHeight();
-        if (w <= 0 || h <= 0 || currentNodes.isEmpty()) {
-            return;
-        }
+        if (w > 0 && h > 0) {
+            double logicalW = currentLayout != null ? currentLayout.getLogicalWidth() : GraphLayoutFactory.DEFAULT_LOGICAL_WIDTH;
+            double logicalH = currentLayout != null ? currentLayout.getLogicalHeight() : GraphLayoutFactory.DEFAULT_LOGICAL_HEIGHT;
+            double scaleX = w / logicalW;
+            double scaleY = h / logicalH;
+            double scale = Math.min(scaleX, scaleY);
+            // Fit logical space uniformly without minimum scale causing overflow.
+            // Cap at 1.30 to avoid over-zooming on ultra-wide screens.
+            scale = Math.min(scale, 1.30);
+            scaleTransform.setX(scale);
+            scaleTransform.setY(scale);
 
-        // Relayout cached elements to fit new dimensions
-        Map<String, double[]> positions = GraphGeometryHelper.computeNodePositions(currentNodes, w, h);
-        List<GraphGeometryHelper.EdgeGeometry> edgeGeoms = GraphGeometryHelper.computeEdgesGeometry(currentEdges, positions, currentMode);
-
-        for (GraphGeometryHelper.EdgeGeometry eg : edgeGeoms) {
-            EdgeVisualRecord ev = edgeVisuals.get(eg.edgeId());
-            if (ev == null) continue;
-
-            if (eg.isSelfLoop() && ev.shape() instanceof Circle loop) {
-                loop.setCenterX(eg.loopCenterX());
-                loop.setCenterY(eg.loopCenterY());
-                loop.setRadius(eg.loopRadius());
-            } else if (eg.isCurved() && ev.shape() instanceof QuadCurve curve) {
-                curve.setStartX(eg.startX());
-                curve.setStartY(eg.startY());
-                curve.setControlX(eg.controlX());
-                curve.setControlY(eg.controlY());
-                curve.setEndX(eg.endX());
-                curve.setEndY(eg.endY());
-            } else if (ev.shape() instanceof Line line) {
-                line.setStartX(eg.startX());
-                line.setStartY(eg.startY());
-                line.setEndX(eg.endX());
-                line.setEndY(eg.endY());
-            }
-
-            ev.badge().setLayoutX(eg.badgeCenterX() - 14);
-            ev.badge().setLayoutY(eg.badgeCenterY() - 10);
-
-            if (ev.arrow() != null && eg.arrowPoints() != null && eg.arrowPoints().length >= 6) {
-                ev.arrow().getPoints().setAll(
-                        eg.arrowPoints()[0], eg.arrowPoints()[1],
-                        eg.arrowPoints()[2], eg.arrowPoints()[3],
-                        eg.arrowPoints()[4], eg.arrowPoints()[5]
-                );
-            }
-        }
-
-        for (String node : currentNodes) {
-            StackPane nodePane = nodePanes.get(node);
-            if (nodePane == null) continue;
-            double[] pos = positions.getOrDefault(node, new double[]{100, 100});
-            nodePane.setLayoutX(pos[0] - GraphGeometryHelper.NODE_RADIUS);
-            nodePane.setLayoutY(pos[1] - GraphGeometryHelper.NODE_RADIUS);
+            double renderedW = logicalW * scale;
+            double renderedH = logicalH * scale;
+            double dx = Math.max(0, (w - renderedW) / 2.0);
+            double dy = Math.max(0, (h - renderedH) / 2.0);
+            contentGroup.setLayoutX(dx);
+            contentGroup.setLayoutY(dy);
         }
     }
 
@@ -271,6 +367,11 @@ public class GraphReplayCanvas extends Pane {
         edgeVisuals.clear();
         currentNodes.clear();
         currentEdges.clear();
+        currentLayout = null;
+    }
+
+    public void dispose() {
+        clear();
     }
 
     public Map<String, StackPane> getNodePanes() {
@@ -279,5 +380,17 @@ public class GraphReplayCanvas extends Pane {
 
     public Map<Integer, EdgeVisualRecord> getEdgeVisuals() {
         return edgeVisuals;
+    }
+
+    public GraphLayoutSnapshot getLayoutSnapshot() {
+        return currentLayout;
+    }
+
+    public Scale getScaleTransform() {
+        return scaleTransform;
+    }
+
+    public Group getContentGroup() {
+        return contentGroup;
     }
 }
