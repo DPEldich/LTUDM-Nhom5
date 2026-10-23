@@ -51,6 +51,7 @@ public abstract class InputWorkspaceController<T> {
     protected final SharedInputModalController shell;
     protected final VBox config = new VBox(10);
     private final ComboBox<String> inputMode = new ComboBox<>();
+    protected final VBox formatFieldBox;
     private final Label fileInfo = new Label();
     private final String sample;
     private final BiConsumer<T, Boolean> commit;
@@ -90,31 +91,27 @@ public abstract class InputWorkspaceController<T> {
 
     protected InputWorkspaceController(SharedInputModalController shell, String sample, BiConsumer<T, Boolean> commit) {
         this.shell = shell; this.sample = sample; this.commit = commit;
-        inputMode.setId("inputMode"); inputMode.getItems().setAll("Nhập tay", "Từ file"); inputMode.setValue("Nhập tay"); inputMode.setMaxWidth(Double.MAX_VALUE);
+        inputMode.setId("inputMode"); inputMode.getItems().setAll(inputModes()); inputMode.setValue("Nhập tay"); inputMode.setMaxWidth(Double.MAX_VALUE);
         fileInfo.setWrapText(true); fileInfo.getStyleClass().add("caption");
         fileInfo.setVisible(false); fileInfo.setManaged(false); // Hide file info by default unless actual file selected
 
         addField("Cách nhập", inputMode);
-        addField("Định dạng đầu vào", shell.getFormatControl());
+        this.formatFieldBox = addField("Định dạng đầu vào", shell.getFormatControl());
         config.getChildren().add(fileInfo);
 
         inputMode.valueProperty().addListener((o, a, b) -> {
-            shell.getEditorControl().setEditable("Nhập tay".equals(b));
+            shell.getEditorControl().setEditable("Nhập tay".equals(b) || "Nhập tay Console".equals(b));
+            onInputModeChanged(b);
         });
         shell.setOnLoadFileCallback(this::chooseFile);
         shell.setEditorChangeListener(raw -> invalidate());
         shell.setFormatChangeListener(format -> invalidate());
+        shell.setNormalizedTargetFormatChangeListener(this::handleNormalizedTargetFormatChanged);
         shell.setOnClearCallback(() -> {
             fileInfo.setText(""); fileInfo.setVisible(false); fileInfo.setManaged(false);
             invalidate();
         });
-        shell.setOnSampleCallback(() -> {
-            inputMode.setValue("Nhập tay");
-            shell.setFormatOptions(formats(), "JSON"); shell.setEditorText(sample);
-            sampleContext();
-            fileInfo.setText(""); fileInfo.setVisible(false); fileInfo.setManaged(false);
-            invalidate(); validate(false);
-        });
+        shell.setOnSampleCallback(this::loadSample);
         shell.setOnApplyCallback(raw -> apply(false));
         shell.setOnApplyAndRunCallback(raw -> apply(true));
         shell.setOnCancelCallback(this::dispose);
@@ -146,9 +143,9 @@ public abstract class InputWorkspaceController<T> {
 
     protected void finish(String initial) {
         Button normalize = new Button("Chuẩn hóa dữ liệu"); normalize.setId("inputNormalize"); normalize.getStyleClass().add("btn-secondary"); normalize.setMaxWidth(Double.MAX_VALUE);
-        normalize.setOnAction(e -> { validate(false); shell.selectTab(1); });
+        normalize.setOnAction(e -> handleExplicitNormalize());
         Button validate = new Button("Kiểm tra hợp lệ"); validate.setId("inputValidate"); validate.getStyleClass().add("btn-secondary"); validate.setMaxWidth(Double.MAX_VALUE);
-        validate.setOnAction(e -> { validate(false); shell.selectTab(2); });
+        validate.setOnAction(e -> handleExplicitValidate());
         config.getChildren().addAll(normalize, validate);
         shell.setConfigContent(config); shell.setFormatOptions(formats(), "JSON"); shell.setEditorText(initial);
         shell.setEditorHint("Kéo thả một tệp hoặc nhập tay • " + String.join(", ", formats()) + " • UTF-8 • tối đa 2 MB");
@@ -166,19 +163,96 @@ public abstract class InputWorkspaceController<T> {
     protected abstract String summary(T value);
     protected abstract String context();
     protected void sampleContext() {}
+    protected List<String> inputModes() { return List.of("Nhập tay", "Từ file"); }
+    protected void onInputModeChanged(String newMode) {}
+    public ComboBox<String> getInputModeControl() { return inputMode; }
+    public VBox getFormatFieldBox() { return formatFieldBox; }
+
+    protected void loadSample() {
+        inputMode.setValue("Nhập tay");
+        shell.setFormatOptions(formats(), "JSON");
+        shell.setEditorText(sample);
+        sampleContext();
+        fileInfo.setText(""); fileInfo.setVisible(false); fileInfo.setManaged(false);
+        invalidate(); validate(false);
+    }
+
+    private boolean selectNormalizedOnValidationSuccess = false;
+
+    protected void handleExplicitNormalize() {
+        if (isConsoleWorkspace()) {
+            selectNormalizedOnValidationSuccess = true;
+            validate(true);
+        } else {
+            validate(false);
+            shell.selectTab(1);
+        }
+    }
+
+    protected void handleExplicitValidate() {
+        if (isConsoleWorkspace()) {
+            selectNormalizedOnValidationSuccess = false;
+            validate(true);
+        } else {
+            validate(false);
+            shell.selectTab(2);
+        }
+    }
+
+    protected boolean isConsoleWorkspace() {
+        return false;
+    }
+
+    protected void onServerValidationCompleted(List<InputDiagnostic> serverDiagnostics) {}
+
+    protected void onConsoleExplicitValidationFailed() {}
+
+    protected void beforeFileLoaded(File file, String raw, String format) {}
+
+    protected void afterFileLoaded(File file, String raw, String format) {}
+
+    protected void handleNormalizedTargetFormatChanged(String targetFormat) {
+        if (normalized != null && isCurrentValid()) {
+            try {
+                String converted = formatNormalized(normalized, targetFormat);
+                InputSupport.checkSize(converted);
+                shell.setNormalizedPreview(converted);
+                String sourceLabel = isConsoleWorkspace() ? "Console" : shell.getSelectedFormat();
+                shell.setConversionInfo(sourceLabel + " → " + targetFormat);
+                shell.setNormalizedHeaderTitle("Dữ liệu chuẩn hóa (" + targetFormat + ")");
+                if (shell.getCopyNormalizedButton() != null) shell.getCopyNormalizedButton().setDisable(false);
+                if (shell.getSaveNormalizedButton() != null) shell.getSaveNormalizedButton().setDisable(false);
+            } catch (Exception ex) {
+                shell.setNormalizedPreview("");
+                if (shell.getCopyNormalizedButton() != null) shell.getCopyNormalizedButton().setDisable(true);
+                if (shell.getSaveNormalizedButton() != null) shell.getSaveNormalizedButton().setDisable(true);
+                shell.setStatus("Có lỗi", "badge-danger");
+                InputDiagnostic issue = new InputDiagnostic(InputDiagnostic.Severity.ERROR, "Lỗi chuyển đổi", ex.getMessage(), "Chuẩn hóa");
+                shell.setValidationDiagnostics(List.of(issue.display()), 1, 0);
+            }
+        }
+    }
+
+    protected String formatNormalized(T value, String targetFormat) {
+        return canonical(value);
+    }
 
     public void invalidate() {
         cancelPendingValidation();
         validationGeneration.incrementAndGet();
+        selectNormalizedOnValidationSuccess = false;
         normalized = null;
         lastValidatedRaw = null;
         lastValidatedSessionEpoch = -1;
         diagnostics = List.of();
         shell.setNormalizedPreview(""); shell.setStatus("Chưa kiểm tra", "badge-neutral");
         shell.setApplyEnabled(false); shell.setApplyRunEnabled(false);
+        shell.setNormalizedControlsEnabled(false);
         shell.setValidationDiagnostics(List.of("Chưa kiểm tra • Chuẩn hóa hoặc kiểm tra dữ liệu để tiếp tục."), 0, 0);
-        shell.setConversionInfo(shell.getSelectedFormat() + " → JSON");
-        shell.setSummary("Chưa kiểm tra • " + shell.getSelectedFormat() + " → JSON", context());
+        String srcFmt = isConsoleWorkspace() ? "Console" : shell.getSelectedFormat();
+        String tgtFmt = isConsoleWorkspace() ? shell.getSelectedNormalizedTargetFormat() : "JSON";
+        shell.setConversionInfo(srcFmt + " → " + tgtFmt);
+        shell.setSummary("Chưa kiểm tra • " + srcFmt + " → " + tgtFmt, context());
     }
 
     public boolean validate(boolean reveal) {
@@ -205,6 +279,7 @@ public abstract class InputWorkspaceController<T> {
             shell.setConversionInfo(shell.getSelectedFormat() + " → JSON");
             shell.setApplyEnabled(false);
             shell.setApplyRunEnabled(false);
+            shell.setNormalizedControlsEnabled(false);
             shell.setValidationDiagnostics(List.of(issue.display()), 1, 0);
             shell.setSummary("Chuyển đổi: " + shell.getSelectedFormat() + " → JSON\nTrạng thái: " + (severity == InputDiagnostic.Severity.ERROR ? "Có lỗi dữ liệu" : "Có lỗi cú pháp"), context());
             if (reveal) shell.selectTab(2);
@@ -212,12 +287,15 @@ public abstract class InputWorkspaceController<T> {
         }
 
         // Local parse & canonical succeeded. Update preview immediately on FX thread.
+        String initialSrcFmt = isConsoleWorkspace() ? "Console" : shell.getSelectedFormat();
+        String initialTgtFmt = isConsoleWorkspace() ? shell.getSelectedNormalizedTargetFormat() : "JSON";
         shell.setNormalizedPreview(canonical);
-        shell.setConversionInfo(shell.getSelectedFormat() + " → JSON");
+        shell.setConversionInfo(initialSrcFmt + " → " + initialTgtFmt);
         shell.setStatus("Đang kiểm tra...", "badge-neutral");
         shell.setValidationDiagnostics(List.of("Đang kiểm tra dữ liệu từ máy chủ..."), 0, 0);
         shell.setApplyEnabled(false);
         shell.setApplyRunEnabled(false);
+        shell.setNormalizedControlsEnabled(false);
 
         cancelPendingValidation();
         final long gen = validationGeneration.incrementAndGet();
@@ -263,11 +341,38 @@ public abstract class InputWorkspaceController<T> {
                                 (int) errors,
                                 (int) warnings
                         );
-                        shell.setSummary(summary(immutableInput) + "\nChuyển đổi: " + formatSnapshot + " → JSON\nTrạng thái: " + state, contextSnapshot);
+                        String sourceLabel = isConsoleWorkspace() ? "Console" : formatSnapshot;
+                        String targetLabel = isConsoleWorkspace() ? shell.getSelectedNormalizedTargetFormat() : "JSON";
+                        shell.setSummary(summary(immutableInput) + "\nChuyển đổi: " + sourceLabel + " → " + targetLabel + "\nTrạng thái: " + state, contextSnapshot);
                         shell.setApplyEnabled(errors == 0);
                         shell.setApplyRunEnabled(errors == 0);
+                        shell.setNormalizedControlsEnabled(errors == 0);
+                        if (errors == 0) {
+                            if (isConsoleWorkspace()) {
+                                shell.setNormalizedToolbarVisible(true);
+                                shell.setNormalizedHeaderTitle("Dữ liệu chuẩn hóa (" + shell.getSelectedNormalizedTargetFormat() + ")");
+                                if (selectNormalizedOnValidationSuccess) {
+                                    shell.selectTab(1);
+                                    selectNormalizedOnValidationSuccess = false;
+                                }
+                            } else {
+                                shell.setNormalizedToolbarVisible(false);
+                                shell.setNormalizedHeaderTitle("Dữ liệu chuẩn hóa (Canonical Preview)");
+                            }
+                            handleNormalizedTargetFormatChanged(shell.getSelectedNormalizedTargetFormat());
+                        } else {
+                            selectNormalizedOnValidationSuccess = false;
+                        }
+
+                        onServerValidationCompleted(diagnostics);
+
                         if (shouldReveal && errors > 0) {
-                            shell.selectTab(2);
+                            if (isConsoleWorkspace()) {
+                                shell.selectTab(0);
+                                onConsoleExplicitValidationFailed();
+                            } else {
+                                shell.selectTab(2);
+                            }
                         }
                     });
                 } catch (Throwable t) {
@@ -288,11 +393,19 @@ public abstract class InputWorkspaceController<T> {
                         diagnostics = List.of(issue);
                         shell.setStatus("Có lỗi", "badge-danger");
                         shell.setValidationDiagnostics(List.of(issue.display()), 1, 0);
-                        shell.setSummary("Chuyển đổi: " + formatSnapshot + " → JSON\nTrạng thái: Có lỗi kết nối", contextSnapshot);
+                        String sourceLabel = isConsoleWorkspace() ? "Console" : formatSnapshot;
+                        String targetLabel = isConsoleWorkspace() ? shell.getSelectedNormalizedTargetFormat() : "JSON";
+                        shell.setSummary("Chuyển đổi: " + sourceLabel + " → " + targetLabel + "\nTrạng thái: Có lỗi kết nối", contextSnapshot);
                         shell.setApplyEnabled(false);
                         shell.setApplyRunEnabled(false);
+                        shell.setNormalizedControlsEnabled(false);
                         if (shouldReveal) {
-                            shell.selectTab(2);
+                            if (isConsoleWorkspace()) {
+                                shell.selectTab(0);
+                                onConsoleExplicitValidationFailed();
+                            } else {
+                                shell.selectTab(2);
+                            }
                         }
                     });
                 }
@@ -312,6 +425,7 @@ public abstract class InputWorkspaceController<T> {
                     shell.setSummary("Chuyển đổi: " + formatSnapshot + " → JSON\nTrạng thái: Hệ thống bận", contextSnapshot);
                     shell.setApplyEnabled(false);
                     shell.setApplyRunEnabled(false);
+                    shell.setNormalizedControlsEnabled(false);
                 });
             }
         };
@@ -376,10 +490,15 @@ public abstract class InputWorkspaceController<T> {
             String format = name.endsWith(".json") ? "JSON" : name.endsWith(".xml") ? "XML" : name.endsWith(".csv") ? "CSV" : name.endsWith(".txt") ? "Plaintext" : null;
             if (format == null || !formats().contains(format)) throw new IllegalArgumentException("Định dạng tệp không được hỗ trợ. Chọn " + String.join(", ", formats()) + ".");
             String raw = InputSupport.readFile(file.toPath());
-            inputMode.setValue("Từ file"); shell.setFormatOptions(formats(), format); shell.setEditorText(raw);
+            beforeFileLoaded(file, raw, format);
+            inputMode.setValue("Từ file");
+            shell.setFormatOptions(formats(), format);
+            shell.setEditorText(raw);
             fileInfo.setText(file.getName() + " • " + format + " • UTF-8");
             fileInfo.setVisible(true); fileInfo.setManaged(true);
-            invalidate(); validate(false);
+            afterFileLoaded(file, raw, format);
+            invalidate();
+            validate(false);
             return true;
         } catch (java.io.IOException | IllegalArgumentException ex) {
             invalidate(); shell.setStatus("Có lỗi", "badge-danger");

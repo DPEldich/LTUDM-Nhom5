@@ -81,7 +81,7 @@
                                     </Button>
                                 </HBox>
 
-                                <VBox styleClass="editor-wrapper" VBox.vgrow="ALWAYS" minWidth="0" minHeight="0">
+                                <VBox fx:id="editorWrapper" styleClass="editor-wrapper" VBox.vgrow="ALWAYS" minWidth="0" minHeight="0">
                                     <TextArea fx:id="txtRawEditor" styleClass="mono-font, text-area-field, raw-data-editor"
                                               promptText="Nhập hoặc dán dữ liệu thô (JSON)..."
                                               wrapText="false" VBox.vgrow="ALWAYS" minWidth="0" minHeight="0" accessibleText="Dữ liệu nguồn; nhập nhiều dòng hoặc kéo thả tệp UTF-8" />
@@ -103,9 +103,20 @@
                                     <Insets top="10" right="0" bottom="0" left="0" />
                                 </padding>
                                 <HBox alignment="CENTER_LEFT" spacing="8" minWidth="0">
-                                    <Label text="Dữ liệu chuẩn hóa (Canonical JSON Preview)" styleClass="section-title" />
+                                    <Label fx:id="lblNormalizedHeaderTitle" text="Dữ liệu chuẩn hóa (Canonical Preview)" styleClass="section-title" />
                                     <Region HBox.hgrow="ALWAYS" />
                                     <Label fx:id="lblConversionInfo" text="JSON → JSON" styleClass="caption, font-weight-bold" />
+                                </HBox>
+                                <HBox fx:id="toolbarNormalized" alignment="CENTER_LEFT" spacing="8" styleClass="normalized-toolbar" minWidth="0">
+                                    <Label text="Chuyển đổi:" styleClass="caption, font-weight-bold" />
+                                    <ComboBox fx:id="cmbNormalizedTargetFormat" styleClass="combo-field, compact-combo" prefWidth="160" />
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <Button fx:id="btnCopyNormalized" text="Sao chép" styleClass="btn-secondary, btn-compact" defaultButton="false" accessibleText="Sao chép dữ liệu chuẩn hóa">
+                                        <tooltip><Tooltip text="Sao chép nội dung chuẩn hóa vào Clipboard" /></tooltip>
+                                    </Button>
+                                    <Button fx:id="btnSaveNormalized" text="Lưu tệp..." styleClass="btn-secondary, btn-compact" defaultButton="false" accessibleText="Lưu dữ liệu chuẩn hóa ra tệp tin">
+                                        <tooltip><Tooltip text="Lưu dữ liệu chuẩn hóa ra tệp (.json, .txt, .xml)" /></tooltip>
+                                    </Button>
                                 </HBox>
                                 <TextArea fx:id="txtNormalizedPreview" editable="false" accessibleText="Dữ liệu JSON chuẩn hóa; chỉ đọc"
                                           styleClass="mono-font, text-area-field, preview-editor"

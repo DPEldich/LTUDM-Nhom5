@@ -229,3 +229,115 @@
     -fx-highlight-fill: -color-bg-selection; -fx-highlight-text-fill: -color-fg-on-accent;
 }
 .advanced-input-modal .raw-data-editor .content, .advanced-input-modal .preview-editor .content { -fx-background-color: -color-bg-base; -fx-background-radius: 8px; }
+
+/* =============================================================================
+   INPUT-CONSOLE-01: Console Editor & Diagnostic Styling
+   ============================================================================= */
+.console-editor-pane {
+    -fx-background-color: transparent;
+}
+
+.console-editor-gutter {
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 2, 0, 1, 0);
+}
+
+.console-status-bar {
+    -fx-background-color: -color-bg-control;
+    -fx-border-color: -color-separator;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+}
+
+.console-edge-counter {
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.console-issue-counter {
+    -fx-padding: 2px 6px;
+    -fx-background-radius: 6px;
+}
+
+.console-toggle-btn {
+    -fx-font-size: 11px;
+    -fx-padding: 2px 8px;
+}
+
+.console-error-list-container {
+    -fx-background-color: transparent;
+}
+
+.console-error-list {
+    -fx-background-color: -color-bg-surface;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+}
+
+.console-error-list .list-cell {
+    -fx-padding: 4px 8px;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -color-separator transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.console-error-list .list-cell:filled:hover {
+    -fx-background-color: -color-bg-control-hover;
+}
+
+.console-error-list .severity-tag {
+    -fx-padding: 1px 5px;
+    -fx-background-radius: 4px;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.console-error-list .severity-error {
+    -fx-background-color: -color-danger-bg;
+    -fx-text-fill: -color-danger;
+}
+
+.console-error-list .severity-warning {
+    -fx-background-color: -color-warning-bg;
+    -fx-text-fill: -color-warning;
+}
+
+.console-error-list .severity-incomplete {
+    -fx-background-color: -color-bg-control;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.console-error-list .issue-content {
+    -fx-text-fill: -color-fg-default;
+    -fx-font-size: 12px;
+}
+
+.console-error-list .related-line-link {
+    -fx-text-fill: -color-accent-fill;
+    -fx-underline: true;
+    -fx-padding: 0 4px;
+    -fx-cursor: hand;
+}
+
+.sidebar-field-error-label {
+    -fx-text-fill: -color-danger;
+    -fx-font-size: 11px;
+    -fx-wrap-text: true;
+}
+
+.text-field-error {
+    -fx-border-color: -color-danger !important;
+    -fx-border-width: 1.5px !important;
+    -fx-border-radius: 6px;
+}
+
+.normalized-toolbar {
+    -fx-padding: 4px 8px;
+    -fx-background-color: -color-bg-control;
+    -fx-border-color: -color-separator;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+}

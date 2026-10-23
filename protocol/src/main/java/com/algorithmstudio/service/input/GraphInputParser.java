@@ -56,6 +56,9 @@ public final class GraphInputParser {
                     edges.add(new Object[]{e.getAttribute("source"), e.getAttribute("target"), InputSupport.integer(e.getAttribute("weight"), "edge[" + i + "].weight")});
                 }
             }
+            case "Console" -> {
+                return new GraphConsoleParser().parse(raw, algorithm, mode, source, destination);
+            }
             default -> throw new InputValidationException("Định dạng không được hỗ trợ: " + format);
         }
         return new GraphRequest(algorithm, mode, source.trim(), destination.trim(), nodes, edges);

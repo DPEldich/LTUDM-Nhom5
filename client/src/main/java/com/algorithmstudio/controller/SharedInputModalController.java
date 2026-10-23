@@ -11,6 +11,7 @@ import javafx.scene.input.Clipboard;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.Parent;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
@@ -48,6 +49,7 @@ public class SharedInputModalController implements Initializable {
     @FXML private Tab tabSummary;
 
     // FXML Bindings - Editor Controls
+    @FXML private VBox editorWrapper;
     @FXML private ComboBox<String> cmbFormatSelector;
     @FXML private Button btnLoadFile;
     @FXML private Button btnPasteClipboard;
@@ -56,7 +58,12 @@ public class SharedInputModalController implements Initializable {
     @FXML private StackPane iconFileHint;
 
     // FXML Bindings - Tab Views
+    @FXML private Label lblNormalizedHeaderTitle;
     @FXML private Label lblConversionInfo;
+    @FXML private HBox toolbarNormalized;
+    @FXML private ComboBox<String> cmbNormalizedTargetFormat;
+    @FXML private Button btnCopyNormalized;
+    @FXML private Button btnSaveNormalized;
     @FXML private TextArea txtNormalizedPreview;
     @FXML private Label lblValidationCount;
     @FXML private ListView<String> lstValidationDiagnostics;
@@ -81,6 +88,7 @@ public class SharedInputModalController implements Initializable {
     private Runnable onLoadFileCallback;
     private Consumer<String> editorChangeListener;
     private Consumer<String> formatChangeListener;
+    private Consumer<String> normalizedTargetFormatChangeListener;
     private Predicate<Boolean> applyGuard;
 
     private boolean isUpdatingProgrammatically = false;
@@ -178,6 +186,23 @@ public class SharedInputModalController implements Initializable {
         if (btnCancel != null) btnCancel.setDefaultButton(false);
         if (btnApply != null) btnApply.setDefaultButton(false);
         if (btnApplyRun != null) btnApplyRun.setDefaultButton(false);
+        if (btnCopyNormalized != null) {
+            btnCopyNormalized.setDefaultButton(false);
+            btnCopyNormalized.setOnAction(e -> handleCopyNormalized());
+        }
+        if (btnSaveNormalized != null) {
+            btnSaveNormalized.setDefaultButton(false);
+            btnSaveNormalized.setOnAction(e -> handleSaveNormalized());
+        }
+        if (cmbNormalizedTargetFormat != null) {
+            cmbNormalizedTargetFormat.getItems().setAll("JSON (Canonical)", "Plaintext", "XML");
+            cmbNormalizedTargetFormat.getSelectionModel().selectFirst();
+            cmbNormalizedTargetFormat.valueProperty().addListener((obs, oldVal, newVal) -> {
+                if (!isUpdatingProgrammatically && normalizedTargetFormatChangeListener != null && newVal != null) {
+                    normalizedTargetFormatChangeListener.accept(newVal);
+                }
+            });
+        }
 
         // Toolbar Buttons
         if (btnPasteClipboard != null) {
@@ -264,8 +289,18 @@ public class SharedInputModalController implements Initializable {
             onLoadFileCallback = null;
             editorChangeListener = null;
             formatChangeListener = null;
+            normalizedTargetFormatChangeListener = null;
             applyGuard = null;
             setFormatOptions(List.of("JSON (Canonical)"), "JSON (Canonical)");
+            if (cmbNormalizedTargetFormat != null) {
+                cmbNormalizedTargetFormat.getItems().setAll("JSON (Canonical)");
+                cmbNormalizedTargetFormat.setValue("JSON (Canonical)");
+                cmbNormalizedTargetFormat.setDisable(true);
+            }
+            if (btnCopyNormalized != null) btnCopyNormalized.setDisable(true);
+            if (btnSaveNormalized != null) btnSaveNormalized.setDisable(true);
+            setNormalizedToolbarVisible(false);
+            setNormalizedHeaderTitle("Dữ liệu chuẩn hóa (Canonical Preview)");
             txtRawEditor.setEditable(true);
             txtRawEditor.setOnDragOver(null);
             txtRawEditor.setOnDragDropped(null);
@@ -337,6 +372,23 @@ public class SharedInputModalController implements Initializable {
     public void setNormalizedPreview(String text) {
         if (txtNormalizedPreview != null) {
             txtNormalizedPreview.setText(text != null ? text : "");
+        }
+    }
+
+    public String getNormalizedPreview() {
+        return txtNormalizedPreview != null ? txtNormalizedPreview.getText() : "";
+    }
+
+    public void setNormalizedHeaderTitle(String title) {
+        if (lblNormalizedHeaderTitle != null && title != null) {
+            lblNormalizedHeaderTitle.setText(title);
+        }
+    }
+
+    public void setNormalizedToolbarVisible(boolean visible) {
+        if (toolbarNormalized != null) {
+            toolbarNormalized.setVisible(visible);
+            toolbarNormalized.setManaged(visible);
         }
     }
 
@@ -413,6 +465,18 @@ public class SharedInputModalController implements Initializable {
         }
     }
 
+    public int getSelectedTabIndex() {
+        return tabPaneWorkspace != null ? tabPaneWorkspace.getSelectionModel().getSelectedIndex() : 0;
+    }
+
+    public TabPane getTabPane() {
+        return tabPaneWorkspace;
+    }
+
+    public String getStatusText() {
+        return lblModalStatus != null ? lblModalStatus.getText() : "";
+    }
+
     public void requestFocusInitial() {
         if (txtRawEditor != null) {
             txtRawEditor.requestFocus();
@@ -449,6 +513,39 @@ public class SharedInputModalController implements Initializable {
         modalRoot.setMaxHeight(targetHeight);
     }
 
+    public VBox getModalRoot() { return modalRoot; }
+    public VBox getEditorWrapper() { return editorWrapper; }
+    public ComboBox<String> getNormalizedTargetFormatControl() { return cmbNormalizedTargetFormat; }
+    public Button getCopyNormalizedButton() { return btnCopyNormalized; }
+    public Button getSaveNormalizedButton() { return btnSaveNormalized; }
+    public String getSelectedNormalizedTargetFormat() {
+        return cmbNormalizedTargetFormat != null && cmbNormalizedTargetFormat.getValue() != null
+                ? cmbNormalizedTargetFormat.getValue() : "JSON (Canonical)";
+    }
+    public void setNormalizedTargetFormatOptions(List<String> formats, String defaultFormat) {
+        if (cmbNormalizedTargetFormat != null && formats != null && !formats.isEmpty()) {
+            isUpdatingProgrammatically = true;
+            try {
+                cmbNormalizedTargetFormat.getItems().setAll(formats);
+                if (defaultFormat != null && formats.contains(defaultFormat)) {
+                    cmbNormalizedTargetFormat.setValue(defaultFormat);
+                } else {
+                    cmbNormalizedTargetFormat.getSelectionModel().selectFirst();
+                }
+            } finally {
+                isUpdatingProgrammatically = false;
+            }
+        }
+    }
+    public void setNormalizedControlsEnabled(boolean enabled) {
+        if (cmbNormalizedTargetFormat != null) cmbNormalizedTargetFormat.setDisable(!enabled);
+        if (btnCopyNormalized != null) btnCopyNormalized.setDisable(!enabled);
+        if (btnSaveNormalized != null) btnSaveNormalized.setDisable(!enabled);
+    }
+    public void setNormalizedTargetFormatChangeListener(Consumer<String> listener) {
+        this.normalizedTargetFormatChangeListener = listener;
+    }
+
     // --- Callbacks Wiring ---
     public void setOnCloseCallback(Runnable onClose) { this.onCloseCallback = onClose; }
     public void setOnCancelCallback(Runnable onCancel) { this.onCancelCallback = onCancel; }
@@ -482,6 +579,47 @@ public class SharedInputModalController implements Initializable {
             }
         } catch (Exception e) {
             // System clipboard empty or fallback
+        }
+    }
+
+    private void handleCopyNormalized() {
+        String text = txtNormalizedPreview != null ? txtNormalizedPreview.getText() : "";
+        if (text == null || text.isBlank()) {
+            setStatus("Không có dữ liệu để sao chép", "badge-warning");
+            return;
+        }
+        try {
+            Clipboard clipboard = Clipboard.getSystemClipboard();
+            javafx.scene.input.ClipboardContent content = new javafx.scene.input.ClipboardContent();
+            content.putString(text);
+            clipboard.setContent(content);
+            setStatus("Đã sao chép vào bộ nhớ tạm", "badge-success");
+        } catch (Exception ex) {
+            setStatus("Lỗi sao chép: " + ex.getMessage(), "badge-danger");
+        }
+    }
+
+    private void handleSaveNormalized() {
+        String text = txtNormalizedPreview != null ? txtNormalizedPreview.getText() : "";
+        if (text == null || text.isBlank()) {
+            setStatus("Không có dữ liệu để lưu", "badge-warning");
+            return;
+        }
+        try {
+            com.algorithmstudio.service.input.InputSupport.checkSize(text);
+            javafx.stage.FileChooser chooser = new javafx.stage.FileChooser();
+            chooser.setTitle("Lưu dữ liệu chuẩn hóa");
+            String format = getSelectedNormalizedTargetFormat();
+            String ext = format.contains("Plaintext") ? "*.txt" : format.contains("XML") ? "*.xml" : "*.json";
+            chooser.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("Dữ liệu " + format, ext));
+            chooser.setInitialFileName("graph_normalized." + (ext.replace("*.", "")));
+            java.io.File file = chooser.showSaveDialog(txtNormalizedPreview.getScene() != null ? txtNormalizedPreview.getScene().getWindow() : null);
+            if (file != null) {
+                java.nio.file.Files.writeString(file.toPath(), text, java.nio.charset.StandardCharsets.UTF_8);
+                setStatus("Đã lưu tệp: " + file.getName(), "badge-success");
+            }
+        } catch (Exception ex) {
+            setStatus("Lỗi lưu tệp: " + ex.getMessage(), "badge-danger");
         }
     }
 

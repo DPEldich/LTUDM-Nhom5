@@ -1,4 +1,10 @@
 # TODO.md — Advanced Input Modal Roadmap
+
+## INPUT-CONSOLE-01 — DONE (2026-10-23)
+
+- [x] Thêm Nhập tay Console cho Graph: cú pháp n m / u v w, nhãn số, Nguồn/Đích bên trái, lỗi theo token/dòng, bản nháp riêng và chuyển đổi một chiều JSON/Plaintext/XML.
+- Owner review PASS sau hai vòng sửa Antigravity và kiểm chứng độc lập: 127 protocol + 19 core + 22 focused client tests; ảnh sáng/tối và modal nhỏ đã xem. [Review và giới hạn kiểm chứng](ui/input/INPUT_CONSOLE_01_REVIEW.md).
+
 ## Algorithm Studio — Graph & CPU
 
 > Roadmap cho Antigravity triển khai 2 phần nhập liệu nâng cao: **Graph** và **CPU**.
