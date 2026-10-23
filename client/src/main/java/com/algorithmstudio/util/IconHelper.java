@@ -42,6 +42,7 @@ public class IconHelper {
         ICON_PATHS.put("rotate-ccw", "M1 4v6h6M3.51 15a9 9 0 1 0 2.13-9.36L1 10");
         ICON_PATHS.put("send", "M22 2L11 13m11-11l-7 20-4-9-9-4 20-7z");
         ICON_PATHS.put("pencil", "M18 2l4 4-14 14H4v-4L18 2z");
+        ICON_PATHS.put("key", "M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4");
         ICON_PATHS.put("settings-2", "M20 7h-9m-5 10H5m0-10h2m13 10h-2m-8-13a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm6 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z");
         ICON_PATHS.put("log-in", "M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4m-5-4l5-5-5-5m5 5H3");
         ICON_PATHS.put("log-out", "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14l5-5-5-5m5 5H9");

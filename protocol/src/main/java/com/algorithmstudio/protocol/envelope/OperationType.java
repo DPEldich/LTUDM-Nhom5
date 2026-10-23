@@ -15,6 +15,7 @@ public enum OperationType {
     AUTH_LOGOUT(true),
     PROFILE_UPDATE(true),
     PASSWORD_CHANGE(true),
+    PASSWORD_VERIFY(true),
     GRAPH_VALIDATE(false),
     CPU_VALIDATE(false),
     GRAPH_SOLVE(false),

@@ -221,6 +221,7 @@ public class ServerAuthGateAndErrorMappingTest {
                 protectedRequests.put(OperationType.AUTH_LOGOUT, new com.algorithmstudio.protocol.dto.auth.EmptyPayloadDto());
                 protectedRequests.put(OperationType.PROFILE_UPDATE, new com.algorithmstudio.protocol.dto.auth.ProfileUpdateRequestDto("Name", "Nam", "2000-01-01"));
                 protectedRequests.put(OperationType.PASSWORD_CHANGE, new com.algorithmstudio.protocol.dto.auth.PasswordChangeRequestDto("CurrentPassword123", "NewPassword123"));
+                protectedRequests.put(OperationType.PASSWORD_VERIFY, new com.algorithmstudio.protocol.dto.auth.PasswordVerifyRequestDto("CurrentPassword123"));
 
                 for (var entry : protectedRequests.entrySet()) {
                     OperationType op = entry.getKey();

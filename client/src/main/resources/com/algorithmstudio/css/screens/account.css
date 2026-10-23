@@ -363,6 +363,148 @@
 }
 
 /* -----------------------------------------------------------------------------
+   5b. Mint Pastel Action Buttons (#btnChangePassword and #btnEditProfile)
+   ----------------------------------------------------------------------------- */
+.account-workspace .identity-actions-box {
+    -fx-alignment: CENTER_RIGHT;
+    -fx-spacing: 8px;
+}
+
+.account-workspace .btn-mint-action,
+.account-workspace #btnChangePassword,
+.account-workspace .identity-actions-box #btnEditProfile {
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-pref-height: 36px;
+    -fx-min-height: 36px;
+    -fx-padding: 0 14px;
+    -fx-background-color: #DCE8E0;
+    -fx-border-color: #B8D4C2;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-text-fill: #1A7F37;
+    -fx-alignment: CENTER;
+    -fx-graphic-text-gap: 8px;
+    -fx-cursor: hand;
+}
+
+.account-workspace .btn-mint-action .icon-svg,
+.account-workspace #btnChangePassword .icon-svg,
+.account-workspace .identity-actions-box #btnEditProfile .icon-svg {
+    -fx-stroke: #1A7F37;
+    -fx-fill: transparent;
+    -fx-stroke-width: 2px;
+}
+
+.account-workspace .btn-mint-action.btn-icon-only,
+.account-workspace .identity-actions-box #btnEditProfile.btn-icon-only {
+    -fx-min-width: 36px;
+    -fx-pref-width: 36px;
+    -fx-max-width: 36px;
+    -fx-padding: 0;
+    -fx-alignment: CENTER;
+}
+
+.account-workspace .btn-mint-action:hover,
+.account-workspace #btnChangePassword:hover,
+.account-workspace .identity-actions-box #btnEditProfile:hover {
+    -fx-background-color: #CEE2D5;
+    -fx-border-color: #9CCBB0;
+    -fx-text-fill: #14632B;
+}
+
+.account-workspace .btn-mint-action:hover .icon-svg,
+.account-workspace #btnChangePassword:hover .icon-svg,
+.account-workspace .identity-actions-box #btnEditProfile:hover .icon-svg {
+    -fx-stroke: #14632B;
+}
+
+.account-workspace .btn-mint-action:focused,
+.account-workspace #btnChangePassword:focused,
+.account-workspace .identity-actions-box #btnEditProfile:focused {
+    -fx-border-color: #1A7F37;
+    -fx-border-width: 2px;
+    -fx-background-color: #CEE2D5;
+}
+
+.account-workspace .btn-mint-action:disabled,
+.account-workspace #btnChangePassword:disabled,
+.account-workspace .identity-actions-box #btnEditProfile:disabled {
+    -fx-opacity: 0.55;
+    -fx-cursor: default;
+}
+
+/* Dark Theme Tokens for Mint Pastel Buttons */
+.root.theme-dark .account-workspace .btn-mint-action,
+.theme-dark .account-workspace .btn-mint-action,
+.theme-dark.account-workspace .btn-mint-action,
+.root.theme-dark .account-workspace #btnChangePassword,
+.theme-dark .account-workspace #btnChangePassword,
+.theme-dark.account-workspace #btnChangePassword,
+.root.theme-dark .account-workspace .identity-actions-box #btnEditProfile,
+.theme-dark .account-workspace .identity-actions-box #btnEditProfile,
+.theme-dark.account-workspace .identity-actions-box #btnEditProfile {
+    -fx-background-color: #152B24;
+    -fx-border-color: #1F4A3C;
+    -fx-text-fill: #89D185;
+}
+
+.root.theme-dark .account-workspace .btn-mint-action .icon-svg,
+.theme-dark .account-workspace .btn-mint-action .icon-svg,
+.theme-dark.account-workspace .btn-mint-action .icon-svg,
+.root.theme-dark .account-workspace #btnChangePassword .icon-svg,
+.theme-dark .account-workspace #btnChangePassword .icon-svg,
+.theme-dark.account-workspace #btnChangePassword .icon-svg,
+.root.theme-dark .account-workspace .identity-actions-box #btnEditProfile .icon-svg,
+.theme-dark .account-workspace .identity-actions-box #btnEditProfile .icon-svg,
+.theme-dark.account-workspace .identity-actions-box #btnEditProfile .icon-svg {
+    -fx-stroke: #89D185;
+    -fx-fill: transparent;
+    -fx-stroke-width: 2px;
+}
+
+.root.theme-dark .account-workspace .btn-mint-action:hover,
+.theme-dark .account-workspace .btn-mint-action:hover,
+.theme-dark.account-workspace .btn-mint-action:hover,
+.root.theme-dark .account-workspace #btnChangePassword:hover,
+.theme-dark .account-workspace #btnChangePassword:hover,
+.theme-dark.account-workspace #btnChangePassword:hover,
+.root.theme-dark .account-workspace .identity-actions-box #btnEditProfile:hover,
+.theme-dark .account-workspace .identity-actions-box #btnEditProfile:hover,
+.theme-dark.account-workspace .identity-actions-box #btnEditProfile:hover {
+    -fx-background-color: #1E3F35;
+    -fx-border-color: #2E6854;
+    -fx-text-fill: #A5EAA1;
+}
+
+.root.theme-dark .account-workspace .btn-mint-action:hover .icon-svg,
+.theme-dark .account-workspace .btn-mint-action:hover .icon-svg,
+.theme-dark.account-workspace .btn-mint-action:hover .icon-svg,
+.root.theme-dark .account-workspace #btnChangePassword:hover .icon-svg,
+.theme-dark .account-workspace #btnChangePassword:hover .icon-svg,
+.theme-dark.account-workspace #btnChangePassword:hover .icon-svg,
+.root.theme-dark .account-workspace .identity-actions-box #btnEditProfile:hover .icon-svg,
+.theme-dark .account-workspace .identity-actions-box #btnEditProfile:hover .icon-svg,
+.theme-dark.account-workspace .identity-actions-box #btnEditProfile:hover .icon-svg {
+    -fx-stroke: #A5EAA1;
+}
+
+.root.theme-dark .account-workspace .btn-mint-action:focused,
+.theme-dark .account-workspace .btn-mint-action:focused,
+.theme-dark.account-workspace .btn-mint-action:focused,
+.root.theme-dark .account-workspace #btnChangePassword:focused,
+.theme-dark .account-workspace #btnChangePassword:focused,
+.theme-dark.account-workspace #btnChangePassword:focused,
+.root.theme-dark .account-workspace .identity-actions-box #btnEditProfile:focused,
+.theme-dark .account-workspace .identity-actions-box #btnEditProfile:focused,
+.theme-dark.account-workspace .identity-actions-box #btnEditProfile:focused {
+    -fx-border-color: #89D185;
+    -fx-border-width: 2px;
+    -fx-background-color: #1E3F35;
+}
+
+/* -----------------------------------------------------------------------------
    6. Property / Field Rows (Settings Item style)
    ----------------------------------------------------------------------------- */
 .account-field-list {

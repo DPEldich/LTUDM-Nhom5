@@ -141,6 +141,7 @@ public final class SchemaBinder {
             case AUTH_ME, AUTH_LOGOUT -> bindEmptyPayload(payload, op.name());
             case PROFILE_UPDATE -> bindProfileUpdateRequest(payload);
             case PASSWORD_CHANGE -> bindPasswordChangeRequest(payload);
+            case PASSWORD_VERIFY -> bindPasswordVerifyRequest(payload);
             case GRAPH_VALIDATE, GRAPH_SOLVE -> bindGraphInput(payload, op.name());
             case CPU_VALIDATE, CPU_SCHEDULE, CPU_TRACE -> bindCpuInput(payload, op.name());
             case CPU_COMPARE -> bindCpuCompareInput(payload);
@@ -164,7 +165,7 @@ public final class SchemaBinder {
         return switch (op) {
             case PING -> bindPingResponse(data);
             case AUTH_REGISTER, AUTH_LOGIN, AUTH_ME, PROFILE_UPDATE -> bindAuthProfileResponse(data, op.name());
-            case AUTH_LOGOUT, PASSWORD_CHANGE, DATASET_DELETE -> bindSuccessResponse(data, op.name());
+            case AUTH_LOGOUT, PASSWORD_CHANGE, PASSWORD_VERIFY, DATASET_DELETE -> bindSuccessResponse(data, op.name());
             case GRAPH_VALIDATE, CPU_VALIDATE -> bindValidationResponse(data, op.name());
             case GRAPH_SOLVE -> bindGraphSolveResponse(data);
             case CPU_SCHEDULE -> bindCpuScheduleResponse(data);
@@ -190,6 +191,7 @@ public final class SchemaBinder {
     private static final Set<String> SUCCESS_RESP_FIELDS = Set.of("success");
     private static final Set<String> PROFILE_UPDATE_REQ_FIELDS = Set.of("fullName", "gender", "dob");
     private static final Set<String> PASSWORD_CHANGE_REQ_FIELDS = Set.of("currentPassword", "newPassword");
+    private static final Set<String> PASSWORD_VERIFY_REQ_FIELDS = Set.of("currentPassword");
 
     public static PingRequestDto bindPingRequest(StrictObject obj) throws ProtocolSyntaxException {
         obj.validateWhitelist(PING_REQ_FIELDS, "PING");
@@ -262,6 +264,12 @@ public final class SchemaBinder {
         String cur = obj.getRequired("currentPassword", "PASSWORD_CHANGE").asPrimitive("currentPassword").asString("currentPassword");
         String next = obj.getRequired("newPassword", "PASSWORD_CHANGE").asPrimitive("newPassword").asString("newPassword");
         return new PasswordChangeRequestDto(cur, next);
+    }
+
+    public static PasswordVerifyRequestDto bindPasswordVerifyRequest(StrictObject obj) throws ProtocolSyntaxException {
+        obj.validateWhitelist(PASSWORD_VERIFY_REQ_FIELDS, "PASSWORD_VERIFY");
+        String cur = obj.getRequired("currentPassword", "PASSWORD_VERIFY").asPrimitive("currentPassword").asString("currentPassword");
+        return new PasswordVerifyRequestDto(cur);
     }
 
     public static AuthProfileResponseDto bindAuthProfileResponse(StrictObject obj, String context) throws ProtocolSyntaxException {

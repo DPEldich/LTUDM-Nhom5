@@ -5,8 +5,10 @@ import com.algorithmstudio.util.AppState;
 import com.algorithmstudio.util.IconHelper;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.HPos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
@@ -20,9 +22,12 @@ public class AccountController implements Initializable {
     @FXML private Label lblAccountBadge;
 
     // Profile Identity
+    @FXML private GridPane accountIdentity;
+    @FXML private HBox identityActionsBox;
     @FXML private Label accountLargeAvatar;
     @FXML private Label accountDisplayName;
     @FXML private Label accountDisplayHandle;
+    @FXML private Button btnChangePassword;
     @FXML private Button btnEditProfile;
 
     // Profile Details
@@ -59,8 +64,18 @@ public class AccountController implements Initializable {
             badgeAccountState.getChildren().add(0, IconHelper.createIcon("check-circle-2", 12, "icon-success"));
         }
 
+        if (btnChangePassword != null) {
+            btnChangePassword.setGraphic(IconHelper.createIcon("key", 14, "icon-mint"));
+            btnChangePassword.setOnAction(e -> {
+                if (mainController != null) {
+                    mainController.openPasswordModal(btnChangePassword);
+                }
+            });
+        }
+
         if (btnEditProfile != null) {
-            btnEditProfile.setGraphic(IconHelper.createIcon("pencil", 14, "icon"));
+            btnEditProfile.setGraphic(IconHelper.createIcon("pencil", 14, "icon-mint"));
+            btnEditProfile.setText("");
             btnEditProfile.setOnAction(e -> {
                 if (mainController != null) {
                     mainController.openUpdateModal();
@@ -79,7 +94,7 @@ public class AccountController implements Initializable {
             accountNoteBox.getChildren().add(0, IconHelper.createIcon("info", 16, "icon-info"));
         }
 
-        // 2. Setup responsive composition (2-column on desktop >= 1180px, stacked on < 1180px)
+        // 2. Setup responsive composition (2-column on desktop >= 920px, stacked on < 920px)
         if (accountContainer != null) {
             accountContainer.widthProperty().addListener((obs, oldVal, newVal) -> {
                 if (newVal != null) {
@@ -88,9 +103,32 @@ public class AccountController implements Initializable {
             });
         }
 
+        if (accountIdentity != null) {
+            accountIdentity.widthProperty().addListener((obs, oldVal, newVal) -> {
+                if (newVal != null) {
+                    updateIdentityLayout(newVal.doubleValue());
+                }
+            });
+        }
+
         // 3. Sync with AppState active user
         AppState.getInstance().addUserListener(this::syncUserData);
         syncUserData(AppState.getInstance().getCurrentUser());
+    }
+
+    public void updateIdentityLayout(double width) {
+        if (accountIdentity == null || identityActionsBox == null) return;
+        if (width < 540.0) {
+            GridPane.setRowIndex(identityActionsBox, 1);
+            GridPane.setColumnIndex(identityActionsBox, 0);
+            GridPane.setColumnSpan(identityActionsBox, 3);
+            GridPane.setHalignment(identityActionsBox, HPos.RIGHT);
+        } else {
+            GridPane.setRowIndex(identityActionsBox, 0);
+            GridPane.setColumnIndex(identityActionsBox, 2);
+            GridPane.setColumnSpan(identityActionsBox, 1);
+            GridPane.setHalignment(identityActionsBox, HPos.RIGHT);
+        }
     }
 
     private void updateResponsiveComposition(double width) {
@@ -177,5 +215,29 @@ public class AccountController implements Initializable {
             if (accountSessionType != null) accountSessionType.setText("Không có phiên");
             if (accountSessionState != null) accountSessionState.setText("Chưa xác thực");
         }
+
+        boolean isAuthUser = user != null && !AppState.getInstance().isTrial();
+        if (btnChangePassword != null) {
+            btnChangePassword.setDisable(!isAuthUser);
+        }
+        if (btnEditProfile != null) {
+            btnEditProfile.setDisable(!isAuthUser);
+        }
+    }
+
+    public Button getBtnChangePassword() {
+        return btnChangePassword;
+    }
+
+    public Button getBtnEditProfile() {
+        return btnEditProfile;
+    }
+
+    public GridPane getAccountIdentity() {
+        return accountIdentity;
+    }
+
+    public HBox getIdentityActionsBox() {
+        return identityActionsBox;
     }
 }

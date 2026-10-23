@@ -18,7 +18,10 @@
 .theme-light .dialog-root-pane,
 .update-modal-surface,
 .update-modal-surface.theme-light,
-.theme-light .update-modal-surface {
+.theme-light .update-modal-surface,
+.password-modal-surface,
+.password-modal-surface.theme-light,
+.theme-light .password-modal-surface {
     -color-fg-default: #5A6399;
     -color-danger: #C72E0F;
     -fx-background-color: #E6E9EE;
@@ -35,12 +38,18 @@
 .dialog-root-pane.theme-dark,
 .theme-dark .dialog-root-pane,
 .update-modal-surface.theme-dark,
-.theme-dark .update-modal-surface {
+.theme-dark .update-modal-surface,
+.password-modal-surface.theme-dark,
+.theme-dark .password-modal-surface {
     -color-fg-default: #B6BCD4;
     -color-danger: #E05252;
     -fx-background-color: #0A0C21;
     -fx-border-color: #2C3352;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.70), 32, 0, 0, 10);
+}
+
+.password-modal-surface {
+    -fx-padding: 20px 24px;
 }
 
 /* -----------------------------------------------------------------------------
@@ -62,7 +71,8 @@
 
 .custom-dialog-pane.theme-dark .dialog-header-title,
 .theme-dark .dialog-header-title,
-.update-modal-surface.theme-dark .dialog-header-title {
+.update-modal-surface.theme-dark .dialog-header-title,
+.password-modal-surface.theme-dark .dialog-header-title {
     -fx-text-fill: #B6BCD4;
 }
 
@@ -75,7 +85,8 @@
 
 .custom-dialog-pane.theme-dark .dialog-header-desc,
 .theme-dark .dialog-header-desc,
-.update-modal-surface.theme-dark .dialog-header-desc {
+.update-modal-surface.theme-dark .dialog-header-desc,
+.password-modal-surface.theme-dark .dialog-header-desc {
     -fx-text-fill: #8E96B5;
 }
 
@@ -91,7 +102,8 @@
 
 .custom-dialog-pane.theme-dark .dialog-icon-container,
 .theme-dark .dialog-icon-container,
-.update-modal-surface.theme-dark .dialog-icon-container {
+.update-modal-surface.theme-dark .dialog-icon-container,
+.password-modal-surface.theme-dark .dialog-icon-container {
     -fx-background-color: rgba(182, 188, 212, 0.12);
 }
 
@@ -110,6 +122,7 @@
 /* Explicitly scoped close button (Must not inherit action button padding!) */
 .custom-dialog-pane .dialog-close-btn,
 .update-modal-surface .dialog-close-btn,
+.password-modal-surface .dialog-close-btn,
 .dialog-close-btn {
     -fx-background-color: transparent;
     -fx-background-radius: 999px;
@@ -132,7 +145,8 @@
 
 .custom-dialog-pane.theme-dark .dialog-close-btn:hover,
 .theme-dark .dialog-close-btn:hover,
-.update-modal-surface.theme-dark .dialog-close-btn:hover {
+.update-modal-surface.theme-dark .dialog-close-btn:hover,
+.password-modal-surface.theme-dark .dialog-close-btn:hover {
     -fx-background-color: rgba(182, 188, 212, 0.18);
 }
 
@@ -178,7 +192,8 @@
 
 .custom-dialog-pane.theme-dark .dialog-field-label,
 .theme-dark .dialog-field-label,
-.update-modal-surface.theme-dark .dialog-field-label {
+.update-modal-surface.theme-dark .dialog-field-label,
+.password-modal-surface.theme-dark .dialog-field-label {
     -fx-text-fill: #B6BCD4;
 }
 
@@ -187,7 +202,9 @@
 .custom-dialog-pane .combo-box,
 .update-modal-surface .field,
 .update-modal-surface .password-field,
-.update-modal-surface .combo-field {
+.update-modal-surface .combo-field,
+.password-modal-surface .field,
+.password-modal-surface .password-field {
     -fx-background-color: #FFFFFF;
     -fx-background-radius: 10px;
     -fx-border-radius: 10px;
@@ -209,7 +226,11 @@
 .update-modal-surface.theme-dark .password-field,
 .theme-dark .update-modal-surface .password-field,
 .update-modal-surface.theme-dark .combo-field,
-.theme-dark .update-modal-surface .combo-field {
+.theme-dark .update-modal-surface .combo-field,
+.password-modal-surface.theme-dark .field,
+.theme-dark .password-modal-surface .field,
+.password-modal-surface.theme-dark .password-field,
+.theme-dark .password-modal-surface .password-field {
     -fx-background-color: #121533;
     -fx-border-color: #2C3352;
     -fx-text-fill: #E2E6F5;
@@ -220,7 +241,9 @@
 .custom-dialog-pane .combo-box:focused,
 .update-modal-surface .field:focused,
 .update-modal-surface .password-field:focused,
-.update-modal-surface .combo-field:focused {
+.update-modal-surface .combo-field:focused,
+.password-modal-surface .field:focused,
+.password-modal-surface .password-field:focused {
     -fx-border-color: #5A6399;
     -fx-effect: dropshadow(gaussian, rgba(90, 99, 153, 0.25), 8, 0, 0, 0);
 }
@@ -236,7 +259,11 @@
 .update-modal-surface.theme-dark .password-field:focused,
 .theme-dark .update-modal-surface .password-field:focused,
 .update-modal-surface.theme-dark .combo-field:focused,
-.theme-dark .update-modal-surface .combo-field:focused {
+.theme-dark .update-modal-surface .combo-field:focused,
+.password-modal-surface.theme-dark .field:focused,
+.theme-dark .password-modal-surface .field:focused,
+.password-modal-surface.theme-dark .password-field:focused,
+.theme-dark .password-modal-surface .password-field:focused {
     -fx-border-color: #B6BCD4;
     -fx-effect: dropshadow(gaussian, rgba(182, 188, 212, 0.25), 8, 0, 0, 0);
 }
@@ -366,7 +393,8 @@
 
 .custom-dialog-pane.theme-dark .dialog-error-label,
 .theme-dark .dialog-error-label,
-.update-modal-surface.theme-dark .dialog-error-label {
+.update-modal-surface.theme-dark .dialog-error-label,
+.password-modal-surface.theme-dark .dialog-error-label {
     -fx-text-fill: #F48771;
 }
 
@@ -378,7 +406,8 @@
    ----------------------------------------------------------------------------- */
 .custom-dialog-pane .button-bar,
 .custom-dialog-pane .dialog-button-bar,
-.update-modal-surface .dialog-actions {
+.update-modal-surface .dialog-actions,
+.password-modal-surface .dialog-actions {
     -fx-alignment: CENTER_RIGHT;
     -fx-spacing: 12px;
     -fx-padding: 16px 0 0 0;
@@ -422,7 +451,10 @@
 
 .update-modal-surface .dialog-actions .button,
 .update-modal-surface .btn-secondary,
-.update-modal-surface .btn-primary {
+.update-modal-surface .btn-primary,
+.password-modal-surface .dialog-actions .button,
+.password-modal-surface .btn-secondary,
+.password-modal-surface .btn-primary {
     -fx-min-height: 38px;
     -fx-pref-height: 38px;
     -fx-background-radius: 999px;
@@ -439,6 +471,16 @@
 .update-modal-surface .btn-primary {
     -fx-min-width: 154px;
     -fx-pref-width: 154px;
+}
+
+.password-modal-surface .btn-primary {
+    -fx-min-width: 166px;
+    -fx-pref-width: 166px;
+}
+
+.password-modal-surface .btn-secondary {
+    -fx-min-width: 120px;
+    -fx-pref-width: 120px;
 }
 
 .custom-dialog-pane .button-bar .button:default:hover,
@@ -609,4 +651,58 @@
 .btn-danger-pill:disabled {
     -fx-opacity: 0.50;
     -fx-cursor: default;
+}
+
+/* -----------------------------------------------------------------------------
+   5. Password Input Wrapper & Eye Toggle Button
+   ----------------------------------------------------------------------------- */
+.dialog-password-wrapper {
+    -fx-alignment: CENTER_LEFT;
+}
+
+.dialog-password-field {
+    -fx-padding: 8px 38px 8px 12px;
+}
+
+.dialog-eye-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 0 10px 0 0;
+    -fx-cursor: hand;
+    -fx-min-width: 32px;
+    -fx-max-width: 32px;
+    -fx-pref-width: 32px;
+    -fx-min-height: 32px;
+    -fx-max-height: 32px;
+    -fx-pref-height: 32px;
+    -fx-alignment: CENTER;
+}
+
+.dialog-eye-btn:hover {
+    -fx-opacity: 0.8;
+}
+
+.dialog-eye-btn:focused {
+    -fx-border-color: #5A6399;
+    -fx-border-width: 1px;
+}
+
+.theme-dark .dialog-eye-btn:focused,
+.password-modal-surface.theme-dark .dialog-eye-btn:focused {
+    -fx-border-color: #B6BCD4;
+}
+
+.dialog-success-label {
+    -fx-font-family: "Segoe UI", -apple-system, system-ui, sans-serif;
+    -fx-font-size: 13px;
+    -fx-text-fill: #1A7F37;
+    -fx-wrap-text: true;
+}
+
+.theme-dark .dialog-success-label,
+.password-modal-surface.theme-dark .dialog-success-label {
+    -fx-text-fill: #89D185;
 }

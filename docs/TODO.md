@@ -1,5 +1,10 @@
 # TODO.md — Advanced Input Modal Roadmap
 
+## ACCOUNT-PASSWORD-01 — DONE (2026-10-23)
+
+- [x] Thay đổi mật khẩu qua hai dialog, xác minh chỉ đọc ở bước đầu, xác nhận khớp trước khi lưu; nút mật khẩu mint và nút hồ sơ chỉ còn icon bên phải.
+- Owner review PASS sau hai vòng sửa Antigravity; kiểm chứng protocol 144, client 29 và server 34 tests. [Review và giới hạn kiểm chứng](ui/input/ACCOUNT_PASSWORD_01_REVIEW.md).
+
 ## INPUT-CPU-CONSOLE-01 — DONE (2026-10-23)
 
 - [x] Console CPU: p# arrival burst priority, mã P chuẩn hóa và không liên tiếp, lỗi theo token/dòng, cấu hình sidebar, giữ thứ tự/bản nháp và chuyển đổi một chiều JSON/Plaintext/CSV.

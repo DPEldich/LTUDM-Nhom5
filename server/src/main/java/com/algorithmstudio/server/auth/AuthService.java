@@ -2,6 +2,7 @@ package com.algorithmstudio.server.auth;
 
 import com.algorithmstudio.protocol.dto.auth.LoginRequestDto;
 import com.algorithmstudio.protocol.dto.auth.PasswordChangeRequestDto;
+import com.algorithmstudio.protocol.dto.auth.PasswordVerifyRequestDto;
 import com.algorithmstudio.protocol.dto.auth.ProfileUpdateRequestDto;
 import com.algorithmstudio.protocol.dto.auth.PublicProfileDto;
 import com.algorithmstudio.protocol.dto.auth.RegisterRequestDto;
@@ -425,9 +426,82 @@ public final class AuthService {
     }
 
     /**
-     * Executes AUTH_LOGOUT: clears principal immediately and flags context for post-response graceful closure.
-     * Invariant: Response is transmitted to client before socket is closed.
+     * Executes PASSWORD_VERIFY: read-only verification of current password against latest stored hash.
+     * Does NOT mutate password, session, or profile.
+     * Invariant: Authenticated principal required; rate limited using same failure accounting;
+     * serialized with per-user stripe lock to protect against concurrent password change or invalidation.
      */
+    public SuccessResponseDto verifyPassword(PasswordVerifyRequestDto req, ConnectionContext context) throws InterruptedException {
+        checkCancellation(context);
+        AuthValidator.validatePasswordVerify(req);
+
+        String clientKey = resolveClientKey(context);
+        rateLimiter.checkAllowed(clientKey);
+
+        UserPrincipal principal = context.getPrincipal();
+        if (principal == null) {
+            throw new AuthException(ErrorCode.UNAUTHENTICATED, "Thao tác yêu cầu đăng nhập trước khi thực thi.");
+        }
+
+        UUID userId = principal.getUserId();
+        ReentrantLock lock = getUserStripe(userId);
+        long deadlineNanos = getDeadlineNanos(context);
+        long remainingNanos = deadlineNanos - System.nanoTime();
+        if (remainingNanos <= 0) {
+            throw new InterruptedException("Yêu cầu RPC đã quá thời hạn xử lý.");
+        }
+        boolean locked = lock.tryLock(remainingNanos, TimeUnit.NANOSECONDS);
+        if (!locked) {
+            throw new InterruptedException("Hết thời gian chờ khóa tài khoản người dùng.");
+        }
+        try {
+            checkCancellation(context);
+            UserPrincipal principalNow = context.getPrincipal();
+            if (principalNow == null || !principalNow.getUserId().equals(userId)) {
+                throw new AuthException(ErrorCode.UNAUTHENTICATED, "Phiên đăng nhập đã bị vô hiệu hóa.");
+            }
+
+            Optional<UserRecord> user;
+            try (Connection conn = dbPool.getConnection()) {
+                checkCancellation(context);
+                user = userRepo.findById(conn, userId);
+                checkCancellation(context);
+            } catch (SQLException e) {
+                throw mapSqlException(e);
+            }
+
+            if (user.isEmpty()) {
+                throw new AuthException(ErrorCode.NOT_FOUND, "Không tìm thấy thông tin tài khoản người dùng.");
+            }
+
+            UserRecord userRecord = user.get();
+            boolean verified = passwordHasher.verifyPassword(
+                    req.getCurrentPassword(),
+                    userRecord.getPasswordSalt(),
+                    userRecord.getPasswordHash(),
+                    userRecord.getPasswordIterations(),
+                    userRecord.getPasswordAlgo()
+            );
+
+            if (!verified) {
+                rateLimiter.recordFailure(clientKey);
+                throw new AuthException(ErrorCode.INVALID_CREDENTIALS, "Mật khẩu hiện tại không chính xác.");
+            }
+
+            // checkCancellation and same principal after hashing before reporting success
+            checkCancellation(context);
+            UserPrincipal principalAfter = context.getPrincipal();
+            if (principalAfter == null || !principalAfter.getUserId().equals(userId)) {
+                throw new AuthException(ErrorCode.UNAUTHENTICATED, "Phiên đăng nhập đã bị vô hiệu hóa.");
+            }
+
+            rateLimiter.recordSuccess(clientKey);
+            return new SuccessResponseDto(true);
+        } finally {
+            lock.unlock();
+        }
+    }
+
     public SuccessResponseDto logout(ConnectionContext context) {
         UserPrincipal principal = context.getPrincipal();
         if (principal == null) {

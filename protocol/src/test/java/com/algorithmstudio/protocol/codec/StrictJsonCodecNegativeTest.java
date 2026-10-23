@@ -419,4 +419,36 @@ public class StrictJsonCodecNegativeTest {
                 """.formatted(id, id);
         assertThrows(ProtocolSyntaxException.class, () -> ProtocolJsonCodec.decodeResponse(compareInTrace.getBytes(StandardCharsets.UTF_8), OperationType.CPU_TRACE));
     }
+
+    @Test
+    @DisplayName("PASSWORD_VERIFY strictly rejects extra fields, missing fields, and invalid types")
+    void testPasswordVerifyStrictSchemaAndNegativeCases() {
+        String id = "550e8400-e29b-41d4-a716-446655440000";
+
+        // 1. Extra unknown field
+        String extraField = """
+                {"version":1,"requestId":"%s","operation":"PASSWORD_VERIFY","payload":{"currentPassword":"secret123","extraField":"leak"}}
+                """.formatted(id);
+        ProtocolSyntaxException exExtra = assertThrows(ProtocolSyntaxException.class,
+                () -> ProtocolJsonCodec.decodeRequest(extraField.getBytes(StandardCharsets.UTF_8)));
+        assertEquals(ErrorCode.BAD_REQUEST, exExtra.getErrorCode());
+        assertTrue(exExtra.getMessage().contains("extraField"));
+
+        // 2. Missing currentPassword
+        String missingField = """
+                {"version":1,"requestId":"%s","operation":"PASSWORD_VERIFY","payload":{}}
+                """.formatted(id);
+        ProtocolSyntaxException exMissing = assertThrows(ProtocolSyntaxException.class,
+                () -> ProtocolJsonCodec.decodeRequest(missingField.getBytes(StandardCharsets.UTF_8)));
+        assertEquals(ErrorCode.BAD_REQUEST, exMissing.getErrorCode());
+        assertTrue(exMissing.getMessage().contains("currentPassword"));
+
+        // 3. Non-string currentPassword (e.g. integer)
+        String nonStringField = """
+                {"version":1,"requestId":"%s","operation":"PASSWORD_VERIFY","payload":{"currentPassword":12345}}
+                """.formatted(id);
+        ProtocolSyntaxException exType = assertThrows(ProtocolSyntaxException.class,
+                () -> ProtocolJsonCodec.decodeRequest(nonStringField.getBytes(StandardCharsets.UTF_8)));
+        assertEquals(ErrorCode.BAD_REQUEST, exType.getErrorCode());
+    }
 }

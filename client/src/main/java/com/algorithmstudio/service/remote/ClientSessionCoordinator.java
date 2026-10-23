@@ -3,9 +3,12 @@ package com.algorithmstudio.service.remote;
 import com.algorithmstudio.protocol.dto.auth.AuthProfileResponseDto;
 import com.algorithmstudio.protocol.dto.auth.EmptyPayloadDto;
 import com.algorithmstudio.protocol.dto.auth.LoginRequestDto;
+import com.algorithmstudio.protocol.dto.auth.PasswordChangeRequestDto;
+import com.algorithmstudio.protocol.dto.auth.PasswordVerifyRequestDto;
 import com.algorithmstudio.protocol.dto.auth.ProfileUpdateRequestDto;
 import com.algorithmstudio.protocol.dto.auth.PublicProfileDto;
 import com.algorithmstudio.protocol.dto.auth.RegisterRequestDto;
+import com.algorithmstudio.protocol.dto.auth.SuccessResponseDto;
 import com.algorithmstudio.protocol.envelope.OperationType;
 import com.algorithmstudio.protocol.envelope.RequestEnvelope;
 import com.algorithmstudio.protocol.envelope.ResponseEnvelope;
@@ -54,6 +57,7 @@ public class ClientSessionCoordinator implements AutoCloseable {
     private PublicProfileDto currentProfile = null;
     private final AtomicLong sessionGeneration = new AtomicLong(1);
     private final List<Consumer<SessionState>> sessionListeners = new CopyOnWriteArrayList<>();
+
 
     private ExecutorService lifecycleExecutor;
 
@@ -108,6 +112,7 @@ public class ClientSessionCoordinator implements AutoCloseable {
         }
         return lifecycleExecutor;
     }
+
 
     public synchronized ThreadPoolExecutor getLifecycleExecutorForTesting() {
         return (ThreadPoolExecutor) getLifecycleExecutor();
@@ -458,6 +463,138 @@ public class ClientSessionCoordinator implements AutoCloseable {
      * Asynchronously logs out the active user, sends AUTH_LOGOUT ACK request, and cleanly closes transport.
      * Promptly closes off FX thread even if an RPC is already in flight.
      */
+    /**
+     * Verifies current password read-only over encrypted TCP.
+     * Authenticated and bound to current session epoch. Does NOT mutate session or credentials.
+     */
+    public CompletableFuture<SuccessResponseDto> verifyPassword(PasswordVerifyRequestDto reqDto) {
+        Objects.requireNonNull(reqDto, "reqDto cannot be null");
+
+        final ClientAsyncTransport transport;
+        final long gen;
+        synchronized (lock) {
+            if (!isAuthenticated()) {
+                return CompletableFuture.failedFuture(new ProtocolSyntaxException(
+                        ErrorCode.UNAUTHENTICATED, "Yêu cầu đăng nhập trước khi xác thực mật khẩu."));
+            }
+            transport = activeTransport;
+            gen = sessionGeneration.get();
+        }
+
+        RequestEnvelope<PasswordVerifyRequestDto> req = RequestEnvelope.of(OperationType.PASSWORD_VERIFY, reqDto);
+        CompletableFuture<SuccessResponseDto> deliveryFuture = new CompletableFuture<>();
+        CompletableFuture<ResponseEnvelope<SuccessResponseDto>> rawFuture =
+                transport.send(req, OperationType.PASSWORD_VERIFY);
+
+        rawFuture.whenComplete((resp, ex) -> {
+            synchronized (lock) {
+                if (gen != sessionGeneration.get() || transport != this.activeTransport || state != SessionState.AUTHENTICATED) {
+                    deliveryFuture.completeExceptionally(new CancellationException(
+                            "Phiên làm việc đã thay đổi hoặc đã đăng xuất; yêu cầu kiểm tra mật khẩu bị hủy."));
+                    return;
+                }
+
+                if (ex != null) {
+                    deliveryFuture.completeExceptionally(ex);
+                    return;
+                }
+
+                if (!resp.isOk() || resp.getData() == null || !resp.getData().isSuccess()) {
+                    String errMsg = resp.getError() != null ? resp.getError().getMessage()
+                            : (resp.getData() != null && !resp.getData().isSuccess()
+                            ? "Xác thực mật khẩu không thành công."
+                            : "Xác thực mật khẩu thất bại.");
+                    ErrorCode errCode = null;
+                    if (resp.getError() != null && resp.getError().getCode() != null) {
+                        try {
+                            errCode = ErrorCode.valueOf(resp.getError().getCode());
+                        } catch (Exception ignored) {}
+                    }
+                    deliveryFuture.completeExceptionally(new ProtocolSyntaxException(
+                            errCode != null ? errCode : ErrorCode.VALIDATION_FAILED, errMsg,
+                            resp.getError() != null ? resp.getError().getDetails() : null));
+                    return;
+                }
+
+                deliveryFuture.complete(resp.getData());
+            }
+        });
+
+        deliveryFuture.whenComplete((r, ex) -> {
+            if (deliveryFuture.isCancelled() && !rawFuture.isDone()) {
+                rawFuture.cancel(true);
+            }
+        });
+
+        return deliveryFuture;
+    }
+
+    /**
+     * Changes current password to new password over encrypted TCP.
+     * Authenticated and bound to current session epoch. Current session is retained, other sessions invalidated.
+     */
+    public CompletableFuture<SuccessResponseDto> changePassword(PasswordChangeRequestDto reqDto) {
+        Objects.requireNonNull(reqDto, "reqDto cannot be null");
+
+        final ClientAsyncTransport transport;
+        final long gen;
+        synchronized (lock) {
+            if (!isAuthenticated()) {
+                return CompletableFuture.failedFuture(new ProtocolSyntaxException(
+                        ErrorCode.UNAUTHENTICATED, "Yêu cầu đăng nhập trước khi đổi mật khẩu."));
+            }
+            transport = activeTransport;
+            gen = sessionGeneration.get();
+        }
+
+        RequestEnvelope<PasswordChangeRequestDto> req = RequestEnvelope.of(OperationType.PASSWORD_CHANGE, reqDto);
+        CompletableFuture<SuccessResponseDto> deliveryFuture = new CompletableFuture<>();
+        CompletableFuture<ResponseEnvelope<SuccessResponseDto>> rawFuture =
+                transport.send(req, OperationType.PASSWORD_CHANGE);
+
+        rawFuture.whenComplete((resp, ex) -> {
+            synchronized (lock) {
+                if (gen != sessionGeneration.get() || transport != this.activeTransport || state != SessionState.AUTHENTICATED) {
+                    deliveryFuture.completeExceptionally(new CancellationException(
+                            "Phiên làm việc đã thay đổi hoặc đã đăng xuất; yêu cầu đổi mật khẩu bị hủy."));
+                    return;
+                }
+
+                if (ex != null) {
+                    deliveryFuture.completeExceptionally(ex);
+                    return;
+                }
+
+                if (!resp.isOk() || resp.getData() == null || !resp.getData().isSuccess()) {
+                    String errMsg = resp.getError() != null ? resp.getError().getMessage()
+                            : (resp.getData() != null && !resp.getData().isSuccess()
+                            ? "Đổi mật khẩu không thành công từ máy chủ."
+                            : "Đổi mật khẩu thất bại.");
+                    ErrorCode errCode = null;
+                    if (resp.getError() != null && resp.getError().getCode() != null) {
+                        try {
+                            errCode = ErrorCode.valueOf(resp.getError().getCode());
+                        } catch (Exception ignored) {}
+                    }
+                    deliveryFuture.completeExceptionally(new ProtocolSyntaxException(
+                            errCode != null ? errCode : ErrorCode.VALIDATION_FAILED, errMsg,
+                            resp.getError() != null ? resp.getError().getDetails() : null));
+                    return;
+                }
+
+                deliveryFuture.complete(resp.getData());
+            }
+        });
+
+        deliveryFuture.whenComplete((r, ex) -> {
+            if (deliveryFuture.isCancelled() && !rawFuture.isDone()) {
+                rawFuture.cancel(true);
+            }
+        });
+
+        return deliveryFuture;
+    }
+
     public CompletableFuture<Void> logout() {
         final ClientAsyncTransport transport;
         final long gen;

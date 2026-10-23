@@ -96,6 +96,9 @@ public class MainController implements Initializable {
     private ApiModalController apiModalController;
     private Node apiModalNode;
 
+    private PasswordModalController passwordModalController;
+    private Node passwordModalNode;
+
     private SharedInputModalController sharedInputModalController;
     private Node sharedInputModalNode;
     private CpuComparisonModalController cpuComparisonModalController;
@@ -234,18 +237,25 @@ public class MainController implements Initializable {
             });
         }
 
-        // Modal overlay click outside to close (only if logged in!)
+        // Modal overlay click outside to close (only if logged in and not locked!)
         modalOverlay.setOnMouseClicked(e -> {
             if (e.getTarget() == modalOverlay) {
+                if (isModalDismissLocked()) {
+                    return;
+                }
                 if (AppState.getInstance().isLoggedIn()) {
                     closeModal();
                 }
             }
         });
 
-        // Escape key to close modal (only if logged in!)
+        // Escape key to close modal (only if logged in and not locked!)
         modalOverlay.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ESCAPE) {
+                if (isModalDismissLocked()) {
+                    e.consume();
+                    return;
+                }
                 if (AppState.getInstance().isLoggedIn()) {
                     closeModal();
                 }
@@ -319,6 +329,10 @@ public class MainController implements Initializable {
                         toggleSidebar();
                         event.consume();
                     } else if (event.getCode() == KeyCode.ESCAPE && modalOverlay != null && modalOverlay.isVisible()) {
+                        if (isModalDismissLocked()) {
+                            event.consume();
+                            return;
+                        }
                         // Accessible Escape key to dismiss active modal if user is authenticated
                         if (AppState.getInstance().isLoggedIn()) {
                             closeModal();
@@ -436,6 +450,9 @@ public class MainController implements Initializable {
             cpuSimulationModalController.cancelAndClose();
             isCpuSimulationModalActive = false;
         }
+        if (passwordModalController != null) {
+            passwordModalController.dispose();
+        }
 
         // Clean up cached controllers (including GraphController worker and listeners)
         for (Object ctrl : controllerCache.values()) {
@@ -503,6 +520,11 @@ public class MainController implements Initializable {
             sharedInputModalNode = sharedInputLoader.load();
             sharedInputModalController = sharedInputLoader.getController();
             sharedInputModalController.setOnCloseCallback(this::closeModal);
+
+            FXMLLoader passwordLoader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/password_modal.fxml"));
+            passwordModalNode = passwordLoader.load();
+            passwordModalController = passwordLoader.getController();
+            passwordModalController.setOnCloseCallback(this::closeModal);
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -651,6 +673,11 @@ public class MainController implements Initializable {
     }
 
     public void openAuthModal(String tab) {
+        if (isModalDismissLocked()) return;
+        if (passwordModalController != null && modalCardContainer != null
+                && modalCardContainer.getChildren().contains(passwordModalNode)) {
+            passwordModalController.dispose();
+        }
         if (isCpuComparisonModalActive || isCpuSimulationModalActive || isGraphSimulationModalActive) closeModal();
         if (authModalNode == null) return;
         authModalController.setTab(tab);
@@ -675,9 +702,14 @@ public class MainController implements Initializable {
     }
 
     public void openUpdateModal() {
+        if (isModalDismissLocked()) return;
         if (AppState.getInstance().isTrial()) {
             TrialLockHelper.showTrialLoginPrompt();
             return;
+        }
+        if (passwordModalController != null && modalCardContainer != null
+                && modalCardContainer.getChildren().contains(passwordModalNode)) {
+            passwordModalController.dispose();
         }
         if (!AppState.getInstance().isLoggedIn()) {
             openAuthModal("login");
@@ -698,10 +730,77 @@ public class MainController implements Initializable {
         });
     }
 
-    public void openApiModal() {
+    public void openPasswordModal(Node triggerNode) {
+        if (isModalDismissLocked()) return;
         if (AppState.getInstance().isTrial()) {
             TrialLockHelper.showTrialLoginPrompt();
             return;
+        }
+        if (!AppState.getInstance().isLoggedIn()) {
+            openAuthModal("login");
+            return;
+        }
+        if (isCpuComparisonModalActive || isCpuSimulationModalActive || isGraphSimulationModalActive) closeModal();
+        if (passwordModalNode == null) {
+            initModals();
+        }
+        if (passwordModalNode == null) return;
+
+        this.lastModalTriggerNode = triggerNode;
+        restoreDefaultButtons();
+        suspendDefaultButtons(contentArea);
+
+        passwordModalController.resetModal();
+        passwordModalController.setOnCloseCallback(this::closeModal);
+
+        modalOverlay.getStyleClass().remove("modal-overlay-solid");
+        modalCardContainer.getChildren().setAll(passwordModalNode);
+        modalOverlay.setVisible(true);
+        modalOverlay.setManaged(true);
+        modalOverlay.requestFocus();
+
+        Platform.runLater(() -> {
+            Node initial = passwordModalNode.lookup("#txtCurrentPassword");
+            if (initial != null) initial.requestFocus();
+        });
+    }
+
+    public boolean isModalDismissLocked() {
+        return modalOverlay != null && modalOverlay.isVisible()
+                && modalCardContainer != null && passwordModalNode != null
+                && modalCardContainer.getChildren().contains(passwordModalNode)
+                && passwordModalController != null && passwordModalController.isInProgress();
+    }
+
+    public PasswordModalController getPasswordModalController() {
+        return passwordModalController;
+    }
+
+    public Node getPasswordModalNode() {
+        return passwordModalNode;
+    }
+
+    public Node getAuthModalNode() {
+        return authModalNode;
+    }
+
+    public StackPane getModalCardContainer() {
+        return modalCardContainer;
+    }
+
+    public StackPane getModalOverlay() {
+        return modalOverlay;
+    }
+
+    public void openApiModal() {
+        if (isModalDismissLocked()) return;
+        if (AppState.getInstance().isTrial()) {
+            TrialLockHelper.showTrialLoginPrompt();
+            return;
+        }
+        if (passwordModalController != null && modalCardContainer != null
+                && modalCardContainer.getChildren().contains(passwordModalNode)) {
+            passwordModalController.dispose();
         }
         if (isCpuComparisonModalActive || isCpuSimulationModalActive || isGraphSimulationModalActive) closeModal();
         if (apiModalNode == null) return;
@@ -717,9 +816,14 @@ public class MainController implements Initializable {
     }
 
     public SharedInputModalController openSharedInputModal(String title, String subtitle, Node triggerNode) {
+        if (isModalDismissLocked()) return null;
         if (AppState.getInstance().isTrial()) {
             TrialLockHelper.showTrialLoginPrompt();
             return null;
+        }
+        if (passwordModalController != null && modalCardContainer != null
+                && modalCardContainer.getChildren().contains(passwordModalNode)) {
+            passwordModalController.dispose();
         }
         if (!AppState.getInstance().isLoggedIn()) {
             openAuthModal("login");
@@ -771,7 +875,12 @@ public class MainController implements Initializable {
     }
 
     public void closeModal() {
-        if (!AppState.getInstance().isLoggedIn()) {
+        if (isModalDismissLocked()) {
+            return;
+        }
+        boolean isPasswordModalActive = modalCardContainer != null && passwordModalNode != null
+                && modalCardContainer.getChildren().contains(passwordModalNode);
+        if (!AppState.getInstance().isLoggedIn() && !isPasswordModalActive) {
             // Cannot dismiss login screen if unauthenticated!
             return;
         }
@@ -782,6 +891,9 @@ public class MainController implements Initializable {
         if (cpuSimulationModalController != null && isCpuSimulationModalActive) {
             cpuSimulationModalController.cancelAndClose();
             isCpuSimulationModalActive = false;
+        }
+        if (passwordModalController != null) {
+            passwordModalController.dispose();
         }
         if (graphSimulationModalController != null && isGraphSimulationModalActive) {
             graphSimulationModalController.cancelAndClose();
@@ -798,12 +910,21 @@ public class MainController implements Initializable {
             lastModalTriggerNode = null;
             Platform.runLater(toFocus::requestFocus);
         }
+
+        if (!AppState.getInstance().isLoggedIn()) {
+            openAuthModal("login");
+        }
     }
 
     public CpuComparisonModalController openCpuComparisonModal(Node triggerNode) {
+        if (isModalDismissLocked()) return null;
         if (AppState.getInstance().isTrial()) {
             TrialLockHelper.showTrialLoginPrompt();
             return null;
+        }
+        if (passwordModalController != null && modalCardContainer != null
+                && modalCardContainer.getChildren().contains(passwordModalNode)) {
+            passwordModalController.dispose();
         }
         if (!AppState.getInstance().isLoggedIn()) {
             openAuthModal("login");
@@ -851,9 +972,14 @@ public class MainController implements Initializable {
     }
 
     public CpuSimulationModalController openCpuSimulationModal(Node triggerNode) {
+        if (isModalDismissLocked()) return null;
         if (AppState.getInstance().isTrial()) {
             TrialLockHelper.showTrialLoginPrompt();
             return null;
+        }
+        if (passwordModalController != null && modalCardContainer != null
+                && modalCardContainer.getChildren().contains(passwordModalNode)) {
+            passwordModalController.dispose();
         }
         if (!AppState.getInstance().isLoggedIn()) {
             openAuthModal("login");
@@ -901,9 +1027,14 @@ public class MainController implements Initializable {
     }
 
     public GraphSimulationModalController openGraphSimulationModal(Node triggerNode) {
+        if (isModalDismissLocked()) return null;
         if (AppState.getInstance().isTrial()) {
             TrialLockHelper.showTrialLoginPrompt();
             return null;
+        }
+        if (passwordModalController != null && modalCardContainer != null
+                && modalCardContainer.getChildren().contains(passwordModalNode)) {
+            passwordModalController.dispose();
         }
         if (!AppState.getInstance().isLoggedIn()) {
             openAuthModal("login");
@@ -1074,6 +1205,9 @@ public class MainController implements Initializable {
         }
         if (accountMenuPopup != null && accountMenuPopup.isShowing()) {
             accountMenuPopup.hide();
+        }
+        if (user == null && passwordModalController != null) {
+            passwordModalController.onSessionInvalidated();
         }
     }
 

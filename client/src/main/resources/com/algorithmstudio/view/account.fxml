@@ -33,24 +33,31 @@
 
                 <VBox styleClass="account-surface" spacing="14" VBox.vgrow="ALWAYS">
                     <!-- Profile Identity Header -->
-                    <GridPane styleClass="account-identity" alignment="CENTER_LEFT" hgap="16" minHeight="-Infinity">
+                    <GridPane fx:id="accountIdentity" styleClass="account-identity" alignment="CENTER_LEFT" hgap="16" vgap="10" minHeight="-Infinity">
                         <columnConstraints>
                             <ColumnConstraints minWidth="52" prefWidth="52" maxWidth="52" hgrow="NEVER" />
                             <ColumnConstraints hgrow="ALWAYS" minWidth="0" />
-                            <ColumnConstraints minWidth="180" prefWidth="180" hgrow="NEVER" />
+                            <ColumnConstraints fx:id="identityActionsColumn" hgrow="NEVER" halignment="RIGHT" />
                         </columnConstraints>
-                        <StackPane styleClass="account-large-avatar" GridPane.columnIndex="0">
+                        <StackPane styleClass="account-large-avatar" GridPane.columnIndex="0" GridPane.rowIndex="0">
                             <Label fx:id="accountLargeAvatar" text="D" styleClass="account-large-avatar-text" />
                         </StackPane>
-                        <VBox styleClass="account-identity-text" spacing="2" minWidth="0" minHeight="-Infinity" GridPane.columnIndex="1">
+                        <VBox styleClass="account-identity-text" spacing="2" minWidth="0" minHeight="-Infinity" GridPane.columnIndex="1" GridPane.rowIndex="0">
                             <Label fx:id="accountDisplayName" text="Tài khoản Demo" styleClass="account-display-name" wrapText="true" maxWidth="Infinity" minHeight="-Infinity" />
                             <Label fx:id="accountDisplayHandle" text="@demo" styleClass="account-display-handle, mono-font" wrapText="true" maxWidth="Infinity" minHeight="-Infinity" />
                         </VBox>
-                        <Button fx:id="btnEditProfile" text="Chỉnh sửa hồ sơ" styleClass="btn-secondary" minWidth="180" accessibleText="Chỉnh sửa thông tin hồ sơ" GridPane.columnIndex="2">
-                            <tooltip>
-                                <Tooltip text="Mở cửa sổ cập nhật thông tin cá nhân" />
-                            </tooltip>
-                        </Button>
+                        <HBox fx:id="identityActionsBox" styleClass="identity-actions-box" spacing="8" alignment="CENTER_RIGHT" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                            <Button fx:id="btnChangePassword" text="Chỉnh sửa mật khẩu" styleClass="btn-mint-action" accessibleText="Chỉnh sửa mật khẩu tài khoản">
+                                <tooltip>
+                                    <Tooltip text="Mở cửa sổ thay đổi mật khẩu tài khoản" />
+                                </tooltip>
+                            </Button>
+                            <Button fx:id="btnEditProfile" text="" styleClass="btn-mint-action, btn-icon-only" minWidth="36" prefWidth="36" maxWidth="36" accessibleText="Chỉnh sửa thông tin hồ sơ">
+                                <tooltip>
+                                    <Tooltip text="Chỉnh sửa thông tin hồ sơ" />
+                                </tooltip>
+                            </Button>
+                        </HBox>
                     </GridPane>
 
                     <!-- Property Rows -->

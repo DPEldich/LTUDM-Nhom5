@@ -83,6 +83,18 @@ public class OperationsAndEnvelopesTest {
         RequestEnvelope<?> decChgReq = ProtocolJsonCodec.decodeRequest(ProtocolJsonCodec.encodeRequest(chgReq));
         assertEquals("oldPassword1", ((PasswordChangeRequestDto) decChgReq.getPayload()).getCurrentPassword());
 
+        // 7b. PASSWORD_VERIFY
+        PasswordVerifyRequestDto vReq = new PasswordVerifyRequestDto("verifyPassword123");
+        RequestEnvelope<PasswordVerifyRequestDto> verifyReq = RequestEnvelope.of(reqId, OperationType.PASSWORD_VERIFY, vReq);
+        RequestEnvelope<?> decVerifyReq = ProtocolJsonCodec.decodeRequest(ProtocolJsonCodec.encodeRequest(verifyReq));
+        assertEquals(OperationType.PASSWORD_VERIFY.name(), decVerifyReq.getOperation());
+        assertEquals("verifyPassword123", ((PasswordVerifyRequestDto) decVerifyReq.getPayload()).getCurrentPassword());
+
+        ResponseEnvelope<SuccessResponseDto> verifyResp = ResponseEnvelope.success(reqId, new SuccessResponseDto(true));
+        ResponseEnvelope<?> decVerifyResp = ProtocolJsonCodec.decodeResponse(ProtocolJsonCodec.encodeResponse(verifyResp), OperationType.PASSWORD_VERIFY);
+        assertTrue(decVerifyResp.isOk());
+        assertTrue(((SuccessResponseDto) decVerifyResp.getData()).isSuccess());
+
         // 8. GRAPH_VALIDATE
         GraphInputDto gInput = new GraphInputDto("Dijkstra", "Undirected", "A", "C",
                 List.of("A", "B", "C"),
@@ -260,5 +272,9 @@ public class OperationsAndEnvelopesTest {
         assertTrue(pwd.toString().contains("[PROTECTED]"));
         assertFalse(pwd.toString().contains("oldSecret"));
         assertFalse(pwd.toString().contains("newSecret"));
+
+        PasswordVerifyRequestDto verify = new PasswordVerifyRequestDto("verifySecretPass");
+        assertTrue(verify.toString().contains("[PROTECTED]"));
+        assertFalse(verify.toString().contains("verifySecretPass"));
     }
 }

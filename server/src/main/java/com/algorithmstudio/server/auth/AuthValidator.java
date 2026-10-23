@@ -2,6 +2,7 @@ package com.algorithmstudio.server.auth;
 
 import com.algorithmstudio.protocol.dto.auth.LoginRequestDto;
 import com.algorithmstudio.protocol.dto.auth.PasswordChangeRequestDto;
+import com.algorithmstudio.protocol.dto.auth.PasswordVerifyRequestDto;
 import com.algorithmstudio.protocol.dto.auth.ProfileUpdateRequestDto;
 import com.algorithmstudio.protocol.dto.auth.PublicProfileDto;
 import com.algorithmstudio.protocol.dto.auth.RegisterRequestDto;
@@ -209,8 +210,42 @@ public final class AuthValidator {
             ));
         }
 
+        if (currentPassword != null && currentPassword.equals(newPassword)) {
+            diagnostics.add(new FieldDiagnosticDto(
+                    "newPassword",
+                    "ERROR",
+                    "Mật khẩu mới không được trùng với mật khẩu hiện tại."
+            ));
+        }
+
         if (!diagnostics.isEmpty()) {
             throw new AuthException(ErrorCode.VALIDATION_FAILED, "Dữ liệu đổi mật khẩu không hợp lệ.", diagnostics);
+        }
+    }
+
+    /**
+     * Validates PASSWORD_VERIFY payload.
+     *
+     * @throws AuthException with ErrorCode.VALIDATION_FAILED if input is invalid
+     */
+    public static void validatePasswordVerify(PasswordVerifyRequestDto req) {
+        List<FieldDiagnosticDto> diagnostics = new ArrayList<>();
+
+        if (req == null) {
+            throw new AuthException(ErrorCode.BAD_REQUEST, "Payload xác thực mật khẩu không được để trống.");
+        }
+
+        String currentPassword = req.getCurrentPassword();
+        if (currentPassword == null || currentPassword.length() < 8 || currentPassword.length() > 128) {
+            diagnostics.add(new FieldDiagnosticDto(
+                    "currentPassword",
+                    "ERROR",
+                    "Mật khẩu hiện tại phải có độ dài từ 8 đến 128 ký tự."
+            ));
+        }
+
+        if (!diagnostics.isEmpty()) {
+            throw new AuthException(ErrorCode.VALIDATION_FAILED, "Dữ liệu xác thực mật khẩu không hợp lệ.", diagnostics);
         }
     }
 

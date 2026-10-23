@@ -3,6 +3,7 @@ package com.algorithmstudio.server.auth;
 import com.algorithmstudio.protocol.dto.auth.AuthProfileResponseDto;
 import com.algorithmstudio.protocol.dto.auth.LoginRequestDto;
 import com.algorithmstudio.protocol.dto.auth.PasswordChangeRequestDto;
+import com.algorithmstudio.protocol.dto.auth.PasswordVerifyRequestDto;
 import com.algorithmstudio.protocol.dto.auth.ProfileUpdateRequestDto;
 import com.algorithmstudio.protocol.dto.auth.PublicProfileDto;
 import com.algorithmstudio.protocol.dto.auth.RegisterRequestDto;
@@ -98,6 +99,17 @@ public final class AuthHandlers {
                 return ResponseEnvelope.success(req.getRequestId(), success);
             } catch (Exception e) {
                 return handleFailure(req.getRequestId(), e, "Lỗi máy chủ nội bộ trong quá trình đổi mật khẩu.");
+            }
+        });
+
+        // 7. PASSWORD_VERIFY
+        dispatcher.registerHandler(OperationType.PASSWORD_VERIFY, (req, ctx) -> {
+            try {
+                PasswordVerifyRequestDto payload = (PasswordVerifyRequestDto) req.getPayload();
+                SuccessResponseDto success = authService.verifyPassword(payload, ctx);
+                return ResponseEnvelope.success(req.getRequestId(), success);
+            } catch (Exception e) {
+                return handleFailure(req.getRequestId(), e, "Lỗi máy chủ nội bộ trong quá trình xác thực mật khẩu.");
             }
         });
     }

@@ -161,7 +161,7 @@ public class AuthValidatorTest {
     }
 
     @Test
-    @DisplayName("Password change validation enforces 8..128 chars on both current and new passwords")
+    @DisplayName("Password change validation enforces 8..128 chars on both current and new passwords, and rejects identical current and new passwords")
     void testPasswordChangeValidation() {
         assertDoesNotThrow(() -> AuthValidator.validatePasswordChange(new PasswordChangeRequestDto(
                 "OldPass123", "NewSecretPass456"
@@ -172,6 +172,26 @@ public class AuthValidatorTest {
 
         assertThrows(AuthException.class, () ->
                 AuthValidator.validatePasswordChange(new PasswordChangeRequestDto("OldPass123", "short")));
+
+        // Same password rejected
+        AuthException exSame = assertThrows(AuthException.class, () ->
+                AuthValidator.validatePasswordChange(new PasswordChangeRequestDto("ExactSamePass123", "ExactSamePass123")));
+        assertEquals(ErrorCode.VALIDATION_FAILED, exSame.getErrorCode());
+        assertTrue(exSame.getDetails().stream().anyMatch(d -> "newPassword".equals(d.field())));
+    }
+
+    @Test
+    @DisplayName("Password verify validation enforces 8..128 chars")
+    void testPasswordVerifyValidation() {
+        assertDoesNotThrow(() -> AuthValidator.validatePasswordVerify(new com.algorithmstudio.protocol.dto.auth.PasswordVerifyRequestDto(
+                "OldPass123"
+        )));
+
+        assertThrows(AuthException.class, () ->
+                AuthValidator.validatePasswordVerify(new com.algorithmstudio.protocol.dto.auth.PasswordVerifyRequestDto("short")));
+
+        assertThrows(AuthException.class, () ->
+                AuthValidator.validatePasswordVerify(null));
     }
 
     private void assertThrowsFieldDiagnostic(String username, String password, String fullName, String expectedField) {
