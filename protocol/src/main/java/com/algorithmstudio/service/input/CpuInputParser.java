@@ -118,4 +118,10 @@ public final class CpuInputParser {
         return fields;
     }
     public String canonical(CpuRequest request) { return InputSupport.JSON.toJson(request.getProcesses()); }
+
+    /** Seam for parsing CPU Console format (INPUT-CPU-CONSOLE-01). */
+    public CpuRequest parseConsole(String raw, String algorithm, String quantum, String priorityMode,
+                                   String mlfqQ0, String mlfqQ1, String mlfqQ2, String mlfqBoost) {
+        return new CpuConsoleParser().parse(raw, algorithm, quantum, priorityMode, mlfqQ0, mlfqQ1, mlfqQ2, mlfqBoost);
+    }
 }

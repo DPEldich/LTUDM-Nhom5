@@ -225,7 +225,7 @@ public class ConsoleInputInteractionTest {
     }
 
     @Test
-    @DisplayName("CPU Input Modal remains completely unchanged: only 2 input modes, format control visible")
+    @DisplayName("CPU Input Modal contains 3 input modes and non-console mode retains format control and immediate tab behavior")
     void testCpuModalRegressionSafety() throws Exception {
         CompletableFuture<SharedInputModalController> shellFuture = new CompletableFuture<>();
         Platform.runLater(() -> {
@@ -252,15 +252,15 @@ public class ConsoleInputInteractionTest {
 
         runOnFx(() -> {
             var modes = cpuModal.getInputModeControl().getItems();
-            assertEquals(2, modes.size(), "CPU modal must strictly have exactly 2 input modes");
+            assertEquals(3, modes.size(), "CPU modal now has 3 input modes");
             assertTrue(modes.contains("Nhập tay"));
             assertTrue(modes.contains("Từ file"));
-            assertFalse(modes.contains("Nhập tay Console"), "CPU modal must NOT have 'Nhập tay Console'");
-            assertTrue(cpuModal.getFormatFieldBox().isVisible(), "Format control must remain visible in CPU modal");
+            assertTrue(modes.contains("Nhập tay Console"), "CPU modal must contain 'Nhập tay Console'");
+            assertTrue(cpuModal.getFormatFieldBox().isVisible(), "Format control must remain visible in CPU freeform mode");
             ((javafx.scene.control.Button) shell.getConfigSlot().lookup("#inputValidate")).fire();
-            assertEquals(2, shell.getSelectedTabIndex(), "CPU validation retains its results-tab behavior");
+            assertEquals(2, shell.getSelectedTabIndex(), "CPU freeform validation retains its results-tab behavior");
             ((javafx.scene.control.Button) shell.getConfigSlot().lookup("#inputNormalize")).fire();
-            assertEquals(1, shell.getSelectedTabIndex(), "CPU normalization retains its preview-tab behavior");
+            assertEquals(1, shell.getSelectedTabIndex(), "CPU freeform normalization retains its preview-tab behavior");
         });
     }
 

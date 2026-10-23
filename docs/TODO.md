@@ -1,5 +1,10 @@
 # TODO.md — Advanced Input Modal Roadmap
 
+## INPUT-CPU-CONSOLE-01 — DONE (2026-10-23)
+
+- [x] Console CPU: p# arrival burst priority, mã P chuẩn hóa và không liên tiếp, lỗi theo token/dòng, cấu hình sidebar, giữ thứ tự/bản nháp và chuyển đổi một chiều JSON/Plaintext/CSV.
+- Owner review PASS sau hai vòng sửa Antigravity và kiểm chứng độc lập: protocol143 + core19 + focused client42 tests, ảnh sáng/tối/modal nhỏ và CSV thực đã xem. [Review và giới hạn kiểm chứng](ui/input/INPUT_CPU_CONSOLE_01_REVIEW.md).
+
 ## INPUT-CONSOLE-01 — DONE (2026-10-23)
 
 - [x] Thêm Nhập tay Console cho Graph: cú pháp n m / u v w, nhãn số, Nguồn/Đích bên trái, lỗi theo token/dòng, bản nháp riêng và chuyển đổi một chiều JSON/Plaintext/XML.

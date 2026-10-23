@@ -67,7 +67,14 @@ public record ConsoleDiagnostic(
                 loc.append(" (gốc: Dòng ").append(relatedLineNumber).append(")");
             }
         } else if (fieldTarget != null && !fieldTarget.isBlank()) {
-            loc.append(fieldTarget.equalsIgnoreCase("source") ? "Nguồn thanh bên" : "Đích thanh bên");
+            String targetLower = fieldTarget.toLowerCase(java.util.Locale.ROOT);
+            if (targetLower.contains("source") || targetLower.contains("nguồn")) {
+                loc.append("Nguồn thanh bên");
+            } else if (targetLower.contains("dest") || targetLower.contains("đích")) {
+                loc.append("Đích thanh bên");
+            } else {
+                loc.append("Thanh bên (").append(fieldTarget).append(")");
+            }
         } else {
             loc.append("Console");
         }

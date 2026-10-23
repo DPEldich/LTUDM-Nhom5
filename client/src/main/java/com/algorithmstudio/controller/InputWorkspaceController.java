@@ -222,6 +222,15 @@ public abstract class InputWorkspaceController<T> {
                 shell.setNormalizedHeaderTitle("Dữ liệu chuẩn hóa (" + targetFormat + ")");
                 if (shell.getCopyNormalizedButton() != null) shell.getCopyNormalizedButton().setDisable(false);
                 if (shell.getSaveNormalizedButton() != null) shell.getSaveNormalizedButton().setDisable(false);
+                long warnCount = diagnostics.stream().filter(d -> d.severity() == InputDiagnostic.Severity.WARNING).count();
+                String targetState = warnCount > 0 ? "Cảnh báo" : "Sẵn sàng";
+                String targetBadge = warnCount > 0 ? "badge-warning" : "badge-success";
+                shell.setStatus(targetState, targetBadge);
+                shell.setValidationDiagnostics(
+                        diagnostics.isEmpty() ? List.of("✓ Sẵn sàng • Dữ liệu hợp lệ.") : diagnostics.stream().map(InputDiagnostic::display).toList(),
+                        0,
+                        (int) warnCount
+                );
             } catch (Exception ex) {
                 shell.setNormalizedPreview("");
                 if (shell.getCopyNormalizedButton() != null) shell.getCopyNormalizedButton().setDisable(true);
@@ -474,6 +483,10 @@ public abstract class InputWorkspaceController<T> {
 
     public boolean isDisposed() {
         return isDisposed;
+    }
+
+    public T getNormalized() {
+        return normalized;
     }
 
     public Future<?> getActiveValidationTask() {

@@ -2,6 +2,7 @@ package com.algorithmstudio.component;
 
 import com.algorithmstudio.service.input.ConsoleDiagnostic;
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Bounds;
@@ -298,15 +299,26 @@ public class ConsoleEditorPane extends VBox {
         return Collections.unmodifiableList(currentDiagnostics);
     }
 
-    public void setDiagnostics(List<ConsoleDiagnostic> diagnostics, int declaredM, int enteredEdges) {
+    public Label getEdgeCounterLabel() {
+        return lblEdgeCounter;
+    }
+
+    public Label getIssueSummaryLabel() {
+        return lblIssueSummary;
+    }
+
+    private static class DiagnosticCounts {
+        long errorCount;
+        long warningCount;
+        long incompleteCount;
+    }
+
+    private DiagnosticCounts populateDiagnostics(List<ConsoleDiagnostic> diagnostics) {
         lineDiagnosticsMap.clear();
         currentDiagnostics.clear();
         errorItems.clear();
 
-        long errorCount = 0;
-        long warningCount = 0;
-        long incompleteCount = 0;
-
+        DiagnosticCounts counts = new DiagnosticCounts();
         if (diagnostics != null) {
             currentDiagnostics.addAll(diagnostics);
             for (ConsoleDiagnostic cd : diagnostics) {
@@ -318,14 +330,78 @@ public class ConsoleEditorPane extends VBox {
                     }
                 }
                 if (cd.severity() == ConsoleDiagnostic.Severity.ERROR || cd.severity() == ConsoleDiagnostic.Severity.PARSE_ERROR) {
-                    errorCount++;
+                    counts.errorCount++;
                 } else if (cd.severity() == ConsoleDiagnostic.Severity.WARNING) {
-                    warningCount++;
+                    counts.warningCount++;
                 } else if (cd.severity() == ConsoleDiagnostic.Severity.INCOMPLETE) {
-                    incompleteCount++;
+                    counts.incompleteCount++;
                 }
             }
         }
+        return counts;
+    }
+
+    private void finalizeDiagnosticsLayout(boolean hasIssues) {
+        int totalIssues = errorItems.size();
+        boolean shouldShow = hasIssues && !userCollapsedErrorList;
+        btnToggleErrorList.setText("Danh sách lỗi (" + totalIssues + ") " + (shouldShow ? "▲" : "▼"));
+
+        errorListContainer.setVisible(shouldShow);
+        errorListContainer.setManaged(shouldShow);
+
+        Platform.runLater(this::repaintAll);
+    }
+
+    public void setProcessDiagnostics(List<ConsoleDiagnostic> diagnostics, int processCount) {
+        setProcessDiagnostics(diagnostics, processCount, null);
+    }
+
+    public void setProcessDiagnostics(List<ConsoleDiagnostic> diagnostics, int processCount, String customStatus) {
+        DiagnosticCounts counts = populateDiagnostics(diagnostics);
+
+        // CPU Counter format: '6 tiến trình · 2 lỗi' (no declared edges text)
+        String counterText;
+        if (customStatus != null && !customStatus.isBlank()) {
+            counterText = customStatus;
+        } else if (counts.errorCount > 0) {
+            counterText = processCount + " tiến trình · " + counts.errorCount + " lỗi";
+        } else if (counts.warningCount > 0) {
+            counterText = processCount + " tiến trình · " + counts.warningCount + " cảnh báo";
+        } else if (counts.incompleteCount > 0) {
+            counterText = processCount + " tiến trình · Đang nhập...";
+        } else {
+            counterText = processCount + " tiến trình · 0 lỗi";
+        }
+        lblEdgeCounter.setText(counterText);
+
+        // Update issue summary badge
+        lblIssueSummary.getStyleClass().removeAll("badge-danger", "badge-warning", "badge-success", "badge-neutral");
+        if (counts.errorCount > 0) {
+            lblIssueSummary.setText("✖ " + counts.errorCount + " lỗi" + (counts.warningCount > 0 ? " • " + counts.warningCount + " cảnh báo" : ""));
+            lblIssueSummary.getStyleClass().add("badge-danger");
+        } else if (counts.warningCount > 0) {
+            lblIssueSummary.setText("⚠ 0 lỗi • " + counts.warningCount + " cảnh báo");
+            lblIssueSummary.getStyleClass().add("badge-warning");
+        } else if (counts.incompleteCount > 0) {
+            lblIssueSummary.setText("✎ Đang nhập dở dang...");
+            lblIssueSummary.getStyleClass().add("badge-neutral");
+        } else if (processCount < 4) {
+            lblIssueSummary.setText("✎ Cần ≥ 4 tiến trình");
+            lblIssueSummary.getStyleClass().add("badge-neutral");
+        } else {
+            lblIssueSummary.setText("✓ Cú pháp Console hợp lệ");
+            lblIssueSummary.getStyleClass().add("badge-success");
+        }
+
+        finalizeDiagnosticsLayout(counts.errorCount > 0 || counts.warningCount > 0);
+    }
+
+    public void setDiagnostics(List<ConsoleDiagnostic> diagnostics, int processCount) {
+        setProcessDiagnostics(diagnostics, processCount);
+    }
+
+    public void setDiagnostics(List<ConsoleDiagnostic> diagnostics, int declaredM, int enteredEdges) {
+        DiagnosticCounts counts = populateDiagnostics(diagnostics);
 
         // Update counters
         String edgeStatus;
@@ -342,13 +418,13 @@ public class ConsoleEditorPane extends VBox {
 
         // Update issue summary badge
         lblIssueSummary.getStyleClass().removeAll("badge-danger", "badge-warning", "badge-success", "badge-neutral");
-        if (errorCount > 0) {
-            lblIssueSummary.setText("✖ " + errorCount + " lỗi • " + warningCount + " cảnh báo");
+        if (counts.errorCount > 0) {
+            lblIssueSummary.setText("✖ " + counts.errorCount + " lỗi • " + counts.warningCount + " cảnh báo");
             lblIssueSummary.getStyleClass().add("badge-danger");
-        } else if (warningCount > 0) {
-            lblIssueSummary.setText("⚠ 0 lỗi • " + warningCount + " cảnh báo");
+        } else if (counts.warningCount > 0) {
+            lblIssueSummary.setText("⚠ 0 lỗi • " + counts.warningCount + " cảnh báo");
             lblIssueSummary.getStyleClass().add("badge-warning");
-        } else if (incompleteCount > 0) {
+        } else if (counts.incompleteCount > 0) {
             lblIssueSummary.setText("✎ Đang nhập dở dang...");
             lblIssueSummary.getStyleClass().add("badge-neutral");
         } else if (enteredEdges < declaredM || declaredM == 0) {
@@ -359,16 +435,7 @@ public class ConsoleEditorPane extends VBox {
             lblIssueSummary.getStyleClass().add("badge-success");
         }
 
-        // Preserve user collapse preference
-        int totalIssues = errorItems.size();
-        boolean hasIssues = (errorCount > 0 || warningCount > 0);
-        boolean shouldShow = hasIssues && !userCollapsedErrorList;
-        btnToggleErrorList.setText("Danh sách lỗi (" + totalIssues + ") " + (shouldShow ? "▲" : "▼"));
-
-        errorListContainer.setVisible(shouldShow);
-        errorListContainer.setManaged(shouldShow);
-
-        Platform.runLater(this::repaintAll);
+        finalizeDiagnosticsLayout(counts.errorCount > 0 || counts.warningCount > 0);
     }
 
     public void revealFirstError() {
@@ -429,27 +496,60 @@ public class ConsoleEditorPane extends VBox {
         }
     }
 
+    private String formatShortFieldTarget(String target) {
+        if (target == null || target.isBlank()) return "Thanh bên";
+        String lower = target.toLowerCase(Locale.ROOT);
+        if (lower.contains("q0")) return "Q0";
+        if (lower.contains("q1")) return "Q1";
+        if (lower.contains("q2")) return "Q2";
+        if (lower.contains("boost")) return "Boost";
+        if (lower.contains("quantum")) return "Quantum";
+        if (lower.contains("priority") || lower.contains("ưu tiên")) return "Ưu tiên";
+        if (lower.contains("source") || lower.contains("nguồn")) return "Nguồn";
+        if (lower.contains("dest") || lower.contains("đích")) return "Đích";
+        return target;
+    }
+
+    public ListView<ConsoleDiagnostic> getErrorListView() {
+        return lstErrors;
+    }
+
     private void setupErrorListCellFactory() {
         lstErrors.setCellFactory(listView -> new ListCell<>() {
-            private final HBox root = new HBox(6);
+            private final BorderPane root = new BorderPane();
             private final Label lblSeverity = new Label();
             private final Label lblContent = new Label();
             private final Hyperlink lnkRelated = new Hyperlink();
 
             {
-                root.setAlignment(Pos.CENTER_LEFT);
                 root.setMinSize(0, 0);
+                root.maxWidthProperty().bind(Bindings.createDoubleBinding(
+                        () -> Math.max(0.0, getWidth() - getInsets().getLeft() - getInsets().getRight() - 2.0),
+                        widthProperty(), insetsProperty()));
+                root.prefWidthProperty().bind(Bindings.createDoubleBinding(
+                        () -> Math.max(0.0, getWidth() - getInsets().getLeft() - getInsets().getRight() - 2.0),
+                        widthProperty(), insetsProperty()));
+
                 lblSeverity.getStyleClass().add("severity-tag");
+                lblSeverity.setMinWidth(Region.USE_PREF_SIZE);
+                BorderPane.setMargin(lblSeverity, new Insets(0, 8, 0, 0));
+                BorderPane.setAlignment(lblSeverity, Pos.CENTER_LEFT);
+
                 lblContent.getStyleClass().add("issue-content");
-                lblContent.setWrapText(true);
+                lblContent.setWrapText(false);
+                lblContent.setTextOverrun(OverrunStyle.ELLIPSIS);
                 lblContent.setMinWidth(0);
-                HBox.setHgrow(lblContent, Priority.ALWAYS);
-                lblContent.maxWidthProperty().bind(lstErrors.widthProperty().subtract(110));
+                lblContent.setMaxWidth(Double.MAX_VALUE);
+                BorderPane.setAlignment(lblContent, Pos.CENTER_LEFT);
 
                 lnkRelated.getStyleClass().addAll("caption", "related-line-link");
                 lnkRelated.setFocusTraversable(true);
+                lnkRelated.setMinWidth(Region.USE_PREF_SIZE);
+                BorderPane.setMargin(lnkRelated, new Insets(0, 4, 0, 8));
+                BorderPane.setAlignment(lnkRelated, Pos.CENTER_RIGHT);
 
-                root.getChildren().addAll(lblSeverity, lblContent, lnkRelated);
+                root.setLeft(lblSeverity);
+                root.setCenter(lblContent);
             }
 
             @Override
@@ -477,20 +577,24 @@ public class ConsoleEditorPane extends VBox {
                     }
 
                     String locText = item.lineNumber() > 0 ? ("Dòng " + item.lineNumber() + ": ") :
-                            (item.fieldTarget() != null ? ("[" + item.fieldTarget() + "] ") : "");
+                            (item.fieldTarget() != null ? ("[" + formatShortFieldTarget(item.fieldTarget()) + "] ") : "");
                     lblContent.setText(locText + item.title() + " — " + item.message());
                     setTooltip(new Tooltip(item.title() + "\n" + item.message()));
 
                     if (item.relatedLineNumber() > 0) {
-                        lnkRelated.setText("[Dòng gốc: " + item.relatedLineNumber() + "]");
+                        lnkRelated.setText("[Dòng " + item.relatedLineNumber() + "]");
+                        lnkRelated.setTooltip(new Tooltip("Di chuyển tới dòng ban đầu " + item.relatedLineNumber()));
                         lnkRelated.setVisible(true);
                         lnkRelated.setManaged(true);
                         lnkRelated.setOnAction(e -> {
                             selectLine(item.relatedLineNumber());
                             e.consume();
                         });
+                        root.setRight(lnkRelated);
                     } else if (item.fieldTarget() != null) {
-                        lnkRelated.setText("[Ô " + item.fieldTarget() + "]");
+                        String shortTarget = formatShortFieldTarget(item.fieldTarget());
+                        lnkRelated.setText("[" + shortTarget + "]");
+                        lnkRelated.setTooltip(new Tooltip("Chuyển con trỏ tới ô tham số " + shortTarget));
                         lnkRelated.setVisible(true);
                         lnkRelated.setManaged(true);
                         lnkRelated.setOnAction(e -> {
@@ -499,9 +603,11 @@ public class ConsoleEditorPane extends VBox {
                             }
                             e.consume();
                         });
+                        root.setRight(lnkRelated);
                     } else {
                         lnkRelated.setVisible(false);
                         lnkRelated.setManaged(false);
+                        root.setRight(null);
                     }
 
                     setGraphic(root);

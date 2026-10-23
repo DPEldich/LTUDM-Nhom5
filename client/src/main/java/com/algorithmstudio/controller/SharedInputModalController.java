@@ -92,6 +92,7 @@ public class SharedInputModalController implements Initializable {
     private Predicate<Boolean> applyGuard;
 
     private boolean isUpdatingProgrammatically = false;
+    private String normalizedFileBaseName = "graph_normalized";
     private final ObservableList<String> validationListItems = FXCollections.observableArrayList();
 
     @Override
@@ -299,6 +300,7 @@ public class SharedInputModalController implements Initializable {
             }
             if (btnCopyNormalized != null) btnCopyNormalized.setDisable(true);
             if (btnSaveNormalized != null) btnSaveNormalized.setDisable(true);
+            normalizedFileBaseName = "graph_normalized";
             setNormalizedToolbarVisible(false);
             setNormalizedHeaderTitle("Dữ liệu chuẩn hóa (Canonical Preview)");
             txtRawEditor.setEditable(true);
@@ -515,6 +517,12 @@ public class SharedInputModalController implements Initializable {
 
     public VBox getModalRoot() { return modalRoot; }
     public VBox getEditorWrapper() { return editorWrapper; }
+    public Label getModalStatusLabel() { return lblModalStatus; }
+    public Button getApplyButton() { return btnApply; }
+    public Button getApplyRunButton() { return btnApplyRun; }
+    public boolean isApplyEnabled() { return btnApply != null && !btnApply.isDisable(); }
+    public boolean isApplyRunEnabled() { return btnApplyRun != null && !btnApplyRun.isDisable(); }
+    public HBox getNormalizedToolbar() { return toolbarNormalized; }
     public ComboBox<String> getNormalizedTargetFormatControl() { return cmbNormalizedTargetFormat; }
     public Button getCopyNormalizedButton() { return btnCopyNormalized; }
     public Button getSaveNormalizedButton() { return btnSaveNormalized; }
@@ -544,6 +552,14 @@ public class SharedInputModalController implements Initializable {
     }
     public void setNormalizedTargetFormatChangeListener(Consumer<String> listener) {
         this.normalizedTargetFormatChangeListener = listener;
+    }
+
+    public void setNormalizedFileBaseName(String baseName) {
+        this.normalizedFileBaseName = (baseName != null && !baseName.isBlank()) ? baseName : "graph_normalized";
+    }
+
+    public String getNormalizedFileBaseName() {
+        return normalizedFileBaseName;
     }
 
     // --- Callbacks Wiring ---
@@ -610,9 +626,9 @@ public class SharedInputModalController implements Initializable {
             javafx.stage.FileChooser chooser = new javafx.stage.FileChooser();
             chooser.setTitle("Lưu dữ liệu chuẩn hóa");
             String format = getSelectedNormalizedTargetFormat();
-            String ext = format.contains("Plaintext") ? "*.txt" : format.contains("XML") ? "*.xml" : "*.json";
+            String ext = format.contains("CSV") ? "*.csv" : format.contains("Plaintext") ? "*.txt" : format.contains("XML") ? "*.xml" : "*.json";
             chooser.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("Dữ liệu " + format, ext));
-            chooser.setInitialFileName("graph_normalized." + (ext.replace("*.", "")));
+            chooser.setInitialFileName(normalizedFileBaseName + "." + (ext.replace("*.", "")));
             java.io.File file = chooser.showSaveDialog(txtNormalizedPreview.getScene() != null ? txtNormalizedPreview.getScene().getWindow() : null);
             if (file != null) {
                 java.nio.file.Files.writeString(file.toPath(), text, java.nio.charset.StandardCharsets.UTF_8);
