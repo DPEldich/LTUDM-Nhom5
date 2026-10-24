@@ -75,6 +75,13 @@ public class MainController implements Initializable {
     @FXML private Label badgeTrial;
     @FXML private Button btnThemeToggle;
 
+    // Graph Multi-Workspace Tabs (GRAPH-MULTIWINDOW-01)
+    @FXML private HBox graphTabsBar;
+    @FXML private HBox graphTabsContainer;
+    @FXML private StackPane btnAddGraphWorkspaceWrapper;
+    @FXML private Button btnAddGraphWorkspace;
+    private GraphWorkspaceManager graphWorkspaceManager;
+
     // Center content
     @FXML private ScrollPane contentScrollPane;
     @FXML private StackPane contentArea;
@@ -262,6 +269,13 @@ public class MainController implements Initializable {
             }
         });
 
+        // Block graph workspace switching during any active modal overlay (GRAPH-MULTIWINDOW-01)
+        modalOverlay.visibleProperty().addListener((obs, oldV, isVisible) -> {
+            if (graphWorkspaceManager != null) {
+                graphWorkspaceManager.setSwitchingBlocked(isVisible != null && isVisible);
+            }
+        });
+
         // Setup Scene-level event filters: Shortcut+B and responsive width monitoring
         setupSceneListeners();
 
@@ -294,7 +308,23 @@ public class MainController implements Initializable {
             viewCache.put("datasets", datasetsView);
             contentArea.getChildren().add(datasetsView);
         }
+
+        // Setup Graph Multi-Workspace Manager (GRAPH-MULTIWINDOW-01)
+        ensureWorkspaceManager();
+
         showView("overview");
+    }
+
+    public void ensureWorkspaceManager() {
+        if (permanentlyDisposed) return;
+        if (graphWorkspaceManager == null && contentArea != null) {
+            graphWorkspaceManager = new GraphWorkspaceManager(this, contentArea, graphTabsBar, graphTabsContainer, btnAddGraphWorkspace, btnAddGraphWorkspaceWrapper);
+            StackPane graphWorkspacesContainer = graphWorkspaceManager.getGraphContainer();
+            viewCache.put("graph", graphWorkspacesContainer);
+            if (!contentArea.getChildren().contains(graphWorkspacesContainer)) {
+                contentArea.getChildren().add(graphWorkspacesContainer);
+            }
+        }
     }
 
     private void initSidebarNav() {
@@ -454,8 +484,17 @@ public class MainController implements Initializable {
             passwordModalController.dispose();
         }
 
-        // Clean up cached controllers (including GraphController worker and listeners)
-        for (Object ctrl : controllerCache.values()) {
+        // Clean up all Graph Multi-Workspaces (GRAPH-MULTIWINDOW-01)
+        if (graphWorkspaceManager != null) {
+            graphWorkspaceManager.disposeAll();
+        }
+
+        // Clean up cached controllers (avoid double-dispose active controller already disposed by manager.disposeAll)
+        for (java.util.Map.Entry<String, Object> entry : controllerCache.entrySet()) {
+            if ("graph".equalsIgnoreCase(entry.getKey())) {
+                continue; // Already disposed by graphWorkspaceManager.disposeAll()
+            }
+            Object ctrl = entry.getValue();
             if (ctrl instanceof GraphController gc) {
                 gc.dispose();
             }
@@ -466,6 +505,7 @@ public class MainController implements Initializable {
                 dc.dispose();
             }
         }
+        controllerCache.clear();
 
         // Clear modal overlay container
         if (modalCardContainer != null) {
@@ -531,6 +571,7 @@ public class MainController implements Initializable {
     }
 
     public void showView(String viewId) {
+        if (permanentlyDisposed) return;
         if (AppState.getInstance().isTrial() && "account".equalsIgnoreCase(viewId)) {
             return;
         }
@@ -578,6 +619,11 @@ public class MainController implements Initializable {
             pageTitle.setText(currentNavTitle);
         }
 
+        boolean isGraph = "graph".equalsIgnoreCase(viewId);
+        if (graphWorkspaceManager != null) {
+            graphWorkspaceManager.setTabsBarVisible(isGraph);
+        }
+
         Node viewNode = viewCache.computeIfAbsent(viewId.toLowerCase(), this::loadView);
         if (viewNode != null) {
             // Keep visited views attached: detaching/reparenting invalidates CSS,
@@ -594,9 +640,16 @@ public class MainController implements Initializable {
             contentScrollPane.setVvalue(0.0);
 
             if ("graph".equalsIgnoreCase(viewId)) {
+                if (graphWorkspaceManager != null) {
+                    graphWorkspaceManager.ensureInitialWorkspace();
+                    GraphWorkspace activeWs = graphWorkspaceManager.getActiveWorkspace();
+                    if (activeWs != null) {
+                        activeWs.setActive(true);
+                    }
+                }
                 String pendingAlg = AppState.getInstance().consumePendingGraphAlgorithm();
-                Object ctrl = controllerCache.get("graph");
-                if (ctrl instanceof GraphController gc) {
+                GraphController gc = getGraphController();
+                if (gc != null) {
                     if (AppState.getInstance().isSuppressCalculationOnNavigation()) {
                         gc.cancelPendingTasks();
                     }
@@ -630,6 +683,18 @@ public class MainController implements Initializable {
     }
 
     private Node loadView(String viewId) {
+        if (permanentlyDisposed) return null;
+        if ("graph".equalsIgnoreCase(viewId)) {
+            ensureWorkspaceManager();
+            if (graphWorkspaceManager != null) {
+                graphWorkspaceManager.ensureInitialWorkspace();
+                StackPane container = graphWorkspaceManager.getGraphContainer();
+                if (graphWorkspaceManager.getActiveController() != null) {
+                    controllerCache.put("graph", graphWorkspaceManager.getActiveController());
+                }
+                return container;
+            }
+        }
         try {
             String fxmlFile = "/com/algorithmstudio/view/" + viewId + ".fxml";
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlFile));
@@ -653,15 +718,39 @@ public class MainController implements Initializable {
     }
 
     public Object getController(String viewId) {
+        if ("graph".equalsIgnoreCase(viewId)) {
+            return getGraphController();
+        }
         return viewId != null ? controllerCache.get(viewId.toLowerCase()) : null;
     }
 
     public GraphController getGraphController() {
+        if (permanentlyDisposed) return null;
+        ensureWorkspaceManager();
+        if (graphWorkspaceManager != null) {
+            graphWorkspaceManager.ensureInitialWorkspace();
+            GraphController gc = graphWorkspaceManager.getActiveController();
+            if (gc != null) {
+                controllerCache.put("graph", gc);
+                return gc;
+            }
+        }
         if (!controllerCache.containsKey("graph")) {
             loadView("graph");
         }
         Object ctrl = controllerCache.get("graph");
         return ctrl instanceof GraphController gc ? gc : null;
+    }
+
+    public void onActiveGraphWorkspaceChanged(GraphController activeGc) {
+        if (activeGc != null) {
+            controllerCache.put("graph", activeGc);
+        }
+    }
+
+    public GraphWorkspaceManager getGraphWorkspaceManager() {
+        ensureWorkspaceManager();
+        return graphWorkspaceManager;
     }
 
     public CpuController getCpuController() {
@@ -770,6 +859,13 @@ public class MainController implements Initializable {
                 && modalCardContainer != null && passwordModalNode != null
                 && modalCardContainer.getChildren().contains(passwordModalNode)
                 && passwordModalController != null && passwordModalController.isInProgress();
+    }
+
+    public boolean isWorkspaceSwitchBlocked() {
+        return (modalOverlay != null && modalOverlay.isVisible())
+                || isGraphSimulationModalActive
+                || isCpuSimulationModalActive
+                || isCpuComparisonModalActive;
     }
 
     public PasswordModalController getPasswordModalController() {
@@ -904,6 +1000,9 @@ public class MainController implements Initializable {
         modalOverlay.getStyleClass().remove("modal-overlay-solid");
         modalCardContainer.getChildren().clear();
         restoreDefaultButtons();
+        if (graphWorkspaceManager != null) {
+            graphWorkspaceManager.setSwitchingBlocked(false);
+        }
 
         if (lastModalTriggerNode != null) {
             Node toFocus = lastModalTriggerNode;
@@ -1245,6 +1344,8 @@ public class MainController implements Initializable {
     public Button getBtnNavDatasets() { return btnNavDatasets; }
     public Button getBtnNavAccount() { return btnNavAccount; }
     public Button getSidebarAccountRow() { return sidebarAccountRow; }
+    public Button getBtnThemeToggle() { return btnThemeToggle; }
+    public StackPane getBtnAddGraphWorkspaceWrapper() { return btnAddGraphWorkspaceWrapper; }
 
     private void showAccountMenu() {
         if (sidebarAccountRow == null) return;

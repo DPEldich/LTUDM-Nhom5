@@ -90,10 +90,20 @@
                 <!-- TOP: Shell Header: 44px (surface continuous with sidebar) -->
                 <top>
                     <HBox styleClass="topbar, shell-header" alignment="CENTER_LEFT" minHeight="44" prefHeight="44" maxHeight="44" spacing="12">
-                        <Label fx:id="pageTitle" text="Tổng quan" styleClass="topbar-title" />
-                        <Label fx:id="badgeTrial" id="badgeTrial" text="Chương trình Trải nghiệm" styleClass="trial-badge" visible="false" managed="false" />
-                        <Region HBox.hgrow="ALWAYS" />
-                        <Button fx:id="btnThemeToggle" styleClass="btn-icon, shell-theme-toggle" accessibleText="Chuyển đổi giao diện sáng / tối">
+                        <Label fx:id="pageTitle" text="Tổng quan" styleClass="topbar-title" minWidth="-Infinity" />
+                        <Label fx:id="badgeTrial" id="badgeTrial" text="Chương trình Trải nghiệm" styleClass="trial-badge" minWidth="-Infinity" visible="false" managed="false" />
+                        <HBox fx:id="graphTabsBar" styleClass="graph-tabs-bar" alignment="CENTER_LEFT" spacing="6" minWidth="0" visible="false" managed="false">
+                            <HBox fx:id="graphTabsContainer" styleClass="graph-tabs-container" alignment="CENTER_LEFT" spacing="3" minWidth="0" />
+                            <StackPane fx:id="btnAddGraphWorkspaceWrapper" styleClass="graph-tab-add-wrapper" minWidth="-Infinity">
+                                <Button fx:id="btnAddGraphWorkspace" styleClass="graph-tab-add-btn" accessibleText="Thêm không gian làm việc đồ thị mới">
+                                    <tooltip>
+                                        <Tooltip text="Thêm không gian làm việc đồ thị mới" />
+                                    </tooltip>
+                                </Button>
+                            </StackPane>
+                        </HBox>
+                        <Region HBox.hgrow="ALWAYS" minWidth="8" />
+                        <Button fx:id="btnThemeToggle" styleClass="btn-icon, shell-theme-toggle" minWidth="-Infinity" accessibleText="Chuyển đổi giao diện sáng / tối">
                             <tooltip>
                                 <Tooltip text="Chuyển đổi giao diện sáng / tối" />
                             </tooltip>

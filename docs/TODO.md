@@ -1,5 +1,10 @@
 # TODO.md — Advanced Input Modal Roadmap
 
+## GRAPH-MULTIWINDOW-01 — DONE (2026-10-24)
+
+- [x] Đa cửa sổ cho Đường đi ngắn nhất: tối đa 3 Graph độc lập, thanh tab trên header, đổi tên/đóng/chuyển Graph, giữ trạng thái trong phiên và routing vào Graph đang chọn.
+- Owner review PASS sau hai vòng sửa Antigravity; kiểm chứng độc lập 42 test trọng tâm, xem ảnh sáng/tối và viewport nhỏ. [Review và giới hạn kiểm chứng](ui/graph-multiwindow/IMPLEMENTATION_REPORT.md).
+
 ## ACCOUNT-PASSWORD-01 — DONE (2026-10-23)
 
 - [x] Thay đổi mật khẩu qua hai dialog, xác minh chỉ đọc ở bước đầu, xác nhận khớp trước khi lưu; nút mật khẩu mint và nút hồ sơ chỉ còn icon bên phải.

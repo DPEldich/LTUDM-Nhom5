@@ -644,6 +644,22 @@ public class GraphController implements Initializable {
         return graphCanvas;
     }
 
+    public TextField getSourceNode() {
+        return sourceNode;
+    }
+
+    public TextField getDestinationNode() {
+        return destinationNode;
+    }
+
+    public ComboBox<String> getGraphMode() {
+        return graphMode;
+    }
+
+    public ComboBox<String> getGraphAlgorithm() {
+        return graphAlgorithm;
+    }
+
     public String getGraphPayload() {
         return graphPayload;
     }
@@ -819,6 +835,10 @@ public class GraphController implements Initializable {
             graphCanvas.dispose();
         }
         executor.shutdownNow();
+    }
+
+    public boolean isExecutorShutdown() {
+        return executor.isShutdown();
     }
 
     public StackPane getWrapperAdvancedGraph() {

@@ -273,6 +273,163 @@
     -fx-opacity: 1.0;
 }
 
+/* -----------------------------------------------------------------------------
+   4B. Graph Multi-Workspace Tabs (PowerShell-style internal shell tabs)
+   ----------------------------------------------------------------------------- */
+.graph-tabs-bar {
+    -fx-alignment: CENTER_LEFT;
+    -fx-spacing: 6px;
+    -fx-padding: 0 0 0 16px;
+    -fx-min-height: 32px;
+    -fx-pref-height: 32px;
+    -fx-max-height: 34px;
+}
+
+.graph-tabs-container {
+    -fx-alignment: CENTER_LEFT;
+    -fx-spacing: 4px;
+}
+
+/* Individual Tab */
+.graph-tab {
+    -fx-alignment: CENTER_LEFT;
+    -fx-spacing: 6px;
+    -fx-padding: 4px 8px 4px 10px;
+    -fx-background-color: transparent;
+    -fx-background-radius: 6px 6px 0 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 1px 1px 0 1px;
+    -fx-border-radius: 6px 6px 0 0;
+    -fx-cursor: hand;
+    -fx-min-height: 28px;
+    -fx-pref-height: 28px;
+    -fx-max-height: 30px;
+}
+
+.graph-tab:hover {
+    -fx-background-color: -color-bg-control-hover;
+}
+
+.graph-tab:focused {
+    -fx-border-color: -color-focus;
+    -fx-border-width: 1px 1px 0 1px;
+}
+
+/* Active Tab (PowerShell/Terminal Style: connected raised surface, distinct border & strong text) */
+.graph-tab.graph-tab-active {
+    -fx-background-color: -color-bg-raised;
+    -fx-border-color: -color-border -color-border transparent -color-border;
+    -fx-border-width: 1px 1px 0 1px;
+}
+
+.graph-tab.graph-tab-active:focused {
+    -fx-border-color: -color-focus -color-focus transparent -color-focus;
+    -fx-border-width: 1.5px 1.5px 0 1.5px;
+}
+
+.graph-tab.graph-tab-active:hover {
+    -fx-background-color: -color-bg-raised;
+}
+
+/* Tab Title */
+.graph-tab-title {
+    -fx-font-family: "Segoe UI", sans-serif;
+    -fx-font-size: 12px;
+    -fx-font-weight: normal;
+    -fx-text-fill: -color-fg-muted;
+    -fx-max-width: 110px;
+}
+
+.graph-tab:hover .graph-tab-title {
+    -fx-text-fill: -color-fg-default;
+}
+
+.graph-tab.graph-tab-active .graph-tab-title {
+    -fx-font-weight: 600;
+    -fx-text-fill: -color-fg-strong;
+}
+
+/* Inline Rename Input */
+.graph-tab-rename-input {
+    -fx-font-family: "Segoe UI", sans-serif;
+    -fx-font-size: 12px;
+    -fx-padding: 2px 6px;
+    -fx-background-color: -color-bg-base;
+    -fx-text-fill: -color-fg-strong;
+    -fx-border-color: -color-focus;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+    -fx-pref-height: 22px;
+    -fx-min-height: 22px;
+    -fx-max-height: 22px;
+}
+
+/* Close Tab Button */
+.graph-tab-close-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 4px;
+    -fx-border-radius: 4px;
+    -fx-padding: 3px;
+    -fx-cursor: hand;
+    -fx-min-width: 18px;
+    -fx-pref-width: 18px;
+    -fx-max-width: 18px;
+    -fx-min-height: 18px;
+    -fx-pref-height: 18px;
+    -fx-max-height: 18px;
+    -fx-alignment: CENTER;
+}
+
+.graph-tab-close-btn:hover {
+    -fx-background-color: -color-danger-bg;
+}
+
+.graph-tab-close-btn:hover .icon-svg {
+    -fx-stroke: -color-danger;
+}
+
+.graph-tab-close-btn:focused {
+    -fx-border-color: -color-focus;
+    -fx-border-width: 1px;
+}
+
+/* Trailing Add Tab Button */
+.graph-tab-add-wrapper {
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
+}
+
+.graph-tab-add-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 4px;
+    -fx-border-radius: 4px;
+    -fx-border-color: transparent;
+    -fx-padding: 4px;
+    -fx-cursor: hand;
+    -fx-min-width: 26px;
+    -fx-pref-width: 26px;
+    -fx-max-width: 26px;
+    -fx-min-height: 26px;
+    -fx-pref-height: 26px;
+    -fx-max-height: 26px;
+    -fx-alignment: CENTER;
+}
+
+.graph-tab-add-btn:hover {
+    -fx-background-color: -color-bg-control-hover;
+}
+
+.graph-tab-add-btn:focused {
+    -fx-border-color: -color-focus;
+    -fx-border-width: 1px;
+}
+
+.graph-tab-add-btn:disabled {
+    -fx-opacity: 0.35;
+    -fx-cursor: default;
+}
+
 .shell-theme-toggle {
     -fx-background-color: transparent;
     -fx-background-radius: 8px;
