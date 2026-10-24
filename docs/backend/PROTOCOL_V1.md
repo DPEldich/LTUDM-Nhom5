@@ -1,6 +1,6 @@
 # Giao thức mạng AlgoVisual v1 (PROTOCOL_V1)
 
-**Trạng thái tài liệu:** APPROVED — owner review BE-00; OPERATION_SCHEMAS.md có ưu tiên khi khác biệt  
+**Trạng thái tài liệu:** Đặc tả kỹ thuật; OPERATION_SCHEMAS.md có ưu tiên khi khác biệt
 **Phiên bản:** 1.0.0  
 **Ngày lập dự thảo:** 2026-10-07  
 **Phạm vi áp dụng:** **CHỈ TRIỂN KHAI VÀ KIỂM THỬ LOCALHOST (127.0.0.1)**  
@@ -371,7 +371,7 @@ Hệ thống định nghĩa chính xác **21 operations** thuộc 6 nhóm:
 
 ### 7.1 Định dạng Đầu vào của Cạnh Đồ thị (Edge Input Shape)
 
-**Bổ sung USE-TRIAL (17/10/2026):** Sau bắt tay mã hóa, kết nối chưa có principal được dùng `PING`, `AUTH_REGISTER`, `AUTH_LOGIN`, `GRAPH_VALIDATE`, `CPU_VALIDATE`, `GRAPH_SOLVE`, `CPU_SCHEDULE`, `DATASET_LIST`. Danh sách dataset chỉ trả bản tóm tắt công khai; bộ lọc PRIVATE trả danh sách rỗng, tìm kiếm/tổng số không gồm dữ liệu riêng tư. Mười ba operation còn lại yêu cầu principal, gồm compare, trace, xem chi tiết/nạp/thay đổi dataset và thao tác tài khoản. Trial không tạo tài khoản hoặc principal giả. Xem bảng quyền hiện hành trong `OPERATION_SCHEMAS.md` và đặc tả `Trial.md`.
+**Bổ sung USE-TRIAL (17/10/2026):** Sau bắt tay mã hóa, kết nối chưa có principal được dùng `PING`, `AUTH_REGISTER`, `AUTH_LOGIN`, `GRAPH_VALIDATE`, `CPU_VALIDATE`, `GRAPH_SOLVE`, `CPU_SCHEDULE`, `DATASET_LIST`. Danh sách dataset chỉ trả bản tóm tắt công khai; bộ lọc PRIVATE trả danh sách rỗng, tìm kiếm/tổng số không gồm dữ liệu riêng tư. Mười ba operation còn lại yêu cầu principal, gồm compare, trace, xem chi tiết/nạp/thay đổi dataset và thao tác tài khoản. Trial không tạo tài khoản hoặc principal giả. Xem bảng quyền hiện hành trong `OPERATION_SCHEMAS.md` và đặc tả `../HUONG_DAN_SU_DUNG.md`.
 
 Trong các payload yêu cầu đồ thị (`GRAPH_VALIDATE`, `GRAPH_SOLVE`, `GRAPH_TRACE`, `DATASET_CREATE`, `DATASET_UPDATE`), trường `edges` chấp nhận 1 trong 2 định dạng:
 1. **Dạng Mảng Tuple (Mặc định chuẩn):** `[u, v, weight]` với `u`: String (bắt buộc), `v`: String (bắt buộc), `weight`: Integer $\ge 0$ (bắt buộc). Ví dụ: `["A", "B", 4]`.
@@ -657,12 +657,3 @@ CREATE INDEX idx_idempotency_expiry ON idempotency_records (expires_at);
 | `INTERNAL_ERROR` | 500 | Ngoại lệ máy chủ nội bộ không xử lý được | `false` | Kiểm tra log máy chủ |
 
 ---
-
-## 11. Hướng dẫn Triển khai & Xác minh ở các Pha tiếp theo
-
-1. **Pha BE-01:** Tách multi-module (`protocol`, `algorithm-core`, `server`, `client`). Đặt toàn bộ 21 DTO và các Enum vào module `protocol`.
-2. **Pha BE-02:** Cài đặt Codec JSON với Strict Whitelisting (từ chối mọi trường lạ với `BAD_REQUEST`) và Framing 4-byte đọc đủ `readFully`.
-3. **Pha BE-03:** Cài đặt Handshake với bố cục vật liệu khóa nhị phân 138 bytes và kênh mã hóa AES-256 GCM (Header AAD 29 bytes + Nonce 96-bit).
-4. **Pha BE-04:** Cài đặt Server đa luồng với cơ chế ngắt `Future.cancel(true)` và kiểm tra `Thread.currentThread().isInterrupted()`.
-5. **Pha BE-05:** Triển khai JDBC, Flyway migration và Repository với cơ chế Idempotency `(user_id, operation, idempotency_key)` và bảo vệ Replay Access.
-

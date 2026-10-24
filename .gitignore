@@ -12,6 +12,9 @@ bin/
 out/
 *.class
 
+# Generated visual QA captures (test runners may recreate these folders)
+**/docs/**/screenshots/
+
 # ------------------------------------------------------------------------------
 # Environment Variables and Secret Configuration Files
 # ------------------------------------------------------------------------------

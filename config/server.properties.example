@@ -31,7 +31,7 @@ db.pool.idle_timeout_ms=600000
 db.pool.max_lifetime_ms=1800000
 
 # Security & Key Management (RSA-3072 PKCS12)
-# Generate via ServerKeyBootstrap; see docs/backend/LOCAL_RUNBOOK.md (key/pin step).
+# Generate via ServerKeyBootstrap; see docs/CAI_DAT_VA_CHAY.md (key/pin step).
 security.keystore_path=keys/server_keystore.p12
 # Keystore password: if left as placeholder or empty, ServerSecurityConfig automatically
 # resolves the password from the local ignored file keys/keystore_password.txt.

@@ -1,6 +1,6 @@
-# Operation schemas v1 — Owner supplement
+# Operation schemas v1
 
-Normative supplement to PROTOCOL_V1.md, owner review 2026-10-07 and USE-TRIAL phase (Trial.md). All payloads are objects. Unknown fields are errors. UUIDs are canonical UUID strings; timestamps ISO-8601 UTC, dates ISO local date. Required fields cannot be absent/null unless specified. Without an authenticated principal after encrypted handshake, only PING, AUTH_REGISTER, AUTH_LOGIN, and the five USE-TRIAL operations (GRAPH_VALIDATE, CPU_VALIDATE, GRAPH_SOLVE, CPU_SCHEDULE, DATASET_LIST - restricted strictly to PUBLIC visibility without exposing private counts or records) are permitted. All 13 other operations strictly require an authenticated principal (requiresPrincipal = true) and return UNAUTHENTICATED error otherwise.
+Normative supplement to PROTOCOL_V1.md, revision 2026-10-07 and Trial access rules (see [user guide](../HUONG_DAN_SU_DUNG.md)). All payloads are objects. Unknown fields are errors. UUIDs are canonical UUID strings; timestamps ISO-8601 UTC, dates ISO local date. Required fields cannot be absent/null unless specified. Without an authenticated principal after encrypted handshake, only PING, AUTH_REGISTER, AUTH_LOGIN, and the five USE-TRIAL operations (GRAPH_VALIDATE, CPU_VALIDATE, GRAPH_SOLVE, CPU_SCHEDULE, DATASET_LIST - restricted strictly to PUBLIC visibility without exposing private counts or records) are permitted. All 13 other operations strictly require an authenticated principal (requiresPrincipal = true) and return UNAUTHENTICATED error otherwise.
 
 ## Common payloads
 
@@ -42,7 +42,7 @@ DatasetSummary: id, ownerId nullable for system seed, ownerUsername nullable for
 
 Existing pure domain data classes are the authoritative semantic source for trace enums, field meaning, sentinel values and replay; move them to protocol where appropriate or map with explicit round-trip tests. Document wire differences, do not fabricate enum values or change checkpoint cadence. GraphResult source=destination must preserve current engine status semantics and cost 0. Nested DTO field names can map explicitly to domain accessors; no engine method runs on client to rebuild data.
 
-CPU compare ranking/BEST ties must be tested with existing hand fixtures; rank does not resolve equal waiting time by eliminating ties. Deadline uses monotonic elapsed time (System.nanoTime), not wall-clock jumps. Closing client socket does not itself guarantee prompt server cancellation: server reader/cancellation design and bounded compute deadline must be verified in BE-04/07.
+CPU compare ranking/BEST ties must be tested with existing hand fixtures; rank does not resolve equal waiting time by eliminating ties. Deadline uses monotonic elapsed time (System.nanoTime), not wall-clock jumps. Closing client socket does not itself guarantee prompt server cancellation: server reader/cancellation design and bounded compute deadline are covered by server lifecycle and algorithm integration tests.
 
 Crypto follows PROTOCOL_V1 exact H/K transcript and OAEP/GCM parameters. Domain labels are ASCII bytes. Decoder validates the complete frame length inclusive of AAD/header/tag before allocation. All syntax and public DTO binding checks precede core validators. Errors require encrypted response when channel is established and safely parseable; malformed crypto/framing closes connection.
 

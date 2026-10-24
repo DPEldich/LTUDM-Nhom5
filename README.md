@@ -1,55 +1,45 @@
-# AlgoVisual — chạy và bàn giao local
+# AlgoVisual
 
-Cập nhật 2026-10-09, BE-11. Backend TCP/PostgreSQL đã được nghiệm thu local qua BE-10: 399 test, không failure/error/skip. Yêu cầu chạy client và server trên hai máy qua LAN/Internet **chưa được nghiệm thu**. Không có triển khai VPS trong đợt này.
+Đồ án Lập trình ứng dụng mạng: trực quan hóa tìm đường đi ngắn nhất và lập lịch CPU.
 
-Đồ án Lập trình ứng dụng mạng: Tìm đường đi ngắn nhất và lập lịch CPU.
-Thành viên: Phan Thanh Nhàn — 3124410244; Nguyễn Anh Sỹ — 3124410306; Nguyễn Viết Khải — 3124410139.
+**Thành viên:** Phan Thanh Nhàn — 3124410244; Nguyễn Anh Sỹ — 3124410306; Nguyễn Viết Khải — 3124410139.
+
+Ứng dụng gồm client JavaFX, server TCP mã hóa và PostgreSQL. Server kiểm tra dữ liệu, tính thuật toán và lưu trữ; client nhập liệu, hiển thị đồ thị/Gantt và phát lại mô phỏng. Có chế độ trải nghiệm với quyền giới hạn.
+
+## Tài liệu bàn giao
+
+| Tài liệu | Nội dung |
+| --- | --- |
+| [Bàn giao đồ án](docs/BAN_GIAO.md) | Chức năng, kiến trúc, cây thư mục và giới hạn |
+| [Cài đặt và chạy](docs/CAI_DAT_VA_CHAY.md) | Database, cấu hình, migration, khóa, server/client |
+| [Sử dụng và demo](docs/HUONG_DAN_SU_DUNG.md) | Thao tác và kịch bản đánh giá |
+| [Kiểm chứng](docs/KIEM_CHUNG.md) | Cách kiểm thử và kết quả xác minh |
+| [Giao thức v1](docs/backend/PROTOCOL_V1.md) | Framing, mã hóa, vòng đời kết nối |
+| [Schema operation](docs/backend/OPERATION_SCHEMAS.md) | Hợp đồng request/response và quyền truy cập |
 
 ## Bắt đầu
 
-Dùng PowerShell tại thư mục gốc project (ví dụ `D:\AlgoVisual`). Cần JDK17, PostgreSQL18 đang chạy, công cụ psql; Maven3.9+ hoặc wrapper có sẵn. JavaFX và JDBC được Maven tải về, không cần cài riêng. Máy cần mạng để tải dependency lần đầu.
-
-```powershell
-java -version
-.\mvn.cmd -version
-```
-
-Làm theo [hướng dẫn setup và chạy local](docs/backend/LOCAL_RUNBOOK.md). Thứ tự: bootstrap database mới → cấu hình local → migration → khóa/pin → server → client. Nếu máy đã setup xong thì dùng phần “Chạy hằng ngày”, không bootstrap lại.
+Cần JDK 17, PostgreSQL (môi trường đã dùng: 18), psql và mạng để tải Maven/dependency lần đầu. Chạy PowerShell tại gốc repo:
 
 ```powershell
 .\mvn.cmd '-DskipTests' install
 ```
 
-Lệnh này build/install các module vào Maven cache, chưa chạy test. Sau khi cấu hình DB:
+Máy mới cần hoàn tất [database, migration và khóa](docs/CAI_DAT_VA_CHAY.md) trước khi mở ứng dụng. Sau đó dùng hai terminal tại gốc repo:
 
 ```powershell
-.\mvn.cmd test
+# Terminal A
+$serverCp = 'server/target/classes;protocol/target/classes;algorithm-core/target/classes;server/target/dependency/*'
+java '-Dfile.encoding=UTF-8' -cp $serverCp com.algorithmstudio.server.ServerApp --config config/server.properties
 ```
 
-Mốc kiểm thử độc lập gần nhất: BE-10, 2026-10-09 00:36:23+07:00, protocol111/core19/server206/client63 =399; xem [nghiệm thu BE-10](docs/backend/BE_10_OWNER_CLOSEOUT.md). Đây là số test của phiên bản nghiệm thu, không phải số cố định cho mọi thay đổi tương lai.
+```powershell
+# Terminal B
+.\mvn.cmd -pl client javafx:run
+```
 
-## Kiến trúc hiện hành
+Kiểm thử: `.\mvn.cmd test`. Bộ test đầy đủ cần PostgreSQL, cấu hình local và desktop cho JavaFX.
 
-| Module | Trách nhiệm |
-| --- | --- |
-| protocol | DTO, parsing/normalization, framing, RSA/AES và transport TCP; không engine/JavaFX/DB |
-| algorithm-core | Validation nghiệp vụ, Dijkstra/A*, 6 CPU algorithms, compare và trace; chạy trong server |
-| server | Server headless, principal mỗi socket, dispatch, bounded workers, PostgreSQL |
-| client | JavaFX nhập liệu, gọi remote API, bố trí đồ thị/Gantt và phát lại trace do server trả |
+## Phạm vi
 
-Root `src/` là mã cũ không thuộc reactor; nguồn hoạt động nằm trong bốn module. Client production không phụ thuộc algorithm-core; dependency core/server trong client chỉ dùng cho test. Không tính toán local làm fallback khi mất server.
-
-## Tài liệu hiện hành
-
-- [Runbook local và xử lý lỗi](docs/backend/LOCAL_RUNBOOK.md).
-- [Kiến trúc, bảo mật, schema và cách kiểm chứng](docs/backend/BACKEND_HANDOFF.md).
-- [Mapping yêu cầu thầy và bằng chứng nghiệm thu](docs/backend/ACCEPTANCE_MATRIX.md).
-- [Protocol v1](docs/backend/PROTOCOL_V1.md) và [operation schemas](docs/backend/OPERATION_SCHEMAS.md): supplement schemas có ưu tiên khi nội dung khác nhau.
-- [PostgreSQL](docs/backend/DATABASE_GUIDE.md), [auth](docs/backend/AUTH_GUIDE.md), [algorithm RPC](docs/backend/ALGORITHM_RPC_GUIDE.md), [GUI remote](docs/backend/GUI_REMOTE_GUIDE.md), [datasets](docs/backend/DATASET_REMOTE_GUIDE.md).
-- [Roadmap và trạng thái](docs/TODO_Backend.md), [checkpoint](docs/backend/EXECUTION_CHECKPOINT.md).
-
-`docs/technical-handoff/` lưu snapshot giai đoạn GUI trước backend. Các mô tả demo local/zero tests/root javafx:run ở đó không phải trạng thái runtime hiện hành.
-
-## Cấu hình và bí mật
-
-Chỉ các file `config/*.properties.example` được chia sẻ. Các file local `.properties`, `keys/` và log đã nằm trong `.gitignore`; không gửi mật khẩu qua chat, không đưa password vào command arguments, không commit keystore/password. Public-key pin được lấy từ bootstrap tin cậy, không tự chấp nhận pin lấy từ mạng khi kết nối lỗi.
+Bản bàn giao phục vụ đánh giá chức năng và mã nguồn trong môi trường local. Chạy hai máy qua LAN/Internet và triển khai DevOps cần nghiệm thu riêng. Chỉ chia sẻ cấu hình `*.example`; mật khẩu, khóa và cấu hình local không thuộc bộ nộp.
