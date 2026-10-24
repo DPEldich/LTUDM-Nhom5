@@ -274,102 +274,147 @@
 }
 
 /* -----------------------------------------------------------------------------
-   4B. Graph Multi-Workspace Tabs (PowerShell-style internal shell tabs)
+   4B. Graph & CPU Multi-Workspace Tabs (WORKSPACE-TABS-STYLE-01: Flat Editor Tab Style)
    ----------------------------------------------------------------------------- */
-.graph-tabs-bar {
-    -fx-alignment: CENTER_LEFT;
-    -fx-spacing: 6px;
-    -fx-padding: 0 0 0 16px;
-    -fx-min-height: 32px;
-    -fx-pref-height: 32px;
-    -fx-max-height: 34px;
+
+/* Scoped Theme Tokens for Workspace Tabs */
+.root,
+.root.theme-light,
+.theme-surface,
+.theme-surface.theme-light {
+    -tab-text-inactive:        #626B96;
+    -tab-text-inactive-hover:  #464E7B;
+    -tab-text-active:          #464E7B;
+    -tab-border-active:        #5A649E;
+    -tab-hover-bg:             rgba(116, 124, 168, 0.08);
+    -tab-active-bg:            transparent;
+    -tab-focus-border:         #5A649E;
+    -tab-close-icon:           #626B96;
+    -tab-close-icon-hover:     #C72E0F;
+    -tab-close-hover-bg:       rgba(199, 46, 15, 0.12);
 }
 
-.graph-tabs-container {
+.root.theme-dark,
+.theme-dark,
+.theme-surface.theme-dark {
+    -tab-text-inactive:        #9DA3C7;
+    -tab-text-inactive-hover:  #D4D8EE;
+    -tab-text-active:          #D4D8EE;
+    -tab-border-active:        #7983BE;
+    -tab-hover-bg:             rgba(255, 255, 255, 0.06);
+    -tab-active-bg:            transparent;
+    -tab-focus-border:         #7983BE;
+    -tab-close-icon:           #9DA3C7;
+    -tab-close-icon-hover:     #F48771;
+    -tab-close-hover-bg:       rgba(244, 135, 113, 0.18);
+}
+
+/* Tab Bar & Container */
+.graph-tabs-bar, .cpu-tabs-bar {
+    -fx-alignment: CENTER_LEFT;
+    -fx-spacing: 6px;
+    -fx-padding: 0 0 0 12px;
+    -fx-min-height: 34px;
+    -fx-pref-height: 34px;
+    -fx-max-height: 36px;
+    -fx-background-color: transparent;
+}
+
+.graph-tabs-container, .cpu-tabs-container {
     -fx-alignment: CENTER_LEFT;
     -fx-spacing: 4px;
-}
-
-/* Individual Tab */
-.graph-tab {
-    -fx-alignment: CENTER_LEFT;
-    -fx-spacing: 6px;
-    -fx-padding: 4px 8px 4px 10px;
+    -fx-min-height: 34px;
+    -fx-pref-height: 34px;
+    -fx-max-height: 36px;
     -fx-background-color: transparent;
-    -fx-background-radius: 6px 6px 0 0;
-    -fx-border-color: transparent;
-    -fx-border-width: 1px 1px 0 1px;
-    -fx-border-radius: 6px 6px 0 0;
+}
+
+/* Individual Tab (Flat editor style: transparent strip, reserved 1px/2px border insets to prevent layout jump) */
+.graph-tab, .cpu-tab {
+    -fx-alignment: CENTER_LEFT;
+    -fx-spacing: 8px;
+    -fx-padding: 0 10px 0 12px;
+    -fx-background-color: transparent;
+    -fx-background-radius: 4px 4px 0 0;
+    -fx-border-color: transparent transparent transparent transparent;
+    -fx-border-width: 1px 1px 2px 1px;
+    -fx-border-radius: 4px 4px 0 0;
     -fx-cursor: hand;
-    -fx-min-height: 28px;
-    -fx-pref-height: 28px;
-    -fx-max-height: 30px;
+    -fx-min-height: 34px;
+    -fx-pref-height: 34px;
+    -fx-max-height: 36px;
 }
 
-.graph-tab:hover {
-    -fx-background-color: -color-bg-control-hover;
+.graph-tab:hover, .cpu-tab:hover {
+    -fx-background-color: -tab-hover-bg;
+    -fx-border-color: transparent transparent transparent transparent;
+    -fx-border-width: 1px 1px 2px 1px;
 }
 
-.graph-tab:focused {
-    -fx-border-color: -color-focus;
-    -fx-border-width: 1px 1px 0 1px;
+.graph-tab:focused, .cpu-tab:focused {
+    -fx-border-color: -tab-focus-border -tab-focus-border transparent -tab-focus-border;
+    -fx-border-width: 1px 1px 2px 1px;
 }
 
-/* Active Tab (PowerShell/Terminal Style: connected raised surface, distinct border & strong text) */
-.graph-tab.graph-tab-active {
-    -fx-background-color: -color-bg-raised;
-    -fx-border-color: -color-border -color-border transparent -color-border;
-    -fx-border-width: 1px 1px 0 1px;
+/* Active Tab (Flat editor tab: lavender 2px bottom underline, transparent strip, no raised card) */
+.graph-tab.graph-tab-active, .cpu-tab.cpu-tab-active {
+    -fx-background-color: -tab-active-bg;
+    -fx-border-color: transparent transparent -tab-border-active transparent;
+    -fx-border-width: 1px 1px 2px 1px;
 }
 
-.graph-tab.graph-tab-active:focused {
-    -fx-border-color: -color-focus -color-focus transparent -color-focus;
-    -fx-border-width: 1.5px 1.5px 0 1.5px;
+.graph-tab.graph-tab-active:hover, .cpu-tab.cpu-tab-active:hover {
+    -fx-background-color: -tab-hover-bg;
+    -fx-border-color: transparent transparent -tab-border-active transparent;
+    -fx-border-width: 1px 1px 2px 1px;
 }
 
-.graph-tab.graph-tab-active:hover {
-    -fx-background-color: -color-bg-raised;
+.graph-tab.graph-tab-active:focused, .cpu-tab.cpu-tab-active:focused {
+    -fx-border-color: -tab-focus-border -tab-focus-border -tab-border-active -tab-focus-border;
+    -fx-border-width: 1px 1px 2px 1px;
 }
 
 /* Tab Title */
-.graph-tab-title {
+.graph-tab-title, .cpu-tab-title {
     -fx-font-family: "Segoe UI", sans-serif;
-    -fx-font-size: 12px;
+    -fx-font-size: 13px;
     -fx-font-weight: normal;
-    -fx-text-fill: -color-fg-muted;
+    -fx-text-fill: -tab-text-inactive;
     -fx-max-width: 110px;
 }
 
-.graph-tab:hover .graph-tab-title {
-    -fx-text-fill: -color-fg-default;
+.graph-tab:hover .graph-tab-title, .cpu-tab:hover .cpu-tab-title {
+    -fx-text-fill: -tab-text-inactive-hover;
 }
 
-.graph-tab.graph-tab-active .graph-tab-title {
+.graph-tab.graph-tab-active .graph-tab-title, .cpu-tab.cpu-tab-active .cpu-tab-title {
     -fx-font-weight: 600;
-    -fx-text-fill: -color-fg-strong;
+    -fx-text-fill: -tab-text-active;
 }
 
 /* Inline Rename Input */
-.graph-tab-rename-input {
+.graph-tab-rename-input, .cpu-tab-rename-input {
     -fx-font-family: "Segoe UI", sans-serif;
-    -fx-font-size: 12px;
+    -fx-font-size: 13px;
     -fx-padding: 2px 6px;
     -fx-background-color: -color-bg-base;
     -fx-text-fill: -color-fg-strong;
-    -fx-border-color: -color-focus;
+    -fx-border-color: -tab-focus-border;
     -fx-border-width: 1px;
     -fx-border-radius: 4px;
     -fx-background-radius: 4px;
-    -fx-pref-height: 22px;
-    -fx-min-height: 22px;
-    -fx-max-height: 22px;
+    -fx-pref-height: 24px;
+    -fx-min-height: 24px;
+    -fx-max-height: 24px;
 }
 
-/* Close Tab Button */
-.graph-tab-close-btn {
+/* Close Tab Button (Quiet but clearly visible for discoverability) */
+.graph-tab-close-btn, .cpu-tab-close-btn {
     -fx-background-color: transparent;
     -fx-background-radius: 4px;
     -fx-border-radius: 4px;
+    -fx-border-color: transparent;
+    -fx-border-width: 1px;
     -fx-padding: 3px;
     -fx-cursor: hand;
     -fx-min-width: 18px;
@@ -381,30 +426,44 @@
     -fx-alignment: CENTER;
 }
 
-.graph-tab-close-btn:hover {
-    -fx-background-color: -color-danger-bg;
+.graph-tab-close-btn .icon-svg, .cpu-tab-close-btn .icon-svg {
+    -fx-stroke: -tab-close-icon;
+    -fx-opacity: 0.65;
 }
 
-.graph-tab-close-btn:hover .icon-svg {
-    -fx-stroke: -color-danger;
+.graph-tab:hover .graph-tab-close-btn .icon-svg,
+.cpu-tab:hover .cpu-tab-close-btn .icon-svg,
+.graph-tab.graph-tab-active .graph-tab-close-btn .icon-svg,
+.cpu-tab.cpu-tab-active .cpu-tab-close-btn .icon-svg {
+    -fx-opacity: 0.85;
 }
 
-.graph-tab-close-btn:focused {
-    -fx-border-color: -color-focus;
+.graph-tab-close-btn:hover, .cpu-tab-close-btn:hover {
+    -fx-background-color: -tab-close-hover-bg;
+}
+
+.graph-tab-close-btn:hover .icon-svg, .cpu-tab-close-btn:hover .icon-svg {
+    -fx-stroke: -tab-close-icon-hover;
+    -fx-opacity: 1.0;
+}
+
+.graph-tab-close-btn:focused, .cpu-tab-close-btn:focused {
+    -fx-border-color: -tab-focus-border;
     -fx-border-width: 1px;
 }
 
 /* Trailing Add Tab Button */
-.graph-tab-add-wrapper {
+.graph-tab-add-wrapper, .cpu-tab-add-wrapper {
     -fx-alignment: CENTER;
     -fx-cursor: hand;
 }
 
-.graph-tab-add-btn {
+.graph-tab-add-btn, .cpu-tab-add-btn {
     -fx-background-color: transparent;
     -fx-background-radius: 4px;
     -fx-border-radius: 4px;
     -fx-border-color: transparent;
+    -fx-border-width: 1px;
     -fx-padding: 4px;
     -fx-cursor: hand;
     -fx-min-width: 26px;
@@ -416,16 +475,24 @@
     -fx-alignment: CENTER;
 }
 
-.graph-tab-add-btn:hover {
-    -fx-background-color: -color-bg-control-hover;
+.graph-tab-add-btn .icon-svg, .cpu-tab-add-btn .icon-svg {
+    -fx-stroke: -tab-text-inactive;
 }
 
-.graph-tab-add-btn:focused {
-    -fx-border-color: -color-focus;
+.graph-tab-add-btn:hover, .cpu-tab-add-btn:hover {
+    -fx-background-color: -tab-hover-bg;
+}
+
+.graph-tab-add-btn:hover .icon-svg, .cpu-tab-add-btn:hover .icon-svg {
+    -fx-stroke: -tab-text-inactive-hover;
+}
+
+.graph-tab-add-btn:focused, .cpu-tab-add-btn:focused {
+    -fx-border-color: -tab-focus-border;
     -fx-border-width: 1px;
 }
 
-.graph-tab-add-btn:disabled {
+.graph-tab-add-btn:disabled, .cpu-tab-add-btn:disabled {
     -fx-opacity: 0.35;
     -fx-cursor: default;
 }

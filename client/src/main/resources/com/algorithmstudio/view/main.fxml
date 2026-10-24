@@ -102,6 +102,16 @@
                                 </Button>
                             </StackPane>
                         </HBox>
+                        <HBox fx:id="cpuTabsBar" styleClass="cpu-tabs-bar, graph-tabs-bar" alignment="CENTER_LEFT" spacing="6" minWidth="0" visible="false" managed="false">
+                            <HBox fx:id="cpuTabsContainer" styleClass="cpu-tabs-container, graph-tabs-container" alignment="CENTER_LEFT" spacing="3" minWidth="0" />
+                            <StackPane fx:id="btnAddCpuWorkspaceWrapper" styleClass="cpu-tab-add-wrapper, graph-tab-add-wrapper" minWidth="-Infinity">
+                                <Button fx:id="btnAddCpuWorkspace" styleClass="cpu-tab-add-btn, graph-tab-add-btn" accessibleText="Thêm không gian làm việc CPU mới">
+                                    <tooltip>
+                                        <Tooltip text="Thêm không gian làm việc CPU mới" />
+                                    </tooltip>
+                                </Button>
+                            </StackPane>
+                        </HBox>
                         <Region HBox.hgrow="ALWAYS" minWidth="8" />
                         <Button fx:id="btnThemeToggle" styleClass="btn-icon, shell-theme-toggle" minWidth="-Infinity" accessibleText="Chuyển đổi giao diện sáng / tối">
                             <tooltip>

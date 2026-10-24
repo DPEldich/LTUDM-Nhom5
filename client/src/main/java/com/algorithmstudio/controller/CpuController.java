@@ -154,6 +154,7 @@ public class CpuController implements Initializable {
     private Future<?> activeSimulationTask = null;
     private final AtomicLong simulationGeneration = new AtomicLong(0);
     private boolean busy = false;
+    private volatile boolean disposed = false;
     private Window registeredWindow = null;
     private Scene registeredScene;
     private final javafx.beans.value.ChangeListener<Window> sceneWindowListener =
@@ -173,20 +174,30 @@ public class CpuController implements Initializable {
     }
 
     public void dispose() {
-        com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().removeSessionStateListener(sessionListener);
+        if (disposed) {
+            return;
+        }
         cancelPendingTasks();
+        disposed = true;
+        com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().removeSessionStateListener(sessionListener);
         com.algorithmstudio.util.AppState.getInstance().removeNavigationListener(navigationListener);
         hookScene(null);
+        if (mainController != null && mainController.isCpuComparisonModalActiveFor(this)) {
+            mainController.closeModal();
+        }
+        if (mainController != null && mainController.isCpuSimulationModalActiveFor(this)) {
+            mainController.closeModal();
+        }
         executor.shutdownNow();
         comparisonExecutor.shutdownNow();
         simulationExecutor.shutdownNow();
     }
     private final EventHandler<WindowEvent> windowHiddenHandler = e -> {
         cancelPendingTasks();
-        if (mainController != null && mainController.isCpuComparisonModalActive()) {
+        if (mainController != null && mainController.isCpuComparisonModalActiveFor(this)) {
             mainController.closeModal();
         }
-        if (mainController != null && mainController.isCpuSimulationModalActive()) {
+        if (mainController != null && mainController.isCpuSimulationModalActiveFor(this)) {
             mainController.closeModal();
         }
     };
@@ -213,7 +224,7 @@ public class CpuController implements Initializable {
         }
     }
 
-    private static final String DEFAULT_PAYLOAD = """
+    public static final String DEFAULT_PAYLOAD = """
             [
               {"name":"P1","arrival":0,"burst":5,"priority":2},
               {"name":"P2","arrival":1,"burst":3,"priority":1},
@@ -473,7 +484,7 @@ public class CpuController implements Initializable {
 
     public void setupDefaultState() {
         cancelPendingTasks();
-        if (mainController != null && mainController.isCpuSimulationModalActive()) {
+        if (mainController != null && mainController.isCpuSimulationModalActiveFor(this)) {
             mainController.closeModal();
         }
         cpuPayload = DEFAULT_PAYLOAD;
@@ -534,7 +545,7 @@ public class CpuController implements Initializable {
                 }
                 CpuResponse res = algorithmClient.scheduleCpu(req);
                 Platform.runLater(() -> {
-                    if (token == executionVersion.get() && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
+                    if (!disposed && token == executionVersion.get() && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
                         try {
                             applyResponse(res);
                         } finally {
@@ -545,7 +556,7 @@ public class CpuController implements Initializable {
                 });
             } catch (Exception ex) {
                 Platform.runLater(() -> {
-                    if (token == executionVersion.get() && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
+                    if (!disposed && token == executionVersion.get() && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
                         setBusy(false);
                         activeTask = null;
                         showAlert(Alert.AlertType.ERROR, isReset ? "Lỗi" : "Lỗi dữ liệu", ex.getMessage());
@@ -559,11 +570,19 @@ public class CpuController implements Initializable {
         if (!AppState.getInstance().isTrial()
                 && state != com.algorithmstudio.service.remote.ClientSessionCoordinator.SessionState.AUTHENTICATED) {
             cancelPendingTasks();
-            if (mainController != null && mainController.isCpuComparisonModalActive()) mainController.closeModal();
+            if (mainController != null && mainController.isCpuComparisonModalActiveFor(this)) {
+                mainController.closeModal();
+            }
+            if (mainController != null && mainController.isCpuSimulationModalActiveFor(this)) {
+                mainController.closeModal();
+            }
         }
     };
 
     public void cancelPendingTasks() {
+        if (disposed) {
+            return;
+        }
         executionVersion.incrementAndGet();
         if (activeTask != null) {
             activeTask.cancel(true);
@@ -571,12 +590,14 @@ public class CpuController implements Initializable {
         }
         cancelComparisonTask();
         cancelSimulationTask();
-        if (mainController != null && mainController.isCpuSimulationModalActive()) {
+        if (mainController != null && mainController.isCpuSimulationModalActiveFor(this)) {
             if (Platform.isFxApplicationThread()) {
-                mainController.closeModal();
+                if (mainController != null && mainController.isCpuSimulationModalActiveFor(this)) {
+                    mainController.closeModal();
+                }
             } else {
                 Platform.runLater(() -> {
-                    if (mainController != null && mainController.isCpuSimulationModalActive()) {
+                    if (mainController != null && mainController.isCpuSimulationModalActiveFor(this)) {
                         mainController.closeModal();
                     }
                 });
@@ -590,6 +611,9 @@ public class CpuController implements Initializable {
     }
 
     public void cancelComparisonTask() {
+        if (disposed) {
+            return;
+        }
         comparisonGeneration.incrementAndGet();
         if (activeComparisonTask != null) {
             activeComparisonTask.cancel(true);
@@ -598,6 +622,9 @@ public class CpuController implements Initializable {
     }
 
     public void cancelSimulationTask() {
+        if (disposed) {
+            return;
+        }
         simulationGeneration.incrementAndGet();
         if (activeSimulationTask != null) {
             activeSimulationTask.cancel(true);
@@ -607,6 +634,11 @@ public class CpuController implements Initializable {
 
     // Testing seams
     public boolean isBusy() { return busy; }
+    public boolean isDisposed() { return disposed; }
+    public boolean isExecutorShutdown() { return executor.isShutdown(); }
+    public boolean isComparisonExecutorShutdown() { return comparisonExecutor.isShutdown(); }
+    public boolean isSimulationExecutorShutdown() { return simulationExecutor.isShutdown(); }
+    public boolean areAllExecutorsShutdown() { return executor.isShutdown() && comparisonExecutor.isShutdown() && simulationExecutor.isShutdown(); }
     public long getExecutionVersion() { return executionVersion.get(); }
     public Future<?> getActiveTask() { return activeTask; }
     public CpuResponse getCurrentResponse() { return currentResponse; }
@@ -672,7 +704,7 @@ public class CpuController implements Initializable {
     public void triggerReset() { handleReset(); }
     public void simulateApplyModal(String canonicalPayload, boolean run) {
         cancelPendingTasks();
-        if (mainController != null && mainController.isCpuSimulationModalActive()) {
+        if (mainController != null && mainController.isCpuSimulationModalActiveFor(this)) {
             mainController.closeModal();
         }
         this.cpuPayload = canonicalPayload;
@@ -701,7 +733,7 @@ public class CpuController implements Initializable {
                 cmbPriorityMode != null ? cmbPriorityMode.getValue() : "Lower number = higher priority",
                 q0, q1, q2, boost, this.validationService, (request, run) -> {
             cancelPendingTasks();
-            if (mainController != null && mainController.isCpuSimulationModalActive()) {
+            if (mainController != null && mainController.isCpuSimulationModalActiveFor(this)) {
                 mainController.closeModal();
             }
             cpuPayload = new com.algorithmstudio.service.input.CpuInputParser().canonical(request);
@@ -744,7 +776,7 @@ public class CpuController implements Initializable {
         final String rawQ2 = txtMlfqQ2 != null ? txtMlfqQ2.getText() : "";
         final String rawBoost = txtMlfqBoost != null ? txtMlfqBoost.getText() : "";
 
-        CpuComparisonModalController modal = mainController.openCpuComparisonModal(btnCpuCompare);
+        CpuComparisonModalController modal = mainController.openCpuComparisonModal(btnCpuCompare, this);
         if (modal == null) {
             return;
         }
@@ -760,7 +792,7 @@ public class CpuController implements Initializable {
 
         activeComparisonTask = comparisonExecutor.submit(() -> {
             try {
-                if (gen != comparisonGeneration.get() || Thread.currentThread().isInterrupted() || modal.isCancelled()) {
+                if (disposed || gen != comparisonGeneration.get() || Thread.currentThread().isInterrupted() || modal.isCancelled() || !modal.isOwnedBy(this)) {
                     return;
                 }
 
@@ -774,18 +806,18 @@ public class CpuController implements Initializable {
                         rawBoost
                 );
 
-                if (gen != comparisonGeneration.get() || Thread.currentThread().isInterrupted() || modal.isCancelled()) {
+                if (disposed || gen != comparisonGeneration.get() || Thread.currentThread().isInterrupted() || modal.isCancelled() || !modal.isOwnedBy(this)) {
                     return;
                 }
 
-                CpuComparisonResult result = comparisonService.compare(snapshot, () -> gen != comparisonGeneration.get() || modal.isCancelled());
+                CpuComparisonResult result = comparisonService.compare(snapshot, () -> disposed || gen != comparisonGeneration.get() || modal.isCancelled() || !modal.isOwnedBy(this));
 
-                if (gen != comparisonGeneration.get() || Thread.currentThread().isInterrupted() || modal.isCancelled()) {
+                if (disposed || gen != comparisonGeneration.get() || Thread.currentThread().isInterrupted() || modal.isCancelled() || !modal.isOwnedBy(this)) {
                     return;
                 }
 
                 Platform.runLater(() -> {
-                    if (gen == comparisonGeneration.get() && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration() && !modal.isCancelled()) {
+                    if (!disposed && modal.isOwnedBy(this) && gen == comparisonGeneration.get() && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration() && !modal.isCancelled()) {
                         modal.setReadyState(snapshot, result);
                     }
                 });
@@ -793,7 +825,7 @@ public class CpuController implements Initializable {
                 // Interrupted or cancelled, silently ignore
             } catch (CpuComparisonException ex) {
                 Platform.runLater(() -> {
-                    if (gen == comparisonGeneration.get() && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration() && !modal.isCancelled()) {
+                    if (!disposed && modal.isOwnedBy(this) && gen == comparisonGeneration.get() && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration() && !modal.isCancelled()) {
                         modal.setErrorState(ex);
                     }
                 });
@@ -802,7 +834,7 @@ public class CpuController implements Initializable {
                     return;
                 }
                 Platform.runLater(() -> {
-                    if (gen == comparisonGeneration.get() && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration() && !modal.isCancelled()) {
+                    if (!disposed && modal.isOwnedBy(this) && gen == comparisonGeneration.get() && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration() && !modal.isCancelled()) {
                         modal.setErrorState(new CpuComparisonException(ex.getMessage(), null, ex));
                     }
                 });
@@ -834,7 +866,7 @@ public class CpuController implements Initializable {
         final String rawQ2 = txtMlfqQ2 != null ? txtMlfqQ2.getText() : "";
         final String rawBoost = txtMlfqBoost != null ? txtMlfqBoost.getText() : "";
 
-        CpuSimulationModalController modal = mainController.openCpuSimulationModal(btnCpuSimulate);
+        CpuSimulationModalController modal = mainController.openCpuSimulationModal(btnCpuSimulate, this);
         if (modal == null) {
             return;
         }
@@ -850,7 +882,7 @@ public class CpuController implements Initializable {
 
         activeSimulationTask = simulationExecutor.submit(() -> {
             try {
-                if (gen != simulationGeneration.get() || Thread.currentThread().isInterrupted() || modal.isCancelled()) {
+                if (disposed || gen != simulationGeneration.get() || Thread.currentThread().isInterrupted() || modal.isCancelled() || !modal.isOwnedBy(this)) {
                     return;
                 }
 
@@ -869,18 +901,18 @@ public class CpuController implements Initializable {
                     throw new CpuSimulationException("Cần tối thiểu 4 tiến trình theo contract UI (hiện có: " + snapshot.getProcessCount() + ").", "processes");
                 }
 
-                if (gen != simulationGeneration.get() || Thread.currentThread().isInterrupted() || modal.isCancelled()) {
+                if (disposed || gen != simulationGeneration.get() || Thread.currentThread().isInterrupted() || modal.isCancelled() || !modal.isOwnedBy(this)) {
                     return;
                 }
 
                 CpuSimulationTrace trace = simulationTraceProvider.generateTrace(snapshot);
 
-                if (gen != simulationGeneration.get() || Thread.currentThread().isInterrupted() || modal.isCancelled()) {
+                if (disposed || gen != simulationGeneration.get() || Thread.currentThread().isInterrupted() || modal.isCancelled() || !modal.isOwnedBy(this)) {
                     return;
                 }
 
                 Platform.runLater(() -> {
-                    if (gen == simulationGeneration.get() && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration() && !modal.isCancelled()) {
+                    if (!disposed && modal.isOwnedBy(this) && gen == simulationGeneration.get() && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration() && !modal.isCancelled()) {
                         modal.setReadyState(snapshot, trace);
                     }
                 });
@@ -888,7 +920,7 @@ public class CpuController implements Initializable {
                 // Interrupted or cancelled, silently ignore
             } catch (CpuSimulationException ex) {
                 Platform.runLater(() -> {
-                    if (gen == simulationGeneration.get() && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration() && !modal.isCancelled()) {
+                    if (!disposed && modal.isOwnedBy(this) && gen == simulationGeneration.get() && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration() && !modal.isCancelled()) {
                         modal.setErrorState(ex);
                     }
                 });
@@ -897,7 +929,7 @@ public class CpuController implements Initializable {
                     return;
                 }
                 Platform.runLater(() -> {
-                    if (gen == simulationGeneration.get() && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration() && !modal.isCancelled()) {
+                    if (!disposed && modal.isOwnedBy(this) && gen == simulationGeneration.get() && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration() && !modal.isCancelled()) {
                         modal.setErrorState(new CpuSimulationException(ex.getMessage(), null, ex));
                     }
                 });

@@ -82,6 +82,13 @@ public class MainController implements Initializable {
     @FXML private Button btnAddGraphWorkspace;
     private GraphWorkspaceManager graphWorkspaceManager;
 
+    // CPU Multi-Workspace Tabs (CPU-MULTIWINDOW-01)
+    @FXML private HBox cpuTabsBar;
+    @FXML private HBox cpuTabsContainer;
+    @FXML private StackPane btnAddCpuWorkspaceWrapper;
+    @FXML private Button btnAddCpuWorkspace;
+    private CpuWorkspaceManager cpuWorkspaceManager;
+
     // Center content
     @FXML private ScrollPane contentScrollPane;
     @FXML private StackPane contentArea;
@@ -111,9 +118,11 @@ public class MainController implements Initializable {
     private CpuComparisonModalController cpuComparisonModalController;
     private Node cpuComparisonModalNode;
     private boolean isCpuComparisonModalActive = false;
+    private Object cpuComparisonModalOwner;
     private CpuSimulationModalController cpuSimulationModalController;
     private Node cpuSimulationModalNode;
     private boolean isCpuSimulationModalActive = false;
+    private Object cpuSimulationModalOwner;
     private GraphSimulationModalController graphSimulationModalController;
     private Node graphSimulationModalNode;
     private boolean isGraphSimulationModalActive = false;
@@ -269,10 +278,14 @@ public class MainController implements Initializable {
             }
         });
 
-        // Block graph workspace switching during any active modal overlay (GRAPH-MULTIWINDOW-01)
+        // Block workspace switching during any active modal overlay (GRAPH-MULTIWINDOW-01, CPU-MULTIWINDOW-01)
         modalOverlay.visibleProperty().addListener((obs, oldV, isVisible) -> {
+            boolean blocked = isVisible != null && isVisible;
             if (graphWorkspaceManager != null) {
-                graphWorkspaceManager.setSwitchingBlocked(isVisible != null && isVisible);
+                graphWorkspaceManager.setSwitchingBlocked(blocked);
+            }
+            if (cpuWorkspaceManager != null) {
+                cpuWorkspaceManager.setSwitchingBlocked(blocked);
             }
         });
 
@@ -312,6 +325,9 @@ public class MainController implements Initializable {
         // Setup Graph Multi-Workspace Manager (GRAPH-MULTIWINDOW-01)
         ensureWorkspaceManager();
 
+        // Setup CPU Multi-Workspace Manager (CPU-MULTIWINDOW-01)
+        ensureCpuWorkspaceManager();
+
         showView("overview");
     }
 
@@ -323,6 +339,18 @@ public class MainController implements Initializable {
             viewCache.put("graph", graphWorkspacesContainer);
             if (!contentArea.getChildren().contains(graphWorkspacesContainer)) {
                 contentArea.getChildren().add(graphWorkspacesContainer);
+            }
+        }
+    }
+
+    public void ensureCpuWorkspaceManager() {
+        if (permanentlyDisposed) return;
+        if (cpuWorkspaceManager == null && contentArea != null) {
+            cpuWorkspaceManager = new CpuWorkspaceManager(this, contentArea, cpuTabsBar, cpuTabsContainer, btnAddCpuWorkspace, btnAddCpuWorkspaceWrapper);
+            StackPane cpuWorkspacesContainer = cpuWorkspaceManager.getCpuContainer();
+            viewCache.put("cpu", cpuWorkspacesContainer);
+            if (!contentArea.getChildren().contains(cpuWorkspacesContainer)) {
+                contentArea.getChildren().add(cpuWorkspacesContainer);
             }
         }
     }
@@ -489,10 +517,15 @@ public class MainController implements Initializable {
             graphWorkspaceManager.disposeAll();
         }
 
+        // Clean up all CPU Multi-Workspaces (CPU-MULTIWINDOW-01)
+        if (cpuWorkspaceManager != null) {
+            cpuWorkspaceManager.disposeAll();
+        }
+
         // Clean up cached controllers (avoid double-dispose active controller already disposed by manager.disposeAll)
         for (java.util.Map.Entry<String, Object> entry : controllerCache.entrySet()) {
-            if ("graph".equalsIgnoreCase(entry.getKey())) {
-                continue; // Already disposed by graphWorkspaceManager.disposeAll()
+            if ("graph".equalsIgnoreCase(entry.getKey()) || "cpu".equalsIgnoreCase(entry.getKey())) {
+                continue; // Already disposed by manager.disposeAll()
             }
             Object ctrl = entry.getValue();
             if (ctrl instanceof GraphController gc) {
@@ -623,6 +656,10 @@ public class MainController implements Initializable {
         if (graphWorkspaceManager != null) {
             graphWorkspaceManager.setTabsBarVisible(isGraph);
         }
+        boolean isCpu = "cpu".equalsIgnoreCase(viewId);
+        if (cpuWorkspaceManager != null) {
+            cpuWorkspaceManager.setTabsBarVisible(isCpu);
+        }
 
         Node viewNode = viewCache.computeIfAbsent(viewId.toLowerCase(), this::loadView);
         if (viewNode != null) {
@@ -658,9 +695,16 @@ public class MainController implements Initializable {
                     }
                 }
             } else if ("cpu".equalsIgnoreCase(viewId)) {
+                if (cpuWorkspaceManager != null) {
+                    cpuWorkspaceManager.ensureInitialWorkspace();
+                    CpuWorkspace activeWs = cpuWorkspaceManager.getActiveWorkspace();
+                    if (activeWs != null) {
+                        activeWs.setActive(true);
+                    }
+                }
                 String pendingAlg = AppState.getInstance().consumePendingCpuAlgorithm();
-                Object ctrl = controllerCache.get("cpu");
-                if (ctrl instanceof CpuController cc) {
+                CpuController cc = getCpuController();
+                if (cc != null) {
                     if (AppState.getInstance().isSuppressCalculationOnNavigation()) {
                         cc.cancelPendingTasks();
                     }
@@ -695,6 +739,17 @@ public class MainController implements Initializable {
                 return container;
             }
         }
+        if ("cpu".equalsIgnoreCase(viewId)) {
+            ensureCpuWorkspaceManager();
+            if (cpuWorkspaceManager != null) {
+                cpuWorkspaceManager.ensureInitialWorkspace();
+                StackPane container = cpuWorkspaceManager.getCpuContainer();
+                if (cpuWorkspaceManager.getActiveController() != null) {
+                    controllerCache.put("cpu", cpuWorkspaceManager.getActiveController());
+                }
+                return container;
+            }
+        }
         try {
             String fxmlFile = "/com/algorithmstudio/view/" + viewId + ".fxml";
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlFile));
@@ -720,6 +775,9 @@ public class MainController implements Initializable {
     public Object getController(String viewId) {
         if ("graph".equalsIgnoreCase(viewId)) {
             return getGraphController();
+        }
+        if ("cpu".equalsIgnoreCase(viewId)) {
+            return getCpuController();
         }
         return viewId != null ? controllerCache.get(viewId.toLowerCase()) : null;
     }
@@ -754,11 +812,40 @@ public class MainController implements Initializable {
     }
 
     public CpuController getCpuController() {
+        if (permanentlyDisposed) return null;
+        ensureCpuWorkspaceManager();
+        if (cpuWorkspaceManager != null) {
+            cpuWorkspaceManager.ensureInitialWorkspace();
+            CpuController cc = cpuWorkspaceManager.getActiveController();
+            if (cc != null) {
+                controllerCache.put("cpu", cc);
+                return cc;
+            }
+        }
         if (!controllerCache.containsKey("cpu")) {
             loadView("cpu");
         }
         Object ctrl = controllerCache.get("cpu");
         return ctrl instanceof CpuController cc ? cc : null;
+    }
+
+    public void onActiveCpuWorkspaceChanged(CpuController activeCc) {
+        if (activeCc != null) {
+            controllerCache.put("cpu", activeCc);
+        }
+    }
+
+    public CpuWorkspaceManager getCpuWorkspaceManager() {
+        ensureCpuWorkspaceManager();
+        return cpuWorkspaceManager;
+    }
+
+    public StackPane getBtnAddCpuWorkspaceWrapper() {
+        return btnAddCpuWorkspaceWrapper;
+    }
+
+    public HBox getCpuTabsBar() {
+        return cpuTabsBar;
     }
 
     public void openAuthModal(String tab) {
@@ -982,10 +1069,14 @@ public class MainController implements Initializable {
         }
         if (cpuComparisonModalController != null && isCpuComparisonModalActive) {
             cpuComparisonModalController.cancelAndClose();
+            cpuComparisonModalController.setOnCancellationListener(null);
+            cpuComparisonModalController.setOwner(null);
             isCpuComparisonModalActive = false;
         }
         if (cpuSimulationModalController != null && isCpuSimulationModalActive) {
             cpuSimulationModalController.cancelAndClose();
+            cpuSimulationModalController.setOnCancellationListener(null);
+            cpuSimulationModalController.setOwner(null);
             isCpuSimulationModalActive = false;
         }
         if (passwordModalController != null) {
@@ -1003,6 +1094,11 @@ public class MainController implements Initializable {
         if (graphWorkspaceManager != null) {
             graphWorkspaceManager.setSwitchingBlocked(false);
         }
+        if (cpuWorkspaceManager != null) {
+            cpuWorkspaceManager.setSwitchingBlocked(false);
+        }
+        cpuComparisonModalOwner = null;
+        cpuSimulationModalOwner = null;
 
         if (lastModalTriggerNode != null) {
             Node toFocus = lastModalTriggerNode;
@@ -1016,6 +1112,10 @@ public class MainController implements Initializable {
     }
 
     public CpuComparisonModalController openCpuComparisonModal(Node triggerNode) {
+        return openCpuComparisonModal(triggerNode, getCpuController());
+    }
+
+    public CpuComparisonModalController openCpuComparisonModal(Node triggerNode, Object owner) {
         if (isModalDismissLocked()) return null;
         if (AppState.getInstance().isTrial()) {
             TrialLockHelper.showTrialLoginPrompt();
@@ -1040,6 +1140,10 @@ public class MainController implements Initializable {
                 e.printStackTrace();
                 return null;
             }
+        }
+        this.cpuComparisonModalOwner = owner;
+        if (cpuComparisonModalController != null) {
+            cpuComparisonModalController.setOwner(owner);
         }
         this.lastModalTriggerNode = triggerNode;
         restoreDefaultButtons();
@@ -1066,11 +1170,25 @@ public class MainController implements Initializable {
         return isCpuComparisonModalActive;
     }
 
+    public Object getCpuComparisonModalOwner() {
+        return cpuComparisonModalOwner;
+    }
+
+    public boolean isCpuComparisonModalActiveFor(Object owner) {
+        if (!isCpuComparisonModalActive) return false;
+        if (owner == null) return cpuComparisonModalOwner == null;
+        return cpuComparisonModalOwner == owner;
+    }
+
     public CpuComparisonModalController getCpuComparisonModalController() {
         return cpuComparisonModalController;
     }
 
     public CpuSimulationModalController openCpuSimulationModal(Node triggerNode) {
+        return openCpuSimulationModal(triggerNode, getCpuController());
+    }
+
+    public CpuSimulationModalController openCpuSimulationModal(Node triggerNode, Object owner) {
         if (isModalDismissLocked()) return null;
         if (AppState.getInstance().isTrial()) {
             TrialLockHelper.showTrialLoginPrompt();
@@ -1096,6 +1214,10 @@ public class MainController implements Initializable {
                 return null;
             }
         }
+        this.cpuSimulationModalOwner = owner;
+        if (cpuSimulationModalController != null) {
+            cpuSimulationModalController.setOwner(owner);
+        }
         this.lastModalTriggerNode = triggerNode;
         restoreDefaultButtons();
         suspendDefaultButtons(contentArea);
@@ -1119,6 +1241,16 @@ public class MainController implements Initializable {
 
     public boolean isCpuSimulationModalActive() {
         return isCpuSimulationModalActive;
+    }
+
+    public Object getCpuSimulationModalOwner() {
+        return cpuSimulationModalOwner;
+    }
+
+    public boolean isCpuSimulationModalActiveFor(Object owner) {
+        if (!isCpuSimulationModalActive) return false;
+        if (owner == null) return cpuSimulationModalOwner == null;
+        return cpuSimulationModalOwner == owner;
     }
 
     public CpuSimulationModalController getCpuSimulationModalController() {

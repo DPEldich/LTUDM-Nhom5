@@ -79,6 +79,7 @@ public class CpuComparisonModalController implements Initializable {
 
     // State Tracking
     private volatile boolean cancelled = false;
+    private Object owner;
     private Runnable onCloseCallback;
     private Runnable onCancellationListener;
     private CpuComparisonSnapshot currentSnapshot;
@@ -703,6 +704,18 @@ public class CpuComparisonModalController implements Initializable {
 
     public boolean isCancelled() {
         return cancelled;
+    }
+
+    public void setOwner(Object owner) {
+        this.owner = owner;
+    }
+
+    public Object getOwner() {
+        return owner;
+    }
+
+    public boolean isOwnedBy(Object candidate) {
+        return this.owner == candidate;
     }
 
     public void setOnCloseCallback(Runnable callback) {

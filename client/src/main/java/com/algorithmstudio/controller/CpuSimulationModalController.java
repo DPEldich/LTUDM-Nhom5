@@ -143,6 +143,7 @@ public class CpuSimulationModalController implements Initializable {
 
     // Lifecycle & Session State
     private volatile boolean cancelled = false;
+    private Object owner;
     private Runnable onCloseCallback;
     private Runnable onCancellationListener;
 
@@ -1182,6 +1183,18 @@ public class CpuSimulationModalController implements Initializable {
 
     public boolean isCancelled() {
         return cancelled;
+    }
+
+    public void setOwner(Object owner) {
+        this.owner = owner;
+    }
+
+    public Object getOwner() {
+        return owner;
+    }
+
+    public boolean isOwnedBy(Object candidate) {
+        return this.owner == candidate;
     }
 
     private void handleClose() {

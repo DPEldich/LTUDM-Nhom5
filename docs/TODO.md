@@ -1,5 +1,15 @@
 # TODO.md — Advanced Input Modal Roadmap
 
+## WORKSPACE-TABS-STYLE-01 — DONE (2026-10-24)
+
+- [x] Đổi thanh cửa sổ Graph/CPU sang tab phẳng: chữ lavender, gạch chân tab đang chọn, hover nhẹ và focus rõ, đồng bộ sáng/tối.
+- Owner review PASS sau một vòng sửa Antigravity; kiểm chứng độc lập 34 test, đã xem chín ảnh desktop/viewport nhỏ và đo tương phản chữ. [Review và giới hạn kiểm chứng](ui/workspace-tabs-style/IMPLEMENTATION_REPORT.md).
+
+## CPU-MULTIWINDOW-01 — DONE (2026-10-24)
+
+- [x] Đa cửa sổ Lập lịch CPU: tối đa 3 CPU độc lập, đổi tên/đóng/chuyển cửa sổ, giữ dữ liệu trong phiên và bảo vệ chủ sở hữu modal so sánh/mô phỏng.
+- Owner review PASS sau hai vòng sửa Antigravity; kiểm chứng độc lập 101 test trọng tâm, không có exception JavaFX chưa xử lý, đã xem sáu ảnh sáng/tối và viewport nhỏ. [Review và giới hạn kiểm chứng](ui/cpu-multiwindow/IMPLEMENTATION_REPORT.md).
+
 ## GRAPH-MULTIWINDOW-01 — DONE (2026-10-24)
 
 - [x] Đa cửa sổ cho Đường đi ngắn nhất: tối đa 3 Graph độc lập, thanh tab trên header, đổi tên/đóng/chuyển Graph, giữ trạng thái trong phiên và routing vào Graph đang chọn.
