@@ -111,6 +111,7 @@ public class DatasetsController implements Initializable {
     private int totalPages = 1;
     private int clampRetries = 0;
     private final AtomicLong requestEpoch = new AtomicLong(0);
+    private final AtomicLong loadRequestEpoch = new AtomicLong(0);
     private final AtomicLong controllerGeneration = new AtomicLong(0);
     private final ScheduledThreadPoolExecutor workerExecutor = createWorkerExecutor();
 
@@ -158,6 +159,10 @@ public class DatasetsController implements Initializable {
 
     public void setViewActiveForTesting(boolean active) {
         this.viewActive = active;
+    }
+
+    public Dialog<?> getActiveDialog() {
+        return activeDialog;
     }
 
     @Override
@@ -298,6 +303,7 @@ public class DatasetsController implements Initializable {
         for (CompletableFuture<?> request : pendingRequests) request.cancel(true);
         pendingRequests.clear();
         requestEpoch.incrementAndGet();
+        loadRequestEpoch.incrementAndGet();
         controllerGeneration.incrementAndGet();
         isLoading = false;
         if (searchDebounceTask != null && !searchDebounceTask.isDone()) {
@@ -350,7 +356,7 @@ public class DatasetsController implements Initializable {
         fetchDatasets();
     }
 
-    private void fetchDatasets() {
+    void fetchDatasets() {
         fetchDatasets(false);
     }
 
@@ -947,45 +953,56 @@ public class DatasetsController implements Initializable {
         return row;
     }
 
-    private void handleLoadDataset(DatasetSummaryDto item) {
+    void handleLoadDataset(DatasetSummaryDto item) {
         if (AppState.getInstance().isTrial()) {
             TrialLockHelper.showTrialLoginPrompt();
             return;
         }
+        if (item == null || item.getId() == null || item.getId().isBlank()) {
+            Alert alert = DialogHelper.createAlert(Alert.AlertType.ERROR, "Lỗi nạp dữ liệu", "Bộ dữ liệu không hợp lệ", "Thông tin bộ dữ liệu không tồn tại.", getWindow());
+            alert.showAndWait();
+            return;
+        }
         String idempotencyKey = UUID.randomUUID().toString();
-        long epoch = requestEpoch.get();
-        long generation = controllerGeneration.get();
+        long loadEpoch = loadRequestEpoch.incrementAndGet();
         long sessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
 
         trackFuture(datasetClient.loadAsync(item.getId(), idempotencyKey))
                 .whenComplete((detail, ex) -> Platform.runLater(() -> {
-                    if (disposed || !viewActive || epoch != requestEpoch.get() || generation != controllerGeneration.get() ||
+                    if (disposed || loadEpoch != loadRequestEpoch.get() ||
                         sessionEpoch != com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
-                        return; // Stale epoch or session invalidation
+                        return; // Stale load epoch, cancelled on navigation/dispose, or session invalidation
                     }
                     if (ex != null) {
                         String msg = ex.getCause() != null ? ex.getCause().getMessage() : ex.getMessage();
                         Alert alert = DialogHelper.createAlert(Alert.AlertType.ERROR, "Lỗi nạp dữ liệu", "Không thể nạp bộ dữ liệu", msg != null ? msg : "Yêu cầu nạp thất bại.", getWindow());
                         alert.showAndWait();
-                    } else if (detail != null) {
-                        if ("GRAPH".equalsIgnoreCase(detail.getType())) {
-                            AppState.getInstance().navigateTo("graph");
-                            if (mainController != null) {
-                                GraphController gc = mainController.getGraphController();
-                                if (gc != null) gc.loadDataset(detail);
-                            }
-                        } else if ("CPU".equalsIgnoreCase(detail.getType())) {
-                            AppState.getInstance().navigateTo("cpu");
-                            if (mainController != null) {
-                                CpuController cc = mainController.getCpuController();
-                                if (cc != null) cc.loadDataset(detail);
-                            }
+                        return;
+                    }
+                    if (detail == null || detail.getCanonicalData() == null || detail.getCanonicalData().isBlank()) {
+                        Alert alert = DialogHelper.createAlert(Alert.AlertType.ERROR, "Lỗi nạp dữ liệu", "Dữ liệu bộ dữ liệu không hợp lệ", "Bộ dữ liệu không chứa nội dung dữ liệu hợp lệ.", getWindow());
+                        alert.showAndWait();
+                        return;
+                    }
+                    if ("GRAPH".equalsIgnoreCase(detail.getType())) {
+                        AppState.getInstance().setSuppressCalculationOnNavigation(true);
+                        AppState.getInstance().navigateTo("graph");
+                        if (mainController != null) {
+                            GraphController gc = mainController.getGraphController();
+                            if (gc != null) gc.loadDataset(detail);
+                        }
+                    } else if ("CPU".equalsIgnoreCase(detail.getType())) {
+                        AppState.getInstance().setSuppressCalculationOnNavigation(true);
+                        AppState.getInstance().navigateTo("cpu");
+                        if (mainController != null) {
+                            CpuController cc = mainController.getCpuController();
+                            if (cc != null) cc.loadDataset(detail);
                         }
                     }
                 }));
     }
 
-    private void handleAddGraphDataset() {
+    void handleAddGraphDataset() {
         if (AppState.getInstance().isTrial()) {
             TrialLockHelper.showTrialLoginPrompt();
             return;
@@ -1039,7 +1056,7 @@ public class DatasetsController implements Initializable {
         showSaveDatasetDialog("GRAPH", canonical, metadata);
     }
 
-    private void handleAddCpuDataset() {
+    void handleAddCpuDataset() {
         if (AppState.getInstance().isTrial()) {
             TrialLockHelper.showTrialLoginPrompt();
             return;

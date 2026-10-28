@@ -388,13 +388,17 @@ class GraphControllerLifecycleTest {
     }
 
     @Test
-    @DisplayName("Malformed payload clears canvas and getGraphLayoutSnapshot never exports stale snapshot")
-    void testMalformedPayloadClearsCanvasAndNeverExportsStaleSnapshot() throws Exception {
+    @DisplayName("Malformed payload is rejected atomically preserving canonical payload, revision, and snapshot")
+    void testMalformedPayloadPreservesValidStateAndSnapshot() throws Exception {
         GraphController controller = createLoadedController(null);
         try {
             runOnFx(() -> {
+                controller.setSuppressAlertsForTesting(true);
+
+                String initialPayload = controller.getCanonicalPayload();
                 long initialRev = controller.getDataRevision();
-                assertNotNull(controller.getGraphLayoutSnapshot(), "Initial snapshot must be valid");
+                com.algorithmstudio.component.GraphLayoutSnapshot initialSnapshot = controller.getGraphLayoutSnapshot();
+                assertNotNull(initialSnapshot, "Initial snapshot must be valid");
 
                 // Load malformed dataset
                 String malformedData = "{ this is not valid json }";
@@ -404,16 +408,13 @@ class GraphControllerLifecycleTest {
                 controller.loadDataset(badDto);
 
                 long newRev = controller.getDataRevision();
-                assertTrue(newRev > initialRev, "dataRevision must increment on dataset load even if malformed");
+                assertEquals(initialRev, newRev, "dataRevision must NOT increment on rejected malformed dataset");
+                assertEquals(initialPayload, controller.getCanonicalPayload(), "Canonical payload must remain identical to initial valid graph");
+                assertEquals(initialSnapshot, controller.getGraphLayoutSnapshot(), "Valid snapshot must be preserved on rejected load");
 
-                // Controller MUST NOT export snapshot from old revision
-                assertNull(controller.getGraphLayoutSnapshot(), "Must never export stale snapshot for newer revision");
-
-                // Canvas layout must be cleared
+                // Canvas layout must be preserved
                 GraphCanvas canvas = controller.getGraphCanvas();
-                assertNull(canvas.getLayoutSnapshot(), "Canvas layout must be cleared on parse error");
-                assertEquals("—", controller.getResultCost().getText());
-                assertEquals("Lỗi dữ liệu", controller.getResultPath().getText());
+                assertNotNull(canvas.getLayoutSnapshot(), "Canvas layout must be preserved on rejected load");
             });
         } finally {
             runOnFx(controller::dispose);

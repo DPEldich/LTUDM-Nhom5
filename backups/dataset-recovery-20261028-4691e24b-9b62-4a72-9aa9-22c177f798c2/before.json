@@ -1,0 +1,128 @@
+{
+  "id": "4691e24b-9b62-4a72-9aa9-22c177f798c2",
+  "type": "GRAPH",
+  "title": "DATASET TESTER",
+  "version": 1,
+  "owner_id": "349ba6cf-22b2-45dc-9b29-bf3a7ab84d34",
+  "created_at": "2026-10-28T19:20:04.375029+07:00",
+  "updated_at": "2026-10-28T19:20:04.375029+07:00",
+  "visibility": "PUBLIC",
+  "description": "NHẮN NHỦ",
+  "usage_count": 6,
+  "canonical_data": {
+    "edges": [
+      [
+        "A",
+        "B",
+        4
+      ],
+      [
+        "A",
+        "C",
+        2
+      ],
+      [
+        "B",
+        "D",
+        5
+      ],
+      [
+        "B",
+        "E",
+        7
+      ],
+      [
+        "C",
+        "E",
+        3
+      ],
+      [
+        "C",
+        "F",
+        6
+      ],
+      [
+        "D",
+        "G",
+        2
+      ],
+      [
+        "E",
+        "G",
+        4
+      ],
+      [
+        "E",
+        "F",
+        2
+      ],
+      [
+        "F",
+        "H",
+        3
+      ],
+      [
+        "G",
+        "I",
+        5
+      ],
+      [
+        "H",
+        "I",
+        1
+      ],
+      [
+        "H",
+        "J",
+        4
+      ],
+      [
+        "I",
+        "J",
+        2
+      ],
+      [
+        "I",
+        "K",
+        6
+      ],
+      [
+        "J",
+        "L",
+        2
+      ],
+      [
+        "K",
+        "L",
+        3
+      ],
+      [
+        "G",
+        "K",
+        4
+      ]
+    ],
+    "nodes": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J",
+      "K",
+      "L"
+    ],
+    "source": "A",
+    "destination": "L"
+  },
+  "config_metadata": {
+    "mode": "Undirected",
+    "source": "A",
+    "algorithm": "Dijkstra",
+    "destination": "L"
+  }
+}

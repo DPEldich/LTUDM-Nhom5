@@ -895,4 +895,138 @@ public class ServerDatasetTcpIntegrationTest {
             assertEquals(ErrorCode.UNAUTHENTICATED.name(), loadResp.getError().getCode());
         }
     }
+
+    @Test
+    @Order(12)
+    @DisplayName("Cross-user isolated TCP integration: tester shares 20-node/38-edge graph -> nhfnphnn loads exact nodes/edges/weights")
+    void testTesterShares20Node38EdgeGraphNhfnphnnLoadsExactPayloadAndWeights() throws Exception {
+        String userTester = "tester_" + UUID.randomUUID().toString().substring(0, 8);
+        String userNhfnphnn = "nhfnphnn_" + UUID.randomUUID().toString().substring(0, 8);
+
+        try (ClientAsyncTransport clientTester = createClient();
+             ClientAsyncTransport clientNhfnphnn = createClient()) {
+
+            // Register & authenticate tester
+            authenticateClient(clientTester, userTester);
+
+            // Register & authenticate nhfnphnn
+            authenticateClient(clientNhfnphnn, userNhfnphnn);
+
+            // Load exact test.JSON fixture
+            String exactJson;
+            try (var stream = getClass().getResourceAsStream("/fixtures/test.JSON")) {
+                assertNotNull(stream, "Fixture /fixtures/test.JSON must exist");
+                exactJson = new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            }
+
+            // Parse canonical
+            com.google.gson.JsonObject root = com.google.gson.JsonParser.parseString(exactJson).getAsJsonObject();
+            com.google.gson.JsonArray nodes = root.getAsJsonArray("nodes");
+            com.google.gson.JsonArray edges = root.getAsJsonArray("edges");
+            assertEquals(20, nodes.size());
+            assertEquals(38, edges.size());
+
+            Map<String, Object> metadata = new LinkedHashMap<>();
+            metadata.put("algorithm", "Dijkstra");
+            metadata.put("mode", "Undirected");
+            metadata.put("source", "A");
+            metadata.put("destination", "T");
+
+            // Canonicalize from parsed GraphRequest
+            var parser = new com.algorithmstudio.service.input.GraphInputParser();
+            var graphReq = parser.parse(exactJson, "JSON", "Dijkstra", "Undirected", "A", "T");
+            String canonicalData = parser.canonical(graphReq);
+
+            DatasetCreateRequestDto createReq = new DatasetCreateRequestDto(
+                    UUID.randomUUID().toString(),
+                    "GRAPH",
+                    "DATASET TESTER",
+                    "Imported 20 nodes 38 edges from test.JSON",
+                    "PUBLIC",
+                    canonicalData,
+                    metadata
+            );
+
+            ResponseEnvelope<?> createResp = clientTester.send(
+                    RequestEnvelope.of(OperationType.DATASET_CREATE, createReq),
+                    OperationType.DATASET_CREATE
+            ).get(10, TimeUnit.SECONDS);
+            assertTrue(createResp.isOk(), "Create dataset must succeed: " + (createResp.getError() != null ? createResp.getError().getMessage() : ""));
+            DatasetDetailDto createdDetail = (DatasetDetailDto) createResp.getData();
+            assertNotNull(createdDetail);
+            String datasetId = createdDetail.getSummary().getId();
+
+            // nhfnphnn lists datasets
+            DatasetListRequestDto listReq = new DatasetListRequestDto("GRAPH", "PUBLIC", "DATASET TESTER", 1, 10);
+            ResponseEnvelope<?> listResp = clientNhfnphnn.send(
+                    RequestEnvelope.of(OperationType.DATASET_LIST, listReq),
+                    OperationType.DATASET_LIST
+            ).get(10, TimeUnit.SECONDS);
+            assertTrue(listResp.isOk());
+            DatasetListResponseDto listData = (DatasetListResponseDto) listResp.getData();
+            assertTrue(listData.getItems().stream().anyMatch(d -> d.getId().equals(datasetId)));
+
+            // nhfnphnn calls LOAD
+            DatasetLoadRequestDto loadReq = new DatasetLoadRequestDto(datasetId, UUID.randomUUID().toString());
+            ResponseEnvelope<?> loadResp = clientNhfnphnn.send(
+                    RequestEnvelope.of(OperationType.DATASET_LOAD, loadReq),
+                    OperationType.DATASET_LOAD
+            ).get(10, TimeUnit.SECONDS);
+            assertTrue(loadResp.isOk(), "Load dataset must succeed");
+            DatasetDetailDto loadedDetail = (DatasetDetailDto) loadResp.getData();
+            assertNotNull(loadedDetail);
+
+            // Verify loaded canonical data
+            com.google.gson.JsonObject loadedRoot = com.google.gson.JsonParser.parseString(loadedDetail.getCanonicalData()).getAsJsonObject();
+            com.google.gson.JsonArray loadedNodes = loadedRoot.getAsJsonArray("nodes");
+            com.google.gson.JsonArray loadedEdges = loadedRoot.getAsJsonArray("edges");
+            assertEquals(20, loadedNodes.size(), "Loaded graph must have exactly 20 nodes");
+            assertEquals(38, loadedEdges.size(), "Loaded graph must have exactly 38 edges");
+
+            // Exact JSON node/edge equality assertions against fixture
+            assertEquals(nodes, loadedNodes, "Exact node array must match fixture");
+            Set<String> fixtureEdgeSet = new HashSet<>();
+            for (var elem : edges) {
+                var edgeArr = elem.getAsJsonArray();
+                String u = edgeArr.get(0).getAsString();
+                String v = edgeArr.get(1).getAsString();
+                int w = edgeArr.get(2).getAsInt();
+                String key = u.compareTo(v) < 0 ? u + "-" + v + ":" + w : v + "-" + u + ":" + w;
+                fixtureEdgeSet.add(key);
+            }
+            Set<String> loadedEdgeSet = new HashSet<>();
+            for (var elem : loadedEdges) {
+                var edgeArr = elem.getAsJsonArray();
+                String u = edgeArr.get(0).getAsString();
+                String v = edgeArr.get(1).getAsString();
+                int w = edgeArr.get(2).getAsInt();
+                String key = u.compareTo(v) < 0 ? u + "-" + v + ":" + w : v + "-" + u + ":" + w;
+                loadedEdgeSet.add(key);
+            }
+            assertEquals(fixtureEdgeSet.size(), loadedEdgeSet.size(), "Edge count must match fixture");
+            assertEquals(fixtureEdgeSet, loadedEdgeSet, "All 38 edges and weights must match fixture exactly");
+
+            // Verify spot edge weights
+            Map<String, Integer> weightMap = new HashMap<>();
+            for (var elem : loadedEdges) {
+                var edgeArr = elem.getAsJsonArray();
+                String u = edgeArr.get(0).getAsString();
+                String v = edgeArr.get(1).getAsString();
+                int w = edgeArr.get(2).getAsInt();
+                weightMap.put(u + "->" + v, w);
+            }
+            assertEquals(4, weightMap.get("A->B"));
+            assertEquals(3, weightMap.get("A->C"));
+            assertEquals(4, weightMap.get("A->D"));
+            assertEquals(3, weightMap.get("S->T"));
+            assertEquals(5, weightMap.get("R->T"));
+
+            // Verify metadata
+            assertEquals("Dijkstra", loadedDetail.getConfigMetadata().get("algorithm"));
+            assertEquals("Undirected", loadedDetail.getConfigMetadata().get("mode"));
+            assertEquals("A", loadedDetail.getConfigMetadata().get("source"));
+            assertEquals("T", loadedDetail.getConfigMetadata().get("destination"));
+            assertEquals(1L, loadedDetail.getSummary().getUsageCount(), "Usage count should increment to 1 on load");
+        }
+    }
 }

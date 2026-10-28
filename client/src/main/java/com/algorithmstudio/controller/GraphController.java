@@ -304,7 +304,7 @@ public class GraphController implements Initializable {
         executeCalculationAsync(true);
     }
 
-    private void handleRun() {
+    void handleRun() {
         if (this.busy) {
             return;
         }
@@ -330,6 +330,7 @@ public class GraphController implements Initializable {
 
         this.activeTask = executor.submit(() -> {
             try {
+                Thread.interrupted();
                 if (token != executionVersion.get() || Thread.currentThread().isInterrupted()) {
                     return;
                 }
@@ -613,7 +614,16 @@ public class GraphController implements Initializable {
         }
     }
 
+    private boolean suppressAlertsForTesting = false;
+    private String lastLoadError = null;
+
+    public void setSuppressAlertsForTesting(boolean suppress) { this.suppressAlertsForTesting = suppress; }
+    public String getLastLoadError() { return lastLoadError; }
+
     private void showAlert(Alert.AlertType type, String title, String msg) {
+        if (suppressAlertsForTesting) {
+            return;
+        }
         javafx.stage.Window owner = btnExportGraph != null && btnExportGraph.getScene() != null
                 ? btnExportGraph.getScene().getWindow()
                 : null;
@@ -729,6 +739,7 @@ public class GraphController implements Initializable {
             String mode = graphMode != null ? graphMode.getValue() : "Undirected";
             String src = sourceNode != null ? sourceNode.getText() : "A";
             String dst = destinationNode != null ? destinationNode.getText() : "L";
+
             GraphRequest req = parser.parse(graphPayload, "JSON", alg, mode, src, dst);
             return parser.canonical(new GraphRequest(alg, mode, src, dst, req.getNodes(), req.getEdges()));
         } catch (Exception e) {
@@ -746,15 +757,41 @@ public class GraphController implements Initializable {
     }
 
     public void loadDataset(com.algorithmstudio.protocol.dto.dataset.DatasetDetailDto detail) {
-        if (detail == null) return;
-        cancelPendingTasks();
+        final long queuedExecutionVersion = executionVersion.get();
+        final long queuedSessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
+
+        if (!Platform.isFxApplicationThread()) {
+            Platform.runLater(() -> {
+                if (queuedExecutionVersion != executionVersion.get() ||
+                    queuedSessionEpoch != com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
+                    return; // Stale execution or session changed before execution on FX thread
+                }
+                loadDataset(detail);
+            });
+            return;
+        }
+
+        if (queuedExecutionVersion != executionVersion.get() ||
+            queuedSessionEpoch != com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
+            return; // Stale execution or session changed
+        }
+
+        if (detail == null) {
+            this.lastLoadError = "Thông tin bộ dữ liệu không hợp lệ (null).";
+            showAlert(Alert.AlertType.ERROR, "Lỗi nạp dữ liệu", this.lastLoadError);
+            return;
+        }
 
         final String snapshotPayload = detail.getCanonicalData();
+        if (snapshotPayload == null || snapshotPayload.isBlank()) {
+            this.lastLoadError = "Dữ liệu cấu hình đồ thị trống hoặc không hợp lệ.";
+            showAlert(Alert.AlertType.ERROR, "Lỗi nạp dữ liệu", this.lastLoadError);
+            return;
+        }
+
         final java.util.Map<String, Object> snapshotMeta = detail.getConfigMetadata() != null
                 ? java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(detail.getConfigMetadata()))
                 : java.util.Collections.emptyMap();
-
-
 
         String alg = snapshotMeta.containsKey("algorithm") && snapshotMeta.get("algorithm") != null
                 ? String.valueOf(snapshotMeta.get("algorithm")).trim() : null;
@@ -765,22 +802,24 @@ public class GraphController implements Initializable {
         String dst = snapshotMeta.containsKey("destination") && snapshotMeta.get("destination") != null
                 ? String.valueOf(snapshotMeta.get("destination")).trim() : null;
 
-        if (snapshotPayload != null) {
-            try {
-                var json = JsonParser.parseString(snapshotPayload).getAsJsonObject();
-                if (alg == null && json.has("algorithm") && !json.get("algorithm").isJsonNull()) {
-                    alg = json.get("algorithm").getAsString().trim();
-                }
-                if (mode == null && json.has("mode") && !json.get("mode").isJsonNull()) {
-                    mode = json.get("mode").getAsString().trim();
-                }
-                if (src == null && json.has("source") && !json.get("source").isJsonNull()) {
-                    src = json.get("source").getAsString().trim();
-                }
-                if (dst == null && json.has("destination") && !json.get("destination").isJsonNull()) {
-                    dst = json.get("destination").getAsString().trim();
-                }
-            } catch (Exception ignored) {}
+        try {
+            var json = JsonParser.parseString(snapshotPayload).getAsJsonObject();
+            if (alg == null && json.has("algorithm") && !json.get("algorithm").isJsonNull()) {
+                alg = json.get("algorithm").getAsString().trim();
+            }
+            if (mode == null && json.has("mode") && !json.get("mode").isJsonNull()) {
+                mode = json.get("mode").getAsString().trim();
+            }
+            if (src == null && json.has("source") && !json.get("source").isJsonNull()) {
+                src = json.get("source").getAsString().trim();
+            }
+            if (dst == null && json.has("destination") && !json.get("destination").isJsonNull()) {
+                dst = json.get("destination").getAsString().trim();
+            }
+        } catch (Exception ex) {
+            this.lastLoadError = "Định dạng JSON của bộ dữ liệu không hợp lệ: " + ex.getMessage();
+            showAlert(Alert.AlertType.ERROR, "Lỗi dữ liệu", this.lastLoadError);
+            return; // Reject malformed payload, preserve previous valid state
         }
 
         final String finalAlg = alg != null && !alg.isBlank() ? alg : "Dijkstra";
@@ -788,71 +827,57 @@ public class GraphController implements Initializable {
         final String finalSrc = src != null && !src.isBlank() ? src : "A";
         final String finalDst = dst != null && !dst.isBlank() ? dst : "L";
 
-        final long loadVersion = executionVersion.get();
-        final long sessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
+        // Validate and parse the payload BEFORE modifying any controller state!
+        final GraphRequest parsedReq;
+        try {
+            var parser = new com.algorithmstudio.service.input.GraphInputParser();
+            parsedReq = parser.parse(snapshotPayload, "JSON", finalAlg, finalMode, finalSrc, finalDst);
+        } catch (Exception ex) {
+            this.lastLoadError = "Không thể phân tích dữ liệu đồ thị: " + ex.getMessage();
+            showAlert(Alert.AlertType.ERROR, "Lỗi dữ liệu", this.lastLoadError);
+            return; // Reject malformed payload, preserve previous valid state
+        }
 
-        Runnable applyDataset = () -> {
-            if (loadVersion != executionVersion.get() ||
-                sessionEpoch != com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
-                return; // Guard against stale load or session invalidation
-            }
+        this.lastLoadError = null;
+        cancelPendingTasks();
+        long rev = dataRevision.incrementAndGet();
+        this.graphPayload = snapshotPayload;
+        if (graphAlgorithm != null) graphAlgorithm.setValue(finalAlg);
+        if (graphMode != null) graphMode.setValue(finalMode);
+        if (sourceNode != null) sourceNode.setText(finalSrc);
+        if (destinationNode != null) destinationNode.setText(finalDst);
+        updateDataSummary();
 
-            long rev = dataRevision.incrementAndGet();
-            this.graphPayload = snapshotPayload;
-            if (graphAlgorithm != null) graphAlgorithm.setValue(finalAlg);
-            if (graphMode != null) graphMode.setValue(finalMode);
-            if (sourceNode != null) sourceNode.setText(finalSrc);
-            if (destinationNode != null) destinationNode.setText(finalDst);
-            updateDataSummary();
-
-            try {
-                var parser = new com.algorithmstudio.service.input.GraphInputParser();
-                GraphRequest req = parser.parse(snapshotPayload, "JSON", finalAlg, finalMode, finalSrc, finalDst);
-                if (graphCanvas != null) {
-                    java.util.List<String> nodes = req.getNodes();
-                    java.util.List<com.algorithmstudio.service.graph.GraphEdge> edges = new java.util.ArrayList<>();
-                    if (req.getEdges() != null) {
-                        int eId = 1;
-                        for (Object[] e : req.getEdges()) {
-                            if (e != null && e.length >= 3) {
-                                String u = String.valueOf(e[0]);
-                                String v = String.valueOf(e[1]);
-                                int w = e[2] instanceof Number n ? n.intValue() : Integer.parseInt(String.valueOf(e[2]));
-                                edges.add(new com.algorithmstudio.service.graph.GraphEdge(eId++, u, v, w));
-                            }
-                        }
+        if (graphCanvas != null) {
+            java.util.List<String> nodes = parsedReq.getNodes();
+            java.util.List<com.algorithmstudio.service.graph.GraphEdge> edges = new java.util.ArrayList<>();
+            if (parsedReq.getEdges() != null) {
+                int eId = 1;
+                for (Object[] e : parsedReq.getEdges()) {
+                    if (e != null && e.length >= 3) {
+                        String u = String.valueOf(e[0]);
+                        String v = String.valueOf(e[1]);
+                        int w = e[2] instanceof Number n ? n.intValue() : Integer.parseInt(String.valueOf(e[2]));
+                        edges.add(new com.algorithmstudio.service.graph.GraphEdge(eId++, u, v, w));
                     }
-                    var unloadedResult = new com.algorithmstudio.service.graph.GraphSolveResult(
-                            com.algorithmstudio.service.graph.GraphSolveStatus.NO_PATH,
-                            finalAlg, finalMode, finalSrc, finalDst,
-                            nodes, edges,
-                            java.util.Collections.emptyList(), java.util.Collections.emptyList(),
-                            -1L, -1L, "Đã nạp bộ dữ liệu"
-                    );
-                    graphCanvas.renderGraph(unloadedResult, rev);
-                }
-                if (graphNodeCount != null) graphNodeCount.setText(String.valueOf(req.getNodes().size()));
-                if (graphEdgeCount != null) graphEdgeCount.setText(String.valueOf(req.getEdges().size()));
-                if (resultCost != null) resultCost.setText("—");
-                if (resultPath != null) {
-                    resultPath.setText("Chưa phân tích");
-                    resultPath.setTooltip(null);
-                }
-            } catch (Exception ex) {
-                if (graphCanvas != null) {
-                    graphCanvas.clear();
-                }
-                if (graphNodeCount != null) graphNodeCount.setText("—");
-                if (graphEdgeCount != null) graphEdgeCount.setText("—");
-                if (resultCost != null) resultCost.setText("—");
-                if (resultPath != null) {
-                    resultPath.setText("Lỗi dữ liệu");
-                    resultPath.setTooltip(null);
                 }
             }
-        };
-        if (Platform.isFxApplicationThread()) applyDataset.run();
-        else Platform.runLater(applyDataset);
+            var unloadedResult = new com.algorithmstudio.service.graph.GraphSolveResult(
+                    com.algorithmstudio.service.graph.GraphSolveStatus.NO_PATH,
+                    finalAlg, finalMode, finalSrc, finalDst,
+                    nodes, edges,
+                    java.util.Collections.emptyList(), java.util.Collections.emptyList(),
+                    -1L, -1L, "Đã nạp bộ dữ liệu"
+            );
+            graphCanvas.renderGraph(unloadedResult, rev);
+        }
+        if (graphNodeCount != null) graphNodeCount.setText(String.valueOf(parsedReq.getNodes().size()));
+        if (graphEdgeCount != null) graphEdgeCount.setText(String.valueOf(parsedReq.getEdges().size()));
+        if (resultCost != null) resultCost.setText("—");
+        if (resultPath != null) {
+            resultPath.setText("Chưa phân tích");
+            resultPath.setTooltip(null);
+        }
     }
 
     public void setSelectedAlgorithm(String alg) {

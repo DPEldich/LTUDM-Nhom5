@@ -1117,15 +1117,41 @@ public class CpuController implements Initializable {
     }
 
     public void loadDataset(com.algorithmstudio.protocol.dto.dataset.DatasetDetailDto detail) {
-        if (detail == null) return;
-        cancelPendingTasks();
+        final long queuedExecutionVersion = executionVersion.get();
+        final long queuedSessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
+
+        if (!Platform.isFxApplicationThread()) {
+            Platform.runLater(() -> {
+                if (queuedExecutionVersion != executionVersion.get() ||
+                    queuedSessionEpoch != com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
+                    return; // Stale execution or session changed before execution on FX thread
+                }
+                loadDataset(detail);
+            });
+            return;
+        }
+
+        if (queuedExecutionVersion != executionVersion.get() ||
+            queuedSessionEpoch != com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
+            return; // Stale execution or session changed
+        }
+
+        if (detail == null) {
+            this.lastLoadError = "Thông tin bộ dữ liệu không hợp lệ (null).";
+            showAlert(Alert.AlertType.ERROR, "Lỗi nạp dữ liệu", this.lastLoadError);
+            return;
+        }
 
         final String snapshotPayload = detail.getCanonicalData();
+        if (snapshotPayload == null || snapshotPayload.isBlank()) {
+            this.lastLoadError = "Dữ liệu cấu hình CPU trống hoặc không hợp lệ.";
+            showAlert(Alert.AlertType.ERROR, "Lỗi nạp dữ liệu", this.lastLoadError);
+            return;
+        }
+
         final java.util.Map<String, Object> snapshotMeta = detail.getConfigMetadata() != null
                 ? java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(detail.getConfigMetadata()))
                 : java.util.Collections.emptyMap();
-
-
 
         String alg = snapshotMeta.containsKey("algorithm") && snapshotMeta.get("algorithm") != null
                 ? String.valueOf(snapshotMeta.get("algorithm")).trim() : null;
@@ -1138,26 +1164,36 @@ public class CpuController implements Initializable {
         Integer q2 = snapshotMeta.containsKey("mlfqQ2") && snapshotMeta.get("mlfqQ2") instanceof Number n ? n.intValue() : null;
         Integer boost = snapshotMeta.containsKey("mlfqBoost") && snapshotMeta.get("mlfqBoost") instanceof Number n ? n.intValue() : null;
 
-        if (snapshotPayload != null) {
-            try {
-                var elem = com.google.gson.JsonParser.parseString(snapshotPayload);
-                if (elem.isJsonObject()) {
-                    var json = elem.getAsJsonObject();
-                    if (alg == null && json.has("algorithm") && !json.get("algorithm").isJsonNull()) {
-                        alg = json.get("algorithm").getAsString().trim();
-                    }
-                    if (quantum == null && json.has("quantum") && !json.get("quantum").isJsonNull() && json.get("quantum").isJsonPrimitive()) {
-                        quantum = json.get("quantum").getAsInt();
-                    }
-                    if (priorityMode == null && json.has("priorityMode") && !json.get("priorityMode").isJsonNull()) {
-                        priorityMode = json.get("priorityMode").getAsString().trim();
-                    }
-                    if (q0 == null && json.has("mlfqQ0") && !json.get("mlfqQ0").isJsonNull()) q0 = json.get("mlfqQ0").getAsInt();
-                    if (q1 == null && json.has("mlfqQ1") && !json.get("mlfqQ1").isJsonNull()) q1 = json.get("mlfqQ1").getAsInt();
-                    if (q2 == null && json.has("mlfqQ2") && !json.get("mlfqQ2").isJsonNull()) q2 = json.get("mlfqQ2").getAsInt();
-                    if (boost == null && json.has("mlfqBoost") && !json.get("mlfqBoost").isJsonNull()) boost = json.get("mlfqBoost").getAsInt();
+        String rawProcesses = snapshotPayload;
+        try {
+            var elem = com.google.gson.JsonParser.parseString(snapshotPayload);
+            if (elem.isJsonObject()) {
+                var json = elem.getAsJsonObject();
+                if (alg == null && json.has("algorithm") && !json.get("algorithm").isJsonNull()) {
+                    alg = json.get("algorithm").getAsString().trim();
                 }
-            } catch (Exception ignored) {}
+                if (quantum == null && json.has("quantum") && !json.get("quantum").isJsonNull() && json.get("quantum").isJsonPrimitive()) {
+                    quantum = json.get("quantum").getAsInt();
+                }
+                if (priorityMode == null && json.has("priorityMode") && !json.get("priorityMode").isJsonNull()) {
+                    priorityMode = json.get("priorityMode").getAsString().trim();
+                }
+                if (q0 == null && json.has("mlfqQ0") && !json.get("mlfqQ0").isJsonNull()) q0 = json.get("mlfqQ0").getAsInt();
+                if (q1 == null && json.has("mlfqQ1") && !json.get("mlfqQ1").isJsonNull()) q1 = json.get("mlfqQ1").getAsInt();
+                if (q2 == null && json.has("mlfqQ2") && !json.get("mlfqQ2").isJsonNull()) q2 = json.get("mlfqQ2").getAsInt();
+                if (boost == null && json.has("mlfqBoost") && !json.get("mlfqBoost").isJsonNull()) boost = json.get("mlfqBoost").getAsInt();
+                if (json.has("processes") && json.get("processes").isJsonArray()) {
+                    rawProcesses = json.get("processes").toString();
+                }
+            } else if (!elem.isJsonArray()) {
+                this.lastLoadError = "Dữ liệu CPU phải là mảng tiến trình JSON hoặc đối tượng chứa mảng processes.";
+                showAlert(Alert.AlertType.ERROR, "Lỗi dữ liệu CPU", this.lastLoadError);
+                return;
+            }
+        } catch (Exception ex) {
+            this.lastLoadError = "Định dạng JSON của bộ dữ liệu không hợp lệ: " + ex.getMessage();
+            showAlert(Alert.AlertType.ERROR, "Lỗi dữ liệu CPU", this.lastLoadError);
+            return;
         }
 
         final String finalAlg = alg != null && !alg.isBlank() ? alg : "FCFS";
@@ -1168,43 +1204,44 @@ public class CpuController implements Initializable {
         final int finalQ2 = q2 != null ? q2 : 8;
         final int finalBoost = boost != null ? boost : 20;
 
-        final long loadVersion = executionVersion.get();
-        final long sessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
+        final String finalProcesses = rawProcesses;
 
-        Runnable applyDataset = () -> {
-            if (loadVersion != executionVersion.get() ||
-                sessionEpoch != com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
-                return; // Guard against stale load or session invalidation
-            }
+        // Parse and validate BEFORE mutating controller state!
+        final com.algorithmstudio.model.CpuRequest parsedReq;
+        try {
+            var parser = new com.algorithmstudio.service.input.CpuInputParser();
+            parsedReq = parser.parse(finalProcesses, "JSON", finalAlg, String.valueOf(finalQuantum), finalPriorityMode,
+                    String.valueOf(finalQ0), String.valueOf(finalQ1), String.valueOf(finalQ2), String.valueOf(finalBoost));
+        } catch (Exception ex) {
+            this.lastLoadError = "Không thể phân tích dữ liệu CPU: " + ex.getMessage();
+            showAlert(Alert.AlertType.ERROR, "Lỗi dữ liệu CPU", this.lastLoadError);
+            return;
+        }
 
-            this.cpuPayload = snapshotPayload;
-            selectAlgorithm(finalAlg);
-            if (txtQuantum != null) txtQuantum.setText(String.valueOf(finalQuantum));
-            if (cmbPriorityMode != null) cmbPriorityMode.setValue(finalPriorityMode);
-            if (txtMlfqQ0 != null) txtMlfqQ0.setText(String.valueOf(finalQ0));
-            if (txtMlfqQ1 != null) txtMlfqQ1.setText(String.valueOf(finalQ1));
-            if (txtMlfqQ2 != null) txtMlfqQ2.setText(String.valueOf(finalQ2));
-            if (txtMlfqBoost != null) txtMlfqBoost.setText(String.valueOf(finalBoost));
-            updateParamContainers();
-            updateProcessCountFromPayload();
+        this.lastLoadError = null;
+        cancelPendingTasks();
+        this.cpuPayload = rawProcesses;
+        selectAlgorithm(finalAlg);
+        if (txtQuantum != null) txtQuantum.setText(String.valueOf(finalQuantum));
+        if (cmbPriorityMode != null) cmbPriorityMode.setValue(finalPriorityMode);
+        if (txtMlfqQ0 != null) txtMlfqQ0.setText(String.valueOf(finalQ0));
+        if (txtMlfqQ1 != null) txtMlfqQ1.setText(String.valueOf(finalQ1));
+        if (txtMlfqQ2 != null) txtMlfqQ2.setText(String.valueOf(finalQ2));
+        if (txtMlfqBoost != null) txtMlfqBoost.setText(String.valueOf(finalBoost));
+        updateParamContainers();
+        updateProcessCountFromPayload();
 
-            try {
-                var parser = new com.algorithmstudio.service.input.CpuInputParser();
-                var req = parser.parse(snapshotPayload, "JSON", finalAlg, String.valueOf(finalQuantum), finalPriorityMode,
-                        String.valueOf(finalQ0), String.valueOf(finalQ1), String.valueOf(finalQ2), String.valueOf(finalBoost));
-                tableData.clear();
-                for (var p : req.getProcesses()) {
-                    tableData.add(new ProcessMetric(p.getName(), p.getArrival(), p.getBurst(), p.getPriority(), 0, 0));
-                }
-                if (cpuProcessCount != null) cpuProcessCount.setText(String.valueOf(req.getProcesses().size()));
-                if (valAvgWait != null) valAvgWait.setText("—");
-                if (valAvgCompletion != null) valAvgCompletion.setText("—");
-                if (valThroughput != null) valThroughput.setText("—");
-                if (valMakespan != null) valMakespan.setText("—");
-            } catch (Exception ignored) {}
-        };
-        if (Platform.isFxApplicationThread()) applyDataset.run();
-        else Platform.runLater(applyDataset);
+        tableData.clear();
+        for (var p : parsedReq.getProcesses()) {
+            tableData.add(new ProcessMetric(p.getName(), p.getArrival(), p.getBurst(), p.getPriority(), 0, 0));
+        }
+        if (cpuProcessCount != null) cpuProcessCount.setText(String.valueOf(parsedReq.getProcesses().size()));
+        if (valAvgWait != null) valAvgWait.setText("—");
+        if (valAvgCompletion != null) valAvgCompletion.setText("—");
+        if (valThroughput != null) valThroughput.setText("—");
+        if (valMakespan != null) valMakespan.setText("—");
+        if (ganttChartPane != null) ganttChartPane.renderGantt(null);
+        this.currentResponse = null;
     }
 
     public void selectAlgorithm(String alg) {
@@ -1219,7 +1256,10 @@ public class CpuController implements Initializable {
     }
 
     private boolean suppressAlerts = false;
+    private String lastLoadError = null;
+
     public void setSuppressAlertsForTesting(boolean suppress) { this.suppressAlerts = suppress; }
+    public String getLastLoadError() { return lastLoadError; }
 
     private void showAlert(Alert.AlertType type, String title, String msg) {
         if (suppressAlerts) {

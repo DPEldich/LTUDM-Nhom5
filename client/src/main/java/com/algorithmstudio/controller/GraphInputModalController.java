@@ -3,6 +3,7 @@ package com.algorithmstudio.controller;
 import com.algorithmstudio.component.ConsoleEditorPane;
 import com.algorithmstudio.model.GraphRequest;
 import com.algorithmstudio.service.input.*;
+import com.google.gson.*;
 import javafx.animation.PauseTransition;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
@@ -271,6 +272,46 @@ public final class GraphInputModalController extends InputWorkspaceController<Gr
 
     @Override
     protected void afterFileLoaded(File file, String raw, String format) {
+        if ("JSON".equalsIgnoreCase(format) && raw != null && !raw.isBlank()) {
+            try {
+                JsonElement root = JsonParser.parseString(raw);
+                if (root.isJsonObject()) {
+                    JsonObject obj = root.getAsJsonObject();
+                    String newSource = null;
+                    String newDestination = null;
+                    String newMode = null;
+
+                    if (obj.has("source") && obj.get("source").isJsonPrimitive()) {
+                        String s = obj.get("source").getAsString().trim();
+                        if (!s.isBlank()) newSource = s;
+                    }
+                    if (obj.has("destination") && obj.get("destination").isJsonPrimitive()) {
+                        String d = obj.get("destination").getAsString().trim();
+                        if (!d.isBlank()) newDestination = d;
+                    }
+                    if (obj.has("mode") && obj.get("mode").isJsonPrimitive()) {
+                        String m = obj.get("mode").getAsString().trim();
+                        if ("Directed".equalsIgnoreCase(m)) {
+                            newMode = "Directed";
+                        } else if ("Undirected".equalsIgnoreCase(m)) {
+                            newMode = "Undirected";
+                        }
+                    }
+
+                    if (newSource != null) {
+                        source.setText(newSource);
+                    }
+                    if (newDestination != null) {
+                        destination.setText(newDestination);
+                    }
+                    if (newMode != null) {
+                        mode.setValue(newMode);
+                    }
+                }
+            } catch (JsonParseException | IllegalStateException ignored) {
+                // Invalid JSON structure; leave existing parameter inputs untouched so editor diagnostics can report error
+            }
+        }
         modeSnapshots.put("Từ file", new ModeSnapshot(
                 raw, format, source.getText(), destination.getText()));
     }
