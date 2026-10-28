@@ -1,5 +1,6 @@
 package com.algorithmstudio.controller;
 
+import com.algorithmstudio.component.FloatingLabelHelper;
 import com.algorithmstudio.model.User;
 import com.algorithmstudio.protocol.dto.auth.ProfileUpdateRequestDto;
 import com.algorithmstudio.service.remote.ClientErrorMapper;
@@ -59,6 +60,12 @@ public class UpdateModalController implements Initializable {
         if (cmbGender != null) {
             cmbGender.getItems().addAll("Chưa cập nhật", "Nam", "Nữ", "Khác");
         }
+
+        // Install outlined floating labels (Requirement A)
+        if (txtUsername != null) FloatingLabelHelper.wrap(txtUsername, "Username *");
+        if (txtFullName != null) FloatingLabelHelper.wrap(txtFullName, "Họ và tên *");
+        if (cmbGender != null) FloatingLabelHelper.wrap(cmbGender, "Giới tính");
+        if (dpDob != null) FloatingLabelHelper.wrap(dpDob, "Ngày sinh");
 
         // Live reset validation errors on typing
         if (txtUsername != null) {

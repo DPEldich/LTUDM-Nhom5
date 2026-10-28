@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "AlgoVisual · Đa luồng và vòng đời RPC",
+    "locale": "vi",
+    "output": ".archify/core-runtime-20261024-235900/02-server-threads.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/DPEldich/LapTrinhUngDungMang.git",
+      "revision": "191bd38668f383c316bb9984b46770da5528dc8e"
+    }
+  },
+  "participants": [
+    {
+      "id": "peer",
+      "type": "external",
+      "label": "Client",
+      "sublabel": "Socket TCP",
+      "sources": [
+        {
+          "path": "protocol/src/main/java/com/algorithmstudio/protocol/transport/ClientAsyncTransport.java",
+          "line": 371,
+          "end_line": 386
+        }
+      ]
+    },
+    {
+      "id": "accept",
+      "type": "backend",
+      "label": "Acceptor",
+      "sublabel": "1 thread",
+      "sources": [
+        {
+          "path": "server/src/main/java/com/algorithmstudio/server/AlgoVisualServer.java",
+          "line": 154,
+          "end_line": 210
+        }
+      ]
+    },
+    {
+      "id": "io",
+      "type": "backend",
+      "label": "I/O pool",
+      "sublabel": "10 threads mặc định",
+      "sources": [
+        {
+          "path": "server/src/main/java/com/algorithmstudio/server/AlgoVisualServer.java",
+          "line": 101,
+          "end_line": 115
+        },
+        {
+          "path": "server/src/main/java/com/algorithmstudio/server/connection/ServerConnectionHandler.java",
+          "line": 99,
+          "end_line": 176
+        }
+      ]
+    },
+    {
+      "id": "compute",
+      "type": "backend",
+      "label": "Compute",
+      "sublabel": "4 workers / queue 16",
+      "sources": [
+        {
+          "path": "server/src/main/java/com/algorithmstudio/server/compute/ServerComputePool.java",
+          "line": 30,
+          "end_line": 65
+        },
+        {
+          "path": "server/src/main/java/com/algorithmstudio/server/connection/ServerConnectionHandler.java",
+          "line": 219,
+          "end_line": 300
+        }
+      ]
+    },
+    {
+      "id": "timer",
+      "type": "backend",
+      "label": "Scheduler",
+      "sublabel": "1 thread",
+      "sources": [
+        {
+          "path": "server/src/main/java/com/algorithmstudio/server/AlgoVisualServer.java",
+          "line": 133,
+          "end_line": 140
+        },
+        {
+          "path": "server/src/main/java/com/algorithmstudio/server/connection/ServerConnectionHandler.java",
+          "line": 183,
+          "end_line": 215
+        }
+      ]
+    },
+    {
+      "id": "writer",
+      "type": "backend",
+      "label": "Writer pool",
+      "sublabel": "8 threads / queue 16",
+      "sources": [
+        {
+          "path": "server/src/main/java/com/algorithmstudio/server/AlgoVisualServer.java",
+          "line": 117,
+          "end_line": 131
+        },
+        {
+          "path": "server/src/main/java/com/algorithmstudio/server/connection/ServerConnectionHandler.java",
+          "line": 185,
+          "end_line": 212
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "step-1",
+      "from": "peer",
+      "to": "accept",
+      "y": 160,
+      "label": "1. Kết nối TCP mới",
+      "variant": "emphasis",
+      "note": "Admission: tối đa 8 kết nối; vượt ngưỡng chỉ đóng socket mới."
+    },
+    {
+      "id": "step-2",
+      "from": "accept",
+      "to": "io",
+      "y": 250,
+      "label": "2. Giao socket cho I/O",
+      "variant": "emphasis",
+      "note": "I/O thực hiện handshake, tạo ConnectionContext rồi chạy vòng đọc riêng cho kết nối."
+    },
+    {
+      "id": "step-3",
+      "from": "peer",
+      "to": "io",
+      "y": 340,
+      "label": "3. Request đã mã hóa",
+      "variant": "emphasis",
+      "note": "I/O xác thực / giải mã / decode JSON; tạo RequestLifecycle trước khi đưa vào compute."
+    },
+    {
+      "id": "step-4",
+      "from": "io",
+      "to": "timer",
+      "y": 430,
+      "label": "4. Đặt deadline 10s",
+      "variant": "default",
+      "note": "Tính cả thời gian chờ queue; scheduler không thực hiện blocking write."
+    },
+    {
+      "id": "step-5",
+      "from": "io",
+      "to": "compute",
+      "y": 520,
+      "label": "5. Submit bounded task",
+      "variant": "emphasis",
+      "note": "Queue đầy → SERVER_BUSY. Sau submit, I/O tiếp tục đọc để phát hiện ngắt kết nối."
+    },
+    {
+      "id": "step-6",
+      "from": "compute",
+      "to": "peer",
+      "y": 610,
+      "label": "6A. Thành công → response",
+      "variant": "return",
+      "note": "Compute gọi dispatcher / service, serialize có giới hạn, giành quyền trả lời rồi ghi trực tiếp qua WriteDeadlineGuard."
+    },
+    {
+      "id": "step-7",
+      "from": "timer",
+      "to": "compute",
+      "y": 745,
+      "label": "6B. Nếu deadline thắng: cancel",
+      "variant": "security",
+      "note": "Nhánh thay thế 6A: scheduler giành quyền terminal response và cancel / interrupt task."
+    },
+    {
+      "id": "step-8",
+      "from": "timer",
+      "to": "writer",
+      "y": 835,
+      "label": "7B. Giao việc gửi TIMEOUT",
+      "variant": "default",
+      "note": "Writer queue cũng hữu hạn; không nhận được việc hoặc kênh hết hiệu lực thì đóng kết nối."
+    },
+    {
+      "id": "step-9",
+      "from": "writer",
+      "to": "peer",
+      "y": 925,
+      "label": "8B. TIMEOUT mã hóa",
+      "variant": "return",
+      "note": "Writer gửi có write deadline; dọn lifecycle và giải phóng RPC. Compute trả muộn không gửi thêm response."
+    },
+    {
+      "id": "step-10",
+      "from": "peer",
+      "to": "io",
+      "y": 1060,
+      "label": "6C. Nếu EOF / mất kết nối",
+      "variant": "default",
+      "note": "Nhánh thay thế: I/O dừng vòng đọc, đóng context và trả slot kết nối."
+    },
+    {
+      "id": "step-11",
+      "from": "io",
+      "to": "compute",
+      "y": 1150,
+      "label": "7C. Hủy tác vụ đang chạy",
+      "variant": "security",
+      "note": "Hủy task của kết nối; không chờ tính xong mới giải phóng tài nguyên."
+    }
+  ],
+  "segments": [
+    {
+      "from": 145,
+      "to": 700,
+      "label": "Admission → I/O → compute → thành công"
+    },
+    {
+      "from": 725,
+      "to": 1010,
+      "label": "Nhánh thay thế: timeout trước khi trả xong"
+    },
+    {
+      "from": 1040,
+      "to": 1230,
+      "label": "Nhánh thay thế: client ngắt kết nối"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Thông số mặc định, có thể cấu hình",
+      "items": [
+        "Acceptor: 1 thread; maxConnections=8. I/O: maxConnections+2 = 10 threads, queue maxConnections+8 = 16.",
+        "Compute: 4 workers, queue 16; không tạo thread mới cho từng request. Kết nối idle không giữ compute worker.",
+        "Writer: max(4,maxConnections)=8 threads, queue 2×maxConnections=16. Scheduler: 1 thread.",
+        "Nhánh 6A, 6B và 6C là các kết quả thay thế; không phải ba bước liên tiếp của cùng request."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Ai ghi response?",
+      "items": [
+        "Thành công: chính compute worker serialize và writeGuarded. Khi compute phát hiện lỗi hoặc quá hạn, nó cũng có thể giành quyền trả error.",
+        "Scheduler timeout: chuyển blocking write sang responseExecutor. JSON lỗi / queue đầy có thể được trả trực tiếp từ I/O.",
+        "tryBeginTerminalResponse chỉ cho một bên thắng; bên thắng chịu trách nhiệm cleanup / endRpc."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Giới hạn thời gian",
+      "items": [
+        "Handshake 5s; compute deadline 10s gồm chờ queue; request / write timeout mặc định 30s; idle socket 10 phút.",
+        "Các con số là mặc định trong ServerConfig, không phải số đo tải hoặc cấu hình local đã triển khai.",
+        "Một RPC mỗi kênh; nhiều kênh chia sẻ compute pool. Chuyển giao giữa các thread dùng RequestLifecycle / Future / khóa kênh.",
+        "Phân tích tĩnh; Viewer dùng tiếng Anh dự phòng."
+      ]
+    }
+  ]
+}

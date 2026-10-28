@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "AlgoVisual · Giao thức trao đổi dữ liệu",
+    "locale": "vi",
+    "output": ".archify/core-runtime-20261024-235900/01-protocol.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/DPEldich/LapTrinhUngDungMang.git",
+      "revision": "191bd38668f383c316bb9984b46770da5528dc8e"
+    }
+  },
+  "participants": [
+    {
+      "id": "app",
+      "type": "frontend",
+      "label": "Ứng dụng",
+      "sublabel": "Remote adapter",
+      "sources": [
+        {
+          "path": "client/src/main/java/com/algorithmstudio/service/remote/RemoteAlgorithmClient.java",
+          "line": 59,
+          "end_line": 71
+        }
+      ]
+    },
+    {
+      "id": "client",
+      "type": "security",
+      "label": "Kênh client",
+      "sublabel": "JSON + AES-GCM",
+      "sources": [
+        {
+          "path": "protocol/src/main/java/com/algorithmstudio/protocol/crypto/EncryptedChannel.java",
+          "line": 207,
+          "end_line": 245
+        },
+        {
+          "path": "protocol/src/main/java/com/algorithmstudio/protocol/envelope/RequestEnvelope.java",
+          "line": 14,
+          "end_line": 42
+        }
+      ]
+    },
+    {
+      "id": "server",
+      "type": "security",
+      "label": "Kênh server",
+      "sublabel": "Frame + xác thực",
+      "sources": [
+        {
+          "path": "protocol/src/main/java/com/algorithmstudio/protocol/crypto/EncryptedChannel.java",
+          "line": 264,
+          "end_line": 347
+        },
+        {
+          "path": "protocol/src/main/java/com/algorithmstudio/protocol/frame/FrameReader.java",
+          "line": 26,
+          "end_line": 67
+        }
+      ]
+    },
+    {
+      "id": "handler",
+      "type": "backend",
+      "label": "Xử lý RPC",
+      "sublabel": "Dispatcher + service",
+      "sources": [
+        {
+          "path": "server/src/main/java/com/algorithmstudio/server/connection/ServerConnectionHandler.java",
+          "line": 128,
+          "end_line": 168
+        },
+        {
+          "path": "server/src/main/java/com/algorithmstudio/server/connection/ServerConnectionHandler.java",
+          "line": 219,
+          "end_line": 278
+        },
+        {
+          "path": "server/src/main/java/com/algorithmstudio/server/dispatcher/OperationDispatcher.java",
+          "line": 63,
+          "end_line": 104
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "step-1",
+      "from": "app",
+      "to": "client",
+      "y": 160,
+      "label": "1. GRAPH_SOLVE + payload",
+      "variant": "emphasis",
+      "note": "Tạo version=1, requestId UUID, operation, payload."
+    },
+    {
+      "id": "step-2",
+      "from": "client",
+      "to": "server",
+      "y": 250,
+      "label": "2. Frame request mã hóa",
+      "variant": "security",
+      "note": "JSON UTF-8 → AES-GCM → length + AAD + ciphertext + tag."
+    },
+    {
+      "id": "step-3",
+      "from": "server",
+      "to": "handler",
+      "y": 340,
+      "label": "3. JSON đã xác thực",
+      "variant": "emphasis",
+      "note": "Kiểm length, version, direction, sessionId, sequence và GCM tag trước khi giải mã được chuyển lên."
+    },
+    {
+      "id": "step-4",
+      "from": "handler",
+      "to": "server",
+      "y": 450,
+      "label": "4. ResponseEnvelope",
+      "variant": "return",
+      "note": "Kiểm schema / quyền, chạy service; ok + data hoặc error. Giữ nguyên requestId."
+    },
+    {
+      "id": "step-5",
+      "from": "server",
+      "to": "client",
+      "y": 540,
+      "label": "5. Frame response mã hóa",
+      "variant": "security",
+      "note": "Dùng khóa S2C và bộ đếm chiều S2C; phản hồi có giới hạn 16 MiB."
+    },
+    {
+      "id": "step-6",
+      "from": "client",
+      "to": "app",
+      "y": 630,
+      "label": "6. Hoàn tất Future / hiển thị",
+      "variant": "return",
+      "note": "Xác thực và giải mã; đối chiếu requestId trước khi trả kết quả."
+    }
+  ],
+  "segments": [
+    {
+      "from": 145,
+      "to": 420,
+      "label": "Gửi và kiểm tra request"
+    },
+    {
+      "from": 435,
+      "to": 710,
+      "label": "Trả kết quả qua cùng kết nối"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Hợp đồng RPC",
+      "items": [
+        "TCP mặc định 127.0.0.1:5050; JSON UTF-8 nằm trong frame mã hóa. Không phải HTTP hoặc Java Object Serialization.",
+        "Request: version, requestId, operation, payload. Response: version, requestId, ok, data, error.",
+        "Error: code, message, details, retryable. Mỗi kênh chỉ có một RPC đang xử lý; các client khác vẫn chạy song song."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Định dạng gói tin",
+      "items": [
+        "Wire = length 4B big-endian | AAD 29B | ciphertext N bytes | GCM tag 16B.",
+        "length = N + 45, không tính chính prefix 4B. Header AAD được xác thực nhưng không mã hóa.",
+        "AAD = version 4B | direction 1B | sequence 8B | sessionId 16B. Nonce = prefix 4B | sequence 8B."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Giới hạn và lỗi",
+      "items": [
+        "Handshake body ≤32 KiB; request body ≤4 MiB; response body ≤16 MiB, đã gồm AAD + tag.",
+        "FrameReader đọc đủ body, không coi một lần TCP read là một gói; kiểm length trước cấp phát.",
+        "Sai frame / tag / phiên / chiều / sequence: đóng kênh. JSON lỗi có requestId đáng tin có thể nhận error tương ứng.",
+        "Phân tích tĩnh; vị trí dọc biểu diễn thứ tự, không biểu diễn thời gian đo. Viewer dùng tiếng Anh dự phòng."
+      ]
+    }
+  ]
+}

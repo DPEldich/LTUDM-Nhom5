@@ -7,7 +7,7 @@
 
 <VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.algorithmstudio.controller.UpdateModalController"
-      prefWidth="480" maxWidth="500" maxHeight="-Infinity" spacing="0">
+      prefWidth="560" maxWidth="580" maxHeight="-Infinity" spacing="0">
     <styleClass>
         <String fx:value="dialog-surface" />
         <String fx:value="update-modal-surface" />
@@ -59,7 +59,7 @@
                 <ColumnConstraints percentWidth="50" />
             </columnConstraints>
 
-            <VBox styleClass="dialog-form-row" GridPane.columnIndex="0" GridPane.rowIndex="0">
+            <VBox styleClass="dialog-form-row" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.columnSpan="2">
                 <Label text="Username *">
                     <styleClass>
                         <String fx:value="dialog-form-label" />

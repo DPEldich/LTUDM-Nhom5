@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "AlgoVisual · Trao đổi khóa và mã hóa gói tin",
+    "locale": "vi",
+    "output": ".archify/core-runtime-20261024-235900/03-key-exchange.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/DPEldich/LapTrinhUngDungMang.git",
+      "revision": "191bd38668f383c316bb9984b46770da5528dc8e"
+    }
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "frontend",
+      "label": "Client",
+      "sublabel": "Pin cấu hình sẵn",
+      "sources": [
+        {
+          "path": "protocol/src/main/java/com/algorithmstudio/protocol/crypto/ClientHandshakeHandler.java",
+          "line": 127,
+          "end_line": 177
+        },
+        {
+          "path": "protocol/src/main/java/com/algorithmstudio/protocol/crypto/ClientHandshakeHandler.java",
+          "line": 185,
+          "end_line": 255
+        },
+        {
+          "path": "protocol/src/main/java/com/algorithmstudio/protocol/crypto/ClientKeyExchangeMaterial.java",
+          "line": 10,
+          "end_line": 22
+        }
+      ]
+    },
+    {
+      "id": "server",
+      "type": "security",
+      "label": "Server",
+      "sublabel": "RSA private key",
+      "sources": [
+        {
+          "path": "protocol/src/main/java/com/algorithmstudio/protocol/crypto/ServerHandshakeHandler.java",
+          "line": 58,
+          "end_line": 129
+        },
+        {
+          "path": "protocol/src/main/java/com/algorithmstudio/protocol/crypto/ServerHandshakeHandler.java",
+          "line": 130,
+          "end_line": 199
+        },
+        {
+          "path": "protocol/src/main/java/com/algorithmstudio/protocol/crypto/RsaOaepCipher.java",
+          "line": 19,
+          "end_line": 30
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "step-1",
+      "from": "server",
+      "to": "client",
+      "y": 160,
+      "label": "1. SERVER_HELLO · plaintext H",
+      "variant": "default",
+      "note": "version=1, sessionId UUID, serverNonce 32B, public key DER (Base64). Client kiểm SHA-256 pin trước khi dùng khóa."
+    },
+    {
+      "id": "step-2",
+      "from": "client",
+      "to": "server",
+      "y": 290,
+      "label": "2. CLIENT_KEY_EXCHANGE · RSA K",
+      "variant": "security",
+      "note": "Client sinh 2 khóa AES 32B và 2 nonce-prefix 4B; đóng material 138B, RSA-3072 OAEP SHA-256 → ciphertext K 384B."
+    },
+    {
+      "id": "step-3",
+      "from": "server",
+      "to": "client",
+      "y": 420,
+      "label": "3. SERVER_FINISHED · AES S2C · seq=0",
+      "variant": "security",
+      "note": "Server giải RSA, kiểm SHA-256(H), tính transcript; gửi READY + HMAC-SHA256 verifyData trong AES-GCM."
+    },
+    {
+      "id": "step-4",
+      "from": "client",
+      "to": "server",
+      "y": 550,
+      "label": "4. CLIENT_ACK · AES C2S · seq=0",
+      "variant": "security",
+      "note": "Client kiểm direction / session / seq / tag / HMAC rồi gửi ACK cùng transcript. Server xác minh ACK."
+    },
+    {
+      "id": "step-5",
+      "from": "client",
+      "to": "server",
+      "y": 680,
+      "label": "5. RPC request · C2S · seq=1",
+      "variant": "emphasis",
+      "note": "Chỉ sau handshake thành công; nonce = prefix C2S 4B + sequence 8B big-endian."
+    },
+    {
+      "id": "step-6",
+      "from": "server",
+      "to": "client",
+      "y": 790,
+      "label": "6. RPC response · S2C · seq=1",
+      "variant": "return",
+      "note": "Khóa và sequence độc lập theo từng chiều; RPC sau tăng sequence riêng. Sai xác thực thì đóng socket."
+    }
+  ],
+  "segments": [
+    {
+      "from": 145,
+      "to": 640,
+      "label": "Bốn frame thiết lập kênh an toàn"
+    },
+    {
+      "from": 660,
+      "to": 875,
+      "label": "RPC mã hóa sau khi xác nhận hai chiều"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Material trao đổi khóa: 138 bytes",
+      "items": [
+        "Magic AV 2B | clientNonce 32B | AES_C2S 32B | AES_S2C 32B | prefix_C2S 4B | prefix_S2C 4B | SHA-256(H) 32B.",
+        "Hai khóa AES được client sinh ngẫu nhiên trực tiếp bằng SecureRandom rồi bọc bằng RSA; không suy ra từ mật khẩu đăng nhập.",
+        "OAEP dùng SHA-256 và MGF1(SHA-256). Private key RSA lưu phía server; client xác thực public key bằng pin cấu hình sẵn."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Ràng buộc transcript",
+      "items": [
+        "T = SHA-256(uint32BE(len(H)) || H || uint32BE(len(K)) || K), với H/K là raw body đã truyền.",
+        "SERVER_FINISHED: HMAC-SHA256(AES_S2C, ASCII(ALGOVISUAL_V1_SERVER_FINISHED) || T).",
+        "CLIENT_ACK: HMAC-SHA256(AES_C2S, ASCII(ALGOVISUAL_V1_CLIENT_ACK) || T).",
+        "Cả hai xác nhận đều nằm trong frame AES-GCM; sequence 0 dành riêng handshake."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Mã hóa mỗi frame RPC",
+      "items": [
+        "AAD 29B không mã hóa nhưng được GCM xác thực. Payload JSON được mã hóa; tag xác thực dài 16B.",
+        "Nonce 12B được dựng lại từ prefix riêng từng chiều + sequence; không có trường nonce 12B riêng trên wire.",
+        "Bên nhận kiểm version / direction / sessionId / đúng sequence kế tiếp, rồi kiểm tag; chỉ trả plaintext nếu mọi kiểm tra đạt.",
+        "Khóa kênh tách sendLock / recvLock; hết sequence hoặc lỗi mã hóa thì đóng kênh, không tái dùng sequence.",
+        "Handshake timeout mặc định 5s. Phân tích tĩnh; Viewer dùng tiếng Anh dự phòng."
+      ]
+    }
+  ]
+}

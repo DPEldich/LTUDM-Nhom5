@@ -1,6 +1,8 @@
 package com.algorithmstudio.controller;
 
+import com.algorithmstudio.component.FloatingLabelHelper;
 import com.algorithmstudio.component.GraphCanvas;
+import com.algorithmstudio.component.InspectorCollapseHelper;
 import com.algorithmstudio.model.GraphRequest;
 import com.algorithmstudio.model.GraphResponse;
 import com.algorithmstudio.service.AlgorithmClient;
@@ -29,6 +31,20 @@ import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class GraphController implements Initializable {
+
+    @FXML private ScrollPane inspectorScrollPane;
+    @FXML private VBox inspectorContainer;
+    @FXML private HBox headerGraphInspector;
+    @FXML private Label lblGraphInspectorTitle;
+    @FXML private VBox sectionGraphData;
+    @FXML private VBox sectionQueryParams;
+    @FXML private VBox sectionGraphActions;
+    @FXML private Label lblSourceNode;
+    @FXML private Label lblDestinationNode;
+    @FXML private Label lblGraphAlgorithm;
+    @FXML private Label lblGraphMode;
+
+    private InspectorCollapseHelper collapseHelper;
 
     @FXML private VBox graphRoot;
     @FXML private Label graphNodeCount;
@@ -100,6 +116,32 @@ public class GraphController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().addSessionStateListener(sessionListener);
+
+        // Initialize collapsible inspector (Requirement B)
+        if (inspectorScrollPane != null && inspectorContainer != null && headerGraphInspector != null) {
+            java.util.List<javafx.scene.Node> lowerNodes = new java.util.ArrayList<>();
+            if (sectionGraphData != null) lowerNodes.add(sectionGraphData);
+            if (sectionQueryParams != null) lowerNodes.add(sectionQueryParams);
+            if (sectionGraphActions != null) lowerNodes.add(sectionGraphActions);
+
+            collapseHelper = new InspectorCollapseHelper(
+                    inspectorScrollPane,
+                    inspectorContainer,
+                    headerGraphInspector,
+                    lblGraphInspectorTitle,
+                    iconRequestCard,
+                    lowerNodes,
+                    280.0,
+                    52.0
+            );
+        }
+
+        // Floating labels on form fields (Requirement A)
+        if (sourceNode != null) FloatingLabelHelper.wrap(sourceNode, "Nguồn", lblSourceNode);
+        if (destinationNode != null) FloatingLabelHelper.wrap(destinationNode, "Đích", lblDestinationNode);
+        if (graphAlgorithm != null) FloatingLabelHelper.wrap(graphAlgorithm, "Thuật toán", lblGraphAlgorithm);
+        if (graphMode != null) FloatingLabelHelper.wrap(graphMode, "Chế độ", lblGraphMode);
+
         // Embed canvas into container
         if (graphCanvasContainer != null) {
             graphCanvas = new GraphCanvas();
@@ -828,6 +870,10 @@ public class GraphController implements Initializable {
     }
 
     public void dispose() {
+        if (collapseHelper != null) {
+            collapseHelper.dispose();
+            collapseHelper = null;
+        }
         com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().removeSessionStateListener(sessionListener);
         cancelPendingTasks();
         AppState.getInstance().removeNavigationListener(navListener);
@@ -914,5 +960,9 @@ public class GraphController implements Initializable {
 
     public void setGraphCanvasForTesting(GraphCanvas canvas) {
         this.graphCanvas = canvas;
+    }
+
+    public InspectorCollapseHelper getCollapseHelper() {
+        return collapseHelper;
     }
 }

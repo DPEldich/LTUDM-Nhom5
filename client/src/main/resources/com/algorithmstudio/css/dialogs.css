@@ -664,6 +664,22 @@
     -fx-padding: 8px 38px 8px 12px;
 }
 
+/* Give floating labels headroom and keep these account fields comfortable to use. */
+.update-modal-surface .floating-field-wrapper,
+.password-modal-surface .dialog-password-wrapper {
+    -fx-min-height: 54px;
+    -fx-pref-height: 54px;
+}
+
+.update-modal-surface .floating-field-wrapper .text-field,
+.update-modal-surface .floating-field-wrapper .combo-box,
+.update-modal-surface .floating-field-wrapper .date-picker,
+.password-modal-surface .dialog-password-field {
+    -fx-min-height: 46px;
+    -fx-pref-height: 46px;
+    -fx-font-size: 14px;
+}
+
 .dialog-eye-btn {
     -fx-background-color: transparent;
     -fx-background-radius: 6px;

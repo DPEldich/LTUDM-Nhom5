@@ -2,7 +2,9 @@ package com.algorithmstudio.controller;
 
 import com.algorithmstudio.util.AppState;
 
+import com.algorithmstudio.component.FloatingLabelHelper;
 import com.algorithmstudio.component.GanttChartPane;
+import com.algorithmstudio.component.InspectorCollapseHelper;
 import com.algorithmstudio.model.CpuRequest;
 import com.algorithmstudio.model.CpuResponse;
 import com.algorithmstudio.model.ProcessMetric;
@@ -56,6 +58,16 @@ import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class CpuController implements Initializable {
+
+    @FXML private ScrollPane scrollCpuInspector;
+    @FXML private VBox cpuInspectorContent;
+    @FXML private HBox headerCpuInspector;
+    @FXML private Label lblCpuInspectorTitle;
+    @FXML private VBox sectionAlgSelection;
+    @FXML private VBox sectionProcessInput;
+    @FXML private VBox sectionCpuActions;
+
+    private InspectorCollapseHelper collapseHelper;
 
     @FXML private Label cpuProcessCount;
 
@@ -178,6 +190,10 @@ public class CpuController implements Initializable {
             return;
         }
         cancelPendingTasks();
+        if (collapseHelper != null) {
+            collapseHelper.dispose();
+            collapseHelper = null;
+        }
         disposed = true;
         com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().removeSessionStateListener(sessionListener);
         com.algorithmstudio.util.AppState.getInstance().removeNavigationListener(navigationListener);
@@ -237,6 +253,35 @@ public class CpuController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().addSessionStateListener(sessionListener);
+
+        // Initialize collapsible inspector (Requirement B)
+        if (scrollCpuInspector != null && cpuInspectorContent != null && headerCpuInspector != null) {
+            List<Node> lowerNodes = new java.util.ArrayList<>();
+            if (gridCpuAlgorithms != null) lowerNodes.add(gridCpuAlgorithms);
+            if (sectionParameters != null) lowerNodes.add(sectionParameters);
+            if (sectionProcessInput != null) lowerNodes.add(sectionProcessInput);
+            if (sectionCpuActions != null) lowerNodes.add(sectionCpuActions);
+
+            collapseHelper = new InspectorCollapseHelper(
+                    scrollCpuInspector,
+                    cpuInspectorContent,
+                    headerCpuInspector,
+                    lblCpuInspectorTitle,
+                    iconScheduleCard,
+                    lowerNodes,
+                    300.0,
+                    52.0
+            );
+        }
+
+        // Floating labels on parameter controls (Requirement A)
+        if (txtQuantum != null) FloatingLabelHelper.wrap(txtQuantum, "Quantum (RR)");
+        if (cmbPriorityMode != null) FloatingLabelHelper.wrap(cmbPriorityMode, "Chế độ ưu tiên");
+        if (txtMlfqQ0 != null) FloatingLabelHelper.wrap(txtMlfqQ0, "Q0 (RR)");
+        if (txtMlfqQ1 != null) FloatingLabelHelper.wrap(txtMlfqQ1, "Q1 (RR)");
+        if (txtMlfqQ2 != null) FloatingLabelHelper.wrap(txtMlfqQ2, "Q2 (RR)");
+        if (txtMlfqBoost != null) FloatingLabelHelper.wrap(txtMlfqBoost, "Chu kỳ Priority Boost");
+
         // Gantt Chart Component
         if (ganttContainer != null) {
             ganttChartPane = new GanttChartPane();
@@ -1185,5 +1230,9 @@ public class CpuController implements Initializable {
                 : null;
         Alert alert = com.algorithmstudio.util.DialogHelper.createAlert(type, title, null, msg, owner);
         alert.show();
+    }
+
+    public InspectorCollapseHelper getCollapseHelper() {
+        return collapseHelper;
     }
 }

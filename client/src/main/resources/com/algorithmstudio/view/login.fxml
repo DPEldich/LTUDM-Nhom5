@@ -12,9 +12,9 @@
             styleClass="auth-root, auth-lavender-root">
 
     <StackPane fx:id="authBackgroundPane" id="authBackgroundPane" alignment="CENTER" minHeight="-Infinity" styleClass="auth-lavender-container">
-        <!-- Centered 380-400px Form Container (maxHeight USE_PREF_SIZE / -Infinity, centered vertically) -->
+        <!-- Wider auth form, constrained by the available viewport. -->
         <VBox fx:id="authShell" id="authShell" alignment="TOP_CENTER" styleClass="auth-lavender-panel"
-              minWidth="340" prefWidth="380" maxWidth="400" minHeight="-Infinity" maxHeight="-Infinity" StackPane.alignment="CENTER">
+              minWidth="340" prefWidth="480" maxWidth="480" minHeight="-Infinity" maxHeight="-Infinity" StackPane.alignment="CENTER">
 
             <!-- Brand Lockup: 56px logo beside EXACT text 'Algorithms Studio' with Cormorant Garamond -->
             <HBox fx:id="brandHeader" id="brandHeader" alignment="CENTER" spacing="14" styleClass="auth-lavender-brand-box">

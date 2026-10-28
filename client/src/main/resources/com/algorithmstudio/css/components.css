@@ -1093,3 +1093,259 @@
 .icon-white .icon-svg {
     -fx-stroke: -color-fg-on-accent;
 }
+
+/* -----------------------------------------------------------------------------
+   15. Outlined Floating Labels System (UI-FLOAT-COLLAPSE-20261028)
+   ----------------------------------------------------------------------------- */
+.floating-field-wrapper {
+    -fx-alignment: CENTER_LEFT;
+}
+
+.floating-field-outline {
+    -fx-background-color: transparent;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+}
+
+.floating-field-outline:hover,
+.floating-field-wrapper:hover .floating-field-outline {
+    -fx-border-color: -color-fg-muted;
+}
+
+.floating-field-wrapper:field-focused .floating-field-outline,
+.floating-field-wrapper.field-focused .floating-field-outline,
+.floating-field-outline.field-focused {
+    -fx-border-color: -color-focus;
+    -fx-border-width: 1.5px;
+}
+
+/* ERROR TAKES PRECEDENCE OVER FOCUS */
+.floating-field-wrapper.field-error .floating-field-outline,
+.floating-field-wrapper.error .floating-field-outline,
+.floating-field-wrapper:field-error .floating-field-outline,
+.floating-field-wrapper:error .floating-field-outline,
+.floating-field-outline.field-error,
+.floating-field-outline.error,
+.floating-field-outline:field-error,
+.floating-field-outline:error,
+.floating-field-wrapper.field-error:field-focused .floating-field-outline,
+.floating-field-wrapper.field-error.field-focused .floating-field-outline,
+.floating-field-wrapper.error:field-focused .floating-field-outline,
+.floating-field-wrapper.error.field-focused .floating-field-outline,
+.floating-field-outline.field-error.field-focused,
+.floating-field-outline.field-error:field-focused,
+.floating-field-outline.error.field-focused,
+.floating-field-outline.error:field-focused {
+    -fx-border-color: -color-danger !important;
+    -fx-border-width: 1.5px !important;
+}
+
+.floating-field-outline.field-error:hover,
+.floating-field-outline.error:hover,
+.floating-field-wrapper.field-error:hover .floating-field-outline,
+.floating-field-wrapper.error:hover .floating-field-outline {
+    -fx-border-color: derive(-color-danger, -12%) !important;
+}
+
+.floating-field-wrapper:disabled .floating-field-outline,
+.floating-field-wrapper.disabled .floating-field-outline,
+.floating-field-outline:disabled {
+    -fx-border-color: -color-separator !important;
+}
+
+.floating-field-label {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-muted;
+    -fx-padding: 0 4px;
+}
+
+.floating-field-wrapper:field-focused .floating-field-label,
+.floating-field-wrapper.field-focused .floating-field-label {
+    -fx-text-fill: -color-focus;
+}
+
+.floating-field-wrapper.field-error .floating-field-label,
+.floating-field-wrapper.error .floating-field-label,
+.floating-field-wrapper:field-error .floating-field-label,
+.floating-field-wrapper:error .floating-field-label,
+.floating-field-label.field-error,
+.floating-field-label.error,
+.floating-field-label:field-error,
+.floating-field-label:error,
+.floating-field-wrapper.field-error:field-focused .floating-field-label,
+.floating-field-wrapper.field-error.field-focused .floating-field-label,
+.floating-field-wrapper.error:field-focused .floating-field-label,
+.floating-field-wrapper.error.field-focused .floating-field-label {
+    -fx-text-fill: -color-danger !important;
+}
+
+.floating-field-wrapper:disabled .floating-field-label,
+.floating-field-wrapper.disabled .floating-field-label,
+.floating-field-label:disabled {
+    -fx-text-fill: -color-fg-muted !important;
+}
+
+.floating-field-wrapper:disabled,
+.floating-field-wrapper.disabled {
+    -fx-opacity: 0.55;
+}
+
+.floating-field-control {
+    -fx-background-color: transparent !important;
+    -fx-border-color: transparent !important;
+    -fx-padding: 0 12px;
+}
+
+.floating-field-control.text-area {
+    -fx-padding: 8px 12px;
+}
+
+.floating-field-control.console-editor-pane,
+.floating-field-wrapper .console-editor-pane {
+    -fx-padding: 0 !important;
+}
+
+/* Ensure no second border when focused or in error (UI-FLOAT-COLLAPSE-20261028) */
+.floating-field-wrapper .floating-field-control,
+.floating-field-wrapper .floating-field-control:focused,
+.floating-field-wrapper .floating-field-control.field-focused,
+.floating-field-wrapper .floating-field-control.field-error,
+.floating-field-wrapper .floating-field-control.error,
+.floating-field-wrapper .floating-field-control:disabled,
+.floating-field-wrapper .text-field,
+.floating-field-wrapper .text-field:focused,
+.floating-field-wrapper .text-field.field-error,
+.floating-field-wrapper .text-field.error,
+.floating-field-wrapper .text-field:disabled,
+.floating-field-wrapper .password-field,
+.floating-field-wrapper .password-field:focused,
+.floating-field-wrapper .password-field.field-error,
+.floating-field-wrapper .password-field.error,
+.floating-field-wrapper .password-field:disabled,
+.floating-field-wrapper .combo-box,
+.floating-field-wrapper .combo-box:focused,
+.floating-field-wrapper .combo-box.field-error,
+.floating-field-wrapper .combo-box.error,
+.floating-field-wrapper .combo-box:disabled,
+.floating-field-wrapper .date-picker,
+.floating-field-wrapper .date-picker:focused,
+.floating-field-wrapper .date-picker.field-error,
+.floating-field-wrapper .date-picker.error,
+.floating-field-wrapper .date-picker:disabled,
+.floating-field-wrapper .date-picker .text-field,
+.floating-field-wrapper .date-picker .text-field:focused,
+.floating-field-wrapper .date-picker .text-field.field-error,
+.floating-field-wrapper .date-picker .text-field.error,
+.floating-field-wrapper .date-picker .text-field:disabled,
+.floating-field-wrapper .text-area,
+.floating-field-wrapper .text-area:focused,
+.floating-field-wrapper .text-area.field-error,
+.floating-field-wrapper .text-area.error,
+.floating-field-wrapper .text-area:disabled,
+.floating-field-wrapper .field,
+.floating-field-wrapper .field:focused,
+.floating-field-wrapper .field.field-error,
+.floating-field-wrapper .field.error,
+.floating-field-wrapper .field:disabled,
+.floating-field-wrapper .field-error,
+.floating-field-wrapper .field-error:focused,
+.floating-field-wrapper .field-error:hover {
+    -fx-background-color: transparent !important;
+    -fx-border-color: transparent !important;
+    -fx-box-border: transparent !important;
+    -fx-focus-color: transparent !important;
+    -fx-faint-focus-color: transparent !important;
+    -fx-inner-border: transparent !important;
+    -fx-body-color: transparent !important;
+    -fx-background-insets: 0 !important;
+    -fx-border-width: 0 !important;
+}
+
+.floating-field-wrapper .text-area .content,
+.floating-field-wrapper .text-area:focused .content,
+.floating-field-wrapper .text-area .scroll-pane,
+.floating-field-wrapper .text-area .scroll-pane .viewport {
+    -fx-background-color: transparent !important;
+}
+
+/* -----------------------------------------------------------------------------
+   16. Collapsible Inspector System (UI-FLOAT-COLLAPSE-20261028)
+   ----------------------------------------------------------------------------- */
+.inspector-header-trigger {
+    -fx-cursor: hand;
+    -fx-padding: 4px 6px;
+    -fx-background-radius: 6px;
+}
+
+.inspector-header-trigger:hover {
+    -fx-background-color: -color-bg-control-hover;
+}
+
+.inspector-header-trigger:focused {
+    -fx-border-color: -color-accent-fill;
+    -fx-border-radius: 6px;
+    -fx-border-width: 1px;
+}
+
+.inspector-restore-icon-box {
+    -fx-alignment: CENTER;
+    -fx-min-width: 36px;
+    -fx-pref-width: 36px;
+    -fx-min-height: 36px;
+    -fx-pref-height: 36px;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+}
+
+.inspector-restore-icon-box:hover {
+    -fx-background-color: -color-bg-control-hover;
+}
+
+.inspector-collapse-indicator {
+    -fx-alignment: CENTER_RIGHT;
+    -fx-min-width: 20px;
+    -fx-pref-width: 20px;
+}
+
+.inspector-collapsed {
+    -fx-padding: 0;
+}
+
+.cpu-workspace .cpu-inspector-scroll.inspector-collapsed .cpu-inspector,
+.graph-workspace .graph-inspector-scroll.inspector-collapsed .graph-inspector,
+.inspector-collapsed .cpu-inspector,
+.inspector-collapsed .graph-inspector {
+    -fx-padding: 8px 0px 8px 0px !important;
+    -fx-spacing: 0px !important;
+}
+
+.cpu-workspace .cpu-inspector-scroll.inspector-collapsed .cpu-inspector-section,
+.graph-workspace .graph-inspector-scroll.inspector-collapsed .graph-inspector-section,
+.inspector-collapsed .cpu-inspector-section,
+.inspector-collapsed .graph-inspector-section {
+    -fx-padding: 0px !important;
+    -fx-spacing: 0px !important;
+}
+
+.inspector-collapsed .inspector-header-trigger {
+    -fx-padding: 0px !important;
+    -fx-alignment: CENTER !important;
+}
+
+.inspector-restore-svg {
+    -fx-stroke: -color-accent-fill;
+    -fx-stroke-width: 2.2;
+    -fx-fill: transparent;
+    -fx-stroke-linecap: round;
+    -fx-stroke-linejoin: round;
+}
+
+.inspector-collapse-svg {
+    -fx-stroke: -color-fg-muted;
+    -fx-stroke-width: 1.8;
+    -fx-fill: transparent;
+    -fx-stroke-linecap: round;
+    -fx-stroke-linejoin: round;
+}

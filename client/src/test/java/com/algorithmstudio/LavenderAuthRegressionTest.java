@@ -4,6 +4,7 @@ import com.algorithmstudio.controller.LoginController;
 import com.algorithmstudio.util.ThemeManager;
 import javafx.application.Platform;
 import javafx.css.PseudoClass;
+import javafx.geometry.Pos;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -163,7 +164,7 @@ public class LavenderAuthRegressionTest {
             assertTrue(submitBtn.getParent() instanceof javafx.scene.layout.HBox, "Submit button wrapped in centered HBox");
             assertTrue(submitBtn.getWidth() < 300.0 || submitBtn.getMaxWidth() < 350.0, "CTA button must not stretch full width");
 
-            // 4. Label / Value region separation at increased 54px pill height (+4px padding, +2px font)
+            // 4. Outlined floating label & centered value geometry verification (UI-FLOAT-COLLAPSE-20261028)
             controller.getLoginUsername().setText("nguoidung_lavender");
             controller.getLoginPassword().setText("MatKhau@2026");
             root.applyCss();
@@ -177,10 +178,18 @@ public class LavenderAuthRegressionTest {
             double txtPadTop = txtU.getPadding().getTop();
             double txtPadLeft = txtU.getPadding().getLeft();
 
-            assertTrue(lblMaxY <= 20.0, "Floating label bottom must be in top region (<= 20px, was " + lblMaxY + ")");
-            assertTrue(txtPadTop >= 23.0, "Text field top padding must push text into lower region (>= 23px, was " + txtPadTop + ")");
-            assertTrue(txtPadLeft >= 18.0, "Text field left padding must be increased by 4px (>= 18px, was " + txtPadLeft + ")");
-            assertTrue(txtPadTop >= lblMaxY, "Floating label and entered text must not overlap vertically");
+            assertTrue(lblMaxY <= 20.0, "Floating label must be centered on top border region (<= 20px, was " + lblMaxY + ")");
+            assertEquals(Pos.CENTER_LEFT, txtU.getAlignment(), "Text field value must be vertically centered");
+            assertTrue(txtPadTop < 20.0, "Text field value must be vertically centered instead of pushed down (< 20px, was " + txtPadTop + ")");
+            assertTrue(txtPadLeft >= 18.0, "Text field left padding must be maintained (>= 18px, was " + txtPadLeft + ")");
+
+            StackPane uWrapper = (StackPane) txtU.getParent();
+            assertNotNull(uWrapper, "Username wrapper exists");
+            Node outline = uWrapper.getChildren().stream()
+                    .filter(n -> n.getStyleClass().contains("floating-field-outline"))
+                    .findFirst().orElse(null);
+            assertNotNull(outline, "Outline region exists in wrapper");
+            assertNotNull(outline.getClip(), "Outline region must have a notch cutout clip applied when floating");
 
             // 5. Compact mode (46px) geometry verification
             root.getStyleClass().add("compact-height");
@@ -189,9 +198,10 @@ public class LavenderAuthRegressionTest {
 
             double compactPadTop = txtU.getPadding().getTop();
             double compactLblMaxY = lblU.getBoundsInParent().getMaxY();
-            assertTrue(compactPadTop >= 20.0, "Compact top padding must be >= 20px (was " + compactPadTop + ")");
-            assertTrue(compactLblMaxY <= 19.0, "Compact label bottom must be <= 19px (was " + compactLblMaxY + ")");
-            assertTrue(compactPadTop >= compactLblMaxY - 1.0, "Compact mode must maintain clean vertical separation");
+            assertEquals(Pos.CENTER_LEFT, txtU.getAlignment(), "Compact mode value must be vertically centered");
+            assertTrue(compactPadTop < 20.0, "Compact top padding must maintain centered value (< 20px, was " + compactPadTop + ")");
+            assertTrue(compactLblMaxY <= 20.0, "Compact label bottom must be <= 20px (was " + compactLblMaxY + ")");
+            assertNotNull(outline.getClip(), "Compact mode must maintain notch cutout clip");
             root.getStyleClass().remove("compact-height");
         });
     }

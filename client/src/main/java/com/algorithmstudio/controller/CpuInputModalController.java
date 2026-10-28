@@ -226,7 +226,7 @@ public final class CpuInputModalController extends InputWorkspaceController<CpuR
         });
 
         if (shell.getEditorWrapper() != null) {
-            shell.getEditorWrapper().getChildren().setAll(consoleEditorPane);
+            shell.setEditorSurface(consoleEditorPane, "Dữ liệu nguồn");
         }
 
         // Live text & caret listeners for debounced checking (~400ms)
@@ -795,7 +795,7 @@ public final class CpuInputModalController extends InputWorkspaceController<CpuR
             consoleEditorPane.setConsoleModeActive(false);
         }
         if (shell.getEditorWrapper() != null) {
-            shell.getEditorWrapper().getChildren().setAll(shell.getEditorControl());
+            shell.setEditorSurface(shell.getEditorControl(), "Dữ liệu nguồn");
         }
         super.dispose();
     }

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "0970f170-459e-4e3b-9d20-d3a83a5dfc2e",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "D:\\AlgoVisual\\.archify\\core-runtime-20261024-235900\\01-protocol.json",
+  "output": "D:\\AlgoVisual\\.archify\\core-runtime-20261024-235900\\01-protocol.html",
+  "specification": {
+    "sha256": "16370415718dccd9bd5ba0343f54fb73c91e9fe1485208a7a09aa754bf199875",
+    "bytes": 6009
+  },
+  "artifact": {
+    "sha256": "6231d383112132aedfb664e99e1645c1a768c6a2616221eaa93b27751bfe3f16",
+    "bytes": 816200
+  }
+}

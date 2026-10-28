@@ -1,5 +1,7 @@
 package com.algorithmstudio.controller;
 
+import com.algorithmstudio.component.FloatingLabelHelper;
+
 import com.algorithmstudio.component.GraphLayoutFactory;
 import com.algorithmstudio.component.GraphLayoutSnapshot;
 import com.algorithmstudio.component.GraphNodeMovePolicy;
@@ -213,6 +215,7 @@ public class GraphSimulationModalController implements Initializable {
         if (cmbSpeed != null) {
             cmbSpeed.getItems().setAll("0.5×", "1.0×", "2.0×");
             cmbSpeed.setValue("1.0×");
+            FloatingLabelHelper.wrap(cmbSpeed, "Tốc độ");
             cmbSpeed.setOnAction(e -> {
                 if (session != null) {
                     double speedVal = parseSpeed(cmbSpeed.getValue());

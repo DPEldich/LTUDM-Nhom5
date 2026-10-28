@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "6b7b76de-731a-4601-9be3-4e7174ebd17e",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "D:\\AlgoVisual\\.archify\\core-runtime-20261024-235900\\03-key-exchange.json",
+  "output": "D:\\AlgoVisual\\.archify\\core-runtime-20261024-235900\\03-key-exchange.html",
+  "specification": {
+    "sha256": "43cc2b9c6a751705c129f11bfa69425b496e66c029446cb4f4f492b80adc2044",
+    "bytes": 5865
+  },
+  "artifact": {
+    "sha256": "79f54745d15b12b5b90534d0a0c51a5bd3f1080c92aa03e7fe8c1a94379fa7cb",
+    "bytes": 813102
+  }
+}

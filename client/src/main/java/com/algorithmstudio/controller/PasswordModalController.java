@@ -1,5 +1,7 @@
 package com.algorithmstudio.controller;
 
+import com.algorithmstudio.component.FloatingLabelHelper;
+
 import com.algorithmstudio.protocol.dto.auth.PasswordChangeRequestDto;
 import com.algorithmstudio.protocol.dto.auth.PasswordVerifyRequestDto;
 import com.algorithmstudio.protocol.dto.auth.SuccessResponseDto;
@@ -211,6 +213,35 @@ public class PasswordModalController implements Initializable {
 
         setupEnterKeyHandler(txtConfirmPassword, this::handleSubmitStep2);
         setupEnterKeyHandler(txtConfirmPasswordVisible, this::handleSubmitStep2);
+
+        // Install outlined floating labels on password fields (Requirement A)
+        installFloatingPassword(txtCurrentPassword, txtCurrentPasswordVisible, btnToggleCurrentPassword, "Mật khẩu hiện tại *");
+        installFloatingPassword(txtNewPassword, txtNewPasswordVisible, btnToggleNewPassword, "Mật khẩu mới *");
+        installFloatingPassword(txtConfirmPassword, txtConfirmPasswordVisible, btnToggleConfirmPassword, "Xác thực mật khẩu *");
+    }
+
+    private void installFloatingPassword(PasswordField masked, TextField visible, Button eyeBtn, String title) {
+        if (masked == null || !(masked.getParent() instanceof StackPane wrapper)) return;
+        Label label = null;
+        if (wrapper.getParent() instanceof javafx.scene.layout.Pane parentPane) {
+            int idx = parentPane.getChildren().indexOf(wrapper);
+            if (idx > 0) {
+                javafx.scene.Node prev = parentPane.getChildren().get(idx - 1);
+                if (prev instanceof Label lbl) {
+                    label = lbl;
+                    parentPane.getChildren().remove(lbl);
+                }
+            }
+        }
+        if (label == null) {
+            label = new Label(title);
+        }
+        label.getStyleClass().add("floating-field-label");
+        if (!wrapper.getChildren().contains(label)) {
+            wrapper.getChildren().add(label);
+        }
+        String prompt = masked.getPromptText();
+        FloatingLabelHelper.installPassword(wrapper, masked, visible, eyeBtn, label, prompt);
     }
 
     private void setupEnterKeyHandler(TextField field, Runnable action) {

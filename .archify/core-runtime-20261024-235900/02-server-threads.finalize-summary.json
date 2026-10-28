@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\AlgoVisual\\.archify\\core-runtime-20261024-235900\\02-server-threads.json",
+    "sha256": "3f6b0ae1fa079af7df4b563e9fab150c3ea05cf51615d153440839c80c6cdb8e",
+    "bytes": 8583
+  },
+  "artifact": {
+    "path": "D:\\AlgoVisual\\.archify\\core-runtime-20261024-235900\\02-server-threads.html",
+    "sha256": "611f31c4f9c96f9b64d5115fb81a274726ef3f3b1720bdaabfa7ebfe89e95252",
+    "bytes": 825147
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [
+    {
+      "code": "i18n/locale-fallback",
+      "severity": "warning",
+      "message": "meta.locale \"vi\" has no bundled catalog and no usable meta.translations; the Viewer chrome and <html lang> fall back to English.",
+      "subject": {
+        "diagramType": "sequence",
+        "path": "/meta/locale"
+      },
+      "evidence": {
+        "locale": "vi",
+        "bundledLocales": [
+          "en",
+          "zh-CN",
+          "zh-TW",
+          "es",
+          "ko",
+          "ar"
+        ]
+      },
+      "supportedFixes": [
+        "Supply meta.translations for this locale.",
+        "Use a bundled locale: en, zh-CN, zh-TW, es, ko, ar."
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\AlgoVisual\\.archify\\core-runtime-20261024-235900\\02-server-threads.finalize.json",
+    "summaryReceipt": "D:\\AlgoVisual\\.archify\\core-runtime-20261024-235900\\02-server-threads.finalize-summary.json",
+    "browserCheckReceipt": "D:\\AlgoVisual\\.archify\\core-runtime-20261024-235900\\02-server-threads.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-10-24T16:43:37.876Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4253,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

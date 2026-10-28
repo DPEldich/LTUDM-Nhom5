@@ -1,5 +1,7 @@
 package com.algorithmstudio.controller;
 
+import com.algorithmstudio.component.FloatingLabelHelper;
+
 import com.algorithmstudio.model.User;
 import com.algorithmstudio.protocol.dto.dataset.DatasetCreateRequestDto;
 import com.algorithmstudio.protocol.dto.dataset.DatasetDetailDto;
@@ -229,6 +231,7 @@ public class DatasetsController implements Initializable {
         }
 
         if (searchField != null) {
+            FloatingLabelHelper.wrap(searchField, "Tìm kiếm");
             searchField.textProperty().addListener((obs, oldVal, newVal) -> {
                 currentPage = 1;
                 scheduleDebouncedSearch();
@@ -1137,6 +1140,10 @@ public class DatasetsController implements Initializable {
         grid.add(cmbVisibility, 1, 2);
         grid.add(lblError, 0, 3, 2, 1);
 
+        FloatingLabelHelper.wrap(txtName, "Tên bộ dữ liệu *", lblName);
+        FloatingLabelHelper.wrap(txtDesc, "Mô tả", lblDesc);
+        FloatingLabelHelper.wrap(cmbVisibility, "Quyền hiển thị", lblVis);
+
         ScrollPane scroll = new ScrollPane(grid);
         scroll.getStyleClass().add("dialog-content-scroll");
         scroll.setFitToWidth(true);
@@ -1288,6 +1295,9 @@ public class DatasetsController implements Initializable {
         grid.add(lblDesc, 0, 1);
         grid.add(txtDesc, 1, 1);
         grid.add(lblError, 0, 2, 2, 1);
+
+        FloatingLabelHelper.wrap(txtName, "Tên bộ dữ liệu *", lblName);
+        FloatingLabelHelper.wrap(txtDesc, "Mô tả", lblDesc);
 
         ScrollPane scroll = new ScrollPane(grid);
         scroll.getStyleClass().add("dialog-content-scroll");

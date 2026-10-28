@@ -336,10 +336,18 @@ public class ConsoleInputInteractionTest {
         runOnFx(() -> {
             var wrapper = fix.shell.getEditorWrapper();
             assertNotNull(wrapper);
-            assertTrue(wrapper.getChildren().contains(fix.modal.getConsoleEditorPane()));
+            boolean containsConsole = wrapper.getChildren().contains(fix.modal.getConsoleEditorPane())
+                    || (wrapper.getChildren().size() > 0
+                        && wrapper.getChildren().get(0) instanceof com.algorithmstudio.component.FloatingFieldWrapper ffw
+                        && ffw.getContentNode() == fix.modal.getConsoleEditorPane());
+            assertTrue(containsConsole, "ConsoleEditorPane must be present in editorWrapper");
 
             fix.modal.dispose();
-            assertTrue(wrapper.getChildren().contains(fix.shell.getEditorControl()),
+            boolean containsEditor = wrapper.getChildren().contains(fix.shell.getEditorControl())
+                    || (wrapper.getChildren().size() > 0
+                        && wrapper.getChildren().get(0) instanceof com.algorithmstudio.component.FloatingFieldWrapper ffw
+                        && (ffw.getContentNode() == fix.shell.getEditorControl() || ffw.getControl() == fix.shell.getEditorControl()));
+            assertTrue(containsEditor,
                     "Original TextArea must be restored to editorWrapper on disposal");
         });
     }

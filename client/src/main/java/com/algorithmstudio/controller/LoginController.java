@@ -1,5 +1,6 @@
 package com.algorithmstudio.controller;
 
+import com.algorithmstudio.component.FloatingLabelHelper;
 import com.algorithmstudio.util.AppSceneTransition;
 
 import com.algorithmstudio.App;
@@ -35,7 +36,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Controller for the minimal Lavender Login / Register screen (LAVENDER-01).
- * Features full-window lavender background, centered 380-400px form without card wrapping,
+ * Features full-window lavender background, centered 480px form without card wrapping,
  * native 32px triangle logo, floating labels when populated, password visibility toggle,
  * inline validation errors, sane date parsing, and keyboard accessibility.
  */
@@ -273,47 +274,18 @@ public class LoginController implements Initializable {
 
         // Register gender
         if (regGender != null && lblRegGender != null) {
-            StackPane.setAlignment(lblRegGender, Pos.TOP_LEFT);
-            lblRegGender.setMouseTransparent(true);
-            lblRegGender.toFront();
-            regGender.valueProperty().addListener((obs, o, n) -> {
-                boolean hasValue = n != null && !n.trim().isEmpty() && !"Giới tính".equalsIgnoreCase(n.trim());
-                lblRegGender.setVisible(hasValue);
-                lblRegGender.setManaged(hasValue);
-                if (hasValue) {
-                    if (!regGender.getStyleClass().contains("has-floating-label")) {
-                        regGender.getStyleClass().add("has-floating-label");
-                    }
-                } else {
-                    regGender.getStyleClass().remove("has-floating-label");
-                }
-                clearFieldError(errRegGender);
-            });
-            boolean hasValue = regGender.getValue() != null && !regGender.getValue().trim().isEmpty() && !"Giới tính".equalsIgnoreCase(regGender.getValue().trim());
-            lblRegGender.setVisible(hasValue);
-            lblRegGender.setManaged(hasValue);
+            if (regGender.getParent() instanceof StackPane wrapper) {
+                FloatingLabelHelper.install(wrapper, regGender, lblRegGender, "Giới tính");
+            }
+            regGender.valueProperty().addListener((obs, o, n) -> clearFieldError(errRegGender));
         }
     }
 
     private void wireFloatingLabel(TextInputControl field, Label label) {
         if (field == null || label == null) return;
-        StackPane.setAlignment(label, Pos.TOP_LEFT);
-        label.setMouseTransparent(true);
-        label.toFront();
-        Runnable update = () -> {
-            boolean hasText = field.getText() != null && !field.getText().isEmpty();
-            label.setVisible(hasText);
-            label.setManaged(hasText);
-            if (hasText) {
-                if (!field.getStyleClass().contains("has-floating-label")) {
-                    field.getStyleClass().add("has-floating-label");
-                }
-            } else {
-                field.getStyleClass().remove("has-floating-label");
-            }
-        };
-        field.textProperty().addListener((obs, oldV, newV) -> update.run());
-        update.run();
+        if (field.getParent() instanceof StackPane wrapper) {
+            FloatingLabelHelper.install(wrapper, field, label);
+        }
     }
 
     private void setupPasswordToggles() {
@@ -431,22 +403,11 @@ public class LoginController implements Initializable {
             clearFieldError(errorLabel);
         });
 
-        // Floating label wiring for both masked and visible
-        wireFloatingLabel(masked, floatingLabel);
-        visible.textProperty().addListener((obs, oldV, newV) -> {
-            boolean hasText = newV != null && !newV.isEmpty();
-            if (floatingLabel != null) {
-                floatingLabel.setVisible(hasText);
-                floatingLabel.setManaged(hasText);
-            }
-            if (hasText) {
-                if (!visible.getStyleClass().contains("has-floating-label")) {
-                    visible.getStyleClass().add("has-floating-label");
-                }
-            } else {
-                visible.getStyleClass().remove("has-floating-label");
-            }
-        });
+        // Floating label wiring for both masked and visible with outlined notch
+        if (masked.getParent() instanceof StackPane wrapper) {
+            String prompt = isLogin ? "Mật khẩu" : "Mật khẩu từ 8 đến 128 ký tự";
+            FloatingLabelHelper.installPassword(wrapper, masked, visible, eyeBtn, floatingLabel, prompt);
+        }
 
         eyeBtn.setOnAction(e -> {
             boolean currentlyRevealed = isLogin ? loginPasswordRevealed : regPasswordRevealed;
@@ -570,58 +531,20 @@ public class LoginController implements Initializable {
         regDob.setConverter(converter);
         regDob.setPromptText("Ngày sinh");
 
-        if (lblRegDob != null) {
-            StackPane.setAlignment(lblRegDob, Pos.TOP_LEFT);
-            lblRegDob.setMouseTransparent(true);
-            lblRegDob.toFront();
+        if (regDob.getParent() instanceof StackPane wrapper) {
+            FloatingLabelHelper.install(wrapper, regDob, lblRegDob, "Ngày sinh");
         }
 
         // Listener for incremental typing in editor without midtyping mutation
         regDob.getEditor().textProperty().addListener((obs, oldV, newV) -> {
             clearFieldError(errRegDob);
-            boolean hasText = newV != null && !newV.trim().isEmpty();
-            if (lblRegDob != null) {
-                lblRegDob.setVisible(hasText);
-                lblRegDob.setManaged(hasText);
-            }
-            if (hasText) {
-                if (!regDob.getStyleClass().contains("has-floating-label")) {
-                    regDob.getStyleClass().add("has-floating-label");
-                }
-                if (regDob.getEditor() != null && !regDob.getEditor().getStyleClass().contains("has-floating-label")) {
-                    regDob.getEditor().getStyleClass().add("has-floating-label");
-                }
-            } else {
-                regDob.getStyleClass().remove("has-floating-label");
-                if (regDob.getEditor() != null) {
-                    regDob.getEditor().getStyleClass().remove("has-floating-label");
-                }
+            if (newV == null || newV.trim().isEmpty()) {
                 regDob.setValue(null);
             }
         });
 
         regDob.valueProperty().addListener((obs, oldV, newV) -> {
-            boolean hasValue = newV != null;
-            if (lblRegDob != null) {
-                lblRegDob.setVisible(hasValue);
-                lblRegDob.setManaged(hasValue);
-            }
-            if (hasValue) {
-                if (!regDob.getStyleClass().contains("has-floating-label")) {
-                    regDob.getStyleClass().add("has-floating-label");
-                }
-                if (regDob.getEditor() != null && !regDob.getEditor().getStyleClass().contains("has-floating-label")) {
-                    regDob.getEditor().getStyleClass().add("has-floating-label");
-                }
-            } else {
-                String editorText = regDob.getEditor() != null ? regDob.getEditor().getText() : "";
-                if (editorText == null || editorText.trim().isEmpty()) {
-                    regDob.getStyleClass().remove("has-floating-label");
-                    if (regDob.getEditor() != null) {
-                        regDob.getEditor().getStyleClass().remove("has-floating-label");
-                    }
-                }
-            }
+            clearFieldError(errRegDob);
         });
     }
 

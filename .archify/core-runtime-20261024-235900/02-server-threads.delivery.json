@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "31e31859-5d22-4d01-add6-2c556ae7d94f",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "D:\\AlgoVisual\\.archify\\core-runtime-20261024-235900\\02-server-threads.json",
+  "output": "D:\\AlgoVisual\\.archify\\core-runtime-20261024-235900\\02-server-threads.html",
+  "specification": {
+    "sha256": "3f6b0ae1fa079af7df4b563e9fab150c3ea05cf51615d153440839c80c6cdb8e",
+    "bytes": 8583
+  },
+  "artifact": {
+    "sha256": "611f31c4f9c96f9b64d5115fb81a274726ef3f3b1720bdaabfa7ebfe89e95252",
+    "bytes": 825147
+  }
+}

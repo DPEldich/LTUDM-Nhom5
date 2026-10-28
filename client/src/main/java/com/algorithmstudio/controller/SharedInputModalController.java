@@ -1,5 +1,8 @@
 package com.algorithmstudio.controller;
 
+import com.algorithmstudio.component.FloatingFieldWrapper;
+import com.algorithmstudio.component.FloatingLabelHelper;
+
 import com.algorithmstudio.util.IconHelper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -12,6 +15,9 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.Parent;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
@@ -172,6 +178,20 @@ public class SharedInputModalController implements Initializable {
 
         // Listen for raw editor text changes
         if (txtRawEditor != null) {
+            if (editorWrapper != null && editorWrapper.getParent() instanceof Pane parentPane) {
+                for (Node child : parentPane.getChildren()) {
+                    if (child instanceof HBox toolbar && toolbar.getStyleClass().contains("editor-toolbar")) {
+                        for (Node tbChild : toolbar.getChildren()) {
+                            if (tbChild instanceof Label lbl && "Dữ liệu nguồn".equalsIgnoreCase(lbl.getText())) {
+                                lbl.setVisible(false);
+                                lbl.setManaged(false);
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            setEditorSurface(txtRawEditor, "Dữ liệu nguồn");
             txtRawEditor.textProperty().addListener((obs, oldVal, newVal) -> {
                 if (!isUpdatingProgrammatically && editorChangeListener != null) {
                     editorChangeListener.accept(newVal != null ? newVal : "");
@@ -198,6 +218,7 @@ public class SharedInputModalController implements Initializable {
         if (cmbNormalizedTargetFormat != null) {
             cmbNormalizedTargetFormat.getItems().setAll("JSON (Canonical)", "Plaintext", "XML");
             cmbNormalizedTargetFormat.getSelectionModel().selectFirst();
+            FloatingLabelHelper.wrap(cmbNormalizedTargetFormat, "Chuyển đổi");
             cmbNormalizedTargetFormat.valueProperty().addListener((obs, oldVal, newVal) -> {
                 if (!isUpdatingProgrammatically && normalizedTargetFormatChangeListener != null && newVal != null) {
                     normalizedTargetFormatChangeListener.accept(newVal);
@@ -513,6 +534,23 @@ public class SharedInputModalController implements Initializable {
         modalRoot.setMinHeight(targetHeight);
         modalRoot.setPrefHeight(targetHeight);
         modalRoot.setMaxHeight(targetHeight);
+    }
+
+        public void setEditorSurface(Node surface, String labelText) {
+        if (editorWrapper == null || surface == null) return;
+        VBox.setVgrow(surface, Priority.ALWAYS);
+        Node wrapped;
+        if (surface instanceof FloatingFieldWrapper ffw) {
+            wrapped = ffw;
+        } else if (surface instanceof Control ctrl) {
+            wrapped = FloatingLabelHelper.wrap(ctrl, labelText);
+        } else if (surface instanceof Region reg) {
+            wrapped = FloatingLabelHelper.wrapRegion(reg, labelText);
+        } else {
+            wrapped = surface;
+        }
+        VBox.setVgrow(wrapped, Priority.ALWAYS);
+        editorWrapper.getChildren().setAll(wrapped);
     }
 
     public VBox getModalRoot() { return modalRoot; }

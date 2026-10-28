@@ -1,5 +1,8 @@
 package com.algorithmstudio.controller;
 
+import com.algorithmstudio.component.FloatingFieldWrapper;
+import com.algorithmstudio.component.FloatingLabelHelper;
+
 import com.algorithmstudio.service.input.*;
 import com.algorithmstudio.service.remote.ClientErrorMapper;
 import com.algorithmstudio.service.remote.ClientSessionCoordinator;
@@ -134,8 +137,16 @@ public abstract class InputWorkspaceController<T> {
     }
 
     protected VBox addField(String title, javafx.scene.Node field) {
-        Label label = new Label(title); label.getStyleClass().add("caption");
-        if (field instanceof Control c) { c.setAccessibleText(title); label.setLabelFor(c); }
+        Label label = new Label(title);
+        label.getStyleClass().add("caption");
+        if (field instanceof Control c) {
+            c.setAccessibleText(title);
+            label.setLabelFor(c);
+            FloatingFieldWrapper wrapper = FloatingLabelHelper.wrap(c, title, label);
+            VBox box = new VBox(4, wrapper);
+            config.getChildren().add(box);
+            return box;
+        }
         VBox box = new VBox(4, label, field);
         config.getChildren().add(box);
         return box;

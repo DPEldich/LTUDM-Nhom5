@@ -1,5 +1,7 @@
 package com.algorithmstudio.controller;
 
+import com.algorithmstudio.component.FloatingLabelHelper;
+
 import com.algorithmstudio.util.AppState;
 import com.algorithmstudio.util.IconHelper;
 import com.algorithmstudio.protocol.dto.auth.RegisterRequestDto;
@@ -76,6 +78,15 @@ public class AuthModalController implements Initializable {
 
         regGender.getItems().addAll("Chưa cập nhật", "Nam", "Nữ", "Khác");
         regGender.setValue("Chưa cập nhật");
+
+        // Install outlined floating labels (Requirement A)
+        if (loginUsername != null) FloatingLabelHelper.wrap(loginUsername, "Tên đăng nhập");
+        if (loginPassword != null) FloatingLabelHelper.wrap(loginPassword, "Mật khẩu");
+        if (regUsername != null) FloatingLabelHelper.wrap(regUsername, "Tên đăng nhập");
+        if (regPassword != null) FloatingLabelHelper.wrap(regPassword, "Mật khẩu");
+        if (regFullName != null) FloatingLabelHelper.wrap(regFullName, "Họ và tên");
+        if (regGender != null) FloatingLabelHelper.wrap(regGender, "Giới tính");
+        if (regDob != null) FloatingLabelHelper.wrap(regDob, "Ngày sinh");
 
         tabLogin.setOnAction(e -> setTab("login"));
         tabRegister.setOnAction(e -> setTab("register"));

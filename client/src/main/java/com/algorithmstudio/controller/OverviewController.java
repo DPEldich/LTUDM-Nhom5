@@ -1,5 +1,7 @@
 package com.algorithmstudio.controller;
 
+import com.algorithmstudio.component.FloatingLabelHelper;
+
 import com.algorithmstudio.util.AppState;
 import com.algorithmstudio.util.IconHelper;
 import javafx.fxml.FXML;
@@ -72,6 +74,7 @@ public class OverviewController implements Initializable {
         if (comboGraphAlgorithm != null) {
             comboGraphAlgorithm.getItems().setAll("Dijkstra", "A*");
             comboGraphAlgorithm.setValue("Dijkstra");
+            FloatingLabelHelper.wrap(comboGraphAlgorithm, "Thuật toán đồ thị");
         }
 
         // Initialize CPU algorithm single toggle-group invariant

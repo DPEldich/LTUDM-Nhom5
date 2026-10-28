@@ -275,6 +275,10 @@ public class ConsoleEditorPane extends VBox {
         return consoleModeActive;
     }
 
+    public TextArea getEditor() {
+        return editor;
+    }
+
     public Canvas getHighlightCanvas() {
         return highlightCanvas;
     }

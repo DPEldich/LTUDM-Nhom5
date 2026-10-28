@@ -24,17 +24,17 @@
         <!-- LEFT COLUMN: CONFIGURATION INSPECTOR -->
         <ScrollPane fx:id="inspectorScrollPane" styleClass="graph-inspector-scroll" fitToWidth="true" fitToHeight="true"
                     hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
-                    minWidth="260" prefWidth="280" maxWidth="310" HBox.hgrow="NEVER">
-            <VBox fx:id="inspectorContainer" styleClass="graph-inspector" spacing="14">
+                    minWidth="0" prefWidth="280" maxWidth="310" HBox.hgrow="NEVER">
+            <VBox fx:id="inspectorContainer" styleClass="graph-inspector" spacing="14" minWidth="0" prefWidth="280" maxWidth="310">
 
                 <!-- Header -->
-                <HBox alignment="CENTER_LEFT" spacing="10">
+                <HBox fx:id="headerGraphInspector" alignment="CENTER_LEFT" spacing="10">
                     <StackPane fx:id="iconRequestCard" styleClass="section-icon-box, info" minWidth="-Infinity" />
-                    <Label text="Cấu hình phân tích" styleClass="section-title" />
+                    <Label fx:id="lblGraphInspectorTitle" text="Cấu hình phân tích" styleClass="section-title" />
                 </HBox>
 
                 <!-- Section: Data -->
-                <VBox styleClass="graph-inspector-section" spacing="8">
+                <VBox fx:id="sectionGraphData" styleClass="graph-inspector-section" spacing="8">
                     <Label text="Dữ liệu" styleClass="section-title" />
                     <HBox spacing="10" alignment="CENTER" styleClass="graph-stats-container">
                         <VBox styleClass="graph-stat-card" HBox.hgrow="ALWAYS" alignment="CENTER" spacing="2">
@@ -52,7 +52,7 @@
                 </VBox>
 
                 <!-- Section: Query Parameters -->
-                <VBox styleClass="graph-inspector-section" spacing="8">
+                <VBox fx:id="sectionQueryParams" styleClass="graph-inspector-section" spacing="8">
                     <Label text="Tham số truy vấn" styleClass="section-title" />
                     <GridPane hgap="8" vgap="8">
                         <columnConstraints>
@@ -61,33 +61,33 @@
                         </columnConstraints>
 
                         <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="0">
-                            <Label text="Nguồn" styleClass="graph-field-label" />
+                            <Label fx:id="lblSourceNode" text="Nguồn" styleClass="graph-field-label" />
                             <TextField fx:id="sourceNode" text="A" styleClass="text-field"
                                        accessibleText="Điểm nguồn đồ thị" />
                         </VBox>
 
                         <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                            <Label text="Đích" styleClass="graph-field-label" />
+                            <Label fx:id="lblDestinationNode" text="Đích" styleClass="graph-field-label" />
                             <TextField fx:id="destinationNode" text="L" styleClass="text-field"
                                        accessibleText="Điểm đích đồ thị" />
                         </VBox>
                     </GridPane>
 
                     <VBox spacing="4">
-                        <Label text="Thuật toán" styleClass="graph-field-label" />
+                        <Label fx:id="lblGraphAlgorithm" text="Thuật toán" styleClass="graph-field-label" />
                         <ComboBox fx:id="graphAlgorithm" maxWidth="Infinity"
                                   accessibleText="Lựa chọn thuật toán tìm đường đi" />
                     </VBox>
 
                     <VBox spacing="4">
-                        <Label text="Chế độ" styleClass="graph-field-label" />
+                        <Label fx:id="lblGraphMode" text="Chế độ" styleClass="graph-field-label" />
                         <ComboBox fx:id="graphMode" maxWidth="Infinity"
                                   accessibleText="Chế độ phân tích đồ thị" />
                     </VBox>
                 </VBox>
 
                 <!-- Section: Actions -->
-                <VBox spacing="8">
+                <VBox fx:id="sectionGraphActions" spacing="8">
                     <Button fx:id="btnGraphRun" text="Phân tích" styleClass="btn-primary" maxWidth="Infinity"
                             accessibleText="Gửi yêu cầu phân tích tìm đường đi ngắn nhất" />
                     <Button fx:id="btnGraphReset" text="Khôi phục mặc định" styleClass="btn-secondary" maxWidth="Infinity"
