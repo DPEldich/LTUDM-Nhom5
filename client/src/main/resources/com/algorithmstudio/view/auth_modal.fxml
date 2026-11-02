@@ -5,7 +5,7 @@
 
 <VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.algorithmstudio.controller.AuthModalController"
-      styleClass="auth-modal">
+      styleClass="auth-modal" maxHeight="-Infinity">
 
     <!-- Modal Header (Brand/Identity) -->
     <HBox styleClass="auth-modal-header" alignment="CENTER_LEFT" spacing="12">

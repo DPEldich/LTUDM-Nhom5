@@ -12,9 +12,9 @@
             styleClass="auth-root, auth-lavender-root">
 
     <StackPane fx:id="authBackgroundPane" id="authBackgroundPane" alignment="CENTER" minHeight="-Infinity" styleClass="auth-lavender-container">
-        <!-- Wider auth form, constrained by the available viewport. -->
+        <!-- Centered 380-400px Form Container (maxHeight USE_PREF_SIZE / -Infinity, centered vertically) -->
         <VBox fx:id="authShell" id="authShell" alignment="TOP_CENTER" styleClass="auth-lavender-panel"
-              minWidth="340" prefWidth="480" maxWidth="480" minHeight="-Infinity" maxHeight="-Infinity" StackPane.alignment="CENTER">
+              minWidth="340" prefWidth="380" maxWidth="400" minHeight="-Infinity" maxHeight="-Infinity" StackPane.alignment="CENTER">
 
             <!-- Brand Lockup: 56px logo beside EXACT text 'Algorithms Studio' with Cormorant Garamond -->
             <HBox fx:id="brandHeader" id="brandHeader" alignment="CENTER" spacing="14" styleClass="auth-lavender-brand-box">
@@ -27,7 +27,7 @@
             </HBox>
 
             <!-- Segmented Switcher: Login / Register tabs -->
-            <GridPane fx:id="tabSwitcher" id="tabSwitcher" styleClass="auth-segmented-box" hgap="4">
+            <GridPane fx:id="tabSwitcher" id="tabSwitcher" styleClass="auth-segmented-box" hgap="4" maxWidth="400">
                 <columnConstraints>
                     <ColumnConstraints percentWidth="50" />
                     <ColumnConstraints percentWidth="50" />
@@ -39,10 +39,10 @@
             </GridPane>
 
             <!-- Form content region -->
-            <StackPane fx:id="formViewport" id="formViewport" alignment="TOP_CENTER">
+            <StackPane fx:id="formViewport" id="formViewport" alignment="TOP_CENTER" minWidth="340" prefWidth="380" maxWidth="400">
 
                 <!-- Panel 1: Login Form -->
-                <VBox fx:id="panelLogin" id="panelLogin" styleClass="auth-lavender-form-box" spacing="14">
+                <VBox fx:id="panelLogin" id="panelLogin" styleClass="auth-lavender-form-box" spacing="14" minWidth="340" prefWidth="380" maxWidth="400">
                     <!-- General / Server Error Message -->
                     <Label fx:id="msgLogin" id="msgLogin" styleClass="auth-error-msg" wrapText="true" visible="false" managed="false" />
 
@@ -90,7 +90,7 @@
                 </VBox>
 
                 <!-- Panel 2: Register Form -->
-                <VBox fx:id="panelRegister" id="panelRegister" styleClass="auth-lavender-form-box" spacing="12" visible="false" managed="false">
+                <VBox fx:id="panelRegister" id="panelRegister" styleClass="auth-lavender-form-box" spacing="12" visible="false" managed="false" minWidth="340" prefWidth="380" maxWidth="400">
                     <!-- General / Server Error Message -->
                     <Label fx:id="msgRegister" id="msgRegister" styleClass="auth-error-msg" wrapText="true" visible="false" managed="false" />
 
@@ -136,8 +136,8 @@
                     </VBox>
 
                     <!-- Gender & Date of Birth Row -->
-                    <HBox fx:id="regGenderDobBox" id="regGenderDobBox" spacing="10">
-                        <VBox styleClass="lavender-field-group" minWidth="0" prefWidth="0" HBox.hgrow="ALWAYS">
+                    <HBox fx:id="regGenderDobBox" id="regGenderDobBox" spacing="10" maxWidth="400">
+                        <VBox styleClass="lavender-field-group" minWidth="0" prefWidth="0" maxWidth="195" HBox.hgrow="ALWAYS">
                             <StackPane styleClass="lavender-input-wrapper">
                                 <ComboBox fx:id="regGender" id="regGender" minWidth="0" maxWidth="Infinity" styleClass="lavender-combo-field"
                                           promptText="Giới tính" accessibleText="Lựa chọn giới tính" />
@@ -147,7 +147,7 @@
                             <Label fx:id="errRegGender" id="errRegGender" styleClass="lavender-field-error" visible="false" managed="false" />
                         </VBox>
 
-                        <VBox styleClass="lavender-field-group" minWidth="0" prefWidth="0" HBox.hgrow="ALWAYS">
+                        <VBox styleClass="lavender-field-group" minWidth="0" prefWidth="0" maxWidth="195" HBox.hgrow="ALWAYS">
                             <StackPane styleClass="lavender-input-wrapper">
                                 <DatePicker fx:id="regDob" id="regDob" minWidth="0" maxWidth="Infinity" styleClass="lavender-date-picker"
                                             promptText="Ngày sinh" accessibleText="Lựa chọn ngày sinh" />
