@@ -16,7 +16,7 @@ jobs:
       postgres:
         image: postgres:15-alpine
         env:
-          POSTGRES_DB: postgres
+          POSTGRES_DB: algovisual
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgrespassword
         ports:
@@ -44,27 +44,23 @@ jobs:
       - name: Install Headless Display Support (Xvfb)
         run: sudo apt-get update && sudo apt-get install -y xvfb
 
-      # 4. Khởi tạo Database và các roles phân quyền PostgreSQL
+      # 4. Khởi tạo các roles phân quyền PostgreSQL
       - name: Initialize PostgreSQL Database and Roles
         run: |
-          docker exec ${{ job.services.postgres.id }} psql -U postgres -d postgres -c "
-            CREATE ROLE algovisual_migrator WITH LOGIN PASSWORD 'Migrator@123' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
-            CREATE ROLE algovisual_app WITH LOGIN PASSWORD 'App@123' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
-            CREATE DATABASE algovisual OWNER algovisual_migrator;
-            REVOKE ALL ON DATABASE algovisual FROM PUBLIC;
-            GRANT CONNECT ON DATABASE algovisual TO algovisual_app;
-          "
-          docker exec ${{ job.services.postgres.id }} psql -U postgres -d algovisual -c "
-            REVOKE CREATE ON SCHEMA public FROM PUBLIC;
-            GRANT USAGE ON SCHEMA public TO algovisual_app;
-          "
+          docker exec ${{ job.services.postgres.id }} psql -U postgres -d algovisual -c "CREATE ROLE algovisual_migrator WITH LOGIN PASSWORD 'Migrator@123' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;"
+          docker exec ${{ job.services.postgres.id }} psql -U postgres -d algovisual -c "CREATE ROLE algovisual_app WITH LOGIN PASSWORD 'App@123' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;"
+          docker exec ${{ job.services.postgres.id }} psql -U postgres -d algovisual -c "ALTER DATABASE algovisual OWNER TO algovisual_migrator;"
+          docker exec ${{ job.services.postgres.id }} psql -U postgres -d algovisual -c "REVOKE ALL ON DATABASE algovisual FROM PUBLIC;"
+          docker exec ${{ job.services.postgres.id }} psql -U postgres -d algovisual -c "GRANT CONNECT ON DATABASE algovisual TO algovisual_app;"
+          docker exec ${{ job.services.postgres.id }} psql -U postgres -d algovisual -c "REVOKE CREATE ON SCHEMA public FROM PUBLIC;"
+          docker exec ${{ job.services.postgres.id }} psql -U postgres -d algovisual -c "GRANT USAGE ON SCHEMA public TO algovisual_app;"
 
-      # 5. Tạo file cấu hình từ các file template .example
+      # 5. Tạo file cấu hình từ các file template .example và điền mật khẩu database
       - name: Setup Configuration Files
         run: |
-          cp config/migration.properties.example config/migration.properties
-          cp config/server.properties.example config/server.properties
-          cp config/client.properties.example config/client.properties
+          sed 's/replace_with_migrator_role_password/Migrator@123/' config/migration.properties.example > config/migration.properties
+          sed 's/replace_with_app_role_password/App@123/' config/server.properties.example > config/server.properties
+          rm -f config/client.properties
 
       # 6. Biên dịch và sinh chứng chỉ khóa máy chủ (RSA Key Bootstrap)
       - name: Compile and Bootstrap Server RSA Keys
