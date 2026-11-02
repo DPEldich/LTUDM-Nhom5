@@ -1,0 +1,91 @@
+name: AlgoVisual CI/CD Pipeline
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+  workflow_dispatch: # Cho phép kích hoạt thủ công bằng nút bấm trên giao diện GitHub Actions
+
+jobs:
+  build-and-test:
+    name: Build, Test & Package
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_DB: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgrespassword
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      # 1. Kéo mã nguồn về máy ảo
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # 2. Cài đặt môi trường Java 17 (Temurin) và kích hoạt cache Maven
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+
+      # 3. Cài đặt màn hình ảo Xvfb cho các bài kiểm thử JavaFX trên Linux
+      - name: Install Headless Display Support (Xvfb)
+        run: sudo apt-get update && sudo apt-get install -y xvfb
+
+      # 4. Khởi tạo Database và các roles phân quyền PostgreSQL
+      - name: Initialize PostgreSQL Database and Roles
+        run: |
+          docker exec ${{ job.services.postgres.id }} psql -U postgres -d postgres -c "
+            CREATE ROLE algovisual_migrator WITH LOGIN PASSWORD 'Migrator@123' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
+            CREATE ROLE algovisual_app WITH LOGIN PASSWORD 'App@123' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
+            CREATE DATABASE algovisual OWNER algovisual_migrator;
+            REVOKE ALL ON DATABASE algovisual FROM PUBLIC;
+            GRANT CONNECT ON DATABASE algovisual TO algovisual_app;
+          "
+          docker exec ${{ job.services.postgres.id }} psql -U postgres -d algovisual -c "
+            REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+            GRANT USAGE ON SCHEMA public TO algovisual_app;
+          "
+
+      # 5. Tạo file cấu hình từ các file template .example
+      - name: Setup Configuration Files
+        run: |
+          cp config/migration.properties.example config/migration.properties
+          cp config/server.properties.example config/server.properties
+          cp config/client.properties.example config/client.properties
+
+      # 6. Biên dịch và sinh chứng chỉ khóa máy chủ (RSA Key Bootstrap)
+      - name: Compile and Bootstrap Server RSA Keys
+        run: |
+          mvn compile -pl protocol,algorithm-core,server -am -B
+          java -cp "server/target/classes:protocol/target/classes:algorithm-core/target/classes:server/target/dependency/*" com.algorithmstudio.server.security.ServerKeyBootstrap
+
+      # 7. Chạy toàn bộ Unit test, Integration test và JavaFX UI test
+      - name: Run Full Test Suite (Unit + Integration + JavaFX UI)
+        run: xvfb-run --auto-servernum mvn test -B
+
+      # 8. Đóng gói mã nguồn thành các file .jar
+      - name: Package Applications
+        run: mvn package -DskipTests -B
+
+      # 9. Tải các file thực thi hoàn chỉnh lên GitHub Artifacts
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: algovisual-binaries
+          path: |
+            server/target/*.jar
+            client/target/*.jar
+          retention-days: 7
