@@ -34,6 +34,7 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -108,6 +109,11 @@ public class ClientDatasetRemoteAdapterTest {
 
             ServerConfig srvConfig = ServerConfig.ofEphemeral(8, 2, 16);
             server = new AlgoVisualServer(srvConfig, keyManager, new OperationDispatcher(), appPool);
+            // This fixture deliberately reconnects many times; keep production throttling unchanged.
+            server.registerAuthHandlers(new com.algorithmstudio.server.auth.AuthService(appPool,
+                    new com.algorithmstudio.server.persistence.repository.UserRepository(),
+                    new com.algorithmstudio.server.auth.PasswordHashService(),
+                    new com.algorithmstudio.server.auth.AuthRateLimiter(100, 60_000, 100, 1_000)));
             server.start();
             serverPort = server.getPort();
 
@@ -660,6 +666,217 @@ public class ClientDatasetRemoteAdapterTest {
 
         datasetsController.dispose();
     }
+    @Test @Order(15)
+    void reconnectBeforeCommitKeepsGraphAndCpuDraftsAndBlocksOtherAccount() throws Exception {
+        verifyReconnect(false);
+    }
+
+    @Test @Order(16)
+    void reconnectAfterCommitReplaysExactMutationWithoutIncrementingTwice() throws Exception {
+        verifyReconnect(true);
+    }
+
+    private void verifyReconnect(boolean commitBeforeDisconnect) throws Exception {
+        verifyReconnect(commitBeforeDisconnect, false);
+    }
+
+    private void verifyReconnect(boolean commitBeforeDisconnect, boolean sessionExpired) throws Exception {
+        String otherUser = "other_" + UUID.randomUUID().toString().substring(0, 8);
+        coordinator.register(new RegisterRequestDto(otherUser, TEST_PASSWORD, "Other User", "Nam", "2000-01-01")).get(10, TimeUnit.SECONDS);
+        for (String type : List.of("GRAPH", "CPU")) {
+            coordinator.login(TEST_USERNAME, TEST_PASSWORD).get(10, TimeUnit.SECONDS);
+            fx(() -> {});
+            DatasetDetailDto original = datasetClient.create(new DatasetCreateRequestDto(UUID.randomUUID().toString(), type,
+                    "Reconnect " + type, "Keep description", "PRIVATE", reconnectData(type), reconnectConfig(type)));
+            fx(() -> AppState.getInstance().setSuppressCalculationOnNavigation(true));
+            Object controller = loadController(type.toLowerCase(Locale.ROOT));
+            WorkspaceDatasetCoordinator draft = controller instanceof GraphController graph
+                    ? graph.getDatasetCoordinator() : ((CpuController) controller).getDatasetCoordinator();
+            var handler = server.getDispatcher().getHandler(com.algorithmstudio.protocol.envelope.OperationType.DATASET_UPDATE);
+            List<DatasetUpdateRequestDto> requests = new CopyOnWriteArrayList<>();
+            AtomicBoolean drop = new AtomicBoolean(true);
+            CompletableFuture<Void> disconnected = new CompletableFuture<>();
+            AtomicReference<String> expected = new AtomicReference<>();
+            server.getDispatcher().registerHandler(com.algorithmstudio.protocol.envelope.OperationType.DATASET_UPDATE, (request, context) -> {
+                requests.add((DatasetUpdateRequestDto) request.getPayload());
+                if (drop.compareAndSet(true, false)) {
+                    if (sessionExpired) {
+                        context.clearPrincipal();
+                        return handler.handle(request, context);
+                    }
+                    if (commitBeforeDisconnect) assertTrue(handler.handle(request, context).isOk());
+                    context.closeQuietly();
+                    throw new java.io.IOException("Intentional socket loss in isolated persistence test");
+                }
+                return handler.handle(request, context);
+            });
+            try {
+                fx(() -> {
+                    AppState.getInstance().setSuppressCalculationOnNavigation(false);
+                    draft.addStatusListener(state -> {
+                        if (state.getStatus() == WorkspaceDatasetCoordinator.SaveStatus.FAILED && !coordinator.isAuthenticated()) disconnected.complete(null);
+                    });
+                    if (controller instanceof GraphController graph) {
+                        graph.setSuppressAlertsForTesting(true);
+                        graph.loadDataset(original);
+                        try {
+                            Field payload = GraphController.class.getDeclaredField("graphPayload");
+                            payload.setAccessible(true);
+                            payload.set(graph, original.getCanonicalData().replace(",1]", ",7]"));
+                        } catch (ReflectiveOperationException failure) { throw new AssertionError(failure); }
+                        graph.getSourceNode().setText("V1");
+                        graph.getGraphAlgorithm().setValue("A*");
+                        expected.set(graph.getCanonicalPayload());
+                        graph.triggerRun();
+                    } else {
+                        CpuController cpu = (CpuController) controller;
+                        cpu.setSuppressAlertsForTesting(true);
+                        cpu.loadDataset(original);
+                        cpu.simulateApplyModal(original.getCanonicalData().replace("\"burst\":5", "\"burst\":9"), false);
+                        cpu.selectAlgorithm("MLFQ");
+                        cpu.getTxtMlfqQ0().setText("1");
+                        cpu.getTxtMlfqQ1().setText("3");
+                        cpu.getTxtMlfqQ2().setText("6");
+                        cpu.getTxtMlfqBoost().setText("15");
+                        expected.set(cpu.getCanonicalPayload());
+                        cpu.triggerRun();
+                    }
+                });
+                disconnected.get(10, TimeUnit.SECONDS);
+                fx(() -> {
+                    assertEquals(original.getId(), draft.getDatasetId());
+                    assertTrue(draft.hasUnsavedChanges());
+                    assertFalse(draft.isSaving());
+                    String retained = controller instanceof GraphController graph ? graph.getCanonicalPayload()
+                            : ((CpuController) controller).getCanonicalPayload();
+                    assertEquals(com.google.gson.JsonParser.parseString(expected.get()), com.google.gson.JsonParser.parseString(retained));
+                    assertTrue(draft.retrySaveAsync().isCompletedExceptionally());
+                });
+                assertEquals(1, requests.size(), "Offline retry cannot send requests");
+                coordinator.login(otherUser, TEST_PASSWORD).get(10, TimeUnit.SECONDS);
+                fx(() -> {
+                    assertFalse(draft.canResumeSaving());
+                    assertTrue(draft.retrySaveAsync().isCompletedExceptionally());
+                    assertEquals(original.getId(), draft.getDatasetId(), "Changing account must not discard the original draft");
+                });
+                assertEquals(1, requests.size(), "Other account must never submit retained mutation");
+                coordinator.login(TEST_USERNAME, TEST_PASSWORD).get(10, TimeUnit.SECONDS);
+                AtomicReference<CompletableFuture<DatasetDetailDto>> retry = new AtomicReference<>();
+                fx(() -> { assertTrue(draft.canResumeSaving()); retry.set(draft.retrySaveAsync()); });
+                DatasetDetailDto saved = retry.get().get(10, TimeUnit.SECONDS);
+                assertEquals(2, saved.getVersion(), "Lost acknowledgement must not increment version twice");
+                assertEquals(2, requests.size());
+                assertEquals(requests.get(0).getIdempotencyKey(), requests.get(1).getIdempotencyKey());
+                assertEquals(requests.get(0).getVersion(), requests.get(1).getVersion());
+                DatasetDetailDto reloaded = datasetClient.load(original.getId(), UUID.randomUUID().toString());
+                assertEquals(com.google.gson.JsonParser.parseString(expected.get()), com.google.gson.JsonParser.parseString(reloaded.getCanonicalData()));
+                assertEquals(2, reloaded.getVersion());
+                assertEquals("Keep description", reloaded.getDescription());
+                if ("GRAPH".equals(type)) {
+                    assertEquals("A*", reloaded.getConfigMetadata().get("algorithm"));
+                    assertEquals("V1", reloaded.getConfigMetadata().get("source"));
+                } else {
+                    assertEquals("MLFQ", reloaded.getConfigMetadata().get("algorithm"));
+                    assertEquals(15, ((Number) reloaded.getConfigMetadata().get("mlfqBoost")).intValue());
+                }
+                fx(() -> assertFalse(draft.hasUnsavedChanges()));
+            } finally {
+                server.getDispatcher().registerHandler(com.algorithmstudio.protocol.envelope.OperationType.DATASET_UPDATE, handler);
+                fx(() -> {
+                    if (controller instanceof GraphController graph) graph.dispose();
+                    else ((CpuController) controller).dispose();
+                    AppState.getInstance().setSuppressCalculationOnNavigation(false);
+                });
+            }
+        }
+    }
+
+    @Test @Order(17)
+    void copyCommittedBeforeSocketLossCanBeRetriedWithoutCreatingDuplicate() throws Exception {
+        coordinator.login(TEST_USERNAME, TEST_PASSWORD).get(10, TimeUnit.SECONDS);
+        DatasetDetailDto original = datasetClient.create(new DatasetCreateRequestDto(UUID.randomUUID().toString(), "CPU",
+                "Copy source", "", "PRIVATE", reconnectData("CPU"), reconnectConfig("CPU")));
+        WorkspaceDatasetCoordinator draft = new WorkspaceDatasetCoordinator("CPU", datasetClient);
+        java.util.function.Consumer<com.algorithmstudio.model.User> listener = user -> {
+            var profile = coordinator.getCurrentProfile();
+            draft.onUserChanged(profile == null ? null : profile.getUserId());
+        };
+        var handler = server.getDispatcher().getHandler(com.algorithmstudio.protocol.envelope.OperationType.DATASET_CREATE);
+        List<DatasetCreateRequestDto> requests = new CopyOnWriteArrayList<>();
+        AtomicBoolean drop = new AtomicBoolean(true);
+        AtomicReference<String> committedId = new AtomicReference<>();
+        server.getDispatcher().registerHandler(com.algorithmstudio.protocol.envelope.OperationType.DATASET_CREATE, (request, context) -> {
+            requests.add((DatasetCreateRequestDto) request.getPayload());
+            var response = handler.handle(request, context);
+            if (drop.compareAndSet(true, false)) {
+                assertTrue(response.isOk());
+                committedId.set(((DatasetDetailDto) response.getData()).getId());
+                context.closeQuietly();
+            }
+            return response;
+        });
+        try {
+            AtomicReference<CompletableFuture<DatasetDetailDto>> first = new AtomicReference<>();
+            String title = "Retry copy " + UUID.randomUUID();
+            fx(() -> {
+                AppState.getInstance().addUserListener(listener);
+                draft.bindDataset(original);
+                first.set(draft.saveAsCopyAsync(title, "Copy draft", "PRIVATE", original.getCanonicalData(), original.getConfigMetadata()));
+            });
+            assertThrows(ExecutionException.class, () -> first.get().get(10, TimeUnit.SECONDS));
+            coordinator.login(TEST_USERNAME, TEST_PASSWORD).get(10, TimeUnit.SECONDS);
+            AtomicReference<CompletableFuture<DatasetDetailDto>> retry = new AtomicReference<>();
+            fx(() -> retry.set(draft.retrySaveAsync()));
+            DatasetDetailDto saved = retry.get().get(10, TimeUnit.SECONDS);
+            assertEquals(committedId.get(), saved.getId());
+            assertEquals(1, saved.getVersion());
+            assertEquals(2, requests.size());
+            assertEquals(requests.get(0).getIdempotencyKey(), requests.get(1).getIdempotencyKey());
+            try (Connection connection = appPool.getConnection();
+                 var statement = connection.prepareStatement("SELECT count(*) FROM " + DatabaseMigrator.quoteIdentifier(testSchema) + ".datasets WHERE title = ?")) {
+                statement.setString(1, title);
+                try (var result = statement.executeQuery()) { assertTrue(result.next()); assertEquals(1, result.getInt(1)); }
+            }
+        } finally {
+            server.getDispatcher().registerHandler(com.algorithmstudio.protocol.envelope.OperationType.DATASET_CREATE, handler);
+            fx(() -> { AppState.getInstance().removeUserListener(listener); draft.dispose(); });
+        }
+    }
+
+    @Test @Order(18)
+    void serverRejectedSessionRequiresLoginAndRetainsBothDrafts() throws Exception {
+        verifyReconnect(false, true);
+    }
+
+    private static String reconnectData(String type) {
+        if ("CPU".equals(type)) return """
+                [{"name":"P1","arrival":0,"burst":5,"priority":1},
+                 {"name":"P2","arrival":1,"burst":4,"priority":2},
+                 {"name":"P3","arrival":2,"burst":3,"priority":3},
+                 {"name":"P4","arrival":3,"burst":2,"priority":4}]
+                """;
+        return """
+                {"nodes":["V0","V1","V2","V3","V4","V5","V6","V7","V8","V9"],
+                 "edges":[["V0","V1",1],["V1","V2",1],["V2","V3",1],["V3","V4",1],
+                          ["V4","V5",1],["V5","V6",1],["V6","V7",1],["V7","V8",1],["V8","V9",1]],
+                 "source":"V0","destination":"V9"}
+                """;
+    }
+
+    private static Map<String, Object> reconnectConfig(String type) {
+        return "CPU".equals(type) ? Map.of("algorithm", "FCFS")
+                : Map.of("algorithm", "Dijkstra", "mode", "Directed", "source", "V0", "destination", "V9");
+    }
+
+    private static void fx(Runnable action) throws Exception {
+        CompletableFuture<Void> done = new CompletableFuture<>();
+        Platform.runLater(() -> {
+            try { action.run(); done.complete(null); }
+            catch (Throwable failure) { done.completeExceptionally(failure); }
+        });
+        done.get(8, TimeUnit.SECONDS);
+    }
+
     private static <T> T loadController(String view) throws Exception {
         CompletableFuture<T> loaded = new CompletableFuture<>();
         Platform.runLater(() -> {

@@ -460,6 +460,38 @@ public class MainController implements Initializable {
         });
     }
 
+    private boolean suppressAlertsForTesting = false;
+
+    public void setSuppressAlertsForTesting(boolean suppress) {
+        this.suppressAlertsForTesting = suppress;
+    }
+
+    public boolean isSuppressAlertsForTesting() {
+        return suppressAlertsForTesting;
+    }
+
+    public boolean hasAnyUnsavedChanges() {
+        if (graphWorkspaceManager != null) {
+            for (GraphWorkspace ws : graphWorkspaceManager.getWorkspaces()) {
+                if (ws.getController() != null && ws.getController().getDatasetCoordinator() != null) {
+                    if (ws.getController().getDatasetCoordinator().hasUnsavedChanges()) {
+                        return true;
+                    }
+                }
+            }
+        }
+        if (cpuWorkspaceManager != null) {
+            for (CpuWorkspace ws : cpuWorkspaceManager.getWorkspaces()) {
+                if (ws.getController() != null && ws.getController().getDatasetCoordinator() != null) {
+                    if (ws.getController().getDatasetCoordinator().hasUnsavedChanges()) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     private void attachWindowListeners(javafx.stage.Window window) {
         if (window != null) {
             window.setOnHidden(we -> {
@@ -469,7 +501,24 @@ public class MainController implements Initializable {
                     closeModal();
                 }
             });
-            window.setOnCloseRequest(we -> disposePermanently());
+            window.setOnCloseRequest(we -> {
+                if (hasAnyUnsavedChanges() && !suppressAlertsForTesting) {
+                    javafx.scene.control.Alert confirm = com.algorithmstudio.util.DialogHelper.createConfirmation(
+                            "Xác nhận thoát",
+                            "Thay đổi chưa lưu",
+                            "Có các thay đổi chưa được lưu lên máy chủ trong các không gian làm việc. Bạn có chắc muốn thoát ứng dụng và bỏ qua thay đổi?",
+                            "Thoát",
+                            true,
+                            window
+                    );
+                    java.util.Optional<javafx.scene.control.ButtonType> result = confirm.showAndWait();
+                    if (result.isEmpty() || result.get().getButtonData() != javafx.scene.control.ButtonBar.ButtonData.OK_DONE) {
+                        we.consume();
+                        return;
+                    }
+                }
+                disposePermanently();
+            });
         }
     }
 
@@ -1503,8 +1552,8 @@ public class MainController implements Initializable {
                     disposePermanently();
                     com.algorithmstudio.App.logout();
                 },
-                com.algorithmstudio.App::showLoginView,
-                com.algorithmstudio.App::showLoginView
+                () -> openAuthModal("login"),
+                () -> openAuthModal("register")
         );
     }
 

@@ -204,6 +204,7 @@ public class CpuMultiwindowTest {
                     cpuMgr.setControllerFactory(type -> {
                         if (type == CpuController.class) {
                             CpuController cc = new CpuController(new DummyAlgorithmClient());
+                            cc.setSuppressAlertsForTesting(true);
                             cc.setValidationServiceForTesting(payload -> List.of());
                             return cc;
                         }
@@ -219,6 +220,7 @@ public class CpuMultiwindowTest {
                     graphMgr.setControllerFactory(type -> {
                         if (type == GraphController.class) {
                             GraphController gc = new GraphController();
+                            gc.setSuppressAlertsForTesting(true);
                             gc.setValidationServiceForTesting(req -> List.of());
                             gc.setAlgorithmClientForTesting(new DummyAlgorithmClient());
                             return gc;

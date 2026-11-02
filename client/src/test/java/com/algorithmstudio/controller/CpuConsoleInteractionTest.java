@@ -45,6 +45,7 @@ public class CpuConsoleInteractionTest {
         try {
             Platform.startup(() -> {});
         } catch (IllegalStateException ignored) {}
+        Platform.setImplicitExit(false);
     }
 
     private static void runOnFx(Runnable r) throws Exception {
@@ -761,6 +762,39 @@ public class CpuConsoleInteractionTest {
         });
 
         fix.close();
+    }
+
+    @Test
+    @DisplayName("CPU XML file loading selects XML and parses processes through the modal")
+    void testXmlFileLoading() throws Exception {
+        Fixture fix = new Fixture("RR", req -> Collections.emptyList());
+        File tempFile = File.createTempFile("test_cpu_import", ".xml");
+        tempFile.deleteOnExit();
+        String xml = """
+                <cpu><processes>
+                  <process name="P1" arrival="0" burst="8" priority="3" />
+                  <process name="P2" arrival="1" burst="4" priority="1" />
+                  <process name="P3" arrival="2" burst="9" priority="4" />
+                  <process name="P4" arrival="3" burst="5" priority="2" />
+                </processes></cpu>
+                """;
+        Files.writeString(tempFile.toPath(), xml);
+        try {
+            runOnFx(() -> {
+                assertTrue(fix.modal.formats().contains("XML"));
+                assertTrue(fix.modal.loadFile(tempFile));
+                assertEquals("Từ file", fix.modal.getInputModeControl().getValue());
+                assertEquals("XML", fix.shell.getSelectedFormat());
+                assertEquals(xml, fix.shell.getEditorText());
+                var request = fix.modal.parse();
+                assertEquals(4, request.getProcesses().size());
+                assertEquals("P1", request.getProcesses().get(0).getName());
+                assertEquals(8, request.getProcesses().get(0).getBurst());
+                assertEquals(3, request.getQuantum());
+            });
+        } finally {
+            fix.close();
+        }
     }
 
     @Test

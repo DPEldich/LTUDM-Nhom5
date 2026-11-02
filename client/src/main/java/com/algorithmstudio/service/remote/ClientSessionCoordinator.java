@@ -737,6 +737,13 @@ public class ClientSessionCoordinator implements AutoCloseable {
                     }
                     deliveryFuture.completeExceptionally(ex);
                 } else {
+                    if (!isTrial && resp != null && !resp.isOk() && resp.getError() != null
+                            && ErrorCode.UNAUTHENTICATED.name().equals(resp.getError().getCode())) {
+                        this.currentProfile = null;
+                        setStateUnderLock(SessionState.DISCONNECTED);
+                        syncAppStateUser(null);
+                        closeTransportUnderLock();
+                    }
                     if (isTrial) {
                         setStateUnderLock(SessionState.TRIAL_CONNECTED);
                     }
@@ -752,6 +759,19 @@ public class ClientSessionCoordinator implements AutoCloseable {
         });
 
         return deliveryFuture;
+    }
+
+    /** Checks the draft's principal and starts its non-blocking request under the same session lock. */
+    public <T> CompletableFuture<T> forAuthenticatedUser(String userId,
+            java.util.function.Supplier<CompletableFuture<T>> request) {
+        synchronized (lock) {
+            if (state != SessionState.AUTHENTICATED || currentProfile == null
+                    || !Objects.equals(userId, currentProfile.getUserId())) {
+                return CompletableFuture.failedFuture(new ProtocolSyntaxException(ErrorCode.UNAUTHENTICATED,
+                        "Đăng nhập lại đúng tài khoản đã mở bản nháp để lưu tiếp."));
+            }
+            return request.get();
+        }
     }
 
     private void syncAppStateUser(PublicProfileDto profile) {

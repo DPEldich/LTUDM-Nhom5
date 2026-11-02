@@ -195,7 +195,7 @@ public final class CpuInputModalController extends InputWorkspaceController<CpuR
         boostBox.setManaged(isMlfq);
 
         // Format help tooltip on format selector
-        String formatHelp = "JSON: [{name, arrival, burst, priority}]. CSV/plaintext: name arrival burst priority; CSV dùng dấu phẩy, hỗ trợ tên trong ngoặc kép. Priority bắt buộc trường priority; các thuật toán khác mặc định priority = 1 nếu thiếu. Tối thiểu 4 tiến trình. Console: 'p# arrival burst priority' mỗi dòng (không header).";
+        String formatHelp = "JSON: [{name, arrival, burst, priority}]. XML: <cpu><processes><process name=\"P1\" arrival=\"0\" burst=\"5\" priority=\"1\" /></processes></cpu>. CSV/plaintext: name arrival burst priority; CSV dùng dấu phẩy, hỗ trợ tên trong ngoặc kép. Priority bắt buộc trường priority; các thuật toán khác mặc định priority = 1 nếu thiếu. Tối thiểu 4 tiến trình. Console: 'p# arrival burst priority' mỗi dòng (không header).";
         shell.getFormatControl().setTooltip(new Tooltip(formatHelp));
 
         // Configure normalized target format options & base filename for export
@@ -715,7 +715,7 @@ public final class CpuInputModalController extends InputWorkspaceController<CpuR
 
     @Override
     protected List<String> formats() {
-        return List.of("JSON", "Plaintext", "CSV");
+        return List.of("JSON", "Plaintext", "CSV", "XML");
     }
 
     @Override

@@ -96,7 +96,7 @@ public class GraphWorkspace {
             e.consume();
             if (manager != null) {
                 if (manager.isSwitchBlocked()) return;
-                manager.closeWorkspace(this);
+                manager.closeWorkspace(this, true);
             }
         });
 
@@ -144,7 +144,7 @@ public class GraphWorkspace {
                 e.consume();
             } else if (e.getCode() == KeyCode.DELETE || (e.isShortcutDown() && e.getCode() == KeyCode.W)) {
                 if (manager != null && !manager.isSwitchBlocked() && manager.getWorkspaces().size() > 1) {
-                    manager.closeWorkspace(this);
+                    manager.closeWorkspace(this, true);
                 }
                 e.consume();
             }

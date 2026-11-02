@@ -9,6 +9,7 @@ import com.algorithmstudio.service.AlgorithmClient;
 import com.algorithmstudio.service.UnavailableAlgorithmClient;
 import com.algorithmstudio.service.input.GraphValidationService;
 import com.algorithmstudio.service.input.UnavailableGraphValidationService;
+import com.algorithmstudio.service.remote.RemoteDatasetClient;
 import com.algorithmstudio.util.AppState;
 import com.algorithmstudio.util.IconHelper;
 import com.google.gson.JsonParser;
@@ -24,6 +25,7 @@ import javafx.stage.FileChooser;
 import javax.imageio.ImageIO;
 import java.io.File;
 import java.net.URL;
+import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -31,6 +33,8 @@ import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class GraphController implements Initializable {
+
+    private volatile boolean disposed = false;
 
     @FXML private ScrollPane inspectorScrollPane;
     @FXML private VBox inspectorContainer;
@@ -77,11 +81,19 @@ public class GraphController implements Initializable {
 
     @FXML private StackPane graphCanvasContainer;
 
+    @FXML private HBox datasetSyncBox;
+    @FXML private Label lblDatasetSyncStatus;
+    @FXML private Button btnDatasetRetry;
+    @FXML private Button btnDatasetSaveCopy;
+
     @FXML private Label resultCost;
     @FXML private Label resultPath;
 
     private GraphCanvas graphCanvas;
     private AlgorithmClient algorithmClient = com.algorithmstudio.service.remote.RemoteAlgorithmClient.getInstance();
+    private RemoteDatasetClient datasetClient = com.algorithmstudio.service.remote.RemoteDatasetClient.getInstance();
+    private final com.algorithmstudio.service.remote.WorkspaceDatasetCoordinator datasetCoordinator =
+            new com.algorithmstudio.service.remote.WorkspaceDatasetCoordinator("GRAPH", datasetClient);
     private GraphValidationService validationService = com.algorithmstudio.service.remote.RemoteGraphValidationService.getInstance();
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor(r -> {
@@ -93,6 +105,7 @@ public class GraphController implements Initializable {
     private final AtomicLong executionVersion = new AtomicLong(0);
     private final AtomicLong dataRevision = new AtomicLong(1);
     private boolean busy = false;
+    private boolean programmaticUpdate = false;
     private final java.util.function.Consumer<String> navListener = viewId -> {
         if (!"graph".equalsIgnoreCase(viewId)) {
             cancelPendingTasks();
@@ -215,6 +228,67 @@ public class GraphController implements Initializable {
             btnAdvancedGraph.setOnAction(e -> openAdvancedInput());
         }
 
+        // Setup dataset synchronization UI
+        if (datasetSyncBox == null) {
+            datasetSyncBox = new HBox(6);
+            datasetSyncBox.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+            lblDatasetSyncStatus = new Label();
+            btnDatasetRetry = new Button("Thử lại");
+            btnDatasetRetry.getStyleClass().addAll("btn-secondary", "btn-compact");
+            btnDatasetSaveCopy = new Button("Lưu bản sao");
+            btnDatasetSaveCopy.getStyleClass().addAll("btn-secondary", "btn-compact");
+            datasetSyncBox.getChildren().addAll(lblDatasetSyncStatus, btnDatasetRetry, btnDatasetSaveCopy);
+            datasetSyncBox.setVisible(false);
+            datasetSyncBox.setManaged(false);
+            if (toolbarActionsBox != null) {
+                toolbarActionsBox.getChildren().add(0, datasetSyncBox);
+            }
+        }
+        if (btnDatasetRetry != null) {
+            btnDatasetRetry.setGraphic(com.algorithmstudio.util.IconHelper.createIcon("rotate-ccw", 13, "icon"));
+            btnDatasetRetry.setOnAction(e -> {
+                if (!datasetCoordinator.canResumeSaving() && mainController != null) mainController.openAuthModal("login");
+                else datasetCoordinator.retrySaveAsync();
+            });
+        }
+        if (btnDatasetSaveCopy != null) {
+            btnDatasetSaveCopy.setGraphic(com.algorithmstudio.util.IconHelper.createIcon("copy", 13, "icon"));
+            btnDatasetSaveCopy.setOnAction(e -> handleSaveAsCopy());
+        }
+        datasetCoordinator.addStatusListener(this::updateDatasetSyncUi);
+
+        // Listeners for dirty tracking on configuration inputs
+        if (sourceNode != null) {
+            sourceNode.textProperty().addListener((obs, o, n) -> {
+                if (!programmaticUpdate && !Objects.equals(o, n) && datasetCoordinator != null) {
+                    datasetCoordinator.markDirty();
+                }
+            });
+        }
+        if (destinationNode != null) {
+            destinationNode.textProperty().addListener((obs, o, n) -> {
+                if (!programmaticUpdate && !Objects.equals(o, n) && datasetCoordinator != null) {
+                    datasetCoordinator.markDirty();
+                }
+            });
+        }
+        if (graphAlgorithm != null) {
+            graphAlgorithm.valueProperty().addListener((obs, o, n) -> {
+                if (!programmaticUpdate && !Objects.equals(o, n) && datasetCoordinator != null) {
+                    datasetCoordinator.markDirty();
+                }
+            });
+        }
+        if (graphMode != null) {
+            graphMode.valueProperty().addListener((obs, o, n) -> {
+                if (!programmaticUpdate && !Objects.equals(o, n) && datasetCoordinator != null) {
+                    datasetCoordinator.markDirty();
+                }
+            });
+        }
+
+        AppState.getInstance().addUserListener(userListener);
+
         // Configure Trial mode lock wrappers (TRIAL-05)
         com.algorithmstudio.util.TrialLockHelper.setupLockWrapper(wrapperAdvancedGraph, btnAdvancedGraph);
         com.algorithmstudio.util.TrialLockHelper.setupLockWrapper(wrapperGraphSimulate, btnGraphSimulate);
@@ -256,6 +330,20 @@ public class GraphController implements Initializable {
         }
     }
 
+    private final java.util.function.Consumer<com.algorithmstudio.model.User> userListener = user -> {
+        String newUserId = null;
+        if (user != null) {
+            com.algorithmstudio.protocol.dto.auth.PublicProfileDto profile =
+                    com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getCurrentProfile();
+            if (profile != null) {
+                newUserId = profile.getUserId();
+            }
+        }
+        if (datasetCoordinator != null) {
+            datasetCoordinator.onUserChanged(newUserId);
+        }
+    };
+
     private final java.util.function.Consumer<com.algorithmstudio.service.remote.ClientSessionCoordinator.SessionState> sessionListener = state -> {
         if (!AppState.getInstance().isTrial()
                 && state != com.algorithmstudio.service.remote.ClientSessionCoordinator.SessionState.AUTHENTICATED) {
@@ -281,25 +369,52 @@ public class GraphController implements Initializable {
     }
 
     public void setupDefaultState() {
-        cancelPendingTasks();
-        long rev = dataRevision.incrementAndGet();
-        graphPayload = DEFAULT_PAYLOAD;
-        updateDataSummary();
-        if (sourceNode != null) sourceNode.setText("A");
-        if (destinationNode != null) destinationNode.setText("L");
-        if (graphAlgorithm != null) graphAlgorithm.setValue("Dijkstra");
-        if (graphMode != null) graphMode.setValue("Undirected");
-        if (resultCost != null) resultCost.setText("—");
-        if (resultPath != null) {
-            resultPath.setText("—");
-            resultPath.setTooltip(null);
+        programmaticUpdate = true;
+        try {
+            cancelPendingTasks();
+            long rev = dataRevision.incrementAndGet();
+            graphPayload = DEFAULT_PAYLOAD;
+            updateDataSummary();
+            if (sourceNode != null) sourceNode.setText("A");
+            if (destinationNode != null) destinationNode.setText("L");
+            if (graphAlgorithm != null) graphAlgorithm.setValue("Dijkstra");
+            if (graphMode != null) graphMode.setValue("Undirected");
+            if (resultCost != null) resultCost.setText("—");
+            if (resultPath != null) {
+                resultPath.setText("—");
+                resultPath.setTooltip(null);
+            }
+            renderInitialTopology(DEFAULT_PAYLOAD, "Dijkstra", "Undirected", "A", "L", rev);
+            com.algorithmstudio.util.TrialLockHelper.syncLockState(wrapperAdvancedGraph, btnAdvancedGraph);
+            com.algorithmstudio.util.TrialLockHelper.syncLockState(wrapperGraphSimulate, btnGraphSimulate);
+        } finally {
+            programmaticUpdate = false;
         }
-        renderInitialTopology(DEFAULT_PAYLOAD, "Dijkstra", "Undirected", "A", "L", rev);
-        com.algorithmstudio.util.TrialLockHelper.syncLockState(wrapperAdvancedGraph, btnAdvancedGraph);
-        com.algorithmstudio.util.TrialLockHelper.syncLockState(wrapperGraphSimulate, btnGraphSimulate);
     }
 
     private void handleReset() {
+        if (datasetCoordinator != null && datasetCoordinator.hasUnsavedChanges()) {
+            if (!suppressAlertsForTesting) {
+                javafx.stage.Window owner = btnGraphReset != null && btnGraphReset.getScene() != null ? btnGraphReset.getScene().getWindow() : null;
+                if (owner != null && owner.isShowing()) {
+                    Alert confirm = com.algorithmstudio.util.DialogHelper.createConfirmation(
+                            "Xác nhận khôi phục",
+                            "Thay đổi chưa lưu",
+                            "Không gian làm việc có thay đổi chưa được lưu lên máy chủ. Bạn có chắc muốn khôi phục mặc định và bỏ qua thay đổi?",
+                            "Khôi phục",
+                            true,
+                            owner
+                    );
+                    java.util.Optional<ButtonType> result = confirm.showAndWait();
+                    if (result.isEmpty() || result.get().getButtonData() != ButtonBar.ButtonData.OK_DONE) {
+                        return;
+                    }
+                }
+            }
+        }
+        if (datasetCoordinator != null) {
+            datasetCoordinator.clear();
+        }
         setupDefaultState();
         executeCalculationAsync(true);
     }
@@ -320,6 +435,7 @@ public class GraphController implements Initializable {
         long token = executionVersion.incrementAndGet();
         final long sessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
         final long currentRev = dataRevision.get();
+        final long coordinatorRev = datasetCoordinator != null ? datasetCoordinator.captureRevision() : 0;
         setBusy(true);
 
         String payload = this.graphPayload;
@@ -349,6 +465,13 @@ public class GraphController implements Initializable {
                     return;
                 }
 
+                final String analyzedCanonical = parser.canonical(req);
+                final java.util.Map<String, Object> analyzedMeta = new java.util.LinkedHashMap<>();
+                analyzedMeta.put("algorithm", req.getAlgorithm() != null ? req.getAlgorithm() : "Dijkstra");
+                analyzedMeta.put("mode", req.getMode() != null ? req.getMode() : "Undirected");
+                analyzedMeta.put("source", req.getSource() != null ? req.getSource() : "A");
+                analyzedMeta.put("destination", req.getDestination() != null ? req.getDestination() : "L");
+
                 GraphResponse res = algorithmClient.solveShortestPath(req);
 
                 Platform.runLater(() -> {
@@ -357,6 +480,9 @@ public class GraphController implements Initializable {
                             && currentRev == dataRevision.get()) {
                         try {
                             applyResponse(res);
+                            if (!isReset && !disposed && datasetCoordinator != null) {
+                                datasetCoordinator.persistAfterAnalysisAsync(analyzedCanonical, analyzedMeta, coordinatorRev);
+                            }
                         } finally {
                             setBusy(false);
                             activeTask = null;
@@ -421,6 +547,9 @@ public class GraphController implements Initializable {
             cancelPendingTasks();
             long rev = dataRevision.incrementAndGet();
             graphPayload = new com.algorithmstudio.service.input.GraphInputParser().canonical(request);
+            if (datasetCoordinator != null) {
+                datasetCoordinator.markDirty();
+            }
             if (sourceNode != null) sourceNode.setText(request.getSource());
             if (destinationNode != null) destinationNode.setText(request.getDestination());
             if (graphMode != null) graphMode.setValue(request.getMode());
@@ -617,7 +746,13 @@ public class GraphController implements Initializable {
     private boolean suppressAlertsForTesting = false;
     private String lastLoadError = null;
 
-    public void setSuppressAlertsForTesting(boolean suppress) { this.suppressAlertsForTesting = suppress; }
+    public void setSuppressAlertsForTesting(boolean suppress) {
+        this.suppressAlertsForTesting = suppress;
+        if (datasetCoordinator != null) {
+            datasetCoordinator.setSuppressAlertsForTesting(suppress);
+        }
+    }
+    public boolean isSuppressAlertsForTesting() { return suppressAlertsForTesting; }
     public String getLastLoadError() { return lastLoadError; }
 
     private void showAlert(Alert.AlertType type, String title, String msg) {
@@ -782,6 +917,26 @@ public class GraphController implements Initializable {
             return;
         }
 
+        if (datasetCoordinator != null && datasetCoordinator.hasUnsavedChanges()) {
+            if (!suppressAlertsForTesting) {
+                javafx.stage.Window owner = btnExportGraph != null && btnExportGraph.getScene() != null ? btnExportGraph.getScene().getWindow() : null;
+                if (owner != null && owner.isShowing()) {
+                    Alert confirm = com.algorithmstudio.util.DialogHelper.createConfirmation(
+                            "Xác nhận nạp dữ liệu",
+                            "Thay đổi chưa lưu",
+                            "Không gian làm việc có thay đổi chưa được lưu lên máy chủ. Bạn có chắc muốn nạp bộ dữ liệu và bỏ qua thay đổi?",
+                            "Tiếp tục nạp",
+                            true,
+                            owner
+                    );
+                    java.util.Optional<ButtonType> result = confirm.showAndWait();
+                    if (result.isEmpty() || result.get().getButtonData() != ButtonBar.ButtonData.OK_DONE) {
+                        return;
+                    }
+                }
+            }
+        }
+
         final String snapshotPayload = detail.getCanonicalData();
         if (snapshotPayload == null || snapshotPayload.isBlank()) {
             this.lastLoadError = "Dữ liệu cấu hình đồ thị trống hoặc không hợp lệ.";
@@ -840,43 +995,52 @@ public class GraphController implements Initializable {
 
         this.lastLoadError = null;
         cancelPendingTasks();
-        long rev = dataRevision.incrementAndGet();
-        this.graphPayload = snapshotPayload;
-        if (graphAlgorithm != null) graphAlgorithm.setValue(finalAlg);
-        if (graphMode != null) graphMode.setValue(finalMode);
-        if (sourceNode != null) sourceNode.setText(finalSrc);
-        if (destinationNode != null) destinationNode.setText(finalDst);
-        updateDataSummary();
+        programmaticUpdate = true;
+        try {
+            long rev = dataRevision.incrementAndGet();
+            this.graphPayload = snapshotPayload;
+            if (graphAlgorithm != null) graphAlgorithm.setValue(finalAlg);
+            if (graphMode != null) graphMode.setValue(finalMode);
+            if (sourceNode != null) sourceNode.setText(finalSrc);
+            if (destinationNode != null) destinationNode.setText(finalDst);
+            updateDataSummary();
 
-        if (graphCanvas != null) {
-            java.util.List<String> nodes = parsedReq.getNodes();
-            java.util.List<com.algorithmstudio.service.graph.GraphEdge> edges = new java.util.ArrayList<>();
-            if (parsedReq.getEdges() != null) {
-                int eId = 1;
-                for (Object[] e : parsedReq.getEdges()) {
-                    if (e != null && e.length >= 3) {
-                        String u = String.valueOf(e[0]);
-                        String v = String.valueOf(e[1]);
-                        int w = e[2] instanceof Number n ? n.intValue() : Integer.parseInt(String.valueOf(e[2]));
-                        edges.add(new com.algorithmstudio.service.graph.GraphEdge(eId++, u, v, w));
+            if (graphCanvas != null) {
+                java.util.List<String> nodes = parsedReq.getNodes();
+                java.util.List<com.algorithmstudio.service.graph.GraphEdge> edges = new java.util.ArrayList<>();
+                if (parsedReq.getEdges() != null) {
+                    int eId = 1;
+                    for (Object[] e : parsedReq.getEdges()) {
+                        if (e != null && e.length >= 3) {
+                            String u = String.valueOf(e[0]);
+                            String v = String.valueOf(e[1]);
+                            int w = e[2] instanceof Number n ? n.intValue() : Integer.parseInt(String.valueOf(e[2]));
+                            edges.add(new com.algorithmstudio.service.graph.GraphEdge(eId++, u, v, w));
+                        }
                     }
                 }
+                var unloadedResult = new com.algorithmstudio.service.graph.GraphSolveResult(
+                        com.algorithmstudio.service.graph.GraphSolveStatus.NO_PATH,
+                        finalAlg, finalMode, finalSrc, finalDst,
+                        nodes, edges,
+                        java.util.Collections.emptyList(), java.util.Collections.emptyList(),
+                        -1L, -1L, "Đã nạp bộ dữ liệu"
+                );
+                graphCanvas.renderGraph(unloadedResult, rev);
             }
-            var unloadedResult = new com.algorithmstudio.service.graph.GraphSolveResult(
-                    com.algorithmstudio.service.graph.GraphSolveStatus.NO_PATH,
-                    finalAlg, finalMode, finalSrc, finalDst,
-                    nodes, edges,
-                    java.util.Collections.emptyList(), java.util.Collections.emptyList(),
-                    -1L, -1L, "Đã nạp bộ dữ liệu"
-            );
-            graphCanvas.renderGraph(unloadedResult, rev);
+            if (graphNodeCount != null) graphNodeCount.setText(String.valueOf(parsedReq.getNodes().size()));
+            if (graphEdgeCount != null) graphEdgeCount.setText(String.valueOf(parsedReq.getEdges().size()));
+            if (resultCost != null) resultCost.setText("—");
+            if (resultPath != null) {
+                resultPath.setText("Chưa phân tích");
+                resultPath.setTooltip(null);
+            }
+        } finally {
+            programmaticUpdate = false;
         }
-        if (graphNodeCount != null) graphNodeCount.setText(String.valueOf(parsedReq.getNodes().size()));
-        if (graphEdgeCount != null) graphEdgeCount.setText(String.valueOf(parsedReq.getEdges().size()));
-        if (resultCost != null) resultCost.setText("—");
-        if (resultPath != null) {
-            resultPath.setText("Chưa phân tích");
-            resultPath.setTooltip(null);
+
+        if (datasetCoordinator != null) {
+            datasetCoordinator.bindDataset(detail);
         }
     }
 
@@ -895,17 +1059,97 @@ public class GraphController implements Initializable {
     }
 
     public void dispose() {
+        this.disposed = true;
         if (collapseHelper != null) {
             collapseHelper.dispose();
             collapseHelper = null;
         }
         com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().removeSessionStateListener(sessionListener);
+        AppState.getInstance().removeUserListener(userListener);
         cancelPendingTasks();
         AppState.getInstance().removeNavigationListener(navListener);
         if (graphCanvas != null) {
             graphCanvas.dispose();
         }
+        if (datasetCoordinator != null) {
+            datasetCoordinator.dispose();
+        }
         executor.shutdownNow();
+    }
+
+    public com.algorithmstudio.service.remote.WorkspaceDatasetCoordinator getDatasetCoordinator() {
+        return datasetCoordinator;
+    }
+
+    public void setDatasetClient(RemoteDatasetClient client) {
+        this.datasetClient = client;
+        if (datasetCoordinator != null) {
+            datasetCoordinator.setDatasetClient(client);
+        }
+    }
+
+    public boolean isSaving() {
+        return datasetCoordinator != null && datasetCoordinator.isSaving();
+    }
+
+    public java.util.concurrent.CompletableFuture<com.algorithmstudio.protocol.dto.dataset.DatasetDetailDto> getInFlightSaveFuture() {
+        return datasetCoordinator != null ? datasetCoordinator.getInFlightSaveFuture() : null;
+    }
+
+    private void updateDatasetSyncUi(com.algorithmstudio.service.remote.WorkspaceDatasetCoordinator coordinator) {
+        if (datasetSyncBox == null) return;
+        if (!coordinator.hasActiveDataset()) {
+            datasetSyncBox.setVisible(false);
+            datasetSyncBox.setManaged(false);
+            return;
+        }
+
+        datasetSyncBox.setVisible(true);
+        datasetSyncBox.setManaged(true);
+
+        com.algorithmstudio.service.remote.WorkspaceDatasetCoordinator.SaveStatus status = coordinator.getStatus();
+        String msg = coordinator.getStatusMessage();
+
+        if (lblDatasetSyncStatus != null) {
+            lblDatasetSyncStatus.setText(msg);
+            lblDatasetSyncStatus.setMaxWidth(220);
+            lblDatasetSyncStatus.getStyleClass().removeAll("badge-info", "badge-success", "badge-danger", "badge-warning", "badge-neutral", "badge");
+            lblDatasetSyncStatus.getStyleClass().add("badge");
+            switch (status) {
+                case SAVING -> lblDatasetSyncStatus.getStyleClass().add("badge-info");
+                case SAVED -> lblDatasetSyncStatus.getStyleClass().add("badge-success");
+                case FAILED -> lblDatasetSyncStatus.getStyleClass().add("badge-danger");
+                case CONFLICT -> lblDatasetSyncStatus.getStyleClass().add("badge-warning");
+                case IDLE -> lblDatasetSyncStatus.getStyleClass().add("badge-neutral");
+            }
+            String tipText = (coordinator.getLastErrorMessage() != null && !coordinator.getLastErrorMessage().isBlank())
+                    ? coordinator.getLastErrorMessage()
+                    : msg;
+            Tooltip tt = new Tooltip(tipText);
+            tt.setWrapText(true);
+            tt.setMaxWidth(350);
+            lblDatasetSyncStatus.setTooltip(tt);
+        }
+
+        if (btnDatasetRetry != null) {
+            boolean showRetry = (status == com.algorithmstudio.service.remote.WorkspaceDatasetCoordinator.SaveStatus.FAILED);
+            btnDatasetRetry.setVisible(showRetry);
+            btnDatasetRetry.setManaged(showRetry);
+            btnDatasetRetry.setText(coordinator.canResumeSaving() ? "Thử lại" : "Đăng nhập để lưu");
+        }
+
+        if (btnDatasetSaveCopy != null) {
+            boolean showSaveCopy = coordinator.canSaveCopy();
+            btnDatasetSaveCopy.setVisible(showSaveCopy);
+            btnDatasetSaveCopy.setManaged(showSaveCopy);
+        }
+    }
+
+    private void handleSaveAsCopy() {
+        javafx.stage.Window window = btnExportGraph != null && btnExportGraph.getScene() != null ? btnExportGraph.getScene().getWindow() : null;
+        datasetCoordinator.showSaveAsCopyDialog(window, getCanonicalPayload(), getConfigMetadata(), () -> {
+            // Successfully created and bound copy
+        });
     }
 
     public boolean isExecutorShutdown() {

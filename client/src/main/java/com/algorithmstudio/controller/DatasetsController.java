@@ -953,6 +953,34 @@ public class DatasetsController implements Initializable {
         return row;
     }
 
+    private List<CompletableFuture<DatasetDetailDto>> findAllInFlightSaveFuturesFor(String datasetId) {
+        List<CompletableFuture<DatasetDetailDto>> list = new ArrayList<>();
+        if (mainController == null || datasetId == null) return list;
+        GraphWorkspaceManager gwm = mainController.getGraphWorkspaceManager();
+        if (gwm != null) {
+            for (GraphWorkspace ws : gwm.getWorkspaces()) {
+                if (ws.getController() != null && ws.getController().getDatasetCoordinator() != null) {
+                    var coord = ws.getController().getDatasetCoordinator();
+                    if (datasetId.equals(coord.getDatasetId()) && coord.isSaving() && coord.getInFlightSaveFuture() != null) {
+                        list.add(coord.getInFlightSaveFuture());
+                    }
+                }
+            }
+        }
+        CpuWorkspaceManager cwm = mainController.getCpuWorkspaceManager();
+        if (cwm != null) {
+            for (CpuWorkspace ws : cwm.getWorkspaces()) {
+                if (ws.getController() != null && ws.getController().getDatasetCoordinator() != null) {
+                    var coord = ws.getController().getDatasetCoordinator();
+                    if (datasetId.equals(coord.getDatasetId()) && coord.isSaving() && coord.getInFlightSaveFuture() != null) {
+                        list.add(coord.getInFlightSaveFuture());
+                    }
+                }
+            }
+        }
+        return list;
+    }
+
     void handleLoadDataset(DatasetSummaryDto item) {
         if (AppState.getInstance().isTrial()) {
             TrialLockHelper.showTrialLoginPrompt();
@@ -967,7 +995,24 @@ public class DatasetsController implements Initializable {
         long loadEpoch = loadRequestEpoch.incrementAndGet();
         long sessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
 
-        trackFuture(datasetClient.loadAsync(item.getId(), idempotencyKey))
+        List<CompletableFuture<DatasetDetailDto>> inFlightSaves = findAllInFlightSaveFuturesFor(item.getId());
+        CompletableFuture<DatasetDetailDto> rawLoadFuture;
+        if (!inFlightSaves.isEmpty()) {
+            CompletableFuture<Void> allSaves = CompletableFuture.allOf(inFlightSaves.toArray(new CompletableFuture[0]));
+            rawLoadFuture = allSaves.thenCompose(v -> {
+                if (disposed || loadEpoch != loadRequestEpoch.get() ||
+                    sessionEpoch != com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
+                    CompletableFuture<DatasetDetailDto> cancelled = new CompletableFuture<>();
+                    cancelled.cancel(true);
+                    return cancelled;
+                }
+                return datasetClient.loadAsync(item.getId(), idempotencyKey);
+            });
+        } else {
+            rawLoadFuture = datasetClient.loadAsync(item.getId(), idempotencyKey);
+        }
+
+        trackFuture(rawLoadFuture)
                 .whenComplete((detail, ex) -> Platform.runLater(() -> {
                     if (disposed || loadEpoch != loadRequestEpoch.get() ||
                         sessionEpoch != com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
