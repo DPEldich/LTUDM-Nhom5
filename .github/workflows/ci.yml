@@ -2,9 +2,9 @@ name: AlgoVisual CI/CD Pipeline
 
 on:
   push:
-    branches: [ master, main ]
+    branches: [ master, main, Sy ]
   pull_request:
-    branches: [ master, main ]
+    branches: [ master, main, Sy ]
   workflow_dispatch: # Cho phép kích hoạt thủ công bằng nút bấm trên giao diện GitHub Actions
 
 jobs:
