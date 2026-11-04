@@ -3,6 +3,7 @@ package com.algorithmstudio.service.input;
 import com.algorithmstudio.model.*;
 import com.google.gson.*;
 import java.util.*;
+import org.w3c.dom.Element;
 
 public final class CpuInputParser {
     public CpuRequest parse(String raw, String format, String algorithm, String quantum, String priorityMode) {
@@ -31,6 +32,21 @@ public final class CpuInputParser {
                 int burst = InputSupport.integer(o.get("burst"), field + ".burst");
                 int priority = o.has("priority") ? InputSupport.integer(o.get("priority"), field + ".priority") : defaultPriority(normAlg, field);
                 tasks.add(new ProcessTask(name, arrival, burst, priority));
+            }
+        } else if ("XML".equals(format)) {
+            Element root = InputSupport.xml(raw).getDocumentElement();
+            if (!"cpu".equals(root.getTagName())) throw new InputValidationException("XML CPU cần phần tử gốc cpu.");
+            var processes = root.getElementsByTagName("process");
+            for (int i = 0; i < processes.getLength(); i++) {
+                Element process = (Element) processes.item(i);
+                String field = "processes[" + i + "]";
+                if (!process.hasAttribute("name")) throw new InputValidationException(field + ".name là bắt buộc.");
+                int priority = process.hasAttribute("priority")
+                        ? InputSupport.integer(process.getAttribute("priority"), field + ".priority")
+                        : defaultPriority(normAlg, field);
+                tasks.add(new ProcessTask(process.getAttribute("name"),
+                        InputSupport.integer(process.getAttribute("arrival"), field + ".arrival"),
+                        InputSupport.integer(process.getAttribute("burst"), field + ".burst"), priority));
             }
         } else if ("CSV".equals(format) || "Plaintext".equals(format)) {
             boolean csv = "CSV".equals(format); int lineNumber = 0; boolean first = true;

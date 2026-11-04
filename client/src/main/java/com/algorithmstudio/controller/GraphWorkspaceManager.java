@@ -166,16 +166,42 @@ public class GraphWorkspaceManager {
     }
 
     public synchronized void closeWorkspace(GraphWorkspace workspace) {
+        closeWorkspace(workspace, false);
+    }
+
+    public synchronized boolean closeWorkspace(GraphWorkspace workspace, boolean isUserClose) {
         if (disposed || workspace == null || workspaces.size() <= 1) {
-            return;
+            return false;
         }
         if (isSwitchBlocked()) {
-            return;
+            return false;
+        }
+
+        GraphController ctrl = workspace.getController();
+        if (isUserClose && ctrl != null && ctrl.getDatasetCoordinator() != null && ctrl.getDatasetCoordinator().hasUnsavedChanges()) {
+            if (!ctrl.isSuppressAlertsForTesting()) {
+                javafx.stage.Window owner = workspace.getTabNode() != null && workspace.getTabNode().getScene() != null
+                        ? workspace.getTabNode().getScene().getWindow() : null;
+                if (owner != null && owner.isShowing()) {
+                    javafx.scene.control.Alert confirm = com.algorithmstudio.util.DialogHelper.createConfirmation(
+                            "Xác nhận đóng tab",
+                            "Thay đổi chưa lưu",
+                            "Không gian làm việc '" + workspace.getTitle() + "' có thay đổi chưa được lưu lên máy chủ. Bạn có chắc muốn đóng và hủy bỏ thay đổi?",
+                            "Đóng tab",
+                            true,
+                            owner
+                    );
+                    java.util.Optional<javafx.scene.control.ButtonType> result = confirm.showAndWait();
+                    if (result.isEmpty() || result.get().getButtonData() != javafx.scene.control.ButtonBar.ButtonData.OK_DONE) {
+                        return false;
+                    }
+                }
+            }
         }
 
         int index = workspaces.indexOf(workspace);
         if (index < 0) {
-            return;
+            return false;
         }
 
         boolean wasActive = (workspace == activeWorkspace.get());
@@ -195,6 +221,7 @@ public class GraphWorkspaceManager {
 
         updateCloseButtonsVisibility();
         updateAddButtonState();
+        return true;
     }
 
     public synchronized void selectWorkspace(GraphWorkspace workspace) {

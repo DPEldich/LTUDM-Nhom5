@@ -13,8 +13,11 @@ import com.algorithmstudio.service.UnavailableAlgorithmClient;
 import com.algorithmstudio.service.cpu.UnavailableCpuComparisonService;
 import com.algorithmstudio.service.input.CpuValidationService;
 import com.algorithmstudio.service.input.UnavailableCpuValidationService;
+import com.algorithmstudio.service.remote.RemoteDatasetClient;
+import com.algorithmstudio.service.remote.WorkspaceDatasetCoordinator;
 import com.algorithmstudio.util.IconHelper;
 import com.google.gson.JsonParser;
+import java.util.Objects;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -114,6 +117,11 @@ public class CpuController implements Initializable {
     @FXML private Label badgeCpuAlg;
     @FXML private StackPane ganttContainer;
 
+    @FXML private HBox datasetSyncBox;
+    @FXML private Label lblDatasetSyncStatus;
+    @FXML private Button btnDatasetRetry;
+    @FXML private Button btnDatasetSaveCopy;
+
     @FXML private Label valAvgWait;
     @FXML private Label valAvgCompletion;
     @FXML private Label valThroughput;
@@ -140,6 +148,9 @@ public class CpuController implements Initializable {
 
     private GanttChartPane ganttChartPane;
     private AlgorithmClient algorithmClient = com.algorithmstudio.service.remote.RemoteAlgorithmClient.getInstance();
+    private RemoteDatasetClient datasetClient = com.algorithmstudio.service.remote.RemoteDatasetClient.getInstance();
+    private final WorkspaceDatasetCoordinator datasetCoordinator =
+            new WorkspaceDatasetCoordinator("CPU", datasetClient);
     private CpuComparisonService comparisonService = com.algorithmstudio.service.remote.RemoteCpuComparisonService.getInstance();
     private CpuValidationService validationService = com.algorithmstudio.service.remote.RemoteCpuValidationService.getInstance();
     private final ObservableList<ProcessMetric> tableData = FXCollections.observableArrayList();
@@ -167,6 +178,7 @@ public class CpuController implements Initializable {
     private final AtomicLong simulationGeneration = new AtomicLong(0);
     private boolean busy = false;
     private volatile boolean disposed = false;
+    private boolean programmaticUpdate = false;
     private Window registeredWindow = null;
     private Scene registeredScene;
     private final javafx.beans.value.ChangeListener<Window> sceneWindowListener =
@@ -196,7 +208,11 @@ public class CpuController implements Initializable {
         }
         disposed = true;
         com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().removeSessionStateListener(sessionListener);
+        com.algorithmstudio.util.AppState.getInstance().removeUserListener(userListener);
         com.algorithmstudio.util.AppState.getInstance().removeNavigationListener(navigationListener);
+        if (datasetCoordinator != null) {
+            datasetCoordinator.dispose();
+        }
         hookScene(null);
         if (mainController != null && mainController.isCpuComparisonModalActiveFor(this)) {
             mainController.closeModal();
@@ -219,11 +235,17 @@ public class CpuController implements Initializable {
     };
 
     public CpuController() {
-        this(com.algorithmstudio.service.remote.RemoteAlgorithmClient.getInstance());
+        this(com.algorithmstudio.service.remote.RemoteAlgorithmClient.getInstance(), com.algorithmstudio.service.remote.RemoteDatasetClient.getInstance());
     }
 
     public CpuController(AlgorithmClient algorithmClient) {
+        this(algorithmClient, com.algorithmstudio.service.remote.RemoteDatasetClient.getInstance());
+    }
+
+    public CpuController(AlgorithmClient algorithmClient, RemoteDatasetClient datasetClient) {
         this.algorithmClient = algorithmClient != null ? algorithmClient : com.algorithmstudio.service.remote.RemoteAlgorithmClient.getInstance();
+        this.datasetClient = datasetClient != null ? datasetClient : com.algorithmstudio.service.remote.RemoteDatasetClient.getInstance();
+        this.datasetCoordinator.setDatasetClient(this.datasetClient);
     }
 
     private void hookWindow(Window window) {
@@ -355,28 +377,61 @@ public class CpuController implements Initializable {
                 } else {
                     cancelPendingTasks();
                     updateParamContainers();
+                    if (!programmaticUpdate && datasetCoordinator != null) {
+                        datasetCoordinator.markDirty();
+                    }
                 }
             });
         }
 
-        // Invalidate execution version and cancel active tasks on config changes
+        // Invalidate execution version, cancel active tasks, and mark dirty on config changes
         if (txtQuantum != null) {
-            txtQuantum.textProperty().addListener((obs, o, n) -> cancelPendingTasks());
+            txtQuantum.textProperty().addListener((obs, o, n) -> {
+                cancelPendingTasks();
+                if (!programmaticUpdate && !Objects.equals(o, n) && datasetCoordinator != null) {
+                    datasetCoordinator.markDirty();
+                }
+            });
         }
         if (cmbPriorityMode != null) {
-            cmbPriorityMode.valueProperty().addListener((obs, o, n) -> cancelPendingTasks());
+            cmbPriorityMode.valueProperty().addListener((obs, o, n) -> {
+                cancelPendingTasks();
+                if (!programmaticUpdate && !Objects.equals(o, n) && datasetCoordinator != null) {
+                    datasetCoordinator.markDirty();
+                }
+            });
         }
         if (txtMlfqQ0 != null) {
-            txtMlfqQ0.textProperty().addListener((obs, o, n) -> cancelPendingTasks());
+            txtMlfqQ0.textProperty().addListener((obs, o, n) -> {
+                cancelPendingTasks();
+                if (!programmaticUpdate && !Objects.equals(o, n) && datasetCoordinator != null) {
+                    datasetCoordinator.markDirty();
+                }
+            });
         }
         if (txtMlfqQ1 != null) {
-            txtMlfqQ1.textProperty().addListener((obs, o, n) -> cancelPendingTasks());
+            txtMlfqQ1.textProperty().addListener((obs, o, n) -> {
+                cancelPendingTasks();
+                if (!programmaticUpdate && !Objects.equals(o, n) && datasetCoordinator != null) {
+                    datasetCoordinator.markDirty();
+                }
+            });
         }
         if (txtMlfqQ2 != null) {
-            txtMlfqQ2.textProperty().addListener((obs, o, n) -> cancelPendingTasks());
+            txtMlfqQ2.textProperty().addListener((obs, o, n) -> {
+                cancelPendingTasks();
+                if (!programmaticUpdate && !Objects.equals(o, n) && datasetCoordinator != null) {
+                    datasetCoordinator.markDirty();
+                }
+            });
         }
         if (txtMlfqBoost != null) {
-            txtMlfqBoost.textProperty().addListener((obs, o, n) -> cancelPendingTasks());
+            txtMlfqBoost.textProperty().addListener((obs, o, n) -> {
+                cancelPendingTasks();
+                if (!programmaticUpdate && !Objects.equals(o, n) && datasetCoordinator != null) {
+                    datasetCoordinator.markDirty();
+                }
+            });
         }
 
         // Invalidate on view navigation away from CPU
@@ -431,6 +486,36 @@ public class CpuController implements Initializable {
         if (btnCpuCompare != null) btnCpuCompare.setOnAction(e -> openCpuComparisonModal());
         if (btnExportCpu != null) btnExportCpu.setOnAction(e -> handleExportCsv());
         if (btnAdvancedCpu != null) btnAdvancedCpu.setOnAction(e -> openAdvancedInput());
+
+        // Setup dataset synchronization UI
+        if (datasetSyncBox == null) {
+            datasetSyncBox = new HBox(6);
+            datasetSyncBox.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+            lblDatasetSyncStatus = new Label();
+            btnDatasetRetry = new Button("Thử lại");
+            btnDatasetRetry.getStyleClass().addAll("btn-secondary", "btn-compact");
+            btnDatasetSaveCopy = new Button("Lưu bản sao");
+            btnDatasetSaveCopy.getStyleClass().addAll("btn-secondary", "btn-compact");
+            datasetSyncBox.getChildren().addAll(lblDatasetSyncStatus, btnDatasetRetry, btnDatasetSaveCopy);
+            datasetSyncBox.setVisible(false);
+            datasetSyncBox.setManaged(false);
+            if (ganttHeaderActions != null) {
+                ganttHeaderActions.getChildren().add(0, datasetSyncBox);
+            }
+        }
+        if (btnDatasetRetry != null) {
+            btnDatasetRetry.setGraphic(com.algorithmstudio.util.IconHelper.createIcon("rotate-ccw", 13, "icon"));
+            btnDatasetRetry.setOnAction(e -> {
+                if (!datasetCoordinator.canResumeSaving() && mainController != null) mainController.openAuthModal("login");
+                else datasetCoordinator.retrySaveAsync();
+            });
+        }
+        if (btnDatasetSaveCopy != null) {
+            btnDatasetSaveCopy.setGraphic(com.algorithmstudio.util.IconHelper.createIcon("copy", 13, "icon"));
+            btnDatasetSaveCopy.setOnAction(e -> handleSaveAsCopy());
+        }
+        datasetCoordinator.addStatusListener(this::updateDatasetSyncUi);
+        AppState.getInstance().addUserListener(userListener);
 
         // Configure Trial mode lock wrappers (TRIAL-05)
         com.algorithmstudio.util.TrialLockHelper.setupLockWrapper(wrapperAdvancedCpu, btnAdvancedCpu);
@@ -528,27 +613,54 @@ public class CpuController implements Initializable {
     }
 
     public void setupDefaultState() {
-        cancelPendingTasks();
-        if (mainController != null && mainController.isCpuSimulationModalActiveFor(this)) {
-            mainController.closeModal();
+        programmaticUpdate = true;
+        try {
+            cancelPendingTasks();
+            if (mainController != null && mainController.isCpuSimulationModalActiveFor(this)) {
+                mainController.closeModal();
+            }
+            cpuPayload = DEFAULT_PAYLOAD;
+            updateProcessCountFromPayload();
+            if (txtQuantum != null) txtQuantum.setText("3");
+            if (cmbPriorityMode != null) cmbPriorityMode.setValue("Lower number = higher priority");
+            if (txtMlfqQ0 != null) txtMlfqQ0.setText("2");
+            if (txtMlfqQ1 != null) txtMlfqQ1.setText("4");
+            if (txtMlfqQ2 != null) txtMlfqQ2.setText("8");
+            if (txtMlfqBoost != null) txtMlfqBoost.setText("20");
+            setSelectedAlgorithm("RR");
+            updateParamContainers();
+            com.algorithmstudio.util.TrialLockHelper.syncLockState(wrapperAdvancedCpu, btnAdvancedCpu);
+            com.algorithmstudio.util.TrialLockHelper.syncLockState(wrapperCpuCompare, btnCpuCompare);
+            com.algorithmstudio.util.TrialLockHelper.syncLockState(wrapperCpuSimulate, btnCpuSimulate);
+            com.algorithmstudio.util.TrialLockHelper.syncLockState(wrapperExportCpu, btnExportCpu);
+        } finally {
+            programmaticUpdate = false;
         }
-        cpuPayload = DEFAULT_PAYLOAD;
-        updateProcessCountFromPayload();
-        if (txtQuantum != null) txtQuantum.setText("3");
-        if (cmbPriorityMode != null) cmbPriorityMode.setValue("Lower number = higher priority");
-        if (txtMlfqQ0 != null) txtMlfqQ0.setText("2");
-        if (txtMlfqQ1 != null) txtMlfqQ1.setText("4");
-        if (txtMlfqQ2 != null) txtMlfqQ2.setText("8");
-        if (txtMlfqBoost != null) txtMlfqBoost.setText("20");
-        setSelectedAlgorithm("RR");
-        updateParamContainers();
-        com.algorithmstudio.util.TrialLockHelper.syncLockState(wrapperAdvancedCpu, btnAdvancedCpu);
-        com.algorithmstudio.util.TrialLockHelper.syncLockState(wrapperCpuCompare, btnCpuCompare);
-        com.algorithmstudio.util.TrialLockHelper.syncLockState(wrapperCpuSimulate, btnCpuSimulate);
-        com.algorithmstudio.util.TrialLockHelper.syncLockState(wrapperExportCpu, btnExportCpu);
     }
 
     private void handleReset() {
+        if (datasetCoordinator != null && datasetCoordinator.hasUnsavedChanges()) {
+            if (!suppressAlerts) {
+                Window owner = btnCpuReset != null && btnCpuReset.getScene() != null ? btnCpuReset.getScene().getWindow() : null;
+                if (owner != null && owner.isShowing()) {
+                    Alert confirm = com.algorithmstudio.util.DialogHelper.createConfirmation(
+                            "Xác nhận khôi phục",
+                            "Thay đổi chưa lưu",
+                            "Không gian làm việc có thay đổi chưa được lưu lên máy chủ. Bạn có chắc muốn khôi phục mặc định và bỏ qua thay đổi?",
+                            "Khôi phục",
+                            true,
+                            owner
+                    );
+                    java.util.Optional<ButtonType> result = confirm.showAndWait();
+                    if (result.isEmpty() || result.get().getButtonData() != ButtonBar.ButtonData.OK_DONE) {
+                        return;
+                    }
+                }
+            }
+        }
+        if (datasetCoordinator != null) {
+            datasetCoordinator.clear();
+        }
         setupDefaultState();
         executeSchedulingAsync(true);
     }
@@ -568,6 +680,7 @@ public class CpuController implements Initializable {
 
         long token = executionVersion.incrementAndGet();
         final long sessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
+        final long coordinatorRev = datasetCoordinator != null ? datasetCoordinator.captureRevision() : 0;
         setBusy(true);
 
         String payload = this.cpuPayload;
@@ -588,11 +701,25 @@ public class CpuController implements Initializable {
                 if (token != executionVersion.get() || Thread.currentThread().isInterrupted()) {
                     return;
                 }
+
+                final String analyzedCanonical = new com.algorithmstudio.service.input.CpuInputParser().canonical(req);
+                final java.util.Map<String, Object> analyzedMeta = new java.util.LinkedHashMap<>();
+                analyzedMeta.put("algorithm", req.getAlgorithm());
+                analyzedMeta.put("quantum", req.getQuantum());
+                if (req.getPriorityMode() != null) analyzedMeta.put("priorityMode", req.getPriorityMode());
+                analyzedMeta.put("mlfqQ0", req.getMlfqQ0());
+                analyzedMeta.put("mlfqQ1", req.getMlfqQ1());
+                analyzedMeta.put("mlfqQ2", req.getMlfqQ2());
+                analyzedMeta.put("mlfqBoost", req.getMlfqBoost());
+
                 CpuResponse res = algorithmClient.scheduleCpu(req);
                 Platform.runLater(() -> {
                     if (!disposed && token == executionVersion.get() && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
                         try {
                             applyResponse(res);
+                            if (!isReset && datasetCoordinator != null) {
+                                datasetCoordinator.persistAfterAnalysisAsync(analyzedCanonical, analyzedMeta, coordinatorRev);
+                            }
                         } finally {
                             setBusy(false);
                             activeTask = null;
@@ -621,6 +748,20 @@ public class CpuController implements Initializable {
             if (mainController != null && mainController.isCpuSimulationModalActiveFor(this)) {
                 mainController.closeModal();
             }
+        }
+    };
+
+    private final java.util.function.Consumer<com.algorithmstudio.model.User> userListener = user -> {
+        String newUserId = null;
+        if (user != null) {
+            com.algorithmstudio.protocol.dto.auth.PublicProfileDto profile =
+                    com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getCurrentProfile();
+            if (profile != null) {
+                newUserId = profile.getUserId();
+            }
+        }
+        if (datasetCoordinator != null) {
+            datasetCoordinator.onUserChanged(newUserId);
         }
     };
 
@@ -782,6 +923,9 @@ public class CpuController implements Initializable {
                 mainController.closeModal();
             }
             cpuPayload = new com.algorithmstudio.service.input.CpuInputParser().canonical(request);
+            if (datasetCoordinator != null) {
+                datasetCoordinator.markDirty();
+            }
             String alg = getSelectedAlgorithm();
             if ("RR".equals(alg) && txtQuantum != null) {
                 txtQuantum.setText(String.valueOf(request.getQuantum()));
@@ -1142,6 +1286,26 @@ public class CpuController implements Initializable {
             return;
         }
 
+        if (datasetCoordinator != null && datasetCoordinator.hasUnsavedChanges()) {
+            if (!suppressAlerts) {
+                Window owner = btnExportCpu != null && btnExportCpu.getScene() != null ? btnExportCpu.getScene().getWindow() : null;
+                if (owner != null && owner.isShowing()) {
+                    Alert confirm = com.algorithmstudio.util.DialogHelper.createConfirmation(
+                            "Xác nhận nạp dữ liệu",
+                            "Thay đổi chưa lưu",
+                            "Không gian làm việc có thay đổi chưa được lưu lên máy chủ. Bạn có chắc muốn nạp bộ dữ liệu và bỏ qua thay đổi?",
+                            "Tiếp tục nạp",
+                            true,
+                            owner
+                    );
+                    java.util.Optional<ButtonType> result = confirm.showAndWait();
+                    if (result.isEmpty() || result.get().getButtonData() != ButtonBar.ButtonData.OK_DONE) {
+                        return;
+                    }
+                }
+            }
+        }
+
         final String snapshotPayload = detail.getCanonicalData();
         if (snapshotPayload == null || snapshotPayload.isBlank()) {
             this.lastLoadError = "Dữ liệu cấu hình CPU trống hoặc không hợp lệ.";
@@ -1220,28 +1384,37 @@ public class CpuController implements Initializable {
 
         this.lastLoadError = null;
         cancelPendingTasks();
-        this.cpuPayload = rawProcesses;
-        selectAlgorithm(finalAlg);
-        if (txtQuantum != null) txtQuantum.setText(String.valueOf(finalQuantum));
-        if (cmbPriorityMode != null) cmbPriorityMode.setValue(finalPriorityMode);
-        if (txtMlfqQ0 != null) txtMlfqQ0.setText(String.valueOf(finalQ0));
-        if (txtMlfqQ1 != null) txtMlfqQ1.setText(String.valueOf(finalQ1));
-        if (txtMlfqQ2 != null) txtMlfqQ2.setText(String.valueOf(finalQ2));
-        if (txtMlfqBoost != null) txtMlfqBoost.setText(String.valueOf(finalBoost));
-        updateParamContainers();
-        updateProcessCountFromPayload();
+        programmaticUpdate = true;
+        try {
+            this.cpuPayload = rawProcesses;
+            selectAlgorithm(finalAlg);
+            if (txtQuantum != null) txtQuantum.setText(String.valueOf(finalQuantum));
+            if (cmbPriorityMode != null) cmbPriorityMode.setValue(finalPriorityMode);
+            if (txtMlfqQ0 != null) txtMlfqQ0.setText(String.valueOf(finalQ0));
+            if (txtMlfqQ1 != null) txtMlfqQ1.setText(String.valueOf(finalQ1));
+            if (txtMlfqQ2 != null) txtMlfqQ2.setText(String.valueOf(finalQ2));
+            if (txtMlfqBoost != null) txtMlfqBoost.setText(String.valueOf(finalBoost));
+            updateParamContainers();
+            updateProcessCountFromPayload();
 
-        tableData.clear();
-        for (var p : parsedReq.getProcesses()) {
-            tableData.add(new ProcessMetric(p.getName(), p.getArrival(), p.getBurst(), p.getPriority(), 0, 0));
+            tableData.clear();
+            for (var p : parsedReq.getProcesses()) {
+                tableData.add(new ProcessMetric(p.getName(), p.getArrival(), p.getBurst(), p.getPriority(), 0, 0));
+            }
+            if (cpuProcessCount != null) cpuProcessCount.setText(String.valueOf(parsedReq.getProcesses().size()));
+            if (valAvgWait != null) valAvgWait.setText("—");
+            if (valAvgCompletion != null) valAvgCompletion.setText("—");
+            if (valThroughput != null) valThroughput.setText("—");
+            if (valMakespan != null) valMakespan.setText("—");
+            if (ganttChartPane != null) ganttChartPane.renderGantt(null);
+            this.currentResponse = null;
+        } finally {
+            programmaticUpdate = false;
         }
-        if (cpuProcessCount != null) cpuProcessCount.setText(String.valueOf(parsedReq.getProcesses().size()));
-        if (valAvgWait != null) valAvgWait.setText("—");
-        if (valAvgCompletion != null) valAvgCompletion.setText("—");
-        if (valThroughput != null) valThroughput.setText("—");
-        if (valMakespan != null) valMakespan.setText("—");
-        if (ganttChartPane != null) ganttChartPane.renderGantt(null);
-        this.currentResponse = null;
+
+        if (datasetCoordinator != null) {
+            datasetCoordinator.bindDataset(detail);
+        }
     }
 
     public void selectAlgorithm(String alg) {
@@ -1255,10 +1428,94 @@ public class CpuController implements Initializable {
         else if (upper.contains("MLFQ") && btnAlgMlfq != null) btnAlgMlfq.setSelected(true);
     }
 
+    public WorkspaceDatasetCoordinator getDatasetCoordinator() {
+        return datasetCoordinator;
+    }
+
+    public void setDatasetClient(RemoteDatasetClient client) {
+        this.datasetClient = client;
+        if (datasetCoordinator != null) {
+            datasetCoordinator.setDatasetClient(client);
+        }
+    }
+
+    public boolean isSaving() {
+        return datasetCoordinator != null && datasetCoordinator.isSaving();
+    }
+
+    public java.util.concurrent.CompletableFuture<com.algorithmstudio.protocol.dto.dataset.DatasetDetailDto> getInFlightSaveFuture() {
+        return datasetCoordinator != null ? datasetCoordinator.getInFlightSaveFuture() : null;
+    }
+
+    public boolean isSuppressAlertsForTesting() {
+        return suppressAlerts;
+    }
+
+    private void updateDatasetSyncUi(WorkspaceDatasetCoordinator coordinator) {
+        if (datasetSyncBox == null) return;
+        if (!coordinator.hasActiveDataset()) {
+            datasetSyncBox.setVisible(false);
+            datasetSyncBox.setManaged(false);
+            return;
+        }
+
+        datasetSyncBox.setVisible(true);
+        datasetSyncBox.setManaged(true);
+
+        WorkspaceDatasetCoordinator.SaveStatus status = coordinator.getStatus();
+        String msg = coordinator.getStatusMessage();
+
+        if (lblDatasetSyncStatus != null) {
+            lblDatasetSyncStatus.setText(msg);
+            lblDatasetSyncStatus.setMaxWidth(220);
+            lblDatasetSyncStatus.getStyleClass().removeAll("badge-info", "badge-success", "badge-danger", "badge-warning", "badge-neutral", "badge");
+            lblDatasetSyncStatus.getStyleClass().add("badge");
+            switch (status) {
+                case SAVING -> lblDatasetSyncStatus.getStyleClass().add("badge-info");
+                case SAVED -> lblDatasetSyncStatus.getStyleClass().add("badge-success");
+                case FAILED -> lblDatasetSyncStatus.getStyleClass().add("badge-danger");
+                case CONFLICT -> lblDatasetSyncStatus.getStyleClass().add("badge-warning");
+                case IDLE -> lblDatasetSyncStatus.getStyleClass().add("badge-neutral");
+            }
+            String tipText = (coordinator.getLastErrorMessage() != null && !coordinator.getLastErrorMessage().isBlank())
+                    ? coordinator.getLastErrorMessage()
+                    : msg;
+            Tooltip tt = new Tooltip(tipText);
+            tt.setWrapText(true);
+            tt.setMaxWidth(350);
+            lblDatasetSyncStatus.setTooltip(tt);
+        }
+
+        if (btnDatasetRetry != null) {
+            boolean showRetry = (status == WorkspaceDatasetCoordinator.SaveStatus.FAILED);
+            btnDatasetRetry.setVisible(showRetry);
+            btnDatasetRetry.setManaged(showRetry);
+            btnDatasetRetry.setText(coordinator.canResumeSaving() ? "Thử lại" : "Đăng nhập để lưu");
+        }
+
+        if (btnDatasetSaveCopy != null) {
+            boolean showSaveCopy = coordinator.canSaveCopy();
+            btnDatasetSaveCopy.setVisible(showSaveCopy);
+            btnDatasetSaveCopy.setManaged(showSaveCopy);
+        }
+    }
+
+    private void handleSaveAsCopy() {
+        Window window = btnExportCpu != null && btnExportCpu.getScene() != null ? btnExportCpu.getScene().getWindow() : null;
+        datasetCoordinator.showSaveAsCopyDialog(window, getCanonicalPayload(), getConfigMetadata(), () -> {
+            // Successfully created and bound copy
+        });
+    }
+
     private boolean suppressAlerts = false;
     private String lastLoadError = null;
 
-    public void setSuppressAlertsForTesting(boolean suppress) { this.suppressAlerts = suppress; }
+    public void setSuppressAlertsForTesting(boolean suppress) {
+        this.suppressAlerts = suppress;
+        if (datasetCoordinator != null) {
+            datasetCoordinator.setSuppressAlertsForTesting(suppress);
+        }
+    }
     public String getLastLoadError() { return lastLoadError; }
 
     private void showAlert(Alert.AlertType type, String title, String msg) {
