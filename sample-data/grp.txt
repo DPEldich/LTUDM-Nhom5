@@ -1,4 +1,4 @@
-# Select source A and destination T in the import dialog.
+# Select source A, destination T and Directed mode in the import dialog.
 nodes: A B C D E F G H I J K L M N O P Q R S T
 A B 4
 A C 3

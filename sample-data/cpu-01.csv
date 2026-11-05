@@ -1,0 +1,6 @@
+name,arrival,burst,priority
+P1,0,6,3
+P2,1,4,1
+P3,2,8,4
+P4,3,3,2
+P5,4,5,2

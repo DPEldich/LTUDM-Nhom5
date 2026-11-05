@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Source: S1, Destination: S10 -->
+<graph mode="Directed">
+  <nodes>
+    <node>C1</node>
+    <node>C2</node>
+    <node>S1</node>
+    <node>S2</node>
+    <node>S3</node>
+    <node>S4</node>
+    <node>S5</node>
+    <node>S6</node>
+    <node>S7</node>
+    <node>S8</node>
+    <node>S9</node>
+    <node>S10</node>
+  </nodes>
+  <edges>
+    <edge source="S1" target="C1" weight="2" />
+    <edge source="S2" target="C1" weight="3" />
+    <edge source="S3" target="C1" weight="4" />
+    <edge source="S4" target="C1" weight="2" />
+    <edge source="S5" target="C1" weight="5" />
+    <edge source="C1" target="C2" weight="4" />
+    <edge source="C2" target="S6" weight="3" />
+    <edge source="C2" target="S7" weight="4" />
+    <edge source="C2" target="S8" weight="2" />
+    <edge source="C2" target="S9" weight="5" />
+    <edge source="C2" target="S10" weight="3" />
+    <edge source="S1" target="S2" weight="3" />
+    <edge source="S3" target="S4" weight="3" />
+    <edge source="S4" target="S5" weight="3" />
+    <edge source="S5" target="S6" weight="6" />
+    <edge source="S6" target="S7" weight="2" />
+    <edge source="S7" target="S8" weight="3" />
+    <edge source="S9" target="S10" weight="2" />
+  </edges>
+</graph>

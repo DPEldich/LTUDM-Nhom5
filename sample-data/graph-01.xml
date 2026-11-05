@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Source: A, Destination: T -->
+<graph mode="Directed">
+  <nodes>
+    <node>A</node>
+    <node>B</node>
+    <node>C</node>
+    <node>D</node>
+    <node>E</node>
+    <node>F</node>
+    <node>G</node>
+    <node>H</node>
+    <node>I</node>
+    <node>J</node>
+    <node>K</node>
+    <node>L</node>
+    <node>M</node>
+    <node>N</node>
+    <node>O</node>
+    <node>P</node>
+    <node>Q</node>
+    <node>R</node>
+    <node>S</node>
+    <node>T</node>
+  </nodes>
+  <edges>
+    <edge source="A" target="B" weight="4" />
+    <edge source="A" target="C" weight="3" />
+    <edge source="A" target="D" weight="4" />
+    <edge source="B" target="E" weight="3" />
+    <edge source="B" target="F" weight="4" />
+    <edge source="C" target="F" weight="3" />
+    <edge source="C" target="G" weight="3" />
+    <edge source="D" target="G" weight="3" />
+    <edge source="D" target="H" weight="4" />
+    <edge source="E" target="I" weight="4" />
+    <edge source="E" target="F" weight="3" />
+    <edge source="F" target="I" weight="3" />
+    <edge source="F" target="J" weight="3" />
+    <edge source="F" target="G" weight="3" />
+    <edge source="G" target="J" weight="4" />
+    <edge source="G" target="K" weight="3" />
+    <edge source="H" target="K" weight="3" />
+    <edge source="I" target="L" weight="4" />
+    <edge source="I" target="M" weight="3" />
+    <edge source="J" target="M" weight="3" />
+    <edge source="J" target="N" weight="4" />
+    <edge source="K" target="N" weight="4" />
+    <edge source="K" target="O" weight="5" />
+    <edge source="L" target="P" weight="4" />
+    <edge source="L" target="M" weight="3" />
+    <edge source="M" target="P" weight="4" />
+    <edge source="M" target="Q" weight="4" />
+    <edge source="M" target="N" weight="3" />
+    <edge source="N" target="Q" weight="4" />
+    <edge source="N" target="R" weight="3" />
+    <edge source="O" target="R" weight="4" />
+    <edge source="P" target="S" weight="4" />
+    <edge source="P" target="Q" weight="3" />
+    <edge source="Q" target="S" weight="3" />
+    <edge source="Q" target="T" weight="4" />
+    <edge source="Q" target="R" weight="3" />
+    <edge source="R" target="T" weight="5" />
+    <edge source="S" target="T" weight="3" />
+  </edges>
+</graph>

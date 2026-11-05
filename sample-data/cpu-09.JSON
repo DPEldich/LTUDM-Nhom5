@@ -1,0 +1,62 @@
+[
+    {
+        "name":  "Task01",
+        "arrival":  0,
+        "burst":  5,
+        "priority":  3
+    },
+    {
+        "name":  "Task02",
+        "arrival":  1,
+        "burst":  8,
+        "priority":  2
+    },
+    {
+        "name":  "Task03",
+        "arrival":  3,
+        "burst":  2,
+        "priority":  1
+    },
+    {
+        "name":  "Task04",
+        "arrival":  5,
+        "burst":  14,
+        "priority":  4
+    },
+    {
+        "name":  "Task05",
+        "arrival":  7,
+        "burst":  4,
+        "priority":  2
+    },
+    {
+        "name":  "Task06",
+        "arrival":  9,
+        "burst":  6,
+        "priority":  5
+    },
+    {
+        "name":  "Task07",
+        "arrival":  12,
+        "burst":  1,
+        "priority":  1
+    },
+    {
+        "name":  "Task08",
+        "arrival":  14,
+        "burst":  7,
+        "priority":  3
+    },
+    {
+        "name":  "Task09",
+        "arrival":  16,
+        "burst":  3,
+        "priority":  2
+    },
+    {
+        "name":  "Task10",
+        "arrival":  18,
+        "burst":  10,
+        "priority":  4
+    }
+]

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Source: W1, Destination: E5 -->
+<graph mode="Directed">
+  <nodes>
+    <node>W1</node>
+    <node>W2</node>
+    <node>W3</node>
+    <node>W4</node>
+    <node>W5</node>
+    <node>BR1</node>
+    <node>BR2</node>
+    <node>E1</node>
+    <node>E2</node>
+    <node>E3</node>
+    <node>E4</node>
+    <node>E5</node>
+  </nodes>
+  <edges>
+    <edge source="W1" target="W2" weight="2" />
+    <edge source="W1" target="W3" weight="3" />
+    <edge source="W2" target="W4" weight="3" />
+    <edge source="W3" target="W4" weight="2" />
+    <edge source="W2" target="W5" weight="4" />
+    <edge source="W3" target="W5" weight="2" />
+    <edge source="W4" target="W5" weight="2" />
+    <edge source="W4" target="BR1" weight="3" />
+    <edge source="W5" target="BR2" weight="3" />
+    <edge source="BR1" target="BR2" weight="2" />
+    <edge source="BR1" target="E1" weight="3" />
+    <edge source="BR2" target="E2" weight="3" />
+    <edge source="E1" target="E2" weight="3" />
+    <edge source="E1" target="E3" weight="2" />
+    <edge source="E2" target="E4" weight="2" />
+    <edge source="E3" target="E4" weight="2" />
+    <edge source="E3" target="E5" weight="3" />
+    <edge source="E4" target="E5" weight="2" />
+  </edges>
+</graph>

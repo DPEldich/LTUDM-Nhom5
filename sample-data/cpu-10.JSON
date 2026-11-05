@@ -1,0 +1,38 @@
+[
+    {
+        "name":  "CPU_Bound",
+        "arrival":  0,
+        "burst":  28,
+        "priority":  3
+    },
+    {
+        "name":  "Interactive_1",
+        "arrival":  2,
+        "burst":  3,
+        "priority":  1
+    },
+    {
+        "name":  "Interactive_2",
+        "arrival":  6,
+        "burst":  2,
+        "priority":  1
+    },
+    {
+        "name":  "Mixed_Job",
+        "arrival":  9,
+        "burst":  8,
+        "priority":  2
+    },
+    {
+        "name":  "Interactive_3",
+        "arrival":  15,
+        "burst":  4,
+        "priority":  1
+    },
+    {
+        "name":  "Batch_Job",
+        "arrival":  18,
+        "burst":  16,
+        "priority":  4
+    }
+]

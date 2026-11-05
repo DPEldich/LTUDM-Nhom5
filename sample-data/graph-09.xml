@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Source: M01, Destination: M10 -->
+<graph mode="Directed">
+  <nodes>
+    <node>M01</node>
+    <node>M02</node>
+    <node>M03</node>
+    <node>M04</node>
+    <node>M05</node>
+    <node>M06</node>
+    <node>M07</node>
+    <node>M08</node>
+    <node>M09</node>
+    <node>M10</node>
+  </nodes>
+  <edges>
+    <edge source="M01" target="M02" weight="3" />
+    <edge source="M01" target="M03" weight="4" />
+    <edge source="M01" target="M04" weight="2" />
+    <edge source="M02" target="M03" weight="5" />
+    <edge source="M02" target="M04" weight="3" />
+    <edge source="M02" target="M06" weight="4" />
+    <edge source="M03" target="M05" weight="2" />
+    <edge source="M03" target="M07" weight="4" />
+    <edge source="M04" target="M05" weight="3" />
+    <edge source="M04" target="M06" weight="2" />
+    <edge source="M04" target="M07" weight="5" />
+    <edge source="M05" target="M07" weight="2" />
+    <edge source="M05" target="M09" weight="4" />
+    <edge source="M06" target="M07" weight="3" />
+    <edge source="M06" target="M08" weight="2" />
+    <edge source="M06" target="M10" weight="5" />
+    <edge source="M07" target="M09" weight="3" />
+    <edge source="M07" target="M10" weight="4" />
+    <edge source="M08" target="M09" weight="4" />
+    <edge source="M08" target="M10" weight="3" />
+    <edge source="M09" target="M10" weight="2" />
+  </edges>
+</graph>

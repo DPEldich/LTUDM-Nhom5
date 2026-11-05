@@ -1,0 +1,11 @@
+name,arrival,burst,priority
+Task01,0,5,3
+Task02,1,8,2
+Task03,3,2,1
+Task04,5,14,4
+Task05,7,4,2
+Task06,9,6,5
+Task07,12,1,1
+Task08,14,7,3
+Task09,16,3,2
+Task10,18,10,4

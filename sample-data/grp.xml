@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Select source A and destination T in the import dialog. -->
-<graph>
+<!-- Select source A, destination T and Directed mode in the import dialog. -->
+<graph mode="Directed">
   <nodes>
     <node>A</node>
     <node>B</node>
