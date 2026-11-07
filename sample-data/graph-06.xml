@@ -18,25 +18,38 @@
     <node>L10</node>
   </nodes>
   <edges>
-    <edge source="BB1" target="BB2" weight="2" />
-    <edge source="BB2" target="BB3" weight="2" />
-    <edge source="BB3" target="BB4" weight="2" />
-    <edge source="L01" target="L02" weight="3" />
-    <edge source="L02" target="BB1" weight="2" />
+    <edge source="BB1" target="BB2" weight="3" />
+    <edge source="BB2" target="BB1" weight="2" />
+    <edge source="BB2" target="BB3" weight="3" />
+    <edge source="BB3" target="BB2" weight="2" />
+    <edge source="BB3" target="BB4" weight="3" />
+    <edge source="BB4" target="BB3" weight="2" />
     <edge source="L01" target="BB1" weight="5" />
+    <edge source="BB1" target="L01" weight="3" />
+    <edge source="BB4" target="L10" weight="4" />
+    <edge source="L10" target="BB4" weight="2" />
+    <edge source="L04" target="BB2" weight="4" />
+    <edge source="BB2" target="L04" weight="2" />
+    <edge source="L01" target="L02" weight="3" />
+    <edge source="L02" target="L01" weight="3" />
+    <edge source="L02" target="BB1" weight="2" />
+    <edge source="BB1" target="L02" weight="2" />
     <edge source="L03" target="L04" weight="2" />
-    <edge source="L04" target="BB1" weight="3" />
+    <edge source="L04" target="L03" weight="2" />
+    <edge source="L06" target="L07" weight="2" />
+    <edge source="L07" target="L06" weight="2" />
+    <edge source="L08" target="L09" weight="3" />
+    <edge source="L09" target="L08" weight="3" />
+    <edge source="L09" target="BB4" weight="2" />
+    <edge source="BB4" target="L09" weight="2" />
+    <edge source="L09" target="L10" weight="2" />
+    <edge source="L10" target="L09" weight="2" />
     <edge source="L03" target="BB1" weight="4" />
-    <edge source="L04" target="L05" weight="3" />
+    <edge source="L04" target="BB1" weight="3" />
     <edge source="L05" target="BB2" weight="2" />
     <edge source="BB3" target="L06" weight="3" />
-    <edge source="L06" target="L07" weight="2" />
     <edge source="L07" target="BB4" weight="3" />
     <edge source="BB3" target="L08" weight="2" />
-    <edge source="L08" target="L09" weight="3" />
-    <edge source="L09" target="BB4" weight="2" />
-    <edge source="BB4" target="L10" weight="3" />
     <edge source="L07" target="L10" weight="4" />
-    <edge source="L09" target="L10" weight="2" />
   </edges>
 </graph>

@@ -6,21 +6,22 @@ Hỗ trợ nạp trực tiếp trên giao diện Client: Chọn **Nhập dữ li
 
 ---
 
-## 1. Dữ liệu Đồ thị có hướng — Directed Graph Datasets (10 Bộ × 3 Định dạng: JSON, XML, TXT)
+## 1. Dữ liệu Đồ thị có hướng hỗn hợp thực tế — Directed Graph Datasets (10 Bộ × 3 Định dạng: JSON, XML, TXT)
 
-Tất cả các file đồ thị (bao gồm cả bộ gốc `grp.*` và 10 bộ `graph-01` đến `graph-10`) đều được cấu hình mặc định là **Đồ thị có hướng (Directed Graph)**:
-- File `.JSON` có sẵn trường `"mode": "Directed"`, giao diện Client sẽ tự động chuyển sang chế độ có hướng ngay khi nạp file.
-- File `.xml` có thuộc tính `<graph mode="Directed">`.
-- File `.txt` có chú thích định hướng `# Source, Destination (Directed)`.
-- Mọi đồ thị đều đảm bảo: $\ge 10$ đỉnh, không có đỉnh tách rời (isolated), trọng số không âm, nguồn và đích hợp lệ, luôn tồn tại đường đi có hướng từ Nguồn đến Đích.
+Tất cả các bộ đồ thị (từ `graph-01` đến `graph-10` và `grp.*`) đều được thiết kế theo mô hình **Đồ thị có hướng thực tế**:
+1. **Đường 2 chiều có trọng số khác nhau:** Chiều xuôi và chiều ngược có chi phí/thời gian khác nhau (ví dụ: lên dốc vs xuống dốc, ngược gió vs xuôi gió: $A \xrightarrow{4} B$ và $B \xrightarrow{2} A$).
+2. **Đường 2 chiều có trọng số bằng nhau:** Hai chiều đối xứng, bằng phẳng ($C \xrightarrow{3} D$ và $D \xrightarrow{3} C$).
+3. **Đường 1 chiều:** Chỉ cho phép di chuyển một chiều duy nhất.
+
+*Đặc tính kỹ thuật:* $\ge 10$ đỉnh, không có đỉnh tách rời, luôn có đường đi có hướng từ Nguồn đến Đích. File `.JSON` có sẵn trường `"mode": "Directed"` để giao diện Client tự động chuyển sang chế độ có hướng.
 
 | Bộ dữ liệu | Mô tả mô hình đồ thị có hướng | Số đỉnh | Nguồn $\rightarrow$ Đích | Định dạng có sẵn |
 | :--- | :--- | :---: | :---: | :--- |
-| **graph-01** (hoặc `grp`) | Mạng dòng chảy phân tầng (Layered Flow Network) | 20 | A $\rightarrow$ T | `graph-01.JSON`, `graph-01.xml`, `graph-01.txt` |
+| **graph-01** (hoặc `grp`) | Mạng dòng chảy phân tầng 20 đỉnh (Layered Flow Network) | 20 | A $\rightarrow$ T | `graph-01.JSON`, `graph-01.xml`, `graph-01.txt` |
 | **graph-02** | Mô hình 2 cụm trung tâm vệ tinh (Dual-Hub Clustered) | 12 | S1 $\rightarrow$ S10 | `graph-02.JSON`, `graph-02.xml`, `graph-02.txt` |
 | **graph-03** | Mạng lưới ô cờ $3 \times 4$ kèm đường chéo (Grid Lattice) | 12 | A1 $\rightarrow$ C4 | `graph-03.JSON`, `graph-03.xml`, `graph-03.txt` |
 | **graph-04** | Đồ thị vòng tròn có hợp âm xuyên tâm (Chordable Ring) | 10 | N0 $\rightarrow$ N5 | `graph-04.JSON`, `graph-04.xml`, `graph-04.txt` |
-| **graph-05** | Cây nhị phân mở rộng kèm cạnh ngang (Hierarchical Tree) | 15 | T01 $\rightarrow$ T15 | `graph-05.JSON`, `graph-05.xml`, `graph-05.txt` |
+| **graph-05** | Cây phân cấp nhị phân mở rộng (Hierarchical Tree) | 15 | T01 $\rightarrow$ T15 | `graph-05.JSON`, `graph-05.xml`, `graph-05.txt` |
 | **graph-06** | Mạng đường trục cao tốc & gom địa phương (Highway Backbone) | 14 | L01 $\rightarrow$ L10 | `graph-06.JSON`, `graph-06.xml`, `graph-06.txt` |
 | **graph-07** | Bẫy đường vòng đánh lừa heuristic (Deceptive Heuristic Trap) | 11 | H01 $\rightarrow$ H11 | `graph-07.JSON`, `graph-07.xml`, `graph-07.txt` |
 | **graph-08** | Cầu nối thắt nút cổ chai giữa 2 thung lũng (Bridge Bottleneck) | 12 | W1 $\rightarrow$ E5 | `graph-08.JSON`, `graph-08.xml`, `graph-08.txt` |
@@ -45,3 +46,27 @@ Mỗi bộ dữ liệu gồm từ 4 đến 10 tiến trình với đầy đủ 4
 | **cpu-08** | Hiện tượng bỏ đói tài nguyên dài hạn (Starvation) | 7 | `cpu-08.JSON`, `.xml`, `.txt`, `.csv` |
 | **cpu-09** | Tải hỗn hợp đa nhiệm thực tế (10 tiến trình kích cỡ đa dạng) | 10 | `cpu-09.JSON`, `.xml`, `.txt`, `.csv` |
 | **cpu-10** | Hàng đợi phản hồi đa cấp (MLFQ $Q_0 \rightarrow Q_1 \rightarrow Q_2$ & Boost) | 6 | `cpu-10.JSON`, `.xml`, `.txt`, `.csv` |
+
+---
+
+## 3. Nạp và liên kết vào "Bộ dữ liệu" (Kho dữ liệu giải thuật trên giao diện)
+
+Để hiển thị toàn bộ 20 bộ dữ liệu mẫu trong tab **Bộ dữ liệu** (Kho dữ liệu giải thuật) của ứng dụng với huy hiệu **`Hệ thống`**:
+
+### Cách 1: Chạy script tự động (Khuyên dùng)
+Chạy script PowerShell từ thư mục gốc của dự án:
+```powershell
+.\scripts\seed_sample_datasets.ps1
+```
+*(Hoặc nhấp đúp file `scripts\seed_sample_datasets.bat` trên Windows)*
+
+### Cách 2: Thực thi trực tiếp file SQL
+Mở file [`sample-data/seed_sample_datasets.sql`](seed_sample_datasets.sql) hoặc [`scripts/seed_sample_datasets.sql`](../scripts/seed_sample_datasets.sql) và thực thi trong **pgAdmin**, **DBeaver** hoặc dòng lệnh `psql`:
+```bash
+psql -h 127.0.0.1 -U algovisual_app -d algovisual -f scripts/seed_sample_datasets.sql
+```
+
+### Cơ chế hoạt động trong hệ thống
+- Các bộ dữ liệu được lưu vào bảng `datasets` với `owner_id = NULL` và `visibility = 'PUBLIC'`.
+- Khi người dùng (kể cả tài khoản Demo hay tài khoản cá nhân) truy cập tab **Bộ dữ liệu**, hệ thống tự động nhận diện `isSystemSeed() = true` và hiển thị badge **Hệ thống**.
+- Người dùng có thể bấm **Xem trước**, **Nạp** trực tiếp vào không gian làm việc (Graph / CPU) để chạy thuật toán hoặc bấm **Nhân bản** để tạo bản sao riêng.

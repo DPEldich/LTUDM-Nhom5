@@ -14,26 +14,41 @@
     <node>M10</node>
   </nodes>
   <edges>
-    <edge source="M01" target="M02" weight="3" />
+    <edge source="M01" target="M02" weight="4" />
+    <edge source="M02" target="M01" weight="2" />
+    <edge source="M01" target="M04" weight="3" />
+    <edge source="M04" target="M01" weight="2" />
+    <edge source="M04" target="M06" weight="3" />
+    <edge source="M06" target="M04" weight="2" />
+    <edge source="M06" target="M10" weight="6" />
+    <edge source="M10" target="M06" weight="3" />
+    <edge source="M07" target="M10" weight="5" />
+    <edge source="M10" target="M07" weight="3" />
+    <edge source="M09" target="M10" weight="3" />
+    <edge source="M10" target="M09" weight="2" />
     <edge source="M01" target="M03" weight="4" />
-    <edge source="M01" target="M04" weight="2" />
-    <edge source="M02" target="M03" weight="5" />
-    <edge source="M02" target="M04" weight="3" />
+    <edge source="M03" target="M01" weight="4" />
+    <edge source="M02" target="M03" weight="3" />
+    <edge source="M03" target="M02" weight="3" />
     <edge source="M02" target="M06" weight="4" />
+    <edge source="M06" target="M02" weight="4" />
     <edge source="M03" target="M05" weight="2" />
-    <edge source="M03" target="M07" weight="4" />
+    <edge source="M05" target="M03" weight="2" />
     <edge source="M04" target="M05" weight="3" />
-    <edge source="M04" target="M06" weight="2" />
-    <edge source="M04" target="M07" weight="5" />
+    <edge source="M05" target="M04" weight="3" />
     <edge source="M05" target="M07" weight="2" />
-    <edge source="M05" target="M09" weight="4" />
+    <edge source="M07" target="M05" weight="2" />
     <edge source="M06" target="M07" weight="3" />
+    <edge source="M07" target="M06" weight="3" />
     <edge source="M06" target="M08" weight="2" />
-    <edge source="M06" target="M10" weight="5" />
-    <edge source="M07" target="M09" weight="3" />
-    <edge source="M07" target="M10" weight="4" />
-    <edge source="M08" target="M09" weight="4" />
+    <edge source="M08" target="M06" weight="2" />
     <edge source="M08" target="M10" weight="3" />
-    <edge source="M09" target="M10" weight="2" />
+    <edge source="M10" target="M08" weight="3" />
+    <edge source="M02" target="M04" weight="3" />
+    <edge source="M03" target="M07" weight="4" />
+    <edge source="M04" target="M07" weight="5" />
+    <edge source="M05" target="M09" weight="4" />
+    <edge source="M07" target="M09" weight="3" />
+    <edge source="M08" target="M09" weight="4" />
   </edges>
 </graph>
