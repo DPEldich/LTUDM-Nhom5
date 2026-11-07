@@ -194,6 +194,46 @@ public class AuthValidatorTest {
                 AuthValidator.validatePasswordVerify(null));
     }
 
+    @Test
+    @DisplayName("Email link send validation enforces valid email and current password")
+    void testEmailLinkSendValidation() {
+        assertDoesNotThrow(() -> AuthValidator.validateEmailLinkSend(
+                new com.algorithmstudio.protocol.dto.auth.EmailLinkSendRequestDto("user@example.com", "CurrentPass123")));
+
+        // Invalid email format
+        AuthException exEmail = assertThrows(AuthException.class, () ->
+                AuthValidator.validateEmailLinkSend(new com.algorithmstudio.protocol.dto.auth.EmailLinkSendRequestDto("invalid-email", "CurrentPass123")));
+        assertEquals(ErrorCode.VALIDATION_FAILED, exEmail.getErrorCode());
+        assertTrue(exEmail.getDetails().stream().anyMatch(d -> "candidateEmail".equals(d.field())));
+
+        // Short password
+        AuthException exPass = assertThrows(AuthException.class, () ->
+                AuthValidator.validateEmailLinkSend(new com.algorithmstudio.protocol.dto.auth.EmailLinkSendRequestDto("user@example.com", "short")));
+        assertEquals(ErrorCode.VALIDATION_FAILED, exPass.getErrorCode());
+        assertTrue(exPass.getDetails().stream().anyMatch(d -> "currentPassword".equals(d.field())));
+    }
+
+    @Test
+    @DisplayName("OTP code validation enforces exactly 6 ASCII digits")
+    void testOtpCodeValidation() {
+        assertDoesNotThrow(() -> AuthValidator.validateEmailLinkVerify(
+                new com.algorithmstudio.protocol.dto.auth.EmailLinkVerifyRequestDto("123456")));
+        assertDoesNotThrow(() -> AuthValidator.validatePasswordChangeOtpVerify(
+                new com.algorithmstudio.protocol.dto.auth.PasswordChangeOtpVerifyRequestDto("000000")));
+
+        // Non-digit
+        assertThrows(AuthException.class, () ->
+                AuthValidator.validateEmailLinkVerify(new com.algorithmstudio.protocol.dto.auth.EmailLinkVerifyRequestDto("12a456")));
+
+        // Less than 6 digits
+        assertThrows(AuthException.class, () ->
+                AuthValidator.validatePasswordChangeOtpVerify(new com.algorithmstudio.protocol.dto.auth.PasswordChangeOtpVerifyRequestDto("12345")));
+
+        // More than 6 digits
+        assertThrows(AuthException.class, () ->
+                AuthValidator.validateEmailLinkVerify(new com.algorithmstudio.protocol.dto.auth.EmailLinkVerifyRequestDto("1234567")));
+    }
+
     private void assertThrowsFieldDiagnostic(String username, String password, String fullName, String expectedField) {
         AuthException ex = assertThrows(AuthException.class, () ->
                 AuthValidator.validateRegister(new RegisterRequestDto(username, password, fullName, "Nam", null)));

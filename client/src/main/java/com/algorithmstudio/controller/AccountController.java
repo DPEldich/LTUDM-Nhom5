@@ -40,6 +40,7 @@ public class AccountController implements Initializable {
     @FXML private Label accountSessionType;
     @FXML private Label accountSessionState;
     @FXML private Button btnLogout;
+    @FXML private Button btnLinkEmail;
 
     // Responsive Containers
     @FXML private VBox accountWorkspace;
@@ -80,6 +81,12 @@ public class AccountController implements Initializable {
                 if (mainController != null) {
                     mainController.openUpdateModal();
                 }
+            });
+        }
+
+        if (btnLinkEmail != null) {
+            btnLinkEmail.setOnAction(event -> {
+                if (mainController != null) mainController.openEmailLinkModal(btnLinkEmail);
             });
         }
 
@@ -217,6 +224,7 @@ public class AccountController implements Initializable {
         }
 
         boolean isAuthUser = user != null && !AppState.getInstance().isTrial();
+        if (btnLinkEmail != null) btnLinkEmail.setDisable(!isAuthUser);
         if (btnChangePassword != null) {
             btnChangePassword.setDisable(!isAuthUser);
         }

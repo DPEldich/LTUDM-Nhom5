@@ -3,6 +3,10 @@ package com.algorithmstudio.server.auth;
 import com.algorithmstudio.protocol.crypto.CryptoConstants;
 import com.algorithmstudio.protocol.dto.auth.AuthProfileResponseDto;
 import com.algorithmstudio.protocol.dto.auth.EmptyPayloadDto;
+import com.algorithmstudio.protocol.dto.auth.EmailLinkSendRequestDto;
+import com.algorithmstudio.protocol.dto.auth.EmailLinkVerifyRequestDto;
+import com.algorithmstudio.protocol.dto.auth.PasswordChangeOtpSendRequestDto;
+import com.algorithmstudio.protocol.dto.auth.PasswordChangeOtpVerifyRequestDto;
 import com.algorithmstudio.protocol.dto.auth.LoginRequestDto;
 import com.algorithmstudio.protocol.dto.auth.PasswordChangeRequestDto;
 import com.algorithmstudio.protocol.dto.auth.PingRequestDto;
@@ -17,6 +21,7 @@ import com.algorithmstudio.protocol.transport.ClientAsyncTransport;
 import com.algorithmstudio.protocol.transport.ClientTransportConfig;
 import com.algorithmstudio.server.AlgoVisualServer;
 import com.algorithmstudio.server.config.ServerConfig;
+import com.algorithmstudio.server.email.FakeEmailSender;
 import com.algorithmstudio.server.persistence.config.DatabaseConfig;
 import com.algorithmstudio.server.persistence.migration.DatabaseMigrator;
 import com.algorithmstudio.server.persistence.pool.DatabaseConnectionPool;
@@ -37,6 +42,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
+import static com.algorithmstudio.server.auth.EmailOtpTcpTestSupport.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -109,7 +115,8 @@ public class ServerAuthTcpIntegrationTest {
     @DisplayName("Full authentication lifecycle over encrypted TCP: PING -> unauth gate -> REGISTER -> LOGIN -> ME -> PROFILE_UPDATE -> PASSWORD_CHANGE -> LOGOUT (ACK received then EOF)")
     void testFullAuthLifecycleOverEncryptedTcp() throws Exception {
         ServerConfig config = ServerConfig.ofEphemeral(8, 4, 16);
-        try (AlgoVisualServer server = new AlgoVisualServer(config, keyManager, appPool)) {
+        FakeEmailSender sender = new FakeEmailSender();
+        try (AlgoVisualServer server = server(config, keyManager, appPool, sender)) {
             server.start();
             int port = server.getPort();
 
@@ -164,13 +171,41 @@ public class ServerAuthTcpIntegrationTest {
                 assertEquals("Felix Super Pham", updatedProfile.getProfile().getFullName());
                 assertEquals("Khác", updatedProfile.getProfile().getGender());
 
-                // 7. PASSWORD_CHANGE updates password
-                RequestEnvelope<PasswordChangeRequestDto> passReq = RequestEnvelope.of(OperationType.PASSWORD_CHANGE,
+                ResponseEnvelope<?> bypass = rpc(client, OperationType.PASSWORD_CHANGE,
                         new PasswordChangeRequestDto("FelixPass123!", "FelixNewPass456#"));
+                assertFalse(bypass.isOk());
+                assertEquals(ErrorCode.OTP_REQUIRED.name(), bypass.getError().getCode());
+
+                ResponseEnvelope<?> unlinked = rpc(client, OperationType.PASSWORD_CHANGE_OTP_SEND,
+                        new PasswordChangeOtpSendRequestDto());
+                assertFalse(unlinked.isOk());
+                assertEquals(ErrorCode.EMAIL_LINK_REQUIRED.name(), unlinked.getError().getCode());
+
+                ResponseEnvelope<?> linkSent = rpc(client, OperationType.EMAIL_LINK_SEND,
+                        new EmailLinkSendRequestDto(TEST_EMAIL, "FelixPass123!"));
+                assertTrue(linkSent.isOk());
+                String linkCode = lastCode(sender);
+                ResponseEnvelope<?> wrongPurpose = rpc(client, OperationType.PASSWORD_CHANGE_OTP_VERIFY,
+                        new PasswordChangeOtpVerifyRequestDto(linkCode));
+                assertFalse(wrongPurpose.isOk());
+                assertTrue(rpc(client, OperationType.EMAIL_LINK_VERIFY, new EmailLinkVerifyRequestDto(linkCode)).isOk());
+
+                String otp = sendPasswordCode(client, sender);
+                String grant = verifyPasswordCode(client, otp);
+                ResponseEnvelope<?> reusedCode = rpc(client, OperationType.PASSWORD_CHANGE_OTP_VERIFY,
+                        new PasswordChangeOtpVerifyRequestDto(otp));
+                assertFalse(reusedCode.isOk());
+
+                RequestEnvelope<PasswordChangeRequestDto> passReq = RequestEnvelope.of(OperationType.PASSWORD_CHANGE,
+                        new PasswordChangeRequestDto("FelixPass123!", "FelixNewPass456#", grant));
                 ResponseEnvelope<?> passResp = client.send(passReq, OperationType.PASSWORD_CHANGE).get(10, TimeUnit.SECONDS);
                 assertTrue(passResp.isOk());
                 SuccessResponseDto passSuccess = (SuccessResponseDto) passResp.getData();
                 assertTrue(passSuccess.isSuccess());
+                ResponseEnvelope<?> replay = rpc(client, OperationType.PASSWORD_CHANGE,
+                        new PasswordChangeRequestDto("FelixNewPass456#", "FelixAnotherPass789!", grant));
+                assertFalse(replay.isOk());
+                assertEquals(ErrorCode.OTP_REQUIRED.name(), replay.getError().getCode());
 
                 // Session remains authenticated after password change
                 ResponseEnvelope<?> meAfterPass = client.send(meBeforeLogin, OperationType.AUTH_ME).get(5, TimeUnit.SECONDS);
@@ -198,7 +233,8 @@ public class ServerAuthTcpIntegrationTest {
     @DisplayName("Password change invalidates other connected sockets of the same user, while retaining current socket")
     void testPasswordChangeClosesOtherSessionOverEncryptedTcp() throws Exception {
         ServerConfig config = ServerConfig.ofEphemeral(8, 4, 16);
-        try (AlgoVisualServer server = new AlgoVisualServer(config, keyManager, appPool)) {
+        FakeEmailSender sender = new FakeEmailSender();
+        try (AlgoVisualServer server = server(config, keyManager, appPool, sender)) {
             server.start();
             int port = server.getPort();
 
@@ -230,9 +266,22 @@ public class ServerAuthTcpIntegrationTest {
                 assertTrue(me1.isOk());
                 assertTrue(me2.isOk());
 
+                link(client1, sender, "GeorgePass123!");
+                String code = sendPasswordCode(client1, sender);
+                ResponseEnvelope<?> wrongSession = rpc(client2, OperationType.PASSWORD_CHANGE_OTP_VERIFY,
+                        new PasswordChangeOtpVerifyRequestDto(code));
+                assertFalse(wrongSession.isOk());
+                assertEquals(ErrorCode.VALIDATION_FAILED.name(), wrongSession.getError().getCode());
+
+                String grant = verifyPasswordCode(client1, code);
+                ResponseEnvelope<?> wrongGrantSession = rpc(client2, OperationType.PASSWORD_CHANGE,
+                        new PasswordChangeRequestDto("GeorgePass123!", "GeorgeNewPass789#", grant));
+                assertFalse(wrongGrantSession.isOk());
+                assertEquals(ErrorCode.OTP_REQUIRED.name(), wrongGrantSession.getError().getCode());
+
                 // Client 1 changes password
                 ResponseEnvelope<?> passResp = client1.send(RequestEnvelope.of(OperationType.PASSWORD_CHANGE,
-                        new PasswordChangeRequestDto("GeorgePass123!", "GeorgeNewPass789#")),
+                        new PasswordChangeRequestDto("GeorgePass123!", "GeorgeNewPass789#", grant)),
                         OperationType.PASSWORD_CHANGE).get(10, TimeUnit.SECONDS);
                 assertTrue(passResp.isOk());
 

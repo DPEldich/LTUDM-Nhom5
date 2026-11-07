@@ -1,6 +1,6 @@
 # Operation schemas v1
 
-Normative supplement to PROTOCOL_V1.md, revision 2026-10-07 and Trial access rules (see [user guide](../HUONG_DAN_SU_DUNG.md)). All payloads are objects. Unknown fields are errors. UUIDs are canonical UUID strings; timestamps ISO-8601 UTC, dates ISO local date. Required fields cannot be absent/null unless specified. Without an authenticated principal after encrypted handshake, only PING, AUTH_REGISTER, AUTH_LOGIN, and the five USE-TRIAL operations (GRAPH_VALIDATE, CPU_VALIDATE, GRAPH_SOLVE, CPU_SCHEDULE, DATASET_LIST - restricted strictly to PUBLIC visibility without exposing private counts or records) are permitted. All 13 other operations strictly require an authenticated principal (requiresPrincipal = true) and return UNAUTHENTICATED error otherwise.
+Normative supplement to PROTOCOL_V1.md, revision 2026-10-07 and Trial access rules (see [user guide](../HUONG_DAN_SU_DUNG.md)). All payloads are objects. Unknown fields are errors. UUIDs are canonical UUID strings; timestamps ISO-8601 UTC, dates ISO local date. Required fields cannot be absent/null unless specified. Without an authenticated principal after encrypted handshake, only PING, AUTH_REGISTER, AUTH_LOGIN, and the five USE-TRIAL operations (GRAPH_VALIDATE, CPU_VALIDATE, GRAPH_SOLVE, CPU_SCHEDULE, DATASET_LIST - restricted strictly to PUBLIC visibility without exposing private counts or records) are permitted. All other operations strictly require an authenticated principal (requiresPrincipal = true) and return UNAUTHENTICATED error otherwise.
 
 ## Common payloads
 
@@ -22,7 +22,12 @@ DatasetSummary: id, ownerId nullable for system seed, ownerUsername nullable for
 | AUTH_ME | {} | {profile:PublicProfile} | Yes |
 | AUTH_LOGOUT | {} | {success:true}, then graceful close/invalidate | Yes |
 | PROFILE_UPDATE | fullName,gender,dob nullable | {profile:PublicProfile}; username immutable | Yes |
-| PASSWORD_CHANGE | currentPassword,newPassword | {success:true}; invalidate other sessions, retain current | Yes |
+| EMAIL_LINK_SEND | candidateEmail,currentPassword | {success:true,maskedEmail,cooldownSeconds} | Yes |
+| EMAIL_LINK_VERIFY | code | {success:true,maskedEmail}; links the address once | Yes |
+| PASSWORD_CHANGE_OTP_SEND | {} | {success:true,maskedEmail,cooldownSeconds}; email from account | Yes |
+| PASSWORD_CHANGE_OTP_VERIFY | code | {success:true,grant,expiresInSeconds} | Yes |
+| PASSWORD_VERIFY | currentPassword | {success:true}; read-only | Yes |
+| PASSWORD_CHANGE | currentPassword,newPassword,grant | {success:true}; consume grant, invalidate other sessions, retain current | Yes |
 | GRAPH_VALIDATE | GraphInput | {valid:boolean,diagnostics:list}; each diagnostic field,severity,message | No (Trial) |
 | CPU_VALIDATE | CpuInput | {valid:boolean,diagnostics:list} | No (Trial) |
 | GRAPH_SOLVE | GraphInput | Graph result including nodes, edges with IDs, algorithm,mode,source,destination,status,path,pathEdgeIds,totalCost,message | No (Trial) |
@@ -37,6 +42,8 @@ DatasetSummary: id, ownerId nullable for system seed, ownerUsername nullable for
 | DATASET_UPDATE | idempotencyKey,datasetId,version,title,description,visibility,canonicalData,configMetadata | DatasetDetail at next version; type immutable | Yes |
 | DATASET_DELETE | datasetId | {success:true}; owner only; no blind auto retry | Yes |
 | DATASET_SET_VISIBILITY | datasetId,version,visibility | DatasetSummary at next version; owner only; no blind auto retry | Yes |
+
+The OTP payload is a string of exactly six ASCII digits, including any leading zero. A code is bound to its purpose, account and session. The grant is a short-lived secret issued after successful verification. Requests with an absent, invalid or expired grant receive `OTP_REQUIRED` before changing any password. `EMAIL_LINK_REQUIRED` identifies accounts that need to link an email before requesting a password-change code.
 
 ## Compatibility and implementation checks
 

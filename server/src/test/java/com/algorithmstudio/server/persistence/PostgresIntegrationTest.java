@@ -646,9 +646,9 @@ public class PostgresIntegrationTest {
                     " AUTHORIZATION " + DatabaseMigrator.quoteIdentifier(migratorConfig.getUser()));
         }
         try {
-            // Initial migration V1
+            // Initial migration (all registered scripts)
             int applied = DatabaseMigrator.migrate(migratorConn, driftSchema, appConfig.getUser());
-            assertEquals(1, applied);
+            assertEquals(DatabaseMigrator.getAvailableScripts().size(), applied);
 
             // Re-run with modified script content -> must throw MigrationException with CHECKSUM DRIFT
             List<DatabaseMigrator.MigrationScript> drifted = List.of(
@@ -782,8 +782,8 @@ public class PostgresIntegrationTest {
             int r2 = f2.get(10, TimeUnit.SECONDS);
             es.shutdown();
 
-            // Total applied migrations across both threads should be exactly 1
-            assertEquals(1, r1 + r2, "One migrator should apply V1 and the other should safely skip");
+            // Total applied migrations across both threads should match total registered scripts
+            assertEquals(DatabaseMigrator.getAvailableScripts().size(), r1 + r2, "One migrator should apply registered scripts and the other should safely skip");
         } finally {
             if (secondMigratorConn != null) {
                 try { secondMigratorConn.close(); } catch (SQLException ignored) {}
@@ -1182,4 +1182,37 @@ public class PostgresIntegrationTest {
             }
         }
     }
+    @Test
+    @Order(28)
+    void upgradingV1KeepsExistingUsersAndLeavesEmailUnlinked() throws Exception {
+        String schema = "test_upgrade_email_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+        String quotedSchema = DatabaseMigrator.quoteIdentifier(schema);
+        try (Statement statement = migratorConn.createStatement()) {
+            statement.execute("CREATE SCHEMA " + quotedSchema
+                    + " AUTHORIZATION " + DatabaseMigrator.quoteIdentifier(migratorConfig.getUser()));
+        }
+        try {
+            assertEquals(1, DatabaseMigrator.migrateScripts(migratorConn, schema, appConfig.getUser(),
+                    List.of(DatabaseMigrator.getAvailableScripts().get(0))));
+            try (Statement statement = migratorConn.createStatement()) {
+                statement.executeUpdate("INSERT INTO " + quotedSchema
+                        + ".users (username, password_salt, password_hash, full_name)"
+                        + " VALUES ('existing_user', 'existing_salt', 'existing_hash', 'Existing User')");
+            }
+
+            assertEquals(1, DatabaseMigrator.migrate(migratorConn, schema, appConfig.getUser()));
+            try (Statement statement = migratorConn.createStatement();
+                 ResultSet result = statement.executeQuery("SELECT password_hash, email FROM " + quotedSchema
+                         + ".users WHERE username = 'existing_user'")) {
+                assertTrue(result.next());
+                assertEquals("existing_hash", result.getString("password_hash"));
+                assertNull(result.getString("email"));
+            }
+        } finally {
+            try (Statement statement = migratorConn.createStatement()) {
+                statement.execute("DROP SCHEMA " + quotedSchema + " CASCADE");
+            }
+        }
+    }
+
 }

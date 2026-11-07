@@ -956,6 +956,14 @@ public class MainController implements Initializable {
     }
 
     public void openPasswordModal(Node triggerNode) {
+        openPasswordModal(triggerNode, false);
+    }
+
+    public void openEmailLinkModal(Node triggerNode) {
+        openPasswordModal(triggerNode, true);
+    }
+
+    private void openPasswordModal(Node triggerNode, boolean linkEmail) {
         if (isModalDismissLocked()) return;
         if (AppState.getInstance().isTrial()) {
             TrialLockHelper.showTrialLoginPrompt();
@@ -984,10 +992,7 @@ public class MainController implements Initializable {
         modalOverlay.setManaged(true);
         modalOverlay.requestFocus();
 
-        Platform.runLater(() -> {
-            Node initial = passwordModalNode.lookup("#txtCurrentPassword");
-            if (initial != null) initial.requestFocus();
-        });
+        passwordModalController.beginEmailVerification(linkEmail);
     }
 
     public boolean isModalDismissLocked() {

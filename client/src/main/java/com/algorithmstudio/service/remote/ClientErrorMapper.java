@@ -88,6 +88,8 @@ public final class ClientErrorMapper {
 
         return switch (code) {
             case UNAUTHENTICATED -> "Yêu cầu đăng nhập để thực hiện thao tác này.";
+            case EMAIL_LINK_REQUIRED -> "Tài khoản cần liên kết email trước khi đổi mật khẩu.";
+            case OTP_REQUIRED -> "Vui lòng xác nhận lại mã email để đổi mật khẩu.";
             case INVALID_CREDENTIALS -> "Tên đăng nhập hoặc mật khẩu không chính xác.";
             case USERNAME_TAKEN -> "Tên đăng nhập đã tồn tại trên hệ thống. Vui lòng chọn tên khác.";
             case VALIDATION_FAILED -> (rawMessage != null && !rawMessage.isBlank())

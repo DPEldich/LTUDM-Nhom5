@@ -43,7 +43,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\migrate.ps1 migrat
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\migrate.ps1 status
 ```
 
-`install` cần thiết để lệnh chạy một module tìm được protocol/core trong Maven cache. Migration dùng credential migrator, schema mặc định public, cấp quyền app; status phải báo migration V1 applied. Migration không phải thao tác chạy mỗi lần mở app; không sửa SQL V1 đã apply hoặc checksum/history để né lỗi. Có checksum mismatch thì dừng và kiểm tra đúng phiên bản/config.
+`install` cần thiết để lệnh chạy một module tìm được protocol/core trong Maven cache. Migration dùng credential migrator, schema mặc định public, cấp quyền app; status phải báo migration V1 và V2 đã áp dụng. Migration không phải thao tác chạy mỗi lần mở app; không sửa SQL V1 đã apply hoặc checksum/history để né lỗi. Có checksum mismatch thì dừng và kiểm tra đúng phiên bản/config.
 
 Script migration compile server và copy dependency runtime rồi gọi MigrationCli; không truyền password trong args. Lệnh status là đọc, không apply migration.
 
@@ -80,6 +80,21 @@ Terminal B, gốc project:
 Giữ terminal A chạy. Đăng ký tài khoản, sau đó đăng nhập riêng (register không auto-login). Credential runtime PostgreSQL là credential backend, không phải tài khoản đăng nhập GUI. Tài khoản GUI nằm trong bảng users và được băm mật khẩu.
 
 Sau khi đổi source: build/install lại, restart server/client. Khi server restart/socket mất kết nối, client phải login lại; không tự khôi phục principal bằng password lưu sẵn.
+
+### Gửi mã qua Gmail SMTP
+
+Sau khi áp dụng migration V2, dùng một tài khoản Gmail riêng cho AlgoVisual. Bật Xác minh 2 bước và tạo Mật khẩu ứng dụng. Điền các giá trị sau vào `config/server.properties` local của máy chủ rồi khởi động lại server. [Hướng dẫn của Google](https://support.google.com/accounts/answer/185833?hl=vi)
+
+```properties
+smtp.host=smtp.gmail.com
+smtp.port=587
+smtp.username=replace_with_gmail_username@gmail.com
+smtp.password=replace_with_gmail_app_password
+```
+
+Nhập mật khẩu ứng dụng liền mạch, bỏ khoảng trắng phân nhóm nếu Google hiển thị. Giữ mật khẩu ứng dụng trong cấu hình local đã được Git bỏ qua hoặc đặt biến môi trường `SMTP_PASSWORD` cho tiến trình server. Biến môi trường `SMTP_USERNAME` có thể đặt tài khoản gửi. Gmail dùng STARTTLS trên cổng 587. [Cấu hình SMTP của Gmail](https://support.google.com/mail/answer/7104828)
+
+Để thử gửi thật, mở **Tài khoản → Liên kết email** và xác minh địa chỉ nhận thư bạn kiểm soát. Sau đó chọn **Chỉnh sửa mật khẩu**, nhập mã mới nhận và hoàn thành các bước mật khẩu. Nếu máy chủ chưa cấu hình SMTP, luồng sẽ báo lỗi gửi và yêu cầu xác nhận email vẫn được áp dụng.
 
 ## 6. Demo seed tùy chọn
 

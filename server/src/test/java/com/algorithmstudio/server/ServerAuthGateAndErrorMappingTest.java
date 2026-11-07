@@ -222,6 +222,10 @@ public class ServerAuthGateAndErrorMappingTest {
                 protectedRequests.put(OperationType.PROFILE_UPDATE, new com.algorithmstudio.protocol.dto.auth.ProfileUpdateRequestDto("Name", "Nam", "2000-01-01"));
                 protectedRequests.put(OperationType.PASSWORD_CHANGE, new com.algorithmstudio.protocol.dto.auth.PasswordChangeRequestDto("CurrentPassword123", "NewPassword123"));
                 protectedRequests.put(OperationType.PASSWORD_VERIFY, new com.algorithmstudio.protocol.dto.auth.PasswordVerifyRequestDto("CurrentPassword123"));
+                protectedRequests.put(OperationType.EMAIL_LINK_SEND, new com.algorithmstudio.protocol.dto.auth.EmailLinkSendRequestDto("user@example.com", "CurrentPassword123"));
+                protectedRequests.put(OperationType.EMAIL_LINK_VERIFY, new com.algorithmstudio.protocol.dto.auth.EmailLinkVerifyRequestDto("123456"));
+                protectedRequests.put(OperationType.PASSWORD_CHANGE_OTP_SEND, new com.algorithmstudio.protocol.dto.auth.PasswordChangeOtpSendRequestDto());
+                protectedRequests.put(OperationType.PASSWORD_CHANGE_OTP_VERIFY, new com.algorithmstudio.protocol.dto.auth.PasswordChangeOtpVerifyRequestDto("123456"));
 
                 for (var entry : protectedRequests.entrySet()) {
                     OperationType op = entry.getKey();

@@ -2,7 +2,18 @@ package com.algorithmstudio.controller;
 
 import com.algorithmstudio.component.FloatingLabelHelper;
 
+import com.algorithmstudio.protocol.dto.auth.EmailLinkSendRequestDto;
+import com.algorithmstudio.protocol.dto.auth.EmailLinkSendResponseDto;
+import com.algorithmstudio.protocol.dto.auth.EmailLinkVerifyRequestDto;
+import com.algorithmstudio.protocol.dto.auth.EmailLinkVerifyResponseDto;
+import com.algorithmstudio.protocol.dto.auth.PasswordChangeOtpSendRequestDto;
+import com.algorithmstudio.protocol.dto.auth.PasswordChangeOtpSendResponseDto;
+import com.algorithmstudio.protocol.dto.auth.PasswordChangeOtpVerifyRequestDto;
+import com.algorithmstudio.protocol.dto.auth.PasswordChangeOtpVerifyResponseDto;
 import com.algorithmstudio.protocol.dto.auth.PasswordChangeRequestDto;
+import com.algorithmstudio.protocol.envelope.OperationType;
+import com.algorithmstudio.protocol.envelope.RequestEnvelope;
+import com.algorithmstudio.protocol.envelope.ResponseEnvelope;
 import com.algorithmstudio.protocol.dto.auth.PasswordVerifyRequestDto;
 import com.algorithmstudio.protocol.dto.auth.SuccessResponseDto;
 import com.algorithmstudio.protocol.error.ErrorCode;
@@ -11,6 +22,8 @@ import com.algorithmstudio.protocol.error.ProtocolSyntaxException;
 import com.algorithmstudio.protocol.transport.TransportException;
 import com.algorithmstudio.service.remote.ClientSessionCoordinator;
 import com.algorithmstudio.util.IconHelper;
+import javafx.animation.Animation;
+import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -19,6 +32,7 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
 import java.io.IOException;
 import java.net.URL;
@@ -31,14 +45,16 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Consumer;
 
 /**
- * Controller for the 2-step password update modal.
+ * Controller for email verification and the 2-step password update modal.
  * Single overlay shell, sequential dialog steps.
  */
 public class PasswordModalController implements Initializable {
 
     public enum ModalState {
+        EMAIL_VERIFICATION,
         IDLE_STEP1,
         VERIFYING,
         IDLE_STEP2,
@@ -54,6 +70,7 @@ public class PasswordModalController implements Initializable {
     public interface PasswordService {
         CompletableFuture<SuccessResponseDto> verifyPassword(PasswordVerifyRequestDto reqDto);
         CompletableFuture<SuccessResponseDto> changePassword(PasswordChangeRequestDto reqDto);
+        <T> CompletableFuture<ResponseEnvelope<T>> sendEmailOperation(OperationType operation, Object payload);
         long getSessionEpoch();
         boolean isAuthenticated();
     }
@@ -67,6 +84,13 @@ public class PasswordModalController implements Initializable {
         @Override
         public CompletableFuture<SuccessResponseDto> changePassword(PasswordChangeRequestDto reqDto) {
             return ClientSessionCoordinator.getInstance().changePassword(reqDto);
+        }
+
+        @Override
+        public <T> CompletableFuture<ResponseEnvelope<T>> sendEmailOperation(OperationType operation, Object payload) {
+            // Dismissing the modal cancels its callback without interrupting the shared transport.
+            return ClientSessionCoordinator.getInstance().<T>send(RequestEnvelope.of(operation, payload), operation)
+                    .thenApply(response -> response);
         }
 
         @Override
@@ -85,6 +109,21 @@ public class PasswordModalController implements Initializable {
     @FXML private Label lblModalTitle;
     @FXML private Label lblModalSubtitle;
     @FXML private Button btnCloseModal;
+
+    @FXML private VBox emailVerificationContainer;
+    @FXML private VBox emailLinkFields;
+    @FXML private TextField txtLinkEmail;
+    @FXML private PasswordField txtLinkPassword;
+    @FXML private TextField txtEmailCode;
+    @FXML private Label lblEmailCode;
+    @FXML private Label lblEmailStatus;
+    @FXML private Button btnSendEmailCode;
+    @FXML private Button btnVerifyEmailCode;
+
+    private final PauseTransition resendDelay = new PauseTransition();
+    private boolean linkingEmail;
+    private boolean emailCodeSent;
+    private String passwordChangeGrant;
 
     // Step 1 Controls
     @FXML private VBox step1Container;
@@ -213,6 +252,14 @@ public class PasswordModalController implements Initializable {
 
         setupEnterKeyHandler(txtConfirmPassword, this::handleSubmitStep2);
         setupEnterKeyHandler(txtConfirmPasswordVisible, this::handleSubmitStep2);
+        lblEmailCode.setLabelFor(txtEmailCode);
+        txtEmailCode.setTextFormatter(new TextFormatter<>(change ->
+                change.getControlNewText().matches("[0-9]{0,6}") ? change : null));
+        txtEmailCode.textProperty().addListener((observable, before, after) -> refreshEmailControls());
+        resendDelay.setOnFinished(event -> refreshEmailControls());
+        btnSendEmailCode.setOnAction(event -> sendEmailCode());
+        btnVerifyEmailCode.setOnAction(event -> verifyEmailCode());
+        setupEnterKeyHandler(txtEmailCode, this::verifyEmailCode);
 
         // Install outlined floating labels on password fields (Requirement A)
         installFloatingPassword(txtCurrentPassword, txtCurrentPasswordVisible, btnToggleCurrentPassword, "Mật khẩu hiện tại *");
@@ -381,10 +428,9 @@ public class PasswordModalController implements Initializable {
     }
 
     private void cancelInFlightTask() {
-        if (inFlightFuture != null && !inFlightFuture.isDone()) {
-            inFlightFuture.cancel(true);
-            inFlightFuture = null;
-        }
+        CompletableFuture<?> pending = inFlightFuture;
+        inFlightFuture = null;
+        if (pending != null && !pending.isDone()) pending.cancel(true);
     }
 
     public void resetModal() {
@@ -440,10 +486,178 @@ public class PasswordModalController implements Initializable {
         clearFieldError(txtNewPassword, txtNewPasswordVisible, lblNewPasswordError);
         clearFieldError(txtConfirmPassword, txtConfirmPasswordVisible, lblConfirmPasswordError);
 
+        linkingEmail = false;
+        emailCodeSent = false;
+        btnSendEmailCode.setVisible(true);
+        btnSendEmailCode.setManaged(true);
+        lblEmailCode.setVisible(true);
+        lblEmailCode.setManaged(true);
+        txtEmailCode.setVisible(true);
+        txtEmailCode.setManaged(true);
+        btnVerifyEmailCode.setVisible(true);
+        btnVerifyEmailCode.setManaged(true);
+        refreshEmailControls();
         goToStep(1);
     }
 
+    public void beginEmailVerification(boolean linkEmail) {
+        state = ModalState.EMAIL_VERIFICATION;
+        step1Container.setVisible(false);
+        step1Container.setManaged(false);
+        step2Container.setVisible(false);
+        step2Container.setManaged(false);
+        emailVerificationContainer.setVisible(true);
+        emailVerificationContainer.setManaged(true);
+        if (linkEmail) {
+            showEmailLinkForm("Nhập email bạn có thể truy cập và mật khẩu hiện tại để liên kết.");
+        } else {
+            lblModalTitle.setText("Nhập mã xác nhận");
+            lblModalSubtitle.setText("Xác nhận email trước khi đổi mật khẩu.");
+            emailLinkFields.setVisible(false);
+            emailLinkFields.setManaged(false);
+            sendEmailCode();
+        }
+    }
+
+    private void showEmailLinkForm(String message) {
+        linkingEmail = true;
+        lblModalTitle.setText("Liên kết email");
+        lblModalSubtitle.setText("Xác minh địa chỉ email cho tài khoản của bạn.");
+        emailLinkFields.setVisible(true);
+        emailLinkFields.setManaged(true);
+        setEmailStatus(message, false);
+        refreshEmailControls();
+        txtLinkEmail.requestFocus();
+    }
+
+    private void sendEmailCode() {
+        if (state != ModalState.EMAIL_VERIFICATION || inFlightFuture != null
+                || resendDelay.getStatus() == Animation.Status.RUNNING) return;
+
+        if (linkingEmail) {
+            String address = txtLinkEmail.getText().trim();
+            String password = txtLinkPassword.getText();
+            if (address.isEmpty() || password.isEmpty()) {
+                setEmailStatus("Vui lòng nhập email và mật khẩu hiện tại.", true);
+                return;
+            }
+            txtLinkPassword.clear();
+            requestEmail(OperationType.EMAIL_LINK_SEND, new EmailLinkSendRequestDto(address, password),
+                    (EmailLinkSendResponseDto response) ->
+                            onEmailCodeSent(response.getMaskedEmail(), response.getCooldownSeconds()));
+        } else {
+            requestEmail(OperationType.PASSWORD_CHANGE_OTP_SEND, new PasswordChangeOtpSendRequestDto(),
+                    (PasswordChangeOtpSendResponseDto response) ->
+                            onEmailCodeSent(response.getMaskedEmail(), response.getCooldownSeconds()));
+        }
+    }
+
+    private void onEmailCodeSent(String maskedEmail, int cooldownSeconds) {
+        emailCodeSent = true;
+        txtEmailCode.clear();
+        setEmailStatus("Mã xác nhận đã được gửi đến " + maskedEmail + ".", false);
+        resendDelay.setDuration(Duration.seconds(cooldownSeconds));
+        resendDelay.playFromStart();
+        refreshEmailControls();
+        txtEmailCode.requestFocus();
+    }
+
+    private void verifyEmailCode() {
+        if (state != ModalState.EMAIL_VERIFICATION || inFlightFuture != null || !emailCodeSent
+                || !txtEmailCode.getText().matches("[0-9]{6}")) return;
+
+        String code = txtEmailCode.getText();
+        if (linkingEmail) {
+            requestEmail(OperationType.EMAIL_LINK_VERIFY, new EmailLinkVerifyRequestDto(code),
+                    (EmailLinkVerifyResponseDto response) -> {
+                        clearSecrets();
+                        emailCodeSent = false;
+                        emailLinkFields.setVisible(false);
+                        emailLinkFields.setManaged(false);
+                        btnSendEmailCode.setVisible(false);
+                        btnSendEmailCode.setManaged(false);
+                        lblEmailCode.setVisible(false);
+                        lblEmailCode.setManaged(false);
+                        txtEmailCode.setVisible(false);
+                        txtEmailCode.setManaged(false);
+                        btnVerifyEmailCode.setVisible(false);
+                        btnVerifyEmailCode.setManaged(false);
+                        setEmailStatus("Đã liên kết " + response.getMaskedEmail()
+                                + ". Đóng cửa sổ rồi chọn Chỉnh sửa mật khẩu để tiếp tục.", false);
+                    });
+        } else {
+            requestEmail(OperationType.PASSWORD_CHANGE_OTP_VERIFY, new PasswordChangeOtpVerifyRequestDto(code),
+                    (PasswordChangeOtpVerifyResponseDto response) -> {
+                        if (!response.isSuccess() || response.getGrant().isBlank()) {
+                            setEmailStatus("Không nhận được xác nhận từ máy chủ. Vui lòng thử lại.", true);
+                            return;
+                        }
+                        passwordChangeGrant = response.getGrant();
+                        txtEmailCode.clear();
+                        resendDelay.stop();
+                        goToStep(1);
+                    });
+        }
+    }
+
+    private <T> void requestEmail(OperationType operation, Object payload, Consumer<T> onSuccess) {
+        long modalEpoch = modalLifecycleEpoch.get();
+        long sessionEpoch = passwordService.getSessionEpoch();
+        setEmailStatus("Đang xử lý yêu cầu…", false);
+        CompletableFuture<ResponseEnvelope<T>> future = passwordService.sendEmailOperation(operation, payload);
+        inFlightFuture = future;
+        refreshEmailControls();
+        future.whenComplete((response, failure) -> runOnFxThread(() -> {
+            if (modalLifecycleEpoch.get() != modalEpoch || state != ModalState.EMAIL_VERIFICATION) return;
+            inFlightFuture = null;
+
+            if (sessionEpoch != passwordService.getSessionEpoch() || !passwordService.isAuthenticated()) {
+                setEmailStatus("Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại.", true);
+            } else if (failure != null || response == null) {
+                setEmailStatus("Không thể xác nhận qua email. Vui lòng thử lại.", true);
+            } else if (response.isOk() && response.getData() != null) {
+                onSuccess.accept(response.getData());
+            } else if (response.getError() != null) {
+                if (operation == OperationType.PASSWORD_CHANGE_OTP_SEND
+                        && ErrorCode.EMAIL_LINK_REQUIRED.name().equals(response.getError().getCode())) {
+                    showEmailLinkForm("Tài khoản cần liên kết email trước khi đổi mật khẩu.");
+                } else {
+                    setEmailStatus(response.getError().getMessage(), true);
+                }
+            } else {
+                setEmailStatus("Không thể xác nhận qua email. Vui lòng thử lại.", true);
+            }
+            if (state == ModalState.EMAIL_VERIFICATION) {
+                refreshEmailControls();
+                if (emailCodeSent && (failure != null || response == null || !response.isOk())
+                        && (operation == OperationType.EMAIL_LINK_VERIFY
+                            || operation == OperationType.PASSWORD_CHANGE_OTP_VERIFY)) {
+                    txtEmailCode.requestFocus();
+                    txtEmailCode.selectAll();
+                }
+            }
+        }));
+    }
+
+    private void refreshEmailControls() {
+        boolean pending = inFlightFuture != null;
+        boolean waiting = resendDelay.getStatus() == Animation.Status.RUNNING;
+        btnSendEmailCode.setDisable(pending || waiting);
+        btnSendEmailCode.setText(waiting ? "Chờ gửi lại" : emailCodeSent ? "Gửi lại mã" : "Gửi mã");
+        txtLinkEmail.setDisable(pending || emailCodeSent);
+        txtLinkPassword.setDisable(pending);
+        txtEmailCode.setDisable(pending || !emailCodeSent);
+        btnVerifyEmailCode.setDisable(pending || !emailCodeSent || txtEmailCode.getText().length() != 6);
+    }
+
+    private void setEmailStatus(String message, boolean error) {
+        lblEmailStatus.setText(message);
+        lblEmailStatus.getStyleClass().setAll(error ? "dialog-error-label" : "dialog-header-desc");
+    }
+
     public void goToStep(int step) {
+        emailVerificationContainer.setVisible(false);
+        emailVerificationContainer.setManaged(false);
         if (step == 1) {
             this.state = ModalState.IDLE_STEP1;
             if (lblModalTitle != null) lblModalTitle.setText("Thay đổi mật khẩu");
@@ -696,7 +910,7 @@ public class PasswordModalController implements Initializable {
         final long modalEpoch = modalLifecycleEpoch.get();
         final long sessionEpoch = passwordService.getSessionEpoch();
 
-        CompletableFuture<SuccessResponseDto> future = passwordService.changePassword(new PasswordChangeRequestDto(currentPass, newPass));
+        CompletableFuture<SuccessResponseDto> future = passwordService.changePassword(new PasswordChangeRequestDto(currentPass, newPass, passwordChangeGrant));
         this.inFlightFuture = future;
 
         future.whenComplete((resp, ex) -> runOnFxThread(() -> {
@@ -731,6 +945,12 @@ public class PasswordModalController implements Initializable {
 
         if (ex instanceof ProtocolSyntaxException pse) {
             ErrorCode code = pse.getErrorCode();
+            if (code == ErrorCode.OTP_REQUIRED) {
+                resetModal();
+                beginEmailVerification(false);
+                if (!linkingEmail) lblModalSubtitle.setText("Xác nhận email lại để tiếp tục đổi mật khẩu.");
+                return;
+            }
             if (code == ErrorCode.INVALID_CREDENTIALS || code == ErrorCode.UNAUTHENTICATED) {
                 state = ModalState.IDLE_STEP2;
                 setStep2Loading(false);
@@ -884,6 +1104,11 @@ public class PasswordModalController implements Initializable {
     }
 
     private void clearSecrets() {
+        passwordChangeGrant = null;
+        resendDelay.stop();
+        txtLinkPassword.clear();
+        txtLinkEmail.clear();
+        txtEmailCode.clear();
         if (txtCurrentPassword != null) txtCurrentPassword.setText("");
         if (txtCurrentPasswordVisible != null) txtCurrentPasswordVisible.setText("");
         if (txtNewPassword != null) txtNewPassword.setText("");

@@ -297,7 +297,8 @@ Khi có lỗi (`ok: false`):
 1. **Hiệu lực phiên:**
    - Khi gọi `AUTH_LOGOUT`: Server xóa ngay thông tin Principal khỏi phiên và đóng kết nối socket một cách duyên dáng.
    - Khi kết nối lại: Bắt buộc thực hiện lại toàn bộ quy trình bắt tay sinh khóa mới và đăng nhập lại; **không lưu mật khẩu ở client để tự động đăng nhập ngầm.**
-2. **Chính sách khi Đổi mật khẩu (`PASSWORD_CHANGE`):**
+2. **Chính sách khi Đổi mật khẩu (`PASSWORD_CHANGE`)**
+   - Máy chủ yêu cầu quyền đổi mật khẩu ngắn hạn do `PASSWORD_CHANGE_OTP_VERIFY` cấp cho tài khoản và phiên hiện tại. Quyền được tiêu thụ khi transaction thành công.
    - Khi đổi mật khẩu thành công trong database transaction:
      - Cập nhật thời điểm đổi mật khẩu (`password_changed_at = CURRENT_TIMESTAMP`).
      - **Vô hiệu hóa toàn bộ các phiên/socket KHÁC của người dùng này**.
@@ -344,9 +345,9 @@ Khi có lỗi (`ok: false`):
 
 ---
 
-## 7. Danh mục 21 Thao tác & Đặc tả Chi tiết Nested DTO (Operation Catalog)
+## 7. Danh mục Thao tác & Đặc tả Chi tiết Nested DTO (Operation Catalog)
 
-Hệ thống định nghĩa chính xác **21 operations** thuộc 6 nhóm:
+Các thao tác hỗ trợ
 1. `PING`
 2. `AUTH_REGISTER`
 3. `AUTH_LOGIN`
@@ -368,10 +369,15 @@ Hệ thống định nghĩa chính xác **21 operations** thuộc 6 nhóm:
 19. `DATASET_UPDATE`
 20. `DATASET_DELETE`
 21. `DATASET_SET_VISIBILITY`
+22. `PASSWORD_VERIFY`
+23. `EMAIL_LINK_SEND`
+24. `EMAIL_LINK_VERIFY`
+25. `PASSWORD_CHANGE_OTP_SEND`
+26. `PASSWORD_CHANGE_OTP_VERIFY`
 
 ### 7.1 Định dạng Đầu vào của Cạnh Đồ thị (Edge Input Shape)
 
-**Bổ sung USE-TRIAL (17/10/2026):** Sau bắt tay mã hóa, kết nối chưa có principal được dùng `PING`, `AUTH_REGISTER`, `AUTH_LOGIN`, `GRAPH_VALIDATE`, `CPU_VALIDATE`, `GRAPH_SOLVE`, `CPU_SCHEDULE`, `DATASET_LIST`. Danh sách dataset chỉ trả bản tóm tắt công khai; bộ lọc PRIVATE trả danh sách rỗng, tìm kiếm/tổng số không gồm dữ liệu riêng tư. Mười ba operation còn lại yêu cầu principal, gồm compare, trace, xem chi tiết/nạp/thay đổi dataset và thao tác tài khoản. Trial không tạo tài khoản hoặc principal giả. Xem bảng quyền hiện hành trong `OPERATION_SCHEMAS.md` và đặc tả `../HUONG_DAN_SU_DUNG.md`.
+**Bổ sung USE-TRIAL (17/10/2026):** Sau bắt tay mã hóa, kết nối chưa có principal được dùng `PING`, `AUTH_REGISTER`, `AUTH_LOGIN`, `GRAPH_VALIDATE`, `CPU_VALIDATE`, `GRAPH_SOLVE`, `CPU_SCHEDULE`, `DATASET_LIST`. Danh sách dataset chỉ trả bản tóm tắt công khai; bộ lọc PRIVATE trả danh sách rỗng, tìm kiếm/tổng số không gồm dữ liệu riêng tư. Các operation còn lại yêu cầu principal, gồm compare, trace, xem chi tiết/nạp/thay đổi dataset và thao tác tài khoản. Trial không tạo tài khoản hoặc principal giả. Xem bảng quyền hiện hành trong `OPERATION_SCHEMAS.md` và đặc tả `../HUONG_DAN_SU_DUNG.md`.
 
 Trong các payload yêu cầu đồ thị (`GRAPH_VALIDATE`, `GRAPH_SOLVE`, `GRAPH_TRACE`, `DATASET_CREATE`, `DATASET_UPDATE`), trường `edges` chấp nhận 1 trong 2 định dạng:
 1. **Dạng Mảng Tuple (Mặc định chuẩn):** `[u, v, weight]` với `u`: String (bắt buộc), `v`: String (bắt buộc), `weight`: Integer $\ge 0$ (bắt buộc). Ví dụ: `["A", "B", 4]`.
@@ -636,13 +642,13 @@ CREATE INDEX idx_idempotency_expiry ON idempotency_records (expires_at);
 
 ---
 
-## 10. Danh mục 15 Mã lỗi Tiêu chuẩn (Standard Error Catalog)
+## 10. Danh mục Mã lỗi Tiêu chuẩn (Standard Error Catalog)
 
 | Mã lỗi | HTTP Analogy | Ý nghĩa | Retryable? | Hướng xử lý bắt buộc |
 |---|---|---|---|---|
 | `BAD_REQUEST` | 400 | Cú pháp sai, trường lạ (strict whitelist), nesting > 64 | `false` | Sửa tham số request theo schema |
 | `UNSUPPORTED_VERSION` | 400 | Phiên bản giao thức khác 1 | `false` | Nâng cấp phần mềm client |
-| `UNKNOWN_OPERATION` | 404 | Tên operation không thuộc 21 operations hợp lệ | `false` | Kiểm tra lại tên operation |
+| `UNKNOWN_OPERATION` | 404 | Tên operation không thuộc danh mục hỗ trợ | `false` | Kiểm tra lại tên operation |
 | `VALIDATION_FAILED` | 422 | Dữ liệu nghiệp vụ sai (đồ thị < 10 đỉnh, CPU < 4 tiến trình, `arrival < 0`) | `false` | Sửa dữ liệu đầu vào |
 | `UNAUTHENTICATED` | 401 | Chưa đăng nhập khi gọi thao tác yêu cầu principal | `false` | Thực hiện đăng nhập trước |
 | `INVALID_CREDENTIALS` | 401 | Sai tên đăng nhập/mật khẩu, hoặc sai mật khẩu hiện tại | `false` | Nhập lại mật khẩu chính xác |
@@ -655,5 +661,7 @@ CREATE INDEX idx_idempotency_expiry ON idempotency_records (expires_at);
 | `TIMEOUT` | 504 | Quá thời hạn tính toán `COMPUTE_DEADLINE` (10s) | `true` | Thử lại hoặc giảm độ phức tạp bài toán |
 | `DATABASE_UNAVAILABLE` | 503 | CSDL PostgreSQL không phản hồi hoặc cạn kiệt connection pool | `true` | Thử lại sau khi CSDL phục hồi |
 | `INTERNAL_ERROR` | 500 | Ngoại lệ máy chủ nội bộ không xử lý được | `false` | Kiểm tra log máy chủ |
+| `EMAIL_LINK_REQUIRED` | 409 | Tài khoản chưa liên kết email | `false` | Xác minh và liên kết email |
+| `OTP_REQUIRED` | 403 | Thiếu quyền đổi mật khẩu hợp lệ trong phiên | `false` | Xác nhận mã gửi qua email trước khi đổi mật khẩu |
 
 ---

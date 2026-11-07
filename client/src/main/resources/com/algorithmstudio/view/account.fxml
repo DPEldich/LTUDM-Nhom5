@@ -118,6 +118,11 @@
                     </HBox>
 
                     <HBox styleClass="account-session-row" alignment="CENTER_LEFT" spacing="12">
+                        <Label text="Email bảo mật" styleClass="account-session-title" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
+                        <Button fx:id="btnLinkEmail" text="Liên kết email" styleClass="btn-mint-action" />
+                    </HBox>
+
+                    <HBox styleClass="account-session-row" alignment="CENTER_LEFT" spacing="12">
                         <Label text="Đăng xuất" styleClass="account-session-title" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
                         <Button fx:id="btnLogout" text="Đăng xuất" styleClass="btn-danger" minWidth="-Infinity" accessibleText="Đăng xuất khỏi phiên làm việc">
                             <tooltip>

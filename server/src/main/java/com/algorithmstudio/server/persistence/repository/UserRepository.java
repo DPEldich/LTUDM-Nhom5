@@ -10,13 +10,14 @@ import java.util.UUID;
 
 /**
  * Repository for user accounts in PostgreSQL.
- * PROTOCOL_V1 §9.1, OPERATION_SCHEMAS.md.
+ * PROTOCOL_V1 §9.1, OPERATION_SCHEMAS.md, AV-PASSWORD-EMAIL-OTP.
  *
  * Invariants:
  * 1. All queries use PreparedStatements; no SQL injection.
  * 2. Username lookup is case-insensitive (LOWER(username)).
- * 3. Username is immutable; updateProfile only updates fullName, gender, dob.
- * 4. Stored hashes are accepted as-is; password hashing business logic deferred to BE-06.
+ * 3. Linking email is atomic set-if-null: UPDATE ... WHERE id = ? AND email IS NULL.
+ * 4. Username is immutable; updateProfile only updates fullName, gender, dob.
+ * 5. Stored hashes are accepted as-is; password hashing business logic deferred to BE-06.
  */
 public final class UserRepository {
 
@@ -25,10 +26,10 @@ public final class UserRepository {
         Objects.requireNonNull(user, "user cannot be null");
 
         String sql = "INSERT INTO users (username, password_algo, password_iterations, password_salt, password_hash, " +
-                "full_name, gender, dob, password_changed_at, created_at, updated_at) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
+                "full_name, gender, dob, password_changed_at, created_at, updated_at, email) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
                 "RETURNING id, username, password_algo, password_iterations, password_salt, password_hash, " +
-                "full_name, gender, dob, password_changed_at, created_at, updated_at";
+                "full_name, gender, dob, password_changed_at, created_at, updated_at, email";
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, user.getUsername());
@@ -46,6 +47,11 @@ public final class UserRepository {
             ps.setTimestamp(9, Timestamp.from(user.getPasswordChangedAt()));
             ps.setTimestamp(10, Timestamp.from(user.getCreatedAt()));
             ps.setTimestamp(11, Timestamp.from(user.getUpdatedAt()));
+            if (user.getEmail() != null) {
+                ps.setString(12, user.getEmail().trim());
+            } else {
+                ps.setNull(12, Types.VARCHAR);
+            }
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -61,7 +67,7 @@ public final class UserRepository {
         if (id == null) return Optional.empty();
 
         String sql = "SELECT id, username, password_algo, password_iterations, password_salt, password_hash, " +
-                "full_name, gender, dob, password_changed_at, created_at, updated_at " +
+                "full_name, gender, dob, password_changed_at, created_at, updated_at, email " +
                 "FROM users WHERE id = ?";
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -80,7 +86,7 @@ public final class UserRepository {
         if (id == null) return Optional.empty();
 
         String sql = "SELECT id, username, password_algo, password_iterations, password_salt, password_hash, " +
-                "full_name, gender, dob, password_changed_at, created_at, updated_at " +
+                "full_name, gender, dob, password_changed_at, created_at, updated_at, email " +
                 "FROM users WHERE id = ? FOR UPDATE";
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -99,7 +105,7 @@ public final class UserRepository {
         if (username == null || username.isBlank()) return Optional.empty();
 
         String sql = "SELECT id, username, password_algo, password_iterations, password_salt, password_hash, " +
-                "full_name, gender, dob, password_changed_at, created_at, updated_at " +
+                "full_name, gender, dob, password_changed_at, created_at, updated_at, email " +
                 "FROM users WHERE LOWER(username) = LOWER(?)";
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -110,6 +116,21 @@ public final class UserRepository {
                 }
                 return Optional.empty();
             }
+        }
+    }
+
+    public boolean linkEmailIfNull(Connection conn, UUID id, String email) throws SQLException {
+        Objects.requireNonNull(conn, "conn cannot be null");
+        Objects.requireNonNull(id, "id cannot be null");
+        Objects.requireNonNull(email, "email cannot be null");
+
+        String sql = "UPDATE users SET email = ?, updated_at = CURRENT_TIMESTAMP " +
+                "WHERE id = ? AND email IS NULL";
+
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, email.trim());
+            ps.setObject(2, id);
+            return ps.executeUpdate() > 0;
         }
     }
 
@@ -179,7 +200,8 @@ public final class UserRepository {
                 dob,
                 rs.getTimestamp("password_changed_at").toInstant(),
                 rs.getTimestamp("created_at").toInstant(),
-                rs.getTimestamp("updated_at").toInstant()
+                rs.getTimestamp("updated_at").toInstant(),
+                rs.getString("email")
         );
     }
 }

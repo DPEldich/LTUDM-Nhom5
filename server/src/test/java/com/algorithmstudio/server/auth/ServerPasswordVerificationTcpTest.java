@@ -16,6 +16,7 @@ import com.algorithmstudio.protocol.transport.ClientAsyncTransport;
 import com.algorithmstudio.protocol.transport.ClientTransportConfig;
 import com.algorithmstudio.server.AlgoVisualServer;
 import com.algorithmstudio.server.config.ServerConfig;
+import com.algorithmstudio.server.email.FakeEmailSender;
 import com.algorithmstudio.server.persistence.config.DatabaseConfig;
 import com.algorithmstudio.server.persistence.migration.DatabaseMigrator;
 import com.algorithmstudio.server.persistence.model.UserRecord;
@@ -41,6 +42,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
+import static com.algorithmstudio.server.auth.EmailOtpTcpTestSupport.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -256,7 +258,8 @@ public class ServerPasswordVerificationTcpTest {
     @DisplayName("PASSWORD_CHANGE: Final submission with wrong current is rejected with INVALID_CREDENTIALS")
     void testFinalWrongCurrentRejected() throws Exception {
         ServerConfig config = ServerConfig.ofEphemeral(8, 4, 16);
-        try (AlgoVisualServer server = new AlgoVisualServer(config, keyManager, appPool)) {
+        FakeEmailSender sender = new FakeEmailSender();
+        try (AlgoVisualServer server = server(config, keyManager, appPool, sender)) {
             server.start();
             int port = server.getPort();
             ClientTransportConfig clientConfig = ClientTransportConfig.of("127.0.0.1", port, keyManager.getPublicKeyPin());
@@ -273,9 +276,12 @@ public class ServerPasswordVerificationTcpTest {
                         new LoginRequestDto(user, pass)),
                         OperationType.AUTH_LOGIN).get(10, TimeUnit.SECONDS);
 
+                link(client, sender, pass);
+                String grant = verifyPasswordCode(client, sendPasswordCode(client, sender));
+
                 RequestEnvelope<PasswordChangeRequestDto> badReq = RequestEnvelope.of(
                         OperationType.PASSWORD_CHANGE,
-                        new PasswordChangeRequestDto("WrongCurrentPass999!", "BrandNewValidPass456#")
+                        new PasswordChangeRequestDto("WrongCurrentPass999!", "BrandNewValidPass456#", grant)
                 );
                 ResponseEnvelope<?> passResp = client.send(badReq, OperationType.PASSWORD_CHANGE).get(10, TimeUnit.SECONDS);
                 assertFalse(passResp.isOk());
@@ -288,7 +294,8 @@ public class ServerPasswordVerificationTcpTest {
     @DisplayName("Race condition: Password changed between Step 1 and Step 2 causes Step 2 final change to fail cleanly")
     void testRacePasswordChangedBetweenStepsFinalFails() throws Exception {
         ServerConfig config = ServerConfig.ofEphemeral(8, 4, 16);
-        try (AlgoVisualServer server = new AlgoVisualServer(config, keyManager, appPool)) {
+        FakeEmailSender sender = new FakeEmailSender();
+        try (AlgoVisualServer server = server(config, keyManager, appPool, sender)) {
             server.start();
             int port = server.getPort();
             ClientTransportConfig clientConfig = ClientTransportConfig.of("127.0.0.1", port, keyManager.getPublicKeyPin());
@@ -308,6 +315,9 @@ public class ServerPasswordVerificationTcpTest {
                         OperationType.AUTH_LOGIN).get(10, TimeUnit.SECONDS);
                 UUID userId = UUID.fromString(((AuthProfileResponseDto) loginResp.getData()).getProfile().getUserId());
 
+                link(client, sender, initialPass);
+                String grant = verifyPasswordCode(client, sendPasswordCode(client, sender));
+
                 // Step 1: Client verifies initial password -> succeeds
                 ResponseEnvelope<?> verifyResp = client.send(RequestEnvelope.of(OperationType.PASSWORD_VERIFY,
                         new PasswordVerifyRequestDto(initialPass)),
@@ -326,7 +336,7 @@ public class ServerPasswordVerificationTcpTest {
                 // Step 2: Client submits final change with initialPass and proposedNewPass
                 // Server re-verifies current password against latest stored hash, and rejects because initialPass no longer matches!
                 ResponseEnvelope<?> finalChangeResp = client.send(RequestEnvelope.of(OperationType.PASSWORD_CHANGE,
-                        new PasswordChangeRequestDto(initialPass, proposedNewPass)),
+                        new PasswordChangeRequestDto(initialPass, proposedNewPass, grant)),
                         OperationType.PASSWORD_CHANGE).get(10, TimeUnit.SECONDS);
 
                 assertFalse(finalChangeResp.isOk(), "Final change must fail because current password changed in race");

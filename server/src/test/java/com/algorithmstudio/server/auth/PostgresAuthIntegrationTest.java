@@ -10,6 +10,7 @@ import com.algorithmstudio.protocol.error.ErrorCode;
 import com.algorithmstudio.server.connection.ConnectionContext;
 import com.algorithmstudio.server.connection.ConnectionRegistry;
 import com.algorithmstudio.server.persistence.config.DatabaseConfig;
+import com.algorithmstudio.server.email.FakeEmailSender;
 import com.algorithmstudio.server.persistence.migration.DatabaseMigrator;
 import com.algorithmstudio.server.persistence.model.UserRecord;
 import com.algorithmstudio.protocol.crypto.EncryptedChannel;
@@ -61,6 +62,7 @@ public class PostgresAuthIntegrationTest {
     private static PasswordHashService passwordHasher;
     private static AuthRateLimiter rateLimiter;
     private static AuthService authService;
+    private static EmailOtpStore otpStore;
     private static ConnectionRegistry registry;
 
     @BeforeAll
@@ -96,7 +98,8 @@ public class PostgresAuthIntegrationTest {
         userRepo = new UserRepository();
         passwordHasher = new PasswordHashService();
         rateLimiter = new AuthRateLimiter(1000, 60_000L, 500);
-        authService = new AuthService(appPool, userRepo, passwordHasher, rateLimiter);
+        otpStore = new EmailOtpStore();
+        authService = new AuthService(appPool, userRepo, passwordHasher, rateLimiter, otpStore, new FakeEmailSender());
         registry = new ConnectionRegistry(8);
     }
 
@@ -411,7 +414,7 @@ public class PostgresAuthIntegrationTest {
             origHash = rs.getString("password_hash");
         }
 
-        PasswordChangeRequestDto badReq = new PasswordChangeRequestDto("WrongCurrentPass!", "BrandNewPass999#");
+        PasswordChangeRequestDto badReq = new PasswordChangeRequestDto("WrongCurrentPass!", "BrandNewPass999#", grantFor(ctx));
         AuthException ex = assertThrows(AuthException.class, () -> authService.changePassword(badReq, ctx, registry));
         assertEquals(ErrorCode.INVALID_CREDENTIALS, ex.getErrorCode());
 
@@ -449,7 +452,7 @@ public class PostgresAuthIntegrationTest {
         assertEquals(2, registry.getActiveCount());
 
         // Session 1 changes password
-        PasswordChangeRequestDto changeReq = new PasswordChangeRequestDto("EmmaOldPass123!", "EmmaNewPass888#");
+        PasswordChangeRequestDto changeReq = new PasswordChangeRequestDto("EmmaOldPass123!", "EmmaNewPass888#", grantFor(ctx1));
         SuccessResponseDto success = authService.changePassword(changeReq, ctx1, registry);
         assertTrue(success.isSuccess());
 
@@ -481,7 +484,8 @@ public class PostgresAuthIntegrationTest {
         appPool.close();
         DatabaseConfig isolatedAppConfig = appConfig.withSchema(testSchema).withPoolSize(1, 3);
         appPool = new DatabaseConnectionPool(isolatedAppConfig);
-        authService = new AuthService(appPool, userRepo, passwordHasher, rateLimiter);
+        otpStore = new EmailOtpStore();
+        authService = new AuthService(appPool, userRepo, passwordHasher, rateLimiter, otpStore, new FakeEmailSender());
 
         // Login with new password on reopened pool works
         ConnectionContext ctx = createMockContext();
@@ -705,7 +709,7 @@ public class PostgresAuthIntegrationTest {
             // mandatory session invalidation runs in finally, checkCancellation detects closed context and throws
             assertThrows(InterruptedException.class, () ->
                     authService.changePassword(
-                            new PasswordChangeRequestDto("OldPassword123!", "NewPassword888#"),
+                            new PasswordChangeRequestDto("OldPassword123!", "NewPassword888#", grantFor(ctxCurrent)),
                             ctxCurrent,
                             registry
                     )
@@ -750,5 +754,9 @@ public class PostgresAuthIntegrationTest {
             registry.release(ctxOtherUser.getSessionId());
         }
     }
+    private static String grantFor(ConnectionContext context) {
+        return otpStore.issuePasswordChangeGrant(context.getPrincipal().getUserId(), context.getSessionId());
+    }
+
 }
 

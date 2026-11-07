@@ -110,7 +110,7 @@ public final class ServerApp {
 
         AlgoVisualServer server;
         try {
-            server = createServer(serverConfig, secConfig, dbPool);
+            server = createServer(serverConfig, secConfig, dbPool, props);
             activeServer = server;
             server.start();
         } catch (Exception e) {
@@ -167,6 +167,14 @@ public final class ServerApp {
                                                 ServerSecurityConfig secConfig,
                                                 DatabaseConnectionPool dbPool)
             throws GeneralSecurityException, IOException {
+        return createServer(serverConfig, secConfig, dbPool, null);
+    }
+
+    public static AlgoVisualServer createServer(ServerConfig serverConfig,
+                                                ServerSecurityConfig secConfig,
+                                                DatabaseConnectionPool dbPool,
+                                                Properties props)
+            throws GeneralSecurityException, IOException {
         char[] ksPass = secConfig.resolveKeystorePassword();
         char[] kPass = secConfig.resolveKeyPassword();
         ServerKeyManager keyManager;
@@ -183,7 +191,13 @@ public final class ServerApp {
             Arrays.fill(kPass, '\0');
         }
 
-        return new AlgoVisualServer(serverConfig, keyManager, dbPool);
+        com.algorithmstudio.server.email.SmtpEmailConfig emailConfig =
+                com.algorithmstudio.server.email.SmtpEmailConfig.fromEnvironmentAndProperties(props);
+        com.algorithmstudio.server.email.SmtpEmailSender emailSender =
+                new com.algorithmstudio.server.email.SmtpEmailSender(emailConfig);
+
+        return new AlgoVisualServer(serverConfig, keyManager, new com.algorithmstudio.server.dispatcher.OperationDispatcher(),
+                dbPool, null, null, emailSender);
     }
 
     public static AlgoVisualServer getActiveServer() {

@@ -79,6 +79,10 @@ public final class AlgoVisualServer implements AutoCloseable {
     }
 
     public AlgoVisualServer(ServerConfig config, ServerKeyManager keyManager, OperationDispatcher dispatcher, DatabaseConnectionPool dbPool, AlgorithmService algorithmService, DatasetService datasetService) {
+        this(config, keyManager, dispatcher, dbPool, algorithmService, datasetService, null);
+    }
+
+    public AlgoVisualServer(ServerConfig config, ServerKeyManager keyManager, OperationDispatcher dispatcher, DatabaseConnectionPool dbPool, AlgorithmService algorithmService, DatasetService datasetService, com.algorithmstudio.server.email.EmailSender emailSender) {
         this.config = Objects.requireNonNull(config, "config cannot be null");
         this.keyManager = Objects.requireNonNull(keyManager, "keyManager cannot be null");
         this.dispatcher = Objects.requireNonNull(dispatcher, "dispatcher cannot be null");
@@ -87,7 +91,11 @@ public final class AlgoVisualServer implements AutoCloseable {
         this.computePool = new ServerComputePool(config.getComputeWorkers(), config.getComputeQueueCapacity());
 
         if (dbPool != null) {
-            AuthService authService = new AuthService(dbPool);
+            AuthService authService = emailSender != null
+                    ? new AuthService(dbPool, new com.algorithmstudio.server.persistence.repository.UserRepository(),
+                    new com.algorithmstudio.server.auth.PasswordHashService(), new com.algorithmstudio.server.auth.AuthRateLimiter(),
+                    new com.algorithmstudio.server.auth.EmailOtpStore(), emailSender)
+                    : new AuthService(dbPool);
             AuthHandlers.register(this.dispatcher, authService, this.registry);
 
             DatasetService dsService = datasetService != null ? datasetService : new DatasetService(dbPool);

@@ -5,7 +5,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Exactly 21 operations supported by AlgoVisual Protocol v1 (PROTOCOL_V1 §7 and OPERATION_SCHEMAS).
+ * Operations supported by AlgoVisual Protocol v1 (PROTOCOL_V1 §7 and OPERATION_SCHEMAS).
  */
 public enum OperationType {
     PING(false),
@@ -29,7 +29,11 @@ public enum OperationType {
     DATASET_CREATE(true),
     DATASET_UPDATE(true),
     DATASET_DELETE(true),
-    DATASET_SET_VISIBILITY(true);
+    DATASET_SET_VISIBILITY(true),
+    EMAIL_LINK_SEND(true),
+    EMAIL_LINK_VERIFY(true),
+    PASSWORD_CHANGE_OTP_SEND(true),
+    PASSWORD_CHANGE_OTP_VERIFY(true);
 
     private final boolean requiresPrincipal;
 

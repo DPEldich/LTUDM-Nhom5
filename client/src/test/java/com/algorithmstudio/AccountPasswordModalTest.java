@@ -4,7 +4,16 @@ import com.algorithmstudio.controller.AccountController;
 import com.algorithmstudio.controller.MainController;
 import com.algorithmstudio.controller.PasswordModalController;
 import com.algorithmstudio.model.User;
+import com.algorithmstudio.protocol.dto.auth.EmailLinkSendRequestDto;
+import com.algorithmstudio.protocol.dto.auth.EmailLinkSendResponseDto;
+import com.algorithmstudio.protocol.dto.auth.EmailLinkVerifyResponseDto;
+import com.algorithmstudio.protocol.dto.auth.PasswordChangeOtpSendResponseDto;
+import com.algorithmstudio.protocol.dto.auth.PasswordChangeOtpVerifyRequestDto;
+import com.algorithmstudio.protocol.dto.auth.PasswordChangeOtpVerifyResponseDto;
 import com.algorithmstudio.protocol.dto.auth.PasswordChangeRequestDto;
+import com.algorithmstudio.protocol.envelope.ErrorPayload;
+import com.algorithmstudio.protocol.envelope.OperationType;
+import com.algorithmstudio.protocol.envelope.ResponseEnvelope;
 import com.algorithmstudio.protocol.dto.auth.PasswordVerifyRequestDto;
 import com.algorithmstudio.protocol.dto.auth.SuccessResponseDto;
 import com.algorithmstudio.protocol.error.ErrorCode;
@@ -21,6 +30,8 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.scene.image.WritableImage;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -41,6 +52,7 @@ import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.BiFunction;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -113,6 +125,8 @@ public class AccountPasswordModalTest {
                 req -> CompletableFuture.completedFuture(new SuccessResponseDto(true));
         java.util.function.Function<PasswordChangeRequestDto, CompletableFuture<SuccessResponseDto>> changeHandler =
                 req -> CompletableFuture.completedFuture(new SuccessResponseDto(true));
+        BiFunction<OperationType, Object, CompletableFuture<ResponseEnvelope<?>>> emailHandler =
+                (operation, payload) -> CompletableFuture.failedFuture(new UnsupportedOperationException());
         final AtomicLong epoch = new AtomicLong(1);
         final AtomicBoolean authenticated = new AtomicBoolean(true);
 
@@ -124,6 +138,12 @@ public class AccountPasswordModalTest {
         @Override
         public CompletableFuture<SuccessResponseDto> changePassword(PasswordChangeRequestDto reqDto) {
             return changeHandler.apply(reqDto);
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public <T> CompletableFuture<ResponseEnvelope<T>> sendEmailOperation(OperationType operation, Object payload) {
+            return emailHandler.apply(operation, payload).thenApply(response -> (ResponseEnvelope<T>) response);
         }
 
         @Override
@@ -999,4 +1019,119 @@ public class AccountPasswordModalTest {
             }
         });
     }
+    @Test
+    void emailVerificationUnlocksExistingFlowAndSendsGrant() throws Exception {
+        MockPasswordService service = new MockPasswordService();
+        service.emailHandler = (operation, payload) -> switch (operation) {
+            case PASSWORD_CHANGE_OTP_SEND -> CompletableFuture.completedFuture(
+                    ResponseEnvelope.success("send", new PasswordChangeOtpSendResponseDto(true, "t***@example.com", 60)));
+            case PASSWORD_CHANGE_OTP_VERIFY -> {
+                assertEquals("012345", ((PasswordChangeOtpVerifyRequestDto) payload).getCode());
+                yield CompletableFuture.completedFuture(ResponseEnvelope.success("verify",
+                        new PasswordChangeOtpVerifyResponseDto(true, "test-grant", 300)));
+            }
+            default -> throw new AssertionError(operation);
+        };
+        AtomicBoolean changed = new AtomicBoolean();
+        service.changeHandler = request -> {
+            assertEquals("test-grant", request.getGrant());
+            changed.set(true);
+            return CompletableFuture.completedFuture(new SuccessResponseDto(true));
+        };
+
+        runFx(() -> {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/password_modal.fxml"));
+            VBox root = loader.load();
+            PasswordModalController controller = loader.getController();
+            controller.setPasswordService(service);
+            controller.resetModal();
+            controller.beginEmailVerification(false);
+            assertEquals(PasswordModalController.ModalState.EMAIL_VERIFICATION, controller.getState());
+            assertFalse(root.lookup("#step1Container").isVisible());
+            Button verify = (Button) root.lookup("#btnVerifyEmailCode");
+            assertTrue(verify.isDisabled());
+
+            ((TextField) root.lookup("#txtEmailCode")).setText("012345");
+            verify.fire();
+            assertEquals(PasswordModalController.ModalState.IDLE_STEP1, controller.getState());
+            controller.getTxtCurrentPassword().setText("ValidCurrent123");
+            controller.getTxtNewPassword().setText("NewSecretPass123");
+            controller.handleContinueStep1();
+            controller.getTxtConfirmPassword().setText("NewSecretPass123");
+            controller.handleSubmitStep2();
+            assertTrue(changed.get());
+        });
+    }
+
+    @Test
+    void openingPasswordPopupRequestsCodeAndStaysClosedToPasswordOnSendFailure() throws Exception {
+        MockPasswordService service = new MockPasswordService();
+        AtomicInteger sends = new AtomicInteger();
+        service.emailHandler = (operation, payload) -> {
+            assertEquals(OperationType.PASSWORD_CHANGE_OTP_SEND, operation);
+            sends.incrementAndGet();
+            return CompletableFuture.completedFuture(ResponseEnvelope.failure("send",
+                    ErrorPayload.of(ErrorCode.INTERNAL_ERROR, "Dịch vụ gửi email chưa được cấu hình.")));
+        };
+
+        runFx(() -> {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/main.fxml"));
+            loader.load();
+            MainController main = loader.getController();
+            main.getPasswordModalController().setPasswordService(service);
+            User previous = AppState.getInstance().getCurrentUser();
+            try {
+                AppState.getInstance().setCurrentUser(new User("tester", "", "Test User", "Nam", "1990-01-01"));
+                main.openPasswordModal(new Button());
+
+                assertEquals(1, sends.get());
+                Node popup = main.getPasswordModalNode();
+                assertFalse(popup.lookup("#step1Container").isVisible());
+                assertTrue(((Button) popup.lookup("#btnVerifyEmailCode")).isDisabled());
+                assertEquals("Dịch vụ gửi email chưa được cấu hình.",
+                        ((Label) popup.lookup("#lblEmailStatus")).getText());
+                main.getPasswordModalController().handleClose();
+            } finally {
+                AppState.getInstance().setCurrentUser(previous);
+            }
+        });
+    }
+
+    @Test
+    void missingEmailOffersLinkAndConfirmsOwnership() throws Exception {
+        MockPasswordService service = new MockPasswordService();
+        service.emailHandler = (operation, payload) -> switch (operation) {
+            case PASSWORD_CHANGE_OTP_SEND -> CompletableFuture.completedFuture(ResponseEnvelope.failure("send",
+                    ErrorPayload.of(ErrorCode.EMAIL_LINK_REQUIRED, "Chưa liên kết email")));
+            case EMAIL_LINK_SEND -> {
+                EmailLinkSendRequestDto request = (EmailLinkSendRequestDto) payload;
+                assertEquals("tester@example.com", request.getCandidateEmail());
+                assertEquals("ValidCurrent123", request.getCurrentPassword());
+                yield CompletableFuture.completedFuture(ResponseEnvelope.success("link-send",
+                        new EmailLinkSendResponseDto(true, "t***@example.com", 60)));
+            }
+            case EMAIL_LINK_VERIFY -> CompletableFuture.completedFuture(ResponseEnvelope.success("link-verify",
+                    new EmailLinkVerifyResponseDto(true, "t***@example.com")));
+            default -> throw new AssertionError(operation);
+        };
+
+        runFx(() -> {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/password_modal.fxml"));
+            VBox root = loader.load();
+            PasswordModalController controller = loader.getController();
+            controller.setPasswordService(service);
+            controller.resetModal();
+            controller.beginEmailVerification(false);
+            assertTrue(root.lookup("#emailLinkFields").isVisible());
+            ((TextField) root.lookup("#txtLinkEmail")).setText("tester@example.com");
+            ((TextField) root.lookup("#txtLinkPassword")).setText("ValidCurrent123");
+            ((Button) root.lookup("#btnSendEmailCode")).fire();
+            assertEquals("", ((TextField) root.lookup("#txtLinkPassword")).getText());
+            ((TextField) root.lookup("#txtEmailCode")).setText("012345");
+            ((Button) root.lookup("#btnVerifyEmailCode")).fire();
+            assertTrue(((Label) root.lookup("#lblEmailStatus")).getText().contains("Đã liên kết"));
+            assertFalse(root.lookup("#step1Container").isVisible());
+        });
+    }
+
 }

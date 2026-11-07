@@ -15,6 +15,12 @@ Chuẩn bị theo [hướng dẫn cài chạy](CAI_DAT_VA_CHAY.md). Giữ server
 
 Chức năng khóa mở dialog yêu cầu đăng nhập. Hủy giữ dữ liệu; Đăng nhập hoặc Thoát kết thúc Trial và quay về màn hình đăng nhập. Graph hiện xuất PNG.
 
+### Đổi mật khẩu qua email
+
+1. Lần đầu, mở tab **Tài khoản**, chọn **Liên kết email** và nhập địa chỉ email cùng mật khẩu hiện tại. Nhập mã 6 chữ số nhận được để lưu email. **Chỉnh sửa mật khẩu** cũng mở màn hình này nếu tài khoản chưa có email.
+2. Chọn **Chỉnh sửa mật khẩu**. Máy chủ gửi mã đến email đã liên kết và popup hiển thị địa chỉ đã che. Nhập mã trong vòng 5 phút. Nút **Gửi lại mã** mở sau thời gian chờ và mã mới thay thế mã cũ.
+3. Sau khi xác nhận, nhập mật khẩu hiện tại và mật khẩu mới, rồi nhập lại mật khẩu mới để hoàn tất.
+
 ## Nạp file CPU XML
 
 Trong nhập liệu CPU, chọn **Từ file**, tải file `.xml`, bấm **Kiểm tra hợp lệ** rồi **Áp dụng**. File dùng UTF-8, tối đa 2 MB; xem mẫu [cpu.xml](../sample-data/cpu.xml).

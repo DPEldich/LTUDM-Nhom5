@@ -249,6 +249,50 @@ public final class AuthValidator {
         }
     }
 
+    public static void validateEmailLinkSend(com.algorithmstudio.protocol.dto.auth.EmailLinkSendRequestDto req) {
+        List<FieldDiagnosticDto> diagnostics = new ArrayList<>();
+        if (req == null) {
+            throw new AuthException(ErrorCode.BAD_REQUEST, "Payload yêu cầu liên kết email không được để trống.");
+        }
+        validateEmail(req.getCandidateEmail(), "candidateEmail", diagnostics);
+        String currentPassword = req.getCurrentPassword();
+        if (currentPassword == null || currentPassword.length() < 8 || currentPassword.length() > 128) {
+            diagnostics.add(new FieldDiagnosticDto(
+                    "currentPassword",
+                    "ERROR",
+                    "Mật khẩu hiện tại phải có độ dài từ 8 đến 128 ký tự."
+            ));
+        }
+        if (!diagnostics.isEmpty()) {
+            throw new AuthException(ErrorCode.VALIDATION_FAILED, "Dữ liệu liên kết email không hợp lệ.", diagnostics);
+        }
+    }
+
+    public static void validateEmailLinkVerify(com.algorithmstudio.protocol.dto.auth.EmailLinkVerifyRequestDto req) {
+        if (req == null || req.getCode() == null || !req.getCode().matches("^\\d{6}$")) {
+            throw new AuthException(ErrorCode.VALIDATION_FAILED, "Mã OTP phải gồm đúng 6 chữ số.");
+        }
+    }
+
+    public static void validatePasswordChangeOtpVerify(com.algorithmstudio.protocol.dto.auth.PasswordChangeOtpVerifyRequestDto req) {
+        if (req == null || req.getCode() == null || !req.getCode().matches("^\\d{6}$")) {
+            throw new AuthException(ErrorCode.VALIDATION_FAILED, "Mã OTP phải gồm đúng 6 chữ số.");
+        }
+    }
+
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+
+    public static void validateEmail(String email, String fieldName, List<FieldDiagnosticDto> diagnostics) {
+        if (email == null || email.isBlank()) {
+            diagnostics.add(new FieldDiagnosticDto(fieldName, "ERROR", "Email không được để trống."));
+            return;
+        }
+        String trimmed = email.trim();
+        if (trimmed.length() < 5 || trimmed.length() > 255 || !EMAIL_PATTERN.matcher(trimmed).matches()) {
+            diagnostics.add(new FieldDiagnosticDto(fieldName, "ERROR", "Định dạng email không hợp lệ."));
+        }
+    }
+
     private static void validateDob(String dob, List<FieldDiagnosticDto> diagnostics) {
         if (dob != null && !dob.isBlank()) {
             try {

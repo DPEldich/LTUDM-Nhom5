@@ -35,8 +35,13 @@ public final class DatabaseMigrator {
     }
 
     private static final List<MigrationScript> AVAILABLE_SCRIPTS = List.of(
-            new MigrationScript("1", "initial_schema", "db/migration/V1__initial_schema.sql")
+            new MigrationScript("1", "initial_schema", "db/migration/V1__initial_schema.sql"),
+            new MigrationScript("2", "add_user_email", "db/migration/V2__add_user_email.sql")
     );
+
+    public static List<MigrationScript> getAvailableScripts() {
+        return AVAILABLE_SCRIPTS;
+    }
 
     public record MigrationStatus(
             String version,

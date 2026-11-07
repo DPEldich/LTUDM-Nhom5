@@ -205,12 +205,48 @@ public class OperationsAndEnvelopesTest {
         RequestEnvelope<DatasetSetVisibilityRequestDto> dsvEnv = RequestEnvelope.of(reqId, OperationType.DATASET_SET_VISIBILITY, dsvReq);
         RequestEnvelope<?> decDsvEnv = ProtocolJsonCodec.decodeRequest(ProtocolJsonCodec.encodeRequest(dsvEnv));
         assertEquals("PUBLIC", ((DatasetSetVisibilityRequestDto) decDsvEnv.getPayload()).getVisibility());
+
+        // 22. EMAIL_LINK_SEND
+        EmailLinkSendRequestDto linkSendReq = new EmailLinkSendRequestDto("test@example.com", "pass1234");
+        RequestEnvelope<EmailLinkSendRequestDto> linkSendEnv = RequestEnvelope.of(reqId, OperationType.EMAIL_LINK_SEND, linkSendReq);
+        RequestEnvelope<?> decLinkSendEnv = ProtocolJsonCodec.decodeRequest(ProtocolJsonCodec.encodeRequest(linkSendEnv));
+        assertEquals("test@example.com", ((EmailLinkSendRequestDto) decLinkSendEnv.getPayload()).getCandidateEmail());
+        ResponseEnvelope<EmailLinkSendResponseDto> linkSendResp = ResponseEnvelope.success(reqId, new EmailLinkSendResponseDto(true, "t***@example.com", 60));
+        ResponseEnvelope<?> decLinkSendResp = ProtocolJsonCodec.decodeResponse(ProtocolJsonCodec.encodeResponse(linkSendResp), OperationType.EMAIL_LINK_SEND);
+        assertEquals("t***@example.com", ((EmailLinkSendResponseDto) decLinkSendResp.getData()).getMaskedEmail());
+
+        // 23. EMAIL_LINK_VERIFY
+        EmailLinkVerifyRequestDto linkVerifyReq = new EmailLinkVerifyRequestDto("123456");
+        RequestEnvelope<EmailLinkVerifyRequestDto> linkVerifyEnv = RequestEnvelope.of(reqId, OperationType.EMAIL_LINK_VERIFY, linkVerifyReq);
+        RequestEnvelope<?> decLinkVerifyEnv = ProtocolJsonCodec.decodeRequest(ProtocolJsonCodec.encodeRequest(linkVerifyEnv));
+        assertEquals("123456", ((EmailLinkVerifyRequestDto) decLinkVerifyEnv.getPayload()).getCode());
+        ResponseEnvelope<EmailLinkVerifyResponseDto> linkVerifyResp = ResponseEnvelope.success(reqId, new EmailLinkVerifyResponseDto(true, "t***@example.com"));
+        ResponseEnvelope<?> decLinkVerifyResp = ProtocolJsonCodec.decodeResponse(ProtocolJsonCodec.encodeResponse(linkVerifyResp), OperationType.EMAIL_LINK_VERIFY);
+        assertTrue(((EmailLinkVerifyResponseDto) decLinkVerifyResp.getData()).isSuccess());
+
+        // 24. PASSWORD_CHANGE_OTP_SEND
+        PasswordChangeOtpSendRequestDto pwdSendReq = new PasswordChangeOtpSendRequestDto();
+        RequestEnvelope<PasswordChangeOtpSendRequestDto> pwdSendEnv = RequestEnvelope.of(reqId, OperationType.PASSWORD_CHANGE_OTP_SEND, pwdSendReq);
+        RequestEnvelope<?> decPwdSendEnv = ProtocolJsonCodec.decodeRequest(ProtocolJsonCodec.encodeRequest(pwdSendEnv));
+        assertNotNull(decPwdSendEnv.getPayload());
+        ResponseEnvelope<PasswordChangeOtpSendResponseDto> pwdSendResp = ResponseEnvelope.success(reqId, new PasswordChangeOtpSendResponseDto(true, "t***@example.com", 60));
+        ResponseEnvelope<?> decPwdSendResp = ProtocolJsonCodec.decodeResponse(ProtocolJsonCodec.encodeResponse(pwdSendResp), OperationType.PASSWORD_CHANGE_OTP_SEND);
+        assertEquals("t***@example.com", ((PasswordChangeOtpSendResponseDto) decPwdSendResp.getData()).getMaskedEmail());
+
+        // 25. PASSWORD_CHANGE_OTP_VERIFY
+        PasswordChangeOtpVerifyRequestDto pwdVerifyReq = new PasswordChangeOtpVerifyRequestDto("012345");
+        RequestEnvelope<PasswordChangeOtpVerifyRequestDto> pwdVerifyEnv = RequestEnvelope.of(reqId, OperationType.PASSWORD_CHANGE_OTP_VERIFY, pwdVerifyReq);
+        RequestEnvelope<?> decPwdVerifyEnv = ProtocolJsonCodec.decodeRequest(ProtocolJsonCodec.encodeRequest(pwdVerifyEnv));
+        assertEquals("012345", ((PasswordChangeOtpVerifyRequestDto) decPwdVerifyEnv.getPayload()).getCode());
+        ResponseEnvelope<PasswordChangeOtpVerifyResponseDto> pwdVerifyResp = ResponseEnvelope.success(reqId, new PasswordChangeOtpVerifyResponseDto(true, "grant-abc", 300));
+        ResponseEnvelope<?> decPwdVerifyResp = ProtocolJsonCodec.decodeResponse(ProtocolJsonCodec.encodeResponse(pwdVerifyResp), OperationType.PASSWORD_CHANGE_OTP_VERIFY);
+        assertEquals("grant-abc", ((PasswordChangeOtpVerifyResponseDto) decPwdVerifyResp.getData()).getGrant());
     }
 
     @Test
-    @DisplayName("Error catalog contains all 15 error codes with correct retryable defaults")
+    @DisplayName("Error catalog contains all 16 error codes with correct retryable defaults")
     void testStandardErrorCatalog() {
-        assertEquals(15, ErrorCode.values().length);
+        assertEquals(17, ErrorCode.values().length);
 
         // Retryable errors
         assertTrue(ErrorCode.SERVER_BUSY.isDefaultRetryable());
@@ -218,6 +254,8 @@ public class OperationsAndEnvelopesTest {
         assertTrue(ErrorCode.DATABASE_UNAVAILABLE.isDefaultRetryable());
 
         // Non-retryable errors
+        assertFalse(ErrorCode.EMAIL_LINK_REQUIRED.isDefaultRetryable());
+        assertFalse(ErrorCode.OTP_REQUIRED.isDefaultRetryable());
         assertFalse(ErrorCode.BAD_REQUEST.isDefaultRetryable());
         assertFalse(ErrorCode.UNSUPPORTED_VERSION.isDefaultRetryable());
         assertFalse(ErrorCode.UNKNOWN_OPERATION.isDefaultRetryable());

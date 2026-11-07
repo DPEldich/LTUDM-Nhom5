@@ -1,7 +1,7 @@
 package com.algorithmstudio.protocol.error;
 
 /**
- * Catalog of 15 standard protocol error codes defined in PROTOCOL_V1 §10.
+ * Catalog of standard protocol error codes defined in PROTOCOL_V1 §10.
  */
 public enum ErrorCode {
     BAD_REQUEST(false),
@@ -18,7 +18,9 @@ public enum ErrorCode {
     SERVER_BUSY(true),
     TIMEOUT(true),
     DATABASE_UNAVAILABLE(true),
-    INTERNAL_ERROR(false);
+    INTERNAL_ERROR(false),
+    EMAIL_LINK_REQUIRED(false),
+    OTP_REQUIRED(false);
 
     private final boolean defaultRetryable;
 
@@ -40,7 +42,7 @@ public enum ErrorCode {
                 return ec;
             }
         }
-        throw new ProtocolSyntaxException(BAD_REQUEST, "Mã lỗi không thuộc danh mục 15 mã lỗi chuẩn: '" + code + "'.");
+        throw new ProtocolSyntaxException(BAD_REQUEST, "Mã lỗi không thuộc danh mục mã lỗi chuẩn: '" + code + "'.");
     }
 
     public static ErrorCode fromString(String code) {

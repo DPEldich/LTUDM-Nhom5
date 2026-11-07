@@ -1,6 +1,15 @@
 package com.algorithmstudio.server.auth;
 
+import com.algorithmstudio.server.email.EmailSender;
 import com.algorithmstudio.protocol.dto.auth.LoginRequestDto;
+import com.algorithmstudio.protocol.dto.auth.EmailLinkSendRequestDto;
+import com.algorithmstudio.protocol.dto.auth.EmailLinkSendResponseDto;
+import com.algorithmstudio.protocol.dto.auth.EmailLinkVerifyRequestDto;
+import com.algorithmstudio.protocol.dto.auth.EmailLinkVerifyResponseDto;
+import com.algorithmstudio.protocol.dto.auth.PasswordChangeOtpSendRequestDto;
+import com.algorithmstudio.protocol.dto.auth.PasswordChangeOtpSendResponseDto;
+import com.algorithmstudio.protocol.dto.auth.PasswordChangeOtpVerifyRequestDto;
+import com.algorithmstudio.protocol.dto.auth.PasswordChangeOtpVerifyResponseDto;
 import com.algorithmstudio.protocol.dto.auth.PasswordChangeRequestDto;
 import com.algorithmstudio.protocol.dto.auth.PasswordVerifyRequestDto;
 import com.algorithmstudio.protocol.dto.auth.ProfileUpdateRequestDto;
@@ -8,6 +17,7 @@ import com.algorithmstudio.protocol.dto.auth.PublicProfileDto;
 import com.algorithmstudio.protocol.dto.auth.RegisterRequestDto;
 import com.algorithmstudio.protocol.dto.auth.SuccessResponseDto;
 import com.algorithmstudio.protocol.error.ErrorCode;
+import com.algorithmstudio.protocol.util.EmailMasker;
 import com.algorithmstudio.server.connection.ConnectionContext;
 import com.algorithmstudio.server.connection.ConnectionRegistry;
 import com.algorithmstudio.server.connection.RequestLifecycle;
@@ -51,19 +61,36 @@ public final class AuthService {
     private final UserRepository userRepo;
     private final PasswordHashService passwordHasher;
     private final AuthRateLimiter rateLimiter;
+    private final EmailOtpStore emailOtpStore;
+    private final EmailSender emailSender;
 
     public AuthService(DatabaseConnectionPool dbPool) {
-        this(dbPool, new UserRepository(), new PasswordHashService(), new AuthRateLimiter());
+        this(dbPool, new UserRepository(), new PasswordHashService(), new AuthRateLimiter(),
+                new EmailOtpStore(), new com.algorithmstudio.server.email.SmtpEmailSender(
+                        com.algorithmstudio.server.email.SmtpEmailConfig.fromEnvironmentAndProperties(null)));
     }
 
     public AuthService(DatabaseConnectionPool dbPool,
                        UserRepository userRepo,
                        PasswordHashService passwordHasher,
                        AuthRateLimiter rateLimiter) {
+        this(dbPool, userRepo, passwordHasher, rateLimiter,
+                new EmailOtpStore(), new com.algorithmstudio.server.email.SmtpEmailSender(
+                        com.algorithmstudio.server.email.SmtpEmailConfig.fromEnvironmentAndProperties(null)));
+    }
+
+    public AuthService(DatabaseConnectionPool dbPool,
+                       UserRepository userRepo,
+                       PasswordHashService passwordHasher,
+                       AuthRateLimiter rateLimiter,
+                       EmailOtpStore emailOtpStore,
+                       EmailSender emailSender) {
         this.dbPool = Objects.requireNonNull(dbPool, "dbPool cannot be null");
         this.userRepo = Objects.requireNonNull(userRepo, "userRepo cannot be null");
         this.passwordHasher = Objects.requireNonNull(passwordHasher, "passwordHasher cannot be null");
         this.rateLimiter = Objects.requireNonNull(rateLimiter, "rateLimiter cannot be null");
+        this.emailOtpStore = Objects.requireNonNull(emailOtpStore, "emailOtpStore cannot be null");
+        this.emailSender = Objects.requireNonNull(emailSender, "emailSender cannot be null");
 
         this.userStripes = new ReentrantLock[STRIPE_COUNT];
         for (int i = 0; i < STRIPE_COUNT; i++) {
@@ -318,15 +345,16 @@ public final class AuthService {
         checkCancellation(context);
         AuthValidator.validatePasswordChange(req);
 
-        String clientKey = resolveClientKey(context);
-        rateLimiter.checkAllowed(clientKey);
-
         UserPrincipal principal = context.getPrincipal();
         if (principal == null) {
             throw new AuthException(ErrorCode.UNAUTHENTICATED, "Thao tác yêu cầu đăng nhập trước khi thực thi.");
         }
 
         UUID userId = principal.getUserId();
+
+        String clientKey = resolveClientKey(context);
+        rateLimiter.checkAllowed(clientKey);
+
         ReentrantLock lock = getUserStripe(userId);
         long deadlineNanos = getDeadlineNanos(context);
         long remainingNanos = deadlineNanos - System.nanoTime();
@@ -343,6 +371,12 @@ public final class AuthService {
             if (principalNow == null || !principalNow.getUserId().equals(userId)) {
                 throw new AuthException(ErrorCode.UNAUTHENTICATED, "Phiên đăng nhập đã bị vô hiệu hóa.");
             }
+
+            // Fail-closed direct check under user stripe immediately before DB transaction
+            if (req.getGrant() == null || req.getGrant().isBlank()) {
+                throw new AuthException(ErrorCode.OTP_REQUIRED, "Yêu cầu mã ủy quyền OTP hợp lệ trước khi đổi mật khẩu.");
+            }
+            emailOtpStore.validateGrant(req.getGrant(), userId, context.getSessionId());
 
             boolean committed = false;
             try {
@@ -401,6 +435,7 @@ public final class AuthService {
             // Per-user stripe lock remains held throughout this block, preventing any competing
             // login from verifying against stale credentials or binding a session before invalidation completes.
             if (committed) {
+                emailOtpStore.consumeGrant(req.getGrant());
                 try {
                     Runnable hook = postCommitHookForTest;
                     if (hook != null) {
@@ -503,7 +538,10 @@ public final class AuthService {
     }
 
     public SuccessResponseDto logout(ConnectionContext context) {
-        UserPrincipal principal = context.getPrincipal();
+        if (context != null) {
+            emailOtpStore.clearStateForSession(context.getSessionId());
+        }
+        UserPrincipal principal = context != null ? context.getPrincipal() : null;
         if (principal == null) {
             throw new AuthException(ErrorCode.UNAUTHENTICATED, "Thao tác yêu cầu đăng nhập trước khi thực thi.");
         }
@@ -515,6 +553,212 @@ public final class AuthService {
         context.requestCloseAfterResponse();
 
         return new SuccessResponseDto(true);
+    }
+
+    public EmailLinkSendResponseDto sendEmailLinkOtp(
+            EmailLinkSendRequestDto req,
+            ConnectionContext context
+    ) throws InterruptedException {
+        checkCancellation(context);
+        AuthValidator.validateEmailLinkSend(req);
+
+        UserPrincipal principal = context.getPrincipal();
+        if (principal == null) {
+            throw new AuthException(ErrorCode.UNAUTHENTICATED, "Thao tác yêu cầu đăng nhập trước khi thực thi.");
+        }
+        UUID userId = principal.getUserId();
+
+        String clientKey = resolveClientKey(context);
+        rateLimiter.checkAllowed(clientKey);
+
+        ReentrantLock lock = getUserStripe(userId);
+        long deadlineNanos = getDeadlineNanos(context);
+        long remainingNanos = deadlineNanos - System.nanoTime();
+        if (remainingNanos <= 0) throw new InterruptedException("Yêu cầu RPC đã quá thời hạn xử lý.");
+        boolean locked = lock.tryLock(remainingNanos, TimeUnit.NANOSECONDS);
+        if (!locked) throw new InterruptedException("Hết thời gian chờ khóa tài khoản người dùng.");
+        try {
+            checkCancellation(context);
+            try {
+                dbPool.executeInTransaction(conn -> {
+                    checkCancellationUnchecked(context);
+                    Optional<UserRecord> userOpt = userRepo.findById(conn, userId);
+                    if (userOpt.isEmpty()) {
+                        throw new AuthException(ErrorCode.NOT_FOUND, "Không tìm thấy tài khoản người dùng.");
+                    }
+                    UserRecord user = userOpt.get();
+                    if (user.hasLinkedEmail()) {
+                        throw new AuthException(ErrorCode.VALIDATION_FAILED, "Tài khoản đã được liên kết email.");
+                    }
+                    boolean passMatch = passwordHasher.verifyPassword(
+                            req.getCurrentPassword(),
+                            user.getPasswordSalt(),
+                            user.getPasswordHash(),
+                            user.getPasswordIterations(),
+                            user.getPasswordAlgo()
+                    );
+                    if (!passMatch) {
+                        rateLimiter.recordFailure(clientKey);
+                        throw new AuthException(ErrorCode.INVALID_CREDENTIALS, "Mật khẩu hiện tại không chính xác.");
+                    }
+                    rateLimiter.recordSuccess(clientKey);
+                    return null;
+                });
+            } catch (SQLException e) {
+                throw mapSqlException(e);
+            }
+
+            checkCancellation(context);
+            sendOtp(principal, context, EmailOtpStore.OtpPurpose.LINK_EMAIL, req.getCandidateEmail().trim());
+
+            return new EmailLinkSendResponseDto(
+                    true, EmailMasker.mask(req.getCandidateEmail()), 60);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public EmailLinkVerifyResponseDto verifyEmailLinkOtp(
+            EmailLinkVerifyRequestDto req,
+            ConnectionContext context
+    ) throws InterruptedException {
+        checkCancellation(context);
+        AuthValidator.validateEmailLinkVerify(req);
+
+        UserPrincipal principal = context.getPrincipal();
+        if (principal == null) {
+            throw new AuthException(ErrorCode.UNAUTHENTICATED, "Thao tác yêu cầu đăng nhập trước khi thực thi.");
+        }
+        UUID userId = principal.getUserId();
+        ReentrantLock lock = getUserStripe(userId);
+        long deadlineNanos = getDeadlineNanos(context);
+        long remainingNanos = deadlineNanos - System.nanoTime();
+        if (remainingNanos <= 0) throw new InterruptedException("Yêu cầu RPC đã quá thời hạn xử lý.");
+        boolean locked = lock.tryLock(remainingNanos, TimeUnit.NANOSECONDS);
+        if (!locked) throw new InterruptedException("Hết thời gian chờ khóa tài khoản người dùng.");
+        try {
+            checkCancellation(context);
+            EmailOtpStore.ActiveOtp otp = emailOtpStore.verifyOtp(userId, context.getSessionId(), EmailOtpStore.OtpPurpose.LINK_EMAIL, req.getCode());
+
+            try {
+                dbPool.executeInTransaction(conn -> {
+                    checkCancellationUnchecked(context);
+                    boolean linked = userRepo.linkEmailIfNull(conn, userId, otp.candidateEmail());
+                    if (!linked) {
+                        throw new AuthException(ErrorCode.CONFLICT, "Tài khoản đã có email liên kết hoặc không thể cập nhật.");
+                    }
+                    checkCancellationUnchecked(context);
+                    return null;
+                });
+                emailOtpStore.allowPasswordChangeAfterLink(userId);
+            } catch (CancellationException e) {
+                throw new InterruptedException(e.getMessage());
+            } catch (SQLException e) {
+                throw mapSqlException(e);
+            }
+
+            return new EmailLinkVerifyResponseDto(
+                    true, EmailMasker.mask(otp.candidateEmail()));
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public PasswordChangeOtpSendResponseDto sendPasswordChangeOtp(
+            PasswordChangeOtpSendRequestDto req,
+            ConnectionContext context
+    ) throws InterruptedException {
+        checkCancellation(context);
+
+        UserPrincipal principal = context.getPrincipal();
+        if (principal == null) {
+            throw new AuthException(ErrorCode.UNAUTHENTICATED, "Thao tác yêu cầu đăng nhập trước khi thực thi.");
+        }
+        UUID userId = principal.getUserId();
+        ReentrantLock lock = getUserStripe(userId);
+        long deadlineNanos = getDeadlineNanos(context);
+        long remainingNanos = deadlineNanos - System.nanoTime();
+        if (remainingNanos <= 0) throw new InterruptedException("Yêu cầu RPC đã quá thời hạn xử lý.");
+        boolean locked = lock.tryLock(remainingNanos, TimeUnit.NANOSECONDS);
+        if (!locked) throw new InterruptedException("Hết thời gian chờ khóa tài khoản người dùng.");
+        try {
+            checkCancellation(context);
+            final String userEmail;
+            try {
+                userEmail = dbPool.executeInTransaction(conn -> {
+                    checkCancellationUnchecked(context);
+                    Optional<UserRecord> userOpt = userRepo.findById(conn, userId);
+                    if (userOpt.isEmpty()) {
+                        throw new AuthException(ErrorCode.NOT_FOUND, "Không tìm thấy tài khoản người dùng.");
+                    }
+                    UserRecord user = userOpt.get();
+                    if (!user.hasLinkedEmail()) {
+                        throw new AuthException(ErrorCode.EMAIL_LINK_REQUIRED,
+                                "Tài khoản chưa liên kết email. Vui lòng liên kết email trước khi đổi mật khẩu.");
+                    }
+                    return user.getEmail();
+                });
+            } catch (SQLException e) {
+                throw mapSqlException(e);
+            }
+
+            checkCancellation(context);
+            sendOtp(principal, context, EmailOtpStore.OtpPurpose.PASSWORD_CHANGE, userEmail);
+
+            return new PasswordChangeOtpSendResponseDto(
+                    true, EmailMasker.mask(userEmail), 60);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public PasswordChangeOtpVerifyResponseDto verifyPasswordChangeOtp(
+            PasswordChangeOtpVerifyRequestDto req,
+            ConnectionContext context
+    ) throws InterruptedException {
+        checkCancellation(context);
+        AuthValidator.validatePasswordChangeOtpVerify(req);
+
+        UserPrincipal principal = context.getPrincipal();
+        if (principal == null) {
+            throw new AuthException(ErrorCode.UNAUTHENTICATED, "Thao tác yêu cầu đăng nhập trước khi thực thi.");
+        }
+        UUID userId = principal.getUserId();
+        ReentrantLock lock = getUserStripe(userId);
+        long deadlineNanos = getDeadlineNanos(context);
+        long remainingNanos = deadlineNanos - System.nanoTime();
+        if (remainingNanos <= 0) throw new InterruptedException("Yêu cầu RPC đã quá thời hạn xử lý.");
+        boolean locked = lock.tryLock(remainingNanos, TimeUnit.NANOSECONDS);
+        if (!locked) throw new InterruptedException("Hết thời gian chờ khóa tài khoản người dùng.");
+        try {
+            checkCancellation(context);
+            emailOtpStore.verifyOtp(userId, context.getSessionId(), EmailOtpStore.OtpPurpose.PASSWORD_CHANGE, req.getCode());
+            String grant = emailOtpStore.issuePasswordChangeGrant(userId, context.getSessionId());
+            return new PasswordChangeOtpVerifyResponseDto(
+                    true, grant, (int) TimeUnit.MILLISECONDS.toSeconds(EmailOtpStore.GRANT_TTL_MS));
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private void sendOtp(UserPrincipal principal, ConnectionContext context,
+                         EmailOtpStore.OtpPurpose purpose, String email) {
+        if (!emailSender.isConfigured()) {
+            throw new AuthException(ErrorCode.INTERNAL_ERROR, "Máy chủ chưa cấu hình gửi email. Vui lòng liên hệ quản trị viên.");
+        }
+
+        UUID userId = principal.getUserId();
+        String code = emailOtpStore.createOtp(userId, context.getSessionId(), purpose, email);
+        String action = purpose == EmailOtpStore.OtpPurpose.LINK_EMAIL ? "liên kết email" : "đổi mật khẩu";
+        String subject = "[AlgoVisual] Mã xác nhận " + action;
+        String body = "Mã xác nhận để " + action + " cho tài khoản AlgoVisual của bạn là " + code + ".\n\n"
+                + "Mã có hiệu lực trong 5 phút. Vui lòng giữ mã này riêng tư.";
+        try {
+            emailSender.sendEmail(email, subject, body);
+        } catch (com.algorithmstudio.server.email.EmailException e) {
+            emailOtpStore.rollbackOtpOnSendFailure(userId);
+            throw new AuthException(ErrorCode.INTERNAL_ERROR, "Máy chủ không gửi được email. Vui lòng thử lại sau.");
+        }
     }
 
     public PasswordHashService getPasswordHasher() {

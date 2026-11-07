@@ -112,6 +112,54 @@ public final class AuthHandlers {
                 return handleFailure(req.getRequestId(), e, "Lỗi máy chủ nội bộ trong quá trình xác thực mật khẩu.");
             }
         });
+
+        // 8. EMAIL_LINK_SEND
+        dispatcher.registerHandler(OperationType.EMAIL_LINK_SEND, (req, ctx) -> {
+            try {
+                com.algorithmstudio.protocol.dto.auth.EmailLinkSendRequestDto payload =
+                        (com.algorithmstudio.protocol.dto.auth.EmailLinkSendRequestDto) req.getPayload();
+                var resp = authService.sendEmailLinkOtp(payload, ctx);
+                return ResponseEnvelope.success(req.getRequestId(), resp);
+            } catch (Exception e) {
+                return handleFailure(req.getRequestId(), e, "Lỗi máy chủ nội bộ trong quá trình gửi OTP liên kết email.");
+            }
+        });
+
+        // 9. EMAIL_LINK_VERIFY
+        dispatcher.registerHandler(OperationType.EMAIL_LINK_VERIFY, (req, ctx) -> {
+            try {
+                com.algorithmstudio.protocol.dto.auth.EmailLinkVerifyRequestDto payload =
+                        (com.algorithmstudio.protocol.dto.auth.EmailLinkVerifyRequestDto) req.getPayload();
+                var resp = authService.verifyEmailLinkOtp(payload, ctx);
+                return ResponseEnvelope.success(req.getRequestId(), resp);
+            } catch (Exception e) {
+                return handleFailure(req.getRequestId(), e, "Lỗi máy chủ nội bộ trong quá trình xác thực liên kết email.");
+            }
+        });
+
+        // 10. PASSWORD_CHANGE_OTP_SEND
+        dispatcher.registerHandler(OperationType.PASSWORD_CHANGE_OTP_SEND, (req, ctx) -> {
+            try {
+                com.algorithmstudio.protocol.dto.auth.PasswordChangeOtpSendRequestDto payload =
+                        (com.algorithmstudio.protocol.dto.auth.PasswordChangeOtpSendRequestDto) req.getPayload();
+                var resp = authService.sendPasswordChangeOtp(payload, ctx);
+                return ResponseEnvelope.success(req.getRequestId(), resp);
+            } catch (Exception e) {
+                return handleFailure(req.getRequestId(), e, "Lỗi máy chủ nội bộ trong quá trình gửi OTP đổi mật khẩu.");
+            }
+        });
+
+        // 11. PASSWORD_CHANGE_OTP_VERIFY
+        dispatcher.registerHandler(OperationType.PASSWORD_CHANGE_OTP_VERIFY, (req, ctx) -> {
+            try {
+                com.algorithmstudio.protocol.dto.auth.PasswordChangeOtpVerifyRequestDto payload =
+                        (com.algorithmstudio.protocol.dto.auth.PasswordChangeOtpVerifyRequestDto) req.getPayload();
+                var resp = authService.verifyPasswordChangeOtp(payload, ctx);
+                return ResponseEnvelope.success(req.getRequestId(), resp);
+            } catch (Exception e) {
+                return handleFailure(req.getRequestId(), e, "Lỗi máy chủ nội bộ trong quá trình xác thực OTP đổi mật khẩu.");
+            }
+        });
     }
 
     private static ResponseEnvelope<?> handleFailure(String requestId, Exception e, String defaultInternalMsg) throws Exception {

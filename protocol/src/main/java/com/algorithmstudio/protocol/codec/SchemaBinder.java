@@ -153,6 +153,10 @@ public final class SchemaBinder {
             case DATASET_UPDATE -> bindDatasetUpdateRequest(payload);
             case DATASET_DELETE -> bindDatasetDeleteRequest(payload);
             case DATASET_SET_VISIBILITY -> bindDatasetSetVisibilityRequest(payload);
+            case EMAIL_LINK_SEND -> bindEmailLinkSendRequest(payload);
+            case EMAIL_LINK_VERIFY -> bindEmailLinkVerifyRequest(payload);
+            case PASSWORD_CHANGE_OTP_SEND -> bindPasswordChangeOtpSendRequest(payload);
+            case PASSWORD_CHANGE_OTP_VERIFY -> bindPasswordChangeOtpVerifyRequest(payload);
         };
     }
 
@@ -175,6 +179,10 @@ public final class SchemaBinder {
             case DATASET_LIST -> bindDatasetListResponse(data);
             case DATASET_GET, DATASET_LOAD, DATASET_CREATE, DATASET_UPDATE -> bindDatasetDetail(data);
             case DATASET_SET_VISIBILITY -> bindDatasetSummary(data);
+            case EMAIL_LINK_SEND -> bindEmailLinkSendResponse(data);
+            case EMAIL_LINK_VERIFY -> bindEmailLinkVerifyResponse(data);
+            case PASSWORD_CHANGE_OTP_SEND -> bindPasswordChangeOtpSendResponse(data);
+            case PASSWORD_CHANGE_OTP_VERIFY -> bindPasswordChangeOtpVerifyResponse(data);
         };
     }
 
@@ -190,8 +198,16 @@ public final class SchemaBinder {
     private static final Set<String> PUBLIC_PROFILE_FIELDS = Set.of("userId", "username", "fullName", "gender", "dob");
     private static final Set<String> SUCCESS_RESP_FIELDS = Set.of("success");
     private static final Set<String> PROFILE_UPDATE_REQ_FIELDS = Set.of("fullName", "gender", "dob");
-    private static final Set<String> PASSWORD_CHANGE_REQ_FIELDS = Set.of("currentPassword", "newPassword");
+    private static final Set<String> PASSWORD_CHANGE_REQ_FIELDS = Set.of("currentPassword", "newPassword", "grant");
     private static final Set<String> PASSWORD_VERIFY_REQ_FIELDS = Set.of("currentPassword");
+    private static final Set<String> EMAIL_LINK_SEND_REQ_FIELDS = Set.of("candidateEmail", "currentPassword");
+    private static final Set<String> EMAIL_LINK_SEND_RESP_FIELDS = Set.of("success", "maskedEmail", "cooldownSeconds");
+    private static final Set<String> EMAIL_LINK_VERIFY_REQ_FIELDS = Set.of("code");
+    private static final Set<String> EMAIL_LINK_VERIFY_RESP_FIELDS = Set.of("success", "maskedEmail");
+    private static final Set<String> PASSWORD_CHANGE_OTP_SEND_REQ_FIELDS = Collections.emptySet();
+    private static final Set<String> PASSWORD_CHANGE_OTP_SEND_RESP_FIELDS = Set.of("success", "maskedEmail", "cooldownSeconds");
+    private static final Set<String> PASSWORD_CHANGE_OTP_VERIFY_REQ_FIELDS = Set.of("code");
+    private static final Set<String> PASSWORD_CHANGE_OTP_VERIFY_RESP_FIELDS = Set.of("success", "grant", "expiresInSeconds");
 
     public static PingRequestDto bindPingRequest(StrictObject obj) throws ProtocolSyntaxException {
         obj.validateWhitelist(PING_REQ_FIELDS, "PING");
@@ -263,7 +279,72 @@ public final class SchemaBinder {
         obj.validateWhitelist(PASSWORD_CHANGE_REQ_FIELDS, "PASSWORD_CHANGE");
         String cur = obj.getRequired("currentPassword", "PASSWORD_CHANGE").asPrimitive("currentPassword").asString("currentPassword");
         String next = obj.getRequired("newPassword", "PASSWORD_CHANGE").asPrimitive("newPassword").asString("newPassword");
-        return new PasswordChangeRequestDto(cur, next);
+        StrictElement grantElem = obj.getNullable("grant");
+        String grant = (grantElem != null && !grantElem.isNull()) ? grantElem.asPrimitive("grant").asString("grant") : null;
+        return new PasswordChangeRequestDto(cur, next, grant);
+    }
+
+    public static EmailLinkSendRequestDto bindEmailLinkSendRequest(StrictObject obj) throws ProtocolSyntaxException {
+        obj.validateWhitelist(EMAIL_LINK_SEND_REQ_FIELDS, "EMAIL_LINK_SEND");
+        String email = obj.getRequired("candidateEmail", "EMAIL_LINK_SEND").asPrimitive("candidateEmail").asString("candidateEmail");
+        String currentPassword = obj.getRequired("currentPassword", "EMAIL_LINK_SEND").asPrimitive("currentPassword").asString("currentPassword");
+        return new EmailLinkSendRequestDto(email, currentPassword);
+    }
+
+    public static EmailLinkSendResponseDto bindEmailLinkSendResponse(StrictObject obj) throws ProtocolSyntaxException {
+        obj.validateWhitelist(EMAIL_LINK_SEND_RESP_FIELDS, "EMAIL_LINK_SEND.data");
+        boolean success = obj.getRequired("success", "EMAIL_LINK_SEND.data").asPrimitive("success").asBoolean("success");
+        String maskedEmail = obj.getRequired("maskedEmail", "EMAIL_LINK_SEND.data").asPrimitive("maskedEmail").asString("maskedEmail");
+        int cooldown = obj.getRequired("cooldownSeconds", "EMAIL_LINK_SEND.data").asPrimitive("cooldownSeconds").asInt("cooldownSeconds");
+        return new EmailLinkSendResponseDto(success, maskedEmail, cooldown);
+    }
+
+    public static EmailLinkVerifyRequestDto bindEmailLinkVerifyRequest(StrictObject obj) throws ProtocolSyntaxException {
+        obj.validateWhitelist(EMAIL_LINK_VERIFY_REQ_FIELDS, "EMAIL_LINK_VERIFY");
+        String code = obj.getRequired("code", "EMAIL_LINK_VERIFY").asPrimitive("code").asString("code");
+        validateOtpCode(code, "EMAIL_LINK_VERIFY");
+        return new EmailLinkVerifyRequestDto(code);
+    }
+
+    public static EmailLinkVerifyResponseDto bindEmailLinkVerifyResponse(StrictObject obj) throws ProtocolSyntaxException {
+        obj.validateWhitelist(EMAIL_LINK_VERIFY_RESP_FIELDS, "EMAIL_LINK_VERIFY.data");
+        boolean success = obj.getRequired("success", "EMAIL_LINK_VERIFY.data").asPrimitive("success").asBoolean("success");
+        String maskedEmail = obj.getRequired("maskedEmail", "EMAIL_LINK_VERIFY.data").asPrimitive("maskedEmail").asString("maskedEmail");
+        return new EmailLinkVerifyResponseDto(success, maskedEmail);
+    }
+
+    public static PasswordChangeOtpSendRequestDto bindPasswordChangeOtpSendRequest(StrictObject obj) throws ProtocolSyntaxException {
+        obj.validateWhitelist(PASSWORD_CHANGE_OTP_SEND_REQ_FIELDS, "PASSWORD_CHANGE_OTP_SEND");
+        return new PasswordChangeOtpSendRequestDto();
+    }
+
+    public static PasswordChangeOtpSendResponseDto bindPasswordChangeOtpSendResponse(StrictObject obj) throws ProtocolSyntaxException {
+        obj.validateWhitelist(PASSWORD_CHANGE_OTP_SEND_RESP_FIELDS, "PASSWORD_CHANGE_OTP_SEND.data");
+        boolean success = obj.getRequired("success", "PASSWORD_CHANGE_OTP_SEND.data").asPrimitive("success").asBoolean("success");
+        String maskedEmail = obj.getRequired("maskedEmail", "PASSWORD_CHANGE_OTP_SEND.data").asPrimitive("maskedEmail").asString("maskedEmail");
+        int cooldown = obj.getRequired("cooldownSeconds", "PASSWORD_CHANGE_OTP_SEND.data").asPrimitive("cooldownSeconds").asInt("cooldownSeconds");
+        return new PasswordChangeOtpSendResponseDto(success, maskedEmail, cooldown);
+    }
+
+    public static PasswordChangeOtpVerifyRequestDto bindPasswordChangeOtpVerifyRequest(StrictObject obj) throws ProtocolSyntaxException {
+        obj.validateWhitelist(PASSWORD_CHANGE_OTP_VERIFY_REQ_FIELDS, "PASSWORD_CHANGE_OTP_VERIFY");
+        String code = obj.getRequired("code", "PASSWORD_CHANGE_OTP_VERIFY").asPrimitive("code").asString("code");
+        validateOtpCode(code, "PASSWORD_CHANGE_OTP_VERIFY");
+        return new PasswordChangeOtpVerifyRequestDto(code);
+    }
+
+    public static PasswordChangeOtpVerifyResponseDto bindPasswordChangeOtpVerifyResponse(StrictObject obj) throws ProtocolSyntaxException {
+        obj.validateWhitelist(PASSWORD_CHANGE_OTP_VERIFY_RESP_FIELDS, "PASSWORD_CHANGE_OTP_VERIFY.data");
+        boolean success = obj.getRequired("success", "PASSWORD_CHANGE_OTP_VERIFY.data").asPrimitive("success").asBoolean("success");
+        String grant = obj.getRequired("grant", "PASSWORD_CHANGE_OTP_VERIFY.data").asPrimitive("grant").asString("grant");
+        int expiresInSeconds = obj.getRequired("expiresInSeconds", "PASSWORD_CHANGE_OTP_VERIFY.data").asPrimitive("expiresInSeconds").asInt("expiresInSeconds");
+        return new PasswordChangeOtpVerifyResponseDto(success, grant, expiresInSeconds);
+    }
+
+    private static void validateOtpCode(String code, String context) throws ProtocolSyntaxException {
+        if (code == null || !code.matches("^\\d{6}$")) {
+            throw new ProtocolSyntaxException(ErrorCode.BAD_REQUEST, "Mã OTP phải gồm đúng 6 chữ số: " + context);
+        }
     }
 
     public static PasswordVerifyRequestDto bindPasswordVerifyRequest(StrictObject obj) throws ProtocolSyntaxException {
