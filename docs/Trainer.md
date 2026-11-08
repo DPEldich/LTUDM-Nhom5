@@ -79,7 +79,7 @@ Nếu môi trường mất nhiều giờ để cài, dành buổi dự phòng x�
 
 ### 1. Bản đồ toàn repo
 
-Anh khuyên em mở root `pom.xml` trước. Nó khai báo đúng bốn module đang build. Đừng thấy một class quen trong `legacy/` rồi sửa ngay: sửa đúng tên nhưng sai source root thì ứng dụng hiện tại không thay đổi.
+Anh khuyên em mở root `pom.xml` trước. Nó khai báo đúng bốn module đang build. Đừng thấy một class quen trong `support/legacy/` rồi sửa ngay: sửa đúng tên nhưng sai source root thì ứng dụng hiện tại không thay đổi.
 
 ```text
 AlgoVisual/
@@ -124,26 +124,29 @@ AlgoVisual/
 │       ├── main/resources/com/algorithmstudio/
 │       │   └── view/, css/, images/, fonts/
 │       └── test/java/          Test UI, lifecycle và tích hợp phía client
-├── config/                    Template *.properties.example và cấu hình local
+├── config/                    Mẫu *.properties.example và cấu hình local
+│   └── .env.example           Tham khảo biến môi trường
 ├── scripts/                   Bootstrap DB, migrate, chạy server/PING/test, tạo khóa
 ├── docs/                      Hướng dẫn chạy, sử dụng, bàn giao, kiểm chứng
-│   └── backend/               Đặc tả giao thức và schema operation
-├── keys/                      Khóa/password file local, không phải source để bàn giao
-├── assets/design/             Tư liệu thiết kế rời
-├── legacy/src/                Bản nguồn cũ để tham khảo, ngoài reactor
+│   ├── backend/               Đặc tả giao thức và schema operation
+│   ├── history/               Ghi chép xử lý lỗi và kiểm chứng theo từng đợt
+│   └── Trainer.md             Tài liệu đang đọc
+├── support/
+│   ├── sample-data/           File đầu vào mẫu để demo Graph và CPU
+│   ├── assets/design/         Tư liệu thiết kế gốc
+│   ├── legacy/src/            Bản nguồn cũ để tham khảo, ngoài reactor
+│   └── backups/               Bản sao phục hồi dataset
+├── keys/                      Khóa và mật khẩu lưu cục bộ
 ├── .mvn/wrapper/              Maven Wrapper
-├── .archify/                  Artifact sơ đồ đang có trên máy, ngoài reactor
-├── target/, */target/         Kết quả build và dữ liệu sinh ra, không sửa như source
+├── target/, */target/         Kết quả build và dữ liệu sinh ra
 ├── .git/                      Lịch sử và metadata Git
 ├── .gitignore                 Quy tắc bỏ qua file local/build/secret
-├── .env.example               Mẫu mô tả biến cấu hình
 ├── pom.xml                    Module, phiên bản dependency và cấu hình build chung
 ├── mvn.cmd, mvnw, mvnw.cmd    Launcher/wrapper Maven
-├── README.md                  Điểm vào tài liệu và lệnh chạy nhanh
-└── Trainer.md                 Tài liệu đang đọc
+└── README.md                  Điểm vào tài liệu và lệnh chạy nhanh
 ```
 
-Cây trên chọn các nhánh quan trọng, không liệt kê mọi file. Các thư mục local như `keys/`, `.archify/`, `target/` có thể không xuất hiện trên máy mới. Không thêm `legacy/` vào source root IDE và không lấy file trong `target/classes` làm nơi sửa mã.
+Cây trên chọn các nhánh quan trọng. `keys/` và `target/` xuất hiện sau khi tạo khóa hoặc build. Khi mở dự án trong IDE, dùng `pom.xml` ở gốc để Maven chọn source root của bốn module.
 
 ### 2. Ranh giới giữa các module
 
@@ -183,9 +186,9 @@ Trong các bảng bên dưới, đường dẫn bắt đầu từ gốc repo. V�
 
 ### 4. Chuẩn bị máy trước khi debug
 
-Làm theo [Cài đặt và chạy](docs/CAI_DAT_VA_CHAY.md) theo thứ tự: JDK 17 → PostgreSQL/role → cấu hình local → build/install → migration → khóa và pin → server → client. Đừng tạo lại DB hoặc khóa nếu máy đã có cấu hình đúng.
+Làm theo [Cài đặt và chạy](CAI_DAT_VA_CHAY.md) theo thứ tự: JDK 17 → PostgreSQL/role → cấu hình local → build/install → migration → khóa và pin → server → client. Đừng tạo lại DB hoặc khóa nếu máy đã có cấu hình đúng.
 
-Repo hiện đọc các file `config/*.properties` qua Java Properties. **Chỉ copy `.env.example` thành `.env` không tự cấu hình được ứng dụng**; các loader đang đọc properties, không tự nạp file `.env` này.
+Dùng các mẫu `*.properties.example` trong `config/` để tạo file cấu hình local. `config/.env.example` ghi lại các biến môi trường để tham khảo.
 
 Sau khi đã setup, chạy tại root bằng hai terminal:
 
@@ -203,7 +206,7 @@ java '-Dfile.encoding=UTF-8' -cp $serverCp com.algorithmstudio.server.ServerApp 
 .\mvn.cmd -pl client javafx:run
 ```
 
-`-DskipTests` là build bỏ qua chạy test, không phải bằng chứng tính đúng. Hướng dẫn kiểm thử nằm trong [KIEM_CHUNG.md](docs/KIEM_CHUNG.md). Bản hiện tại được bàn giao cho môi trường local; chạy hai máy qua LAN/Internet còn cần cấu hình và nghiệm thu riêng.
+`-DskipTests` là build bỏ qua chạy test, không phải bằng chứng tính đúng. Hướng dẫn kiểm thử nằm trong [KIEM_CHUNG.md](KIEM_CHUNG.md). Bản hiện tại được bàn giao cho môi trường local; chạy hai máy qua LAN/Internet còn cần cấu hình và nghiệm thu riêng.
 
 ## III. Kiến trúc lập trình ứng dụng mạng — các điểm em phải nắm chắc
 
@@ -280,7 +283,7 @@ Response mang cùng `requestId`, có `version`, `ok`, `data` và `error`. Thành
 
 `ProtocolJsonCodec` và các lớp strict parser/schema binder từ chối field thừa, key trùng, dữ liệu sau JSON, kiểu sai, độ sâu quá giới hạn và giá trị số không hợp lệ. Sau đó validator nghiệp vụ mới xét các điều kiện như burst CPU dương hoặc trọng số đồ thị không âm. Thêm một field DTO phải kiểm tra cả schema binding, mapping và test round-trip, không chỉ thêm getter.
 
-**Lưu ý về source hiện tại:** `OperationType` có **22 giá trị**, gồm cả `PASSWORD_VERIFY`. Một số comment/tài liệu cũ vẫn nói 21. Khi tra danh sách operation và `requiresPrincipal`, đọc enum và codec đang chạy, rồi đối chiếu [OPERATION_SCHEMAS.md](docs/backend/OPERATION_SCHEMAS.md); đừng suy luận quyền từ con số trong comment.
+**Lưu ý về source hiện tại:** `OperationType` có **22 giá trị**, gồm cả `PASSWORD_VERIFY`. Một số comment/tài liệu cũ vẫn nói 21. Khi tra danh sách operation và `requiresPrincipal`, đọc enum và codec đang chạy, rồi đối chiếu [OPERATION_SCHEMAS.md](backend/OPERATION_SCHEMAS.md); đừng suy luận quyền từ con số trong comment.
 
 #### 2.3. Nhiều client đồng thời, từng kết nối tuần tự
 
@@ -447,7 +450,7 @@ Transcript digest băm chuỗi `len(H) || H || len(K) || K`, trong đó độ d�
 
 `PasswordHashService` hiện dùng PBKDF2-HMAC-SHA256, 600.000 vòng, salt 16 byte và derived key 32 byte. Có semaphore giới hạn hai phép hash đồng thời trong service; đây là giới hạn công việc mật mã, khác số compute worker và khác số socket.
 
-Khóa RSA được nạp từ PKCS#12 qua `ServerKeyManager`; `ServerKeyBootstrap` chuẩn bị khóa local, server không tự tạo cặp khóa mới mỗi lần startup. Khi đổi khóa RSA phải phân phối lại pin. Đọc [hướng dẫn khóa và pin](docs/CAI_DAT_VA_CHAY.md) trước khi đụng `keys/`; bàn giao source không kèm private key/password/config thật.
+Khóa RSA được nạp từ PKCS#12 qua `ServerKeyManager`; `ServerKeyBootstrap` chuẩn bị khóa local, server không tự tạo cặp khóa mới mỗi lần startup. Khi đổi khóa RSA phải phân phối lại pin. Đọc [hướng dẫn khóa và pin](CAI_DAT_VA_CHAY.md) trước khi đụng `keys/`; bàn giao source không kèm private key/password/config thật.
 
 Giới hạn cần hiểu đúng: trao khóa bằng RSA tĩnh không cung cấp forward secrecy; không suy ra giao thức đồ án có mọi tính chất của TLS hiện đại hoặc đã được kiểm toán bảo mật. Mã hóa client–server cũng không tự mã hóa các bảng PostgreSQL hay chứng minh đường JDBC đã dùng TLS.
 
@@ -588,4 +591,4 @@ Trước khi sửa chức năng mạng đầu tiên, em nên trả lời đượ
 
 Khi nhận một thay đổi, em hãy ghi trước call chain và quy tắc cần giữ, sửa tại module sở hữu trách nhiệm rồi chạy test liên quan. Ví dụ đổi framing phải xem `FramingTest`; đổi lifecycle phải xem test deadline/admission; đổi dataset phải xem test TCP và PostgreSQL. Lệnh toàn bộ là `.\mvn.cmd test`, cần DB và desktop cho các nhóm tương ứng; không chạy hai Maven reactor song song. Tài liệu này được kiểm tra bằng đối chiếu source, không phải báo cáo rằng toàn bộ test đã được chạy lại.
 
-Tài liệu tra cứu tiếp: [README](README.md), [Bàn giao](docs/BAN_GIAO.md), [Cài đặt và chạy](docs/CAI_DAT_VA_CHAY.md), [Giao thức v1](docs/backend/PROTOCOL_V1.md), [Schema operation](docs/backend/OPERATION_SCHEMAS.md), [Kiểm chứng](docs/KIEM_CHUNG.md). Khi tài liệu/comment khác source, lần tới enum, codec, handler và test hiện tại để xác định hành vi thực tế rồi cập nhật tài liệu cùng thay đổi.
+Tài liệu tra cứu tiếp: [README](../README.md), [Bàn giao](BAN_GIAO.md), [Cài đặt và chạy](CAI_DAT_VA_CHAY.md), [Giao thức v1](backend/PROTOCOL_V1.md), [Schema operation](backend/OPERATION_SCHEMAS.md), [Kiểm chứng](KIEM_CHUNG.md). Khi tài liệu/comment khác source, lần tới enum, codec, handler và test hiện tại để xác định hành vi thực tế rồi cập nhật tài liệu cùng thay đổi.

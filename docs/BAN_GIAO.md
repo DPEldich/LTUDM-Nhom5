@@ -24,29 +24,11 @@ Luồng chính: client → TCP mã hóa → server → engine hoặc repository 
 
 ## Cây thư mục
 
-```text
-AlgoVisual/
-├── protocol/src/{main,test}/
-├── algorithm-core/src/{main,test}/
-├── server/src/{main,test}/
-├── client/src/{main,test}/
-├── config/                  # Template và cấu hình local bị Git ignore
-├── scripts/                 # Bootstrap DB, migration, chạy server, test
-├── docs/                    # Tài liệu bàn giao
-│   └── backend/             # Giao thức và schema operation
-├── assets/design/           # Ảnh/icon thiết kế rời
-├── legacy/src/              # Nguồn cũ, không thuộc reactor
-├── .mvn/wrapper/
-├── pom.xml                  # Reactor 4 module
-├── mvn.cmd, mvnw, mvnw.cmd
-└── README.md
-```
+Sơ đồ ở README liệt kê bốn module đang build, nhóm cấu hình và script vận hành, tài liệu và tư liệu hỗ trợ. [Cây thư mục](../README.md#cây-thư-mục)
 
-Tài nguyên chạy thật nằm trong `client/src/main/resources`; migration trong `server/src/main/resources/db/migration`. `legacy/src` giữ nguyên nội dung mã cũ trước khi tách module, chỉ để tham khảo, không thêm vào source root trong IDE. Package, Java, FXML, CSS và POM của bốn module được giữ nguyên trong đợt dọn dẹp.
+Tài nguyên JavaFX nằm trong `client/src/main/resources/`. Các file SQL được server áp dụng khi chạy migration nằm trong `server/src/main/resources/db/migration/`. Mã trước khi tách module nằm ở `support/legacy/src/`, ngoài Maven reactor.
 
-`target/` và `*/target/` là kết quả build được Maven sinh lại. Prompt, TODO, checkpoint, biên bản từng phiên và ảnh QA được loại khỏi bộ nộp; test có thể sinh lại ảnh khi chạy. Các runner kiểm thử được giữ vì là mã kiểm thử.
-
-Các file build trước đây được Git theo dõi đã được bỏ khỏi index, nhưng vẫn giữ trên máy. Log cũ ở `docs/backend` được chuyển vào `target/handoff-history/` để tham khảo local. Lịch sử tài liệu đã xóa vẫn có thể tra cứu từ commit trước trong Git.
+Maven sinh `target/` và `*/target/` khi build. Các runner kiểm thử nằm trong từng module và có thể tạo lại ảnh QA. Ghi chép sửa lỗi nằm trong `docs/history/`.
 
 ## Vị trí tra cứu mã nguồn
 

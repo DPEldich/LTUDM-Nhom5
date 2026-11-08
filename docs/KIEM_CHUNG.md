@@ -55,7 +55,7 @@ Log build/test của lần kiểm chứng này nằm trên máy thực hiện t�
 
 ## Bổ sung kiểm chứng DATASET-PERSIST-01 — 02/11/2026
 
-Lượt Antigravity trước đã kiểm chứng lưu thành công và khởi động lại server nhưng chưa giải quyết được mất liên kết khi mất phiên. Sau khi người dùng yêu cầu tiếp tục trực tiếp, Codex/Lien sửa và kiểm tra lại cả đường phiên đăng nhập lẫn hai controller. Lịch sử trước/sau sửa được giữ tại [checkpoint](DATASET-PERSIST-01_CHECKPOINT.md).
+Lượt Antigravity trước đã kiểm chứng lưu thành công và khởi động lại server nhưng chưa giải quyết được mất liên kết khi mất phiên. Sau khi người dùng yêu cầu tiếp tục trực tiếp, Codex/Lien sửa và kiểm tra lại cả đường phiên đăng nhập lẫn hai controller. Lịch sử trước/sau sửa được giữ tại [checkpoint](history/DATASET-PERSIST-01_CHECKPOINT.md).
 
 ### Hành vi được kiểm chứng
 

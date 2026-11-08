@@ -6,13 +6,44 @@
 
 Ứng dụng gồm client JavaFX, server TCP mã hóa và PostgreSQL. Server kiểm tra dữ liệu, tính thuật toán và lưu trữ; client nhập liệu, hiển thị đồ thị/Gantt và phát lại mô phỏng. Có chế độ trải nghiệm với quyền giới hạn.
 
+## Cây thư mục
+
+Bốn thư mục đầu tiên trong sơ đồ là các module Maven đang dùng. Trong mỗi module, `src/main/` chứa mã và tài nguyên ứng dụng, còn `src/test/` chứa kiểm thử.
+
+```text
+AlgoVisual/
+├── client/                  Giao diện JavaFX, nhập liệu, hiển thị và phát lại mô phỏng
+├── server/                  Server TCP, xác thực, xử lý yêu cầu và lưu dữ liệu PostgreSQL
+├── algorithm-core/          Kiểm tra đầu vào, tìm đường đi, lập lịch CPU và ghi trace
+├── protocol/                Mô hình dùng chung, hợp đồng thông điệp và truyền TCP mã hóa
+├── config/                  Mẫu và cấu hình local cho client, server và migration
+├── scripts/                 Khởi tạo DB, tạo khóa, chạy migration, server, PING và test
+├── docs/                    Hướng dẫn cài đặt, sử dụng, tiếp nhận mã nguồn và kiểm chứng
+│   ├── backend/             Đặc tả giao thức và schema request/response
+│   └── history/             Ghi chép xử lý lỗi và kiểm chứng theo từng đợt
+├── support/                 Tư liệu dùng cho demo, thiết kế và tra cứu
+│   ├── sample-data/         File Graph và CPU để nạp thử trong ứng dụng
+│   ├── assets/design/       Ảnh và icon thiết kế gốc
+│   ├── legacy/              Mã trước khi tách module, nằm ngoài Maven reactor
+│   └── backups/             Bản sao phục hồi dataset
+├── pom.xml                  Khai báo bốn module và cấu hình build chung
+├── .mvn/wrapper/            Phiên bản Maven Wrapper
+├── mvn.cmd, mvnw, mvnw.cmd   Lệnh build và chạy Maven
+├── .gitignore               Quy tắc bỏ qua cấu hình local, khóa và kết quả build
+└── README.md                Bản đồ repo và lệnh bắt đầu
+```
+
+Để lần theo lúc ứng dụng khởi động, mở lớp đầu vào của client hoặc server. [App.java](client/src/main/java/com/algorithmstudio/App.java) · [ServerApp.java](server/src/main/java/com/algorithmstudio/server/ServerApp.java) · [Bảng tra cứu mã nguồn](docs/BAN_GIAO.md#vị-trí-tra-cứu-mã-nguồn)
+
 ## Tài liệu bàn giao
 
 | Tài liệu | Nội dung |
 | --- | --- |
-| [Bàn giao đồ án](docs/BAN_GIAO.md) | Chức năng, kiến trúc, cây thư mục và giới hạn |
+| [Bàn giao đồ án](docs/BAN_GIAO.md) | Chức năng, kiến trúc, vị trí mã nguồn và giới hạn |
+| [Tiếp nhận mã nguồn](docs/Trainer.md) | Lộ trình đọc các module và lần theo một yêu cầu từ client đến server |
 | [Cài đặt và chạy](docs/CAI_DAT_VA_CHAY.md) | Database, cấu hình, migration, khóa, server/client |
 | [Sử dụng và demo](docs/HUONG_DAN_SU_DUNG.md) | Thao tác và kịch bản đánh giá |
+| [Dữ liệu mẫu](support/sample-data/README.md) | File Graph và CPU cùng tham số để chạy demo |
 | [Kiểm chứng](docs/KIEM_CHUNG.md) | Cách kiểm thử và kết quả xác minh |
 | [Giao thức v1](docs/backend/PROTOCOL_V1.md) | Framing, mã hóa, vòng đời kết nối |
 | [Schema operation](docs/backend/OPERATION_SCHEMAS.md) | Hợp đồng request/response và quyền truy cập |

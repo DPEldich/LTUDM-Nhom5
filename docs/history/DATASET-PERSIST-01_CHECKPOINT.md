@@ -18,7 +18,7 @@
 - Codex/Lien bổ sung và chạy `DatasetAnalysisPersistenceTest`: 3 test đạt. Hai controller thực sự gửi dữ liệu/cấu hình mới sau phân tích; controller mới khôi phục đúng dữ liệu/cấu hình, lần lưu tiếp dùng phiên bản mới; tính toán thất bại không cập nhật.
 - `ServerDatasetDurablePersistenceTest`: 1 test đạt trên PostgreSQL với schema riêng. Cập nhật cả Graph/CPU, đóng client/server/pool, mở pool/server/client mới rồi `DATASET_LOAD`; đối chiếu nội dung JSON, phiên bản và cấu hình.
 - Tổng: 43 test đạt. Không chạy lại toàn bộ suite của dự án.
-- Các thay đổi CPU XML và `sample-data/` từ yêu cầu trước được giữ nguyên.
+- Các thay đổi CPU XML và `support/sample-data/` từ yêu cầu trước được giữ nguyên.
 
 Lệnh tái kiểm tra:
 
@@ -63,6 +63,6 @@ Khi máy chủ trả UNAUTHENTICATED, client xóa phiên cũ và yêu cầu đă
 
 Test tích hợp mới dùng TCP mã hóa và PostgreSQL/schema riêng, ngắt socket trước commit, sau commit, tạo bản sao đã commit nhưng mất phản hồi và phiên bị máy chủ từ chối. Mỗi luồng cập nhật kiểm tra cả Graph/CPU, chặn tài khoản khác, đăng nhập lại tài khoản cũ, thử lưu cùng key/version và nạp lại dữ liệu đúng. Bản sao sau thử lại chỉ có một bản ghi trong database.
 
-Kết quả nghiệm thu cuối cùng và lệnh kiểm chứng được cập nhật tại [KIEM_CHUNG.md](KIEM_CHUNG.md). Bản nháp chưa lưu chỉ giữ trong workspace đang mở; không bổ sung kho bản nháp trên đĩa. Không đổi cấu hình/database người dùng thật, không thêm dependency, chưa commit.
+Kết quả nghiệm thu cuối cùng và lệnh kiểm chứng được cập nhật tại [KIEM_CHUNG.md](../KIEM_CHUNG.md). Bản nháp chưa lưu chỉ giữ trong workspace đang mở; không bổ sung kho bản nháp trên đĩa. Không đổi cấu hình/database người dùng thật, không thêm dependency, chưa commit.
 
 Nghiệm thu cuối: 80 test client, 4 test protocol và 1 test server đều đạt trong một lượt reactor BUILD SUCCESS. Kiểm tra Principal và bắt đầu gửi mutation được bảo vệ bằng cùng session lock, bao gồm ca đổi tài khoản ngay trước dispatch. Các lỗi mất kết nối/mất phiên và ngoại lệ đồng bộ nêu trong checkpoint cũ đã được xử lý. Không còn chặn kỹ thuật trong phạm vi này.

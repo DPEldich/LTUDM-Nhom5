@@ -23,7 +23,7 @@ Chức năng khóa mở dialog yêu cầu đăng nhập. Hủy giữ dữ liệu
 
 ## Nạp file CPU XML
 
-Trong nhập liệu CPU, chọn **Từ file**, tải file `.xml`, bấm **Kiểm tra hợp lệ** rồi **Áp dụng**. File dùng UTF-8, tối đa 2 MB; xem mẫu [cpu.xml](../sample-data/cpu.xml).
+Trong nhập liệu CPU, chọn **Từ file**, tải file `.xml`, bấm **Kiểm tra hợp lệ** rồi **Áp dụng**. File dùng UTF-8, tối đa 2 MB; xem mẫu [cpu.xml](../support/sample-data/cpu.xml).
 
 ```xml
 <cpu>
@@ -53,7 +53,7 @@ Không có đường đi là kết quả hợp lệ, khác lỗi nhập liệu. 
 
 ## Tự động đồng bộ và lưu trữ bền vững bộ dữ liệu (DATASET-PERSIST-01)
 
-Luồng lưu thành công, nạp lại sau khởi động lại và giữ bản nháp qua mất kết nối/đăng nhập lại được ghi nhận trong [báo cáo kiểm chứng](KIEM_CHUNG.md). Lịch sử xử lý nằm trong [checkpoint rà soát](DATASET-PERSIST-01_CHECKPOINT.md).
+Luồng lưu thành công, nạp lại sau khởi động lại và giữ bản nháp qua mất kết nối/đăng nhập lại được ghi nhận trong [báo cáo kiểm chứng](KIEM_CHUNG.md). Lịch sử xử lý nằm trong [checkpoint rà soát](history/DATASET-PERSIST-01_CHECKPOINT.md).
 
 ### 1. Luồng tự động đồng bộ khi phân tích/chạy thuật toán
 - **Nạp bộ dữ liệu từ thư viện**: Khi người dùng đăng nhập và bấm nạp bộ dữ liệu của mình (loại Đồ thị hoặc CPU), không gian làm việc sẽ gắn kết danh tính bộ dữ liệu, chủ sở hữu và phiên bản hiện tại (`version`). Thanh trạng thái đồng bộ trên thanh công cụ sẽ hiển thị badge `Đã lưu (vX)`.

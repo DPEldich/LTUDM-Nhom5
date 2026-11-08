@@ -17,7 +17,7 @@ Scope: client import/apply/dataset load lifecycle and regression tests; isolated
 - User explicitly approved restoring this dataset from the supplied file and retaining a backup. A transaction checked dataset identity/version, backed up the complete original dataset row, and replaced only canonical data/config metadata plus normal version/timestamp fields. Owner, title, description, visibility and usage were verified unchanged.
 - Independent post-commit read verified exact node/edge array equality to the original,20/38,A→T.
 - Read-only repository lookup using the real `nhfnphnn` user ID verified public access to the restored `tester` dataset. This was not a real-account UI login.
-- Backup: `D:/AlgoVisual/backups/dataset-recovery-20261028-4691e24b-9b62-4a72-9aa9-22c177f798c2/before.json`; the same folder contains `after.json`, source file and recovery note.
+- Backup: [before.json](../../support/backups/dataset-recovery-20261028-4691e24b-9b62-4a72-9aa9-22c177f798c2/before.json); the same folder contains `after.json`, source file and recovery note.
 
 ## Acceptance
 
