@@ -1,10 +1,14 @@
 # AlgoVisual
 
-Đồ án Lập trình ứng dụng mạng: trực quan hóa tìm đường đi ngắn nhất và lập lịch CPU.
+Đồ án Lập trình ứng dụng mạng: Trực quan hóa tìm đường đi ngắn nhất và lập lịch CPU.
 
-**Thành viên:** Phan Thanh Nhàn — 3124410244; Nguyễn Anh Sỹ — 3124410306; Nguyễn Viết Khải — 3124410139.
+**Thành viên:** 
+  > Phan Thanh Nhàn — 3124410244
+  > Nguyễn Anh Sỹ — 3124410306
+  > Nguyễn Viết Khải — 3124410139
 
 Ứng dụng gồm client JavaFX, server TCP mã hóa và PostgreSQL. Server kiểm tra dữ liệu, tính thuật toán và lưu trữ; client nhập liệu, hiển thị đồ thị/Gantt và phát lại mô phỏng. Có chế độ trải nghiệm với quyền giới hạn.
+  > Repo tự build mã nguồn thuật toán mà không dùng API có sẵn. Vì khi mã nguồn được tự build thì có thể tùy ý phát triển tính năng Animation thuật toán, điều mà dùng API bên ngoài khó có thể làm được.
 
 ## Cây thư mục
 
@@ -60,12 +64,14 @@ Máy mới cần hoàn tất [database, migration và khóa](docs/CAI_DAT_VA_CHA
 
 ```powershell
 # Terminal A
+set-Location D:\AlgoVisual
 $serverCp = 'server/target/classes;protocol/target/classes;algorithm-core/target/classes;server/target/dependency/*'
 java '-Dfile.encoding=UTF-8' -cp $serverCp com.algorithmstudio.server.ServerApp --config config/server.properties
 ```
 
 ```powershell
 # Terminal B
+set-Location D:\AlgoVisual
 .\mvn.cmd -pl client javafx:run
 ```
 
