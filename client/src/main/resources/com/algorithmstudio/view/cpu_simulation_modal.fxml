@@ -176,9 +176,6 @@
                       accessibleText="Lựa chọn tốc độ phát minh họa" />
         </HBox>
 
-        <Label fx:id="lblFooterHint" text="Phát theo mốc sự kiện; tốc độ phục vụ minh họa." styleClass="simulation-footer-note"
-               wrapText="true" HBox.hgrow="ALWAYS" minWidth="0" />
-
         <Region HBox.hgrow="ALWAYS" />
 
         <Button fx:id="btnModalClose" text="Đóng" styleClass="btn, btn-secondary, simulation-close-btn"

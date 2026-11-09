@@ -6,6 +6,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.effect.GaussianBlur;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
@@ -21,6 +22,7 @@ import javafx.scene.shape.Shape;
  * dialogs, and Java-generated controls (UI-FLOAT-COLLAPSE-20261028).
  *
  * Requirements:
+ * - Lavender authentication fields keep a fixed title on the border in every state.
  * - Empty unfocused: label in field as placeholder.
  * - Focused even empty OR populated even unfocused: small readable label centered on top border
  *   with a real gap, no border through letters.
@@ -36,6 +38,7 @@ public final class FloatingLabelHelper {
 
     private static final PseudoClass FOCUSED_PSEUDO = PseudoClass.getPseudoClass("field-focused");
     private static final PseudoClass FLOATING_PSEUDO = PseudoClass.getPseudoClass("has-floating-label");
+    private static final PseudoClass EMPTY_VALUE_PSEUDO = PseudoClass.getPseudoClass("empty-value");
     private static final PseudoClass ERROR_PSEUDO = PseudoClass.getPseudoClass("error");
     private static final PseudoClass FIELD_ERROR_PSEUDO = PseudoClass.getPseudoClass("field-error");
 
@@ -204,11 +207,13 @@ public final class FloatingLabelHelper {
             control.getStyleClass().add("floating-field-control");
         }
 
-        final double topInset = wrapper.getStyleClass().contains("lavender-input-wrapper") ? 6.0 : 7.0;
-        final double leftInset = wrapper.getStyleClass().contains("lavender-input-wrapper") ? 18.0 : 12.0;
+        final boolean lavender = wrapper.getStyleClass().contains("lavender-input-wrapper");
+        final double topInset = lavender ? 8.0 : 7.0;
+        final double leftInset = lavender ? 18.0 : 12.0;
 
         // Ensure outline region exists
         Region outline = findOrCreateOutline(wrapper);
+        Region titleBackdrop = lavender ? createTitleBackdrop(wrapper) : null;
 
         // Explanatory prompt resolution
         final String resolvedPrompt;
@@ -245,7 +250,7 @@ public final class FloatingLabelHelper {
             if (control instanceof DatePicker dp && dp.getEditor() != null && dp.getEditor().isFocused()) {
                 focused = true;
             }
-            boolean shouldFloat = focused || hasValue(control);
+            boolean shouldFloat = lavender || focused || hasValue(control);
 
             double lblW = Math.max(label.prefWidth(-1), 32.0);
             double lblH = Math.max(label.prefHeight(-1), 16.0);
@@ -264,6 +269,9 @@ public final class FloatingLabelHelper {
             }
 
             label.resizeRelocate(lblX, lblY, lblW, lblH);
+            if (titleBackdrop != null) {
+                titleBackdrop.resizeRelocate(lblX - 4.0, lblY - 1.0, lblW + 8.0, lblH + 2.0);
+            }
             updateNotchClip(outline, label, shouldFloat);
         };
 
@@ -275,7 +283,8 @@ public final class FloatingLabelHelper {
             }
 
             boolean hasVal = hasValue(control);
-            boolean shouldFloat = focused || hasVal;
+            boolean shouldFloat = lavender || focused || hasVal;
+            if (lavender) wrapper.pseudoClassStateChanged(EMPTY_VALUE_PSEUDO, !hasVal);
 
             label.setVisible(shouldFloat);
 
@@ -356,6 +365,7 @@ public final class FloatingLabelHelper {
 
         // Explicit layout recalculation on geometry changes
         label.widthProperty().addListener((obs, o, n) -> doLayout.run());
+        label.heightProperty().addListener((obs, o, n) -> doLayout.run());
         wrapper.widthProperty().addListener((obs, o, n) -> doLayout.run());
         wrapper.heightProperty().addListener((obs, o, n) -> doLayout.run());
         wrapper.layoutBoundsProperty().addListener((obs, o, n) -> doLayout.run());
@@ -383,10 +393,12 @@ public final class FloatingLabelHelper {
             visible.getStyleClass().add("floating-field-control");
         }
 
-        final double topInset = wrapper.getStyleClass().contains("lavender-input-wrapper") ? 6.0 : 7.0;
-        final double leftInset = wrapper.getStyleClass().contains("lavender-input-wrapper") ? 18.0 : 12.0;
+        final boolean lavender = wrapper.getStyleClass().contains("lavender-input-wrapper");
+        final double topInset = lavender ? 8.0 : 7.0;
+        final double leftInset = lavender ? 18.0 : 12.0;
 
         Region outline = findOrCreateOutline(wrapper);
+        Region titleBackdrop = lavender ? createTitleBackdrop(wrapper) : null;
 
         final String prompt = originalPrompt != null ? originalPrompt : (masked.getPromptText() != null ? masked.getPromptText() : "");
 
@@ -413,7 +425,7 @@ public final class FloatingLabelHelper {
             boolean focused = masked.isFocused() || (visible != null && visible.isFocused());
             boolean hasVal = (masked.getText() != null && !masked.getText().isEmpty())
                     || (visible != null && visible.getText() != null && !visible.getText().isEmpty());
-            boolean shouldFloat = focused || hasVal;
+            boolean shouldFloat = lavender || focused || hasVal;
 
             double lblW = Math.max(label.prefWidth(-1), 32.0);
             double lblH = Math.max(label.prefHeight(-1), 16.0);
@@ -428,6 +440,9 @@ public final class FloatingLabelHelper {
             }
 
             label.resizeRelocate(lblX, lblY, lblW, lblH);
+            if (titleBackdrop != null) {
+                titleBackdrop.resizeRelocate(lblX - 4.0, lblY - 1.0, lblW + 8.0, lblH + 2.0);
+            }
             updateNotchClip(outline, label, shouldFloat);
         };
 
@@ -435,7 +450,8 @@ public final class FloatingLabelHelper {
             boolean focused = masked.isFocused() || (visible != null && visible.isFocused());
             boolean hasVal = (masked.getText() != null && !masked.getText().isEmpty())
                     || (visible != null && visible.getText() != null && !visible.getText().isEmpty());
-            boolean shouldFloat = focused || hasVal;
+            boolean shouldFloat = lavender || focused || hasVal;
+            if (lavender) wrapper.pseudoClassStateChanged(EMPTY_VALUE_PSEUDO, !hasVal);
 
             label.setVisible(shouldFloat);
 
@@ -503,6 +519,7 @@ public final class FloatingLabelHelper {
         }
 
         label.widthProperty().addListener((obs, o, n) -> doLayout.run());
+        label.heightProperty().addListener((obs, o, n) -> doLayout.run());
         wrapper.widthProperty().addListener((obs, o, n) -> doLayout.run());
         wrapper.heightProperty().addListener((obs, o, n) -> doLayout.run());
         wrapper.layoutBoundsProperty().addListener((obs, o, n) -> doLayout.run());
@@ -527,6 +544,16 @@ public final class FloatingLabelHelper {
             }
         }
         return null;
+    }
+
+    private static Region createTitleBackdrop(StackPane wrapper) {
+        Region backdrop = new Region();
+        backdrop.getStyleClass().add("lavender-title-backdrop");
+        backdrop.setManaged(false);
+        backdrop.setMouseTransparent(true);
+        backdrop.setEffect(new GaussianBlur(3.0));
+        wrapper.getChildren().add(backdrop);
+        return backdrop;
     }
 
     private static Region findOrCreateOutline(StackPane wrapper) {

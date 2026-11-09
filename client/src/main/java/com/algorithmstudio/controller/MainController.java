@@ -29,7 +29,6 @@ import javafx.scene.shape.Circle;
 
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import com.algorithmstudio.util.FontHelper;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
@@ -204,17 +203,6 @@ public class MainController implements Initializable {
                 System.err.println("Could not load brand logo: " + e.getMessage());
             }
         }
-        if (brandTitle != null) {
-            brandTitle.setText("Algorithms Studio");
-            try {
-                javafx.scene.text.Font brandFont = FontHelper.loadBrandFont(19.0);
-                if (brandFont != null) {
-                    brandTitle.setFont(brandFont);
-                }
-            } catch (Exception e) {
-                System.err.println("Could not load Cormorant Garamond font: " + e.getMessage());
-            }
-        }
         if (btnSidebarToggle != null) {
             btnSidebarToggle.setOnAction(e -> toggleSidebar());
             btnSidebarToggle.addEventHandler(KeyEvent.KEY_PRESSED, event -> {
@@ -238,7 +226,7 @@ public class MainController implements Initializable {
             sidebarAccountRow.setOnAction(e -> showAccountMenu());
         }
         if (sidebarAccountChevron != null) {
-            sidebarAccountChevron.getChildren().add(IconHelper.createIcon("chevron-down", 14, "icon-muted"));
+            sidebarAccountChevron.getChildren().add(IconHelper.createIcon("chevron-down", 15, "icon-muted"));
         }
 
         // Topbar Actions
@@ -357,23 +345,23 @@ public class MainController implements Initializable {
 
     private void initSidebarNav() {
         if (btnNavOverview != null) {
-            btnNavOverview.setGraphic(IconHelper.createIcon("layout-dashboard", 18, "icon"));
+            btnNavOverview.setGraphic(IconHelper.createIcon("layout-dashboard", 22, "icon"));
             btnNavOverview.setOnAction(e -> AppState.getInstance().navigateTo("overview"));
         }
         if (btnNavGraph != null) {
-            btnNavGraph.setGraphic(IconHelper.createIcon("route", 18, "icon"));
+            btnNavGraph.setGraphic(IconHelper.createIcon("route", 22, "icon"));
             btnNavGraph.setOnAction(e -> AppState.getInstance().navigateTo("graph"));
         }
         if (btnNavCpu != null) {
-            btnNavCpu.setGraphic(IconHelper.createIcon("cpu", 18, "icon"));
+            btnNavCpu.setGraphic(IconHelper.createIcon("cpu", 22, "icon"));
             btnNavCpu.setOnAction(e -> AppState.getInstance().navigateTo("cpu"));
         }
         if (btnNavDatasets != null) {
-            btnNavDatasets.setGraphic(IconHelper.createIcon("database", 18, "icon"));
+            btnNavDatasets.setGraphic(IconHelper.createIcon("database", 22, "icon"));
             btnNavDatasets.setOnAction(e -> AppState.getInstance().navigateTo("datasets"));
         }
         if (btnNavAccount != null) {
-            btnNavAccount.setGraphic(IconHelper.createIcon("user-round", 18, "icon"));
+            btnNavAccount.setGraphic(IconHelper.createIcon("user-round", 22, "icon"));
             btnNavAccount.setOnAction(e -> AppState.getInstance().navigateTo("account"));
         }
     }

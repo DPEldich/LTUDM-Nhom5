@@ -116,8 +116,14 @@ public class LavenderAuthRegressionTest {
             ComboBox<String> regGender = controller.getRegGender();
             assertNotNull(regGender, "regGender exists");
             assertNull(regGender.getValue(), "Gender must initially have no preselected value");
-            assertEquals("Giới tính", regGender.getPromptText(), "Gender prompt text must be 'Giới tính'");
-            assertFalse(controller.getLblRegGender().isVisible(), "Gender floating label hidden when unselected");
+            assertEquals("", regGender.getPromptText(), "Fixed title supplies the gender field name");
+            for (String labelId : new String[] {
+                    "lblLoginUsername", "lblLoginPassword", "lblRegUsername", "lblRegPassword",
+                    "lblRegFullName", "lblRegGender", "lblRegDob"}) {
+                Label title = (Label) root.lookup("#" + labelId);
+                assertNotNull(title, "Fixed field title must exist");
+                assertTrue(title.isVisible(), "Fixed field title remains visible when empty");
+            }
         });
     }
 
@@ -190,6 +196,14 @@ public class LavenderAuthRegressionTest {
                     .findFirst().orElse(null);
             assertNotNull(outline, "Outline region exists in wrapper");
             assertNotNull(outline.getClip(), "Outline region must have a notch cutout clip applied when floating");
+            assertFalse(outline.getClip().contains(lblU.getLayoutX() + lblU.getWidth() / 2.0, 0.5),
+                    "The border must leave a transparent gap under the title");
+            double titleY = lblU.getLayoutY();
+            txtU.clear();
+            root.applyCss();
+            root.layout();
+            assertTrue(lblU.isVisible(), "Fixed username title remains visible after clearing");
+            assertEquals(titleY, lblU.getLayoutY(), 0.5, "Fixed title stays on the border after clearing");
 
             // 5. Compact mode (46px) geometry verification
             root.getStyleClass().add("compact-height");
@@ -409,12 +423,12 @@ public class LavenderAuthRegressionTest {
 
             // Clear date -> optional date accepted
             regDob.getEditor().setText("");
-            assertFalse(lblRegDob.isVisible(), "Floating label hidden when editor cleared");
+            assertTrue(lblRegDob.isVisible(), "Fixed date title remains visible when editor cleared");
         });
     }
 
     @Test
-    @DisplayName("LAVENDER-01: 9. Gender prompt initially 'Giới tính', unselected fallback in DTO, and floating label behavior")
+    @DisplayName("LAVENDER-01: 9. Gender fixed title remains visible when selected and cleared")
     void testGenderPromptInitialStateAndProtocolFallback() throws Exception {
         runFx(() -> {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/login.fxml"));
@@ -429,8 +443,8 @@ public class LavenderAuthRegressionTest {
 
             // Initially unselected
             assertNull(regGender.getValue(), "Initial value must be null");
-            assertFalse(lblGender.isVisible(), "Floating label hidden when unselected");
-            assertEquals("Giới tính", regGender.getPromptText());
+            assertTrue(lblGender.isVisible(), "Fixed title is visible when unselected");
+            assertEquals("", regGender.getPromptText());
 
             // Select gender "Nam"
             regGender.setValue("Nam");
@@ -439,8 +453,8 @@ public class LavenderAuthRegressionTest {
 
             // Reset gender to null
             regGender.setValue(null);
-            assertFalse(lblGender.isVisible(), "Floating label hidden when gender reset to null");
-            assertFalse(regGender.getStyleClass().contains("has-floating-label"));
+            assertTrue(lblGender.isVisible(), "Fixed title remains visible when gender reset to null");
+            assertTrue(regGender.getStyleClass().contains("has-floating-label"));
         });
     }
 
@@ -627,7 +641,7 @@ public class LavenderAuthRegressionTest {
             regGender.setValue(null);
             root.applyCss();
             root.layout();
-            assertEquals("Giới tính", regGender.getPromptText(), "Prompt text must be 'Giới tính'");
+            assertEquals("", regGender.getPromptText(), "Fixed title supplies the gender field name");
             assertNull(regGender.getValue(), "Value is null when unselected");
 
             // 4. Test DatePicker formatted text fits

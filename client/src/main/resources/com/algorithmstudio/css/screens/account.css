@@ -1,8 +1,8 @@
 /* =============================================================================
    Algorithm Studio — Account & Settings Screen (ACCOUNT-UI-01)
    Palette:
-     Light: pagebg #E9E9EA, componentbg #E6E9EE, mainfg #5A6399
-     Dark:  page/componentbg #0A0C21, fg #B6BCD4
+     Light: pagebg #F4F4F5, componentbg #E6E9EE, mainfg #5A6399
+     Dark:  pagebg #151831, componentbg #0A0C21, fg #B6BCD4
    Typography:
      +1px computed font size exactly once, scoped under .account-workspace
    ============================================================================= */
@@ -13,21 +13,6 @@
 .account-workspace {
     -fx-spacing: 20px;
     -fx-alignment: TOP_CENTER;
-    -fx-background-color: #E9E9EA;
-}
-
-.root.theme-light .account-workspace,
-.theme-light .account-workspace,
-.root.theme-light.account-workspace,
-.theme-light.account-workspace {
-    -fx-background-color: #E9E9EA;
-}
-
-.root.theme-dark .account-workspace,
-.theme-dark .account-workspace,
-.root.theme-dark.account-workspace,
-.theme-dark.account-workspace {
-    -fx-background-color: #0A0C21;
 }
 
 .account-container {

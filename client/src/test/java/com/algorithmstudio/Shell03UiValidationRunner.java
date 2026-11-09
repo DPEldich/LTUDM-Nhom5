@@ -3,7 +3,6 @@ package com.algorithmstudio;
 import com.algorithmstudio.controller.MainController;
 import com.algorithmstudio.model.User;
 import com.algorithmstudio.util.AppState;
-import com.algorithmstudio.util.FontHelper;
 import com.algorithmstudio.util.ThemeManager;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -151,13 +150,12 @@ public class Shell03UiValidationRunner extends Application {
         fx(() -> {
             check(controller.getBrandTitle() != null, "Brand title label bound");
             check("Algorithms Studio".equals(controller.getBrandTitle().getText()), "Brand title text is EXACT Algorithms Studio");
-            check(FontHelper.isBrandFontLoaded(), "Cormorant Garamond brand font loaded");
             check(controller.getBrandLogoView() != null && controller.getBrandLogoView().getImage() != null, "Triangle logo loaded");
             check(scene.lookup("#btnApiContract") == null, "API contract button removed");
             check(scene.lookup("#breadcrumbCurrent") == null, "Breadcrumb removed");
             Label pageTitle = (Label) scene.lookup("#pageTitle");
             check(pageTitle != null && "Tổng quan".equals(pageTitle.getText()), "Overview page title is Tổng quan");
-            check(controller.getBrandTitle().getFont().getFamily().toLowerCase().contains("cormorant"), "Brand font family applied after applyCss");
+            check("Google Sans".equals(controller.getBrandTitle().getFont().getFamily()), "Google Sans brand font applied after applyCss");
         });
 
         // 1. Desktop Light Expanded (1380x880)

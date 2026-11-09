@@ -144,7 +144,7 @@ public final class CpuComparisonUiValidationRunner extends Application {
         fx(() -> {
             Button btnCompare = cpu.getBtnCpuCompare();
             require(btnCompare != null, "Compare button exists in CPU view");
-            require("Compare Algorithms".equals(btnCompare.getText()), "Exact label is 'Compare Algorithms'");
+            require("So sánh thuật toán".equals(btnCompare.getText()), "Exact label is 'So sánh thuật toán'");
             require(btnCompare.getMaxWidth() == Double.POSITIVE_INFINITY || btnCompare.getMaxWidth() == Double.MAX_VALUE,
                     "Compare button is full-width (maxWidth = Infinity)");
 
@@ -770,7 +770,7 @@ public final class CpuComparisonUiValidationRunner extends Application {
 
         fx(() -> {
             require(!main.isCpuComparisonModalActive(), "Modal closed via Escape key");
-            require(scene.getFocusOwner() == cpu.getBtnCpuCompare(), "Focus restored to Compare Algorithms button");
+            require(scene.getFocusOwner() == cpu.getBtnCpuCompare(), "Focus restored to the comparison button");
         });
     }
 

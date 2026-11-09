@@ -206,7 +206,7 @@ public class LoginController implements Initializable {
 
         if (regGender != null) {
             regGender.getItems().setAll("Nam", "Nữ", "Khác");
-            regGender.setPromptText("Giới tính");
+            regGender.setPromptText("");
             ListCell<String> buttonCell = new ListCell<>() {
                 @Override
                 protected void updateItem(String item, boolean empty) {
@@ -275,7 +275,7 @@ public class LoginController implements Initializable {
         // Register gender
         if (regGender != null && lblRegGender != null) {
             if (regGender.getParent() instanceof StackPane wrapper) {
-                FloatingLabelHelper.install(wrapper, regGender, lblRegGender, "Giới tính");
+                FloatingLabelHelper.install(wrapper, regGender, lblRegGender);
             }
             regGender.valueProperty().addListener((obs, o, n) -> clearFieldError(errRegGender));
         }
@@ -405,7 +405,7 @@ public class LoginController implements Initializable {
 
         // Floating label wiring for both masked and visible with outlined notch
         if (masked.getParent() instanceof StackPane wrapper) {
-            String prompt = isLogin ? "Mật khẩu" : "Mật khẩu từ 8 đến 128 ký tự";
+            String prompt = isLogin ? "" : "Mật khẩu từ 8 đến 128 ký tự";
             FloatingLabelHelper.installPassword(wrapper, masked, visible, eyeBtn, floatingLabel, prompt);
         }
 
@@ -529,10 +529,10 @@ public class LoginController implements Initializable {
         };
 
         regDob.setConverter(converter);
-        regDob.setPromptText("Ngày sinh");
+        regDob.setPromptText("dd/MM/yyyy");
 
         if (regDob.getParent() instanceof StackPane wrapper) {
-            FloatingLabelHelper.install(wrapper, regDob, lblRegDob, "Ngày sinh");
+            FloatingLabelHelper.install(wrapper, regDob, lblRegDob, "dd/MM/yyyy");
         }
 
         // Listener for incremental typing in editor without midtyping mutation

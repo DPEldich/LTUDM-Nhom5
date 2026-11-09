@@ -325,30 +325,26 @@ public class CpuController implements Initializable {
         // TableView Columns
         if (colProcess != null) {
             colProcess.setCellValueFactory(new PropertyValueFactory<>("processName"));
-            colProcess.setStyle("-fx-alignment: CENTER-LEFT;");
         }
         if (colArrival != null) {
             colArrival.setCellValueFactory(new PropertyValueFactory<>("arrival"));
-            colArrival.setStyle("-fx-alignment: CENTER-RIGHT;");
         }
         if (colBurst != null) {
             colBurst.setCellValueFactory(new PropertyValueFactory<>("burst"));
-            colBurst.setStyle("-fx-alignment: CENTER-RIGHT;");
         }
         if (colPriority != null) {
             colPriority.setCellValueFactory(new PropertyValueFactory<>("priority"));
-            colPriority.setStyle("-fx-alignment: CENTER-RIGHT;");
         }
         if (colCompletion != null) {
             colCompletion.setCellValueFactory(new PropertyValueFactory<>("completion"));
-            colCompletion.setStyle("-fx-alignment: CENTER-RIGHT;");
         }
         if (colWaiting != null) {
             colWaiting.setCellValueFactory(new PropertyValueFactory<>("waiting"));
-            colWaiting.setStyle("-fx-alignment: CENTER-RIGHT;");
         }
 
         if (tableCpu != null) {
+            // Delegate so JavaFX 17 fits the columns while keeping horizontal scrolling available.
+            tableCpu.setColumnResizePolicy(features -> TableView.CONSTRAINED_RESIZE_POLICY.call(features));
             tableCpu.setItems(tableData);
         }
 

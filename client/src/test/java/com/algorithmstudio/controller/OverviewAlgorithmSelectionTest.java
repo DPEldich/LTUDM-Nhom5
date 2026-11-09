@@ -5,8 +5,12 @@ import com.algorithmstudio.util.AppState;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-import javafx.scene.control.ComboBox;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -20,14 +24,14 @@ import java.util.concurrent.TimeUnit;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Verification test suite for Task TQ-01:
+ * Verification test suite for Task OVERVIEW-NODES:
  * - Overview FXML loading & clean bindings
- * - Graph and CPU algorithm selectors containing exactly supported algorithms
- * - Complete coverage of all supported selections and no-autoselection loss
- * - Responsive grid stacking behavior based on container width
- * - PROOF: Navigation transmits algorithm to Graph & CPU screens (initial and cached)
- *   WITHOUT submitting calculation/scheduling or leaving an active background task
- * - Section 2 ("Run IT, NOW!") sample exploration navigation without modifying algorithm
+ * - All 8 algorithm node tiles (Dijkstra, A*, FCFS, SJF, Priority, RR, SRTF, MLFQ)
+ *   with distinct Vietnamese hooks, exclusive single-selection, and default Dijkstra
+ * - Responsive layout stacking (< 820px)
+ * - Navigation via "+ Add" button transmits selection to Graph & CPU workspaces
+ *   WITHOUT submitting calculation or leaving an active background task
+ * - Section 2 ("Run IT, NOW!") sample exploration navigation preserving target algorithm
  */
 public class OverviewAlgorithmSelectionTest {
 
@@ -56,7 +60,7 @@ public class OverviewAlgorithmSelectionTest {
     }
 
     @Test
-    @DisplayName("TQ-01: overview.fxml loads cleanly with real controller, no legacy node bindings")
+    @DisplayName("OVERVIEW-NODES: overview.fxml loads cleanly with real controller and feature card")
     void testOverviewFxmlLoadsCleanly() throws Exception {
         CompletableFuture<Object[]> future = new CompletableFuture<>();
         Platform.runLater(() -> {
@@ -74,73 +78,93 @@ public class OverviewAlgorithmSelectionTest {
         assertNotNull(res[0], "Overview root must not be null");
         assertNotNull(res[1], "OverviewController must be instantiated");
         assertTrue(res[1] instanceof OverviewController);
+
+        Parent root = (Parent) res[0];
+        assertNotNull(root.lookup("#cardFeature"), "Feature card must exist");
+        assertNotNull(root.lookup("#nodeField"), "Node field must exist");
+        assertNotNull(root.lookup("#detailPanel"), "Detail panel must exist");
+        assertNotNull(root.lookup("#btnAddAlgorithm"), "Add button must exist");
+        assertNotNull(root.lookup("#summaryTitle"), "Summary title must exist");
+        assertNotNull(root.lookup("#summaryHook"), "Summary hook must exist");
     }
 
     @Test
-    @DisplayName("TQ-01: Selectors display all supported algorithms, verify all selections and no-autoselection loss")
-    void testSupportedAlgorithmsInSelectors() throws Exception {
+    @DisplayName("OVERVIEW-NODES: All 8 nodes and distinct hooks with exclusive selection and default Dijkstra")
+    void testEightNodesAndHooksWithExclusiveSelection() throws Exception {
         CompletableFuture<Void> future = new CompletableFuture<>();
         Platform.runLater(() -> {
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/overview.fxml"));
-                loader.load();
-                OverviewController controller = loader.getController();
+                Parent root = loader.load();
 
-                // 1. Graph Selector verification
-                ComboBox<String> graphCombo = controller.getComboGraphAlgorithm();
-                assertNotNull(graphCombo, "Graph ComboBox selector must exist");
-                assertEquals(List.of("Dijkstra", "A*"), graphCombo.getItems(),
-                        "Graph selector must contain exactly the supported algorithms: Dijkstra, A*");
-                assertEquals("Dijkstra", controller.getSelectedGraphAlgorithm(),
-                        "Default graph algorithm must be Dijkstra");
+                ToggleButton btnDijkstra = (ToggleButton) root.lookup("#btnNodeDijkstra");
+                ToggleButton btnAstar = (ToggleButton) root.lookup("#btnNodeAstar");
+                ToggleButton btnFcfs = (ToggleButton) root.lookup("#btnNodeFcfs");
+                ToggleButton btnSjf = (ToggleButton) root.lookup("#btnNodeSjf");
+                ToggleButton btnPriority = (ToggleButton) root.lookup("#btnNodePriority");
+                ToggleButton btnRr = (ToggleButton) root.lookup("#btnNodeRr");
+                ToggleButton btnSrtf = (ToggleButton) root.lookup("#btnNodeSrtf");
+                ToggleButton btnMlfq = (ToggleButton) root.lookup("#btnNodeMlfq");
 
-                // Test switching graph algorithm
-                controller.setSelectedGraphAlgorithm("A*");
-                assertEquals("A*", controller.getSelectedGraphAlgorithm());
-                controller.setSelectedGraphAlgorithm("Dijkstra");
-                assertEquals("Dijkstra", controller.getSelectedGraphAlgorithm());
+                Label summaryTitle = (Label) root.lookup("#summaryTitle");
+                Label summaryHook = (Label) root.lookup("#summaryHook");
 
-                // 2. CPU Selector verification
-                assertNotNull(controller.getGridCpuAlgorithms(), "CPU algorithm grid must exist");
-                assertNotNull(controller.getBtnAlgFcfs(), "FCFS toggle must exist");
-                assertNotNull(controller.getBtnAlgSjf(), "SJF toggle must exist");
-                assertNotNull(controller.getBtnAlgPriority(), "Priority toggle must exist");
-                assertNotNull(controller.getBtnAlgRr(), "RR toggle must exist");
-                assertNotNull(controller.getBtnAlgSrtf(), "SRTF toggle must exist");
-                assertNotNull(controller.getBtnAlgMlfq(), "MLFQ toggle must exist");
+                // 1. Initial State: Dijkstra selected by default
+                assertTrue(btnDijkstra.isSelected(), "Dijkstra button must be selected by default");
+                assertEquals("Dijkstra", summaryTitle.getText());
+                assertTrue(summaryHook.getText().contains("Dijkstra luôn xét đỉnh gần nguồn nhất"),
+                        "Initial hook must be Dijkstra's Vietnamese hook");
 
-                assertEquals("RR", controller.getSelectedCpuAlgorithm(),
-                        "Default CPU algorithm must be RR");
-
-                // Test ALL supported CPU algorithm selections
-                String[] supportedCpu = {"FCFS", "SJF", "Priority", "RR", "SRTF", "MLFQ"};
-                ToggleButton[] toggles = {
-                        controller.getBtnAlgFcfs(),
-                        controller.getBtnAlgSjf(),
-                        controller.getBtnAlgPriority(),
-                        controller.getBtnAlgRr(),
-                        controller.getBtnAlgSrtf(),
-                        controller.getBtnAlgMlfq()
+                // 2. All 8 nodes verification
+                String[] expectedTitles = {
+                        "Dijkstra",
+                        "A*",
+                        "First Come, First Served",
+                        "Shortest Job First",
+                        "Priority Scheduling",
+                        "Round Robin",
+                        "Shortest Remaining Time First",
+                        "Multilevel Feedback Queue"
                 };
+                String[] hookSubstrings = {
+                        "Dijkstra luôn xét đỉnh gần nguồn nhất",
+                        "A* kết hợp chi phí đã đi",
+                        "Tiến trình đến trước được dùng CPU trước",
+                        "Khi CPU rảnh, SJF chọn tiến trình",
+                        "CPU ưu tiên tiến trình có mức ưu tiên cao nhất",
+                        "Mỗi tiến trình nhận một lát thời gian gọi là quantum",
+                        "CPU luôn ưu tiên tiến trình còn ít thời gian chạy nhất",
+                        "MLFQ xếp tiến trình vào nhiều hàng đợi ưu tiên"
+                };
+                List<ToggleButton> toggles = List.of(
+                        btnDijkstra, btnAstar, btnFcfs, btnSjf,
+                        btnPriority, btnRr, btnSrtf, btnMlfq
+                );
 
-                for (int i = 0; i < supportedCpu.length; i++) {
-                    String alg = supportedCpu[i];
-                    ToggleButton targetToggle = toggles[i];
+                for (int i = 0; i < toggles.size(); i++) {
+                    String expectedTitle = expectedTitles[i];
+                    String expectedHookSnippet = hookSubstrings[i];
+                    ToggleButton targetToggle = toggles.get(i);
 
-                    controller.setSelectedCpuAlgorithm(alg);
-                    assertEquals(alg, controller.getSelectedCpuAlgorithm(), "Algorithm must be " + alg);
+                    assertNotNull(targetToggle, "Node toggle for " + expectedTitle + " must not be null");
+
+                    // Select algorithm by firing node
+                    targetToggle.fire();
                     assertTrue(targetToggle.isSelected(), targetToggle.getText() + " must be selected");
+                    assertEquals(expectedTitle, summaryTitle.getText(), "Summary title label must display " + expectedTitle);
+                    assertTrue(summaryHook.getText().contains(expectedHookSnippet),
+                            "Summary hook must contain snippet for " + expectedTitle);
 
-                    // Ensure single-selection: all other toggles must NOT be selected
-                    for (int j = 0; j < toggles.length; j++) {
+                    // Exclusive selection invariant: all other 7 nodes must NOT be selected
+                    for (int j = 0; j < toggles.size(); j++) {
                         if (i != j) {
-                            assertFalse(toggles[j].isSelected(), toggles[j].getText() + " must not be selected");
+                            assertFalse(toggles.get(j).isSelected(), toggles.get(j).getText() + " must not be selected when " + expectedTitle + " is active");
                         }
                     }
 
-                    // Test NO-AUTOSELECTION LOSS: attempting to untoggle an active button must be prevented
+                    // Enforce NO-AUTOSELECTION LOSS: untoggle on click/fire must be prevented
                     targetToggle.fire();
-                    assertTrue(targetToggle.isSelected(), "Active toggle " + alg + " must remain selected after click (no selection loss)");
+                    assertTrue(targetToggle.isSelected(), "Active toggle " + expectedTitle + " must remain selected after click (no selection loss)");
                 }
 
                 future.complete(null);
@@ -153,26 +177,46 @@ public class OverviewAlgorithmSelectionTest {
     }
 
     @Test
-    @DisplayName("TQ-01: Responsive stacking switches layout based on container width (< 820px)")
+    @DisplayName("OVERVIEW-NODES: Responsive stacking switches layout based on container width (< 820px)")
     void testResponsiveStacking() throws Exception {
         CompletableFuture<Void> future = new CompletableFuture<>();
         Platform.runLater(() -> {
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/overview.fxml"));
-                loader.load();
+                Parent root = loader.load();
                 OverviewController controller = loader.getController();
 
-                // Default desktop width (e.g. 1100px)
+                GridPane cardFeature = (GridPane) root.lookup("#cardFeature");
+                VBox nodeField = (VBox) root.lookup("#nodeField");
+                VBox detailPanel = (VBox) root.lookup("#detailPanel");
+
+                // Wide desktop layout (>= 820px)
                 controller.updateLayoutResponsiveness(1100.0);
                 assertFalse(controller.isLayoutStacked(), "Wide desktop layout must not be stacked");
+                assertEquals(2, cardFeature.getColumnConstraints().size(),
+                        "Side-by-side feature card must have 2 columns (57% and 43%)");
+                assertEquals(57.0, cardFeature.getColumnConstraints().get(0).getPercentWidth(), 0.01);
+                assertEquals(43.0, cardFeature.getColumnConstraints().get(1).getPercentWidth(), 0.01);
+                assertEquals(0, GridPane.getColumnIndex(nodeField));
+                assertEquals(0, GridPane.getRowIndex(nodeField));
+                assertEquals(1, GridPane.getColumnIndex(detailPanel));
+                assertEquals(0, GridPane.getRowIndex(detailPanel));
 
-                // Compact width below threshold (e.g. 700px)
+                // Compact width below threshold (< 820px)
                 controller.updateLayoutResponsiveness(700.0);
                 assertTrue(controller.isLayoutStacked(), "Layout below 820px must be stacked vertically");
+                assertEquals(1, cardFeature.getColumnConstraints().size(),
+                        "Stacked feature card must have 1 column (100%)");
+                assertEquals(100.0, cardFeature.getColumnConstraints().get(0).getPercentWidth(), 0.01);
+                assertEquals(0, GridPane.getColumnIndex(nodeField));
+                assertEquals(0, GridPane.getRowIndex(nodeField));
+                assertEquals(0, GridPane.getColumnIndex(detailPanel));
+                assertEquals(1, GridPane.getRowIndex(detailPanel));
 
                 // Return to wide width
                 controller.updateLayoutResponsiveness(850.0);
                 assertFalse(controller.isLayoutStacked(), "Layout >= 820px must restore side-by-side arrangement");
+                assertEquals(2, cardFeature.getColumnConstraints().size());
 
                 future.complete(null);
             } catch (Throwable t) {
@@ -184,9 +228,9 @@ public class OverviewAlgorithmSelectionTest {
     }
 
     @Test
-    @DisplayName("TQ-01: PROOF: Navigation transmits algorithm WITHOUT auto-calculation or active task (initial & cached)")
+    @DisplayName("OVERVIEW-NODES: Real Add navigation transmits algorithm WITHOUT auto-calculation (initial & cached)")
     void testAlgorithmPropagationAndNoAutoCalculation() throws Exception {
-        CompletableFuture<MainController> mainFuture = new CompletableFuture<>();
+        CompletableFuture<Object[]> mainFuture = new CompletableFuture<>();
         Platform.runLater(() -> {
             try {
                 AppState.getInstance().resetForTesting();
@@ -195,32 +239,42 @@ public class OverviewAlgorithmSelectionTest {
 
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/main.fxml"));
                 Parent root = loader.load();
+                Scene scene = new Scene(root, 1366, 768);
                 MainController mainCtrl = loader.getController();
-                mainFuture.complete(mainCtrl);
+                mainFuture.complete(new Object[]{mainCtrl, scene});
             } catch (Throwable t) {
                 mainFuture.completeExceptionally(t);
             }
         });
 
-        MainController mainController = mainFuture.get(5, TimeUnit.SECONDS);
+        Object[] mainRes = mainFuture.get(5, TimeUnit.SECONDS);
+        MainController mainController = (MainController) mainRes[0];
+        Scene scene = (Scene) mainRes[1];
 
         try {
             // -------------------------------------------------------------------------
-            // 1. Initial navigation to Graph from Overview with A* selected
+            // 1. Initial navigation to Graph from Overview with A* selected via Add button
             // -------------------------------------------------------------------------
             CompletableFuture<Void> initialGraphFuture = new CompletableFuture<>();
             Platform.runLater(() -> {
                 try {
                     mainController.showView("overview");
-                    OverviewController ovCtrl = (OverviewController) mainController.getController("overview");
-                    assertNotNull(ovCtrl, "OverviewController must exist");
+                    scene.getRoot().applyCss();
+                    scene.getRoot().layout();
 
-                    ovCtrl.setSelectedGraphAlgorithm("A*");
-                    ovCtrl.getBtnOpenGraph().fire();
+                    ToggleButton btnAstar = (ToggleButton) scene.lookup("#btnNodeAstar");
+                    Button btnAdd = (Button) scene.lookup("#btnAddAlgorithm");
+                    assertNotNull(btnAstar, "A* node toggle must exist");
+                    assertNotNull(btnAdd, "Add button must exist");
+
+                    btnAstar.fire();
+                    btnAdd.fire();
+
+                    assertEquals("graph", AppState.getInstance().getCurrentView(),
+                            "Add on graph algorithm must navigate to graph workspace");
 
                     GraphController gc = (GraphController) mainController.getController("graph");
                     assertNotNull(gc, "GraphController must be loaded");
-
                     assertEquals("A*", gc.getSelectedAlgorithm(),
                             "GraphController must receive A* algorithm selected from Overview");
 
@@ -238,21 +292,27 @@ public class OverviewAlgorithmSelectionTest {
             initialGraphFuture.get(5, TimeUnit.SECONDS);
 
             // -------------------------------------------------------------------------
-            // 2. Initial navigation to CPU from Overview with Priority selected
+            // 2. Initial navigation to CPU from Overview with Priority selected via Add button
             // -------------------------------------------------------------------------
             CompletableFuture<Void> initialCpuFuture = new CompletableFuture<>();
             Platform.runLater(() -> {
                 try {
                     mainController.showView("overview");
-                    OverviewController ovCtrl = (OverviewController) mainController.getController("overview");
-                    assertNotNull(ovCtrl);
+                    scene.getRoot().applyCss();
+                    scene.getRoot().layout();
 
-                    ovCtrl.setSelectedCpuAlgorithm("Priority");
-                    ovCtrl.getBtnOpenCpu().fire();
+                    ToggleButton btnPriority = (ToggleButton) scene.lookup("#btnNodePriority");
+                    Button btnAdd = (Button) scene.lookup("#btnAddAlgorithm");
+                    assertNotNull(btnPriority, "Priority node toggle must exist");
+
+                    btnPriority.fire();
+                    btnAdd.fire();
+
+                    assertEquals("cpu", AppState.getInstance().getCurrentView(),
+                            "Add on CPU algorithm must navigate to cpu workspace");
 
                     CpuController cc = (CpuController) mainController.getController("cpu");
                     assertNotNull(cc, "CpuController must be loaded");
-
                     assertEquals("Priority", cc.getSelectedAlgorithm(),
                             "CpuController must receive Priority algorithm selected from Overview");
 
@@ -277,11 +337,14 @@ public class OverviewAlgorithmSelectionTest {
                 try {
                     // Navigate to Graph with Dijkstra
                     mainController.showView("overview");
-                    OverviewController ovCtrl = (OverviewController) mainController.getController("overview");
-                    assertNotNull(ovCtrl);
+                    scene.getRoot().applyCss();
+                    scene.getRoot().layout();
 
-                    ovCtrl.setSelectedGraphAlgorithm("Dijkstra");
-                    ovCtrl.getBtnOpenGraph().fire();
+                    ToggleButton btnDijkstra = (ToggleButton) scene.lookup("#btnNodeDijkstra");
+                    Button btnAdd = (Button) scene.lookup("#btnAddAlgorithm");
+
+                    btnDijkstra.fire();
+                    btnAdd.fire();
 
                     GraphController cachedGc = (GraphController) mainController.getController("graph");
                     assertEquals("Dijkstra", cachedGc.getSelectedAlgorithm(),
@@ -293,8 +356,12 @@ public class OverviewAlgorithmSelectionTest {
 
                     // Navigate to CPU with SRTF
                     mainController.showView("overview");
-                    ovCtrl.setSelectedCpuAlgorithm("SRTF");
-                    ovCtrl.getBtnOpenCpu().fire();
+                    scene.getRoot().applyCss();
+                    scene.getRoot().layout();
+
+                    ToggleButton btnSrtf = (ToggleButton) scene.lookup("#btnNodeSrtf");
+                    btnSrtf.fire();
+                    btnAdd.fire();
 
                     CpuController cachedCc = (CpuController) mainController.getController("cpu");
                     assertEquals("SRTF", cachedCc.getSelectedAlgorithm(),
@@ -326,9 +393,15 @@ public class OverviewAlgorithmSelectionTest {
 
                     // Navigate from Overview Section 2 to Graph
                     mainController.showView("overview");
-                    OverviewController ovCtrl = (OverviewController) mainController.getController("overview");
+                    scene.getRoot().applyCss();
+                    scene.getRoot().layout();
 
-                    ovCtrl.getBtnRunItGraph().fire();
+                    Button btnRunItGraph = (Button) scene.lookup("#btnRunItGraph");
+                    Button btnRunItCpu = (Button) scene.lookup("#btnRunItCpu");
+                    assertNotNull(btnRunItGraph, "btnRunItGraph must exist");
+                    assertNotNull(btnRunItCpu, "btnRunItCpu must exist");
+
+                    btnRunItGraph.fire();
                     assertEquals("graph", AppState.getInstance().getCurrentView());
                     assertEquals("A*", gc.getSelectedAlgorithm(),
                             "Section 2 'Run IT, NOW!' button must not overwrite Graph screen's current algorithm");
@@ -337,7 +410,10 @@ public class OverviewAlgorithmSelectionTest {
 
                     // Navigate from Overview Section 2 to CPU
                     mainController.showView("overview");
-                    ovCtrl.getBtnRunItCpu().fire();
+                    scene.getRoot().applyCss();
+                    scene.getRoot().layout();
+
+                    btnRunItCpu.fire();
                     assertEquals("cpu", AppState.getInstance().getCurrentView());
                     assertEquals("MLFQ", cc.getSelectedAlgorithm(),
                             "Section 2 'Run IT, NOW!' button must not overwrite CPU screen's current algorithm");

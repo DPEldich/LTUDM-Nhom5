@@ -10,12 +10,6 @@
 .cpu-workspace {
     -fx-padding: 10px 16px 10px 16px;
     -fx-spacing: 10px;
-    -fx-background-color: #E9E9EA;
-    -fx-background-radius: 12px;
-}
-.root.theme-dark .cpu-workspace,
-.theme-dark .cpu-workspace {
-    -fx-background-color: #0A0C21;
     -fx-background-radius: 12px;
 }
 
@@ -106,7 +100,7 @@
 }
 
 .cpu-workspace .cpu-inspector {
-    -fx-background-color: #E6E9EE;
+    -fx-background-color: #ECEFF4;
     -fx-border-color: #D3D8E2;
     -fx-border-width: 1px;
     -fx-border-radius: 12px;
@@ -139,10 +133,11 @@
     -fx-max-height: 40px;
     -fx-background-radius: 19px;
     -fx-border-radius: 19px;
-    -fx-background-color: #DDE1E8;
-    -fx-border-color: #CBD2DE;
-    -fx-border-width: 1.5px;
-    -fx-text-fill: #5A6399;
+    -fx-background-color: -choice-glass-sheen;
+    -fx-background-insets: 0;
+    -fx-border-color: -choice-glass-edge;
+    -fx-border-width: 1px;
+    -fx-text-fill: -choice-glass-ink;
     -fx-font-size: 13px; /* was 12px (+1px) */
     -fx-font-weight: 600;
     -fx-padding: 0 8px;
@@ -150,87 +145,23 @@
 }
 
 .cpu-workspace .cpu-alg-toggle:hover {
-    -fx-background-color: #D3D8E2;
-    -fx-text-fill: #343958;
-    -fx-border-color: #5A6399;
+    -fx-background-color: -choice-glass-hover;
+    -fx-border-color: -choice-glass-hover-edge;
 }
 
 .cpu-workspace .cpu-alg-toggle:selected {
-    -fx-background-color: #CDD2E7;
-    -fx-text-fill: #5A6399;
-    -fx-font-size: 13px;
     -fx-font-weight: bold;
-    -fx-border-color: #5A6399;
-    -fx-border-width: 2px;
-    -fx-background-radius: 19px;
-    -fx-border-radius: 19px;
+    -fx-border-color: -choice-glass-accent;
 }
 
-.cpu-workspace .cpu-alg-toggle:selected:hover {
-    -fx-background-color: #BFC5DC;
-    -fx-text-fill: #343958;
-    -fx-border-color: #4D5586;
-}
-
-.cpu-workspace .cpu-alg-toggle:focused,
-.cpu-workspace .cpu-alg-toggle:selected:focused {
-    -fx-border-color: #5A6399;
-    -fx-border-width: 2px;
-    -fx-border-radius: 19px;
-}
-
-/* Dark theme for pill toggles */
-.root.theme-dark .cpu-workspace .cpu-alg-toggle,
-.theme-dark .cpu-workspace .cpu-alg-toggle {
-    -fx-background-color: #141832;
-    -fx-text-fill: #B6BCD4;
-    -fx-border-color: #2C3352;
-    -fx-background-radius: 19px;
-    -fx-border-radius: 19px;
-}
-
-.root.theme-dark .cpu-workspace .cpu-alg-toggle:hover,
-.theme-dark .cpu-workspace .cpu-alg-toggle:hover {
-    -fx-background-color: #1C2244;
-    -fx-text-fill: #FFFFFF;
-    -fx-border-color: #7986CB;
-}
-
-.root.theme-dark .cpu-workspace .cpu-alg-toggle:selected,
-.theme-dark .cpu-workspace .cpu-alg-toggle:selected {
-    -fx-background-color: #30395F;
-    -fx-text-fill: #FFFFFF;
-    -fx-font-weight: bold;
-    -fx-border-color: #7986CB;
-    -fx-border-width: 2px;
-    -fx-background-radius: 19px;
-    -fx-border-radius: 19px;
-}
-
-.root.theme-dark .cpu-workspace .cpu-alg-toggle:selected:hover,
-.theme-dark .cpu-workspace .cpu-alg-toggle:selected:hover {
-    -fx-background-color: #3B4675;
-    -fx-text-fill: #FFFFFF;
-    -fx-border-color: #9FA8DA;
-}
-
-.root.theme-dark .cpu-workspace .cpu-alg-toggle:focused,
-.theme-dark .cpu-workspace .cpu-alg-toggle:focused,
-.root.theme-dark .cpu-workspace .cpu-alg-toggle:selected:focused,
-.theme-dark .cpu-workspace .cpu-alg-toggle:selected:focused {
-    -fx-border-color: #B6BCD4;
-    -fx-border-width: 2px;
-    -fx-border-radius: 19px;
+.cpu-workspace .cpu-alg-toggle:focused {
+    -fx-border-color: -choice-glass-accent;
+    -fx-effect: dropshadow(gaussian, -choice-glass-accent, 3, 0.22, 0, 0);
 }
 
 .cpu-workspace .cpu-alg-toggle:disabled {
     -fx-opacity: 0.5;
 }
-.root.theme-dark .cpu-workspace .cpu-alg-toggle:disabled,
-.theme-dark .cpu-workspace .cpu-alg-toggle:disabled {
-    -fx-opacity: 0.5;
-}
-
 /* Dynamic Process Count row beneath parameters */
 .cpu-workspace .cpu-process-count-row {
     -fx-spacing: 6px;
@@ -537,7 +468,7 @@
 
 /* Section: Process Result Table Container */
 .cpu-workspace .cpu-table-section {
-    -fx-background-color: #E6E9EE;
+    -fx-background-color: #ECEFF4;
     -fx-border-color: #D3D8E2;
     -fx-border-width: 1px;
     -fx-border-radius: 12px;
@@ -557,7 +488,7 @@
 .cpu-workspace .data-table,
 .cpu-workspace .table-view {
     -fx-table-cell-border-color: transparent;
-    -fx-background-color: #E6E9EE;
+    -fx-background-color: #ECEFF4;
     -fx-border-color: #CBD2DE;
     -fx-border-width: 1px;
     -fx-border-radius: 8px;
@@ -573,7 +504,7 @@
 
 .cpu-workspace .data-table .column-header-background,
 .cpu-workspace .data-table.table-view .column-header-background {
-    -fx-background-color: #DDE1E8;
+    -fx-background-color: #E3E7EE;
     -fx-border-color: transparent transparent #CBD2DE transparent;
     -fx-border-width: 0 0 1px 0;
 }
@@ -604,10 +535,10 @@
 
 .cpu-workspace .data-table .table-row-cell,
 .cpu-workspace .data-table.table-view .table-row-cell {
-    -fx-background-color: #E6E9EE;
+    -fx-background-color: #ECEFF4;
     -fx-border-color: transparent transparent #D3D8E2 transparent;
     -fx-border-width: 0 0 1px 0;
-    -fx-padding: 4px 12px;
+    -fx-padding: 0;
     -fx-pref-height: 34px;
 }
 .root.theme-dark .cpu-workspace .data-table .table-row-cell,
@@ -617,6 +548,8 @@
 }
 
 .cpu-workspace .data-table .table-cell {
+    -fx-alignment: CENTER;
+    -fx-padding: 4px 12px;
     -fx-border-color: transparent;
     -fx-border-width: 0;
     -fx-font-size: 13px;
@@ -627,7 +560,7 @@
 }
 
 .cpu-workspace .data-table .table-row-cell:odd {
-    -fx-background-color: #DFE3E9;
+    -fx-background-color: #E5E9EF;
 }
 .root.theme-dark .cpu-workspace .data-table .table-row-cell:odd {
     -fx-background-color: #0F1229;
@@ -635,11 +568,17 @@
 
 .cpu-workspace .data-table .table-row-cell:hover,
 .cpu-workspace .data-table.table-view .table-row-cell:hover {
-    -fx-background-color: #DDE1E8;
+    -fx-background-color: #E3E7EE;
 }
 .root.theme-dark .cpu-workspace .data-table .table-row-cell:hover,
 .theme-dark .cpu-workspace .data-table .table-row-cell:hover {
     -fx-background-color: #171B36;
+}
+
+.cpu-workspace .cpu-table.table-view .table-row-cell:empty,
+.root.theme-dark .cpu-workspace .cpu-table.table-view .table-row-cell:empty {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
 }
 
 .cpu-workspace .data-table .table-row-cell:selected,
@@ -669,7 +608,7 @@
 }
 
 .cpu-workspace .data-table .corner {
-    -fx-background-color: #DDE1E8;
+    -fx-background-color: #E3E7EE;
 }
 .root.theme-dark .cpu-workspace .data-table .corner {
     -fx-background-color: #141832;
@@ -677,7 +616,7 @@
 
 .cpu-workspace .data-table .filler,
 .cpu-workspace .data-table.table-view .filler {
-    -fx-background-color: #DDE1E8;
+    -fx-background-color: #E3E7EE;
     -fx-background-insets: 0;
     -fx-border-color: transparent;
     -fx-border-width: 0;

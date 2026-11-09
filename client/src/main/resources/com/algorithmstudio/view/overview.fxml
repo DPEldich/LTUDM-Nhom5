@@ -1,113 +1,116 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.Group?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+<?import javafx.scene.text.Text?>
+<?import javafx.scene.text.TextFlow?>
 
 <VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:id="overviewRoot"
       fx:controller="com.algorithmstudio.controller.OverviewController"
       spacing="16" styleClass="workspace-page, overview-page">
 
-    <!-- 1. Page Header (Clean, no redundant subtitles or legacy KPI chips) -->
-    <VBox spacing="4">
-        <Label text="Tổng quan hệ thống" styleClass="page-title, overview-page-title" />
-    </VBox>
+    <!-- 1. Page Header -->
+    <Label fx:id="overviewTitle" text="Tổng quan hệ thống" styleClass="page-title, overview-page-title" graphicTextGap="10" />
 
-    <!-- 2. Phần 1 — Tổng quan hệ thống (2 Algorithm Selectors & Navigation Cards) -->
-    <GridPane fx:id="gridSection1" hgap="16" vgap="16">
+    <!-- 2. Phần 1 — Tổng quan hệ thống (Unified Algorithm Explorer Feature Card) -->
+    <GridPane fx:id="cardFeature" styleClass="overview-feature-card" minHeight="-Infinity">
         <columnConstraints>
-            <ColumnConstraints percentWidth="50" hgrow="ALWAYS" />
-            <ColumnConstraints percentWidth="50" hgrow="ALWAYS" />
+            <ColumnConstraints percentWidth="57" hgrow="ALWAYS" />
+            <ColumnConstraints percentWidth="43" hgrow="ALWAYS" />
         </columnConstraints>
 
-        <!-- Card 1: Đường đi ngắn nhất -->
-        <VBox fx:id="cardGraphSelector" styleClass="overview-card" GridPane.columnIndex="0" GridPane.rowIndex="0" spacing="12">
-            <!-- Header -->
-            <HBox alignment="CENTER_LEFT" spacing="10">
-                <StackPane fx:id="iconGraphSelector" styleClass="overview-icon-box" minWidth="-Infinity" />
-                <Label text="Đường đi ngắn nhất" styleClass="section-title" HBox.hgrow="ALWAYS" minWidth="0" />
-            </HBox>
-
-            <!-- Algorithm Selector (Reusing Graph ComboBox control & style) -->
-            <ComboBox fx:id="comboGraphAlgorithm" maxWidth="Infinity" styleClass="combo-box, overview-combobox"
-                      accessibleText="Chọn thuật toán đồ thị" />
-
-            <!-- Flexible vertical spacer to align bottom buttons across columns -->
-            <Region VBox.vgrow="ALWAYS" minHeight="4" />
-
-            <!-- Action Row -->
-            <HBox alignment="CENTER_RIGHT">
-                <Button fx:id="btnOpenGraph" text="Mở đồ thị" styleClass="btn-primary" minWidth="-Infinity"
-                        accessibleText="Mở màn hình trực quan thuật toán đồ thị với thuật toán đã chọn" />
-            </HBox>
-        </VBox>
-
-        <!-- Card 2: Lập lịch CPU -->
-        <VBox fx:id="cardCpuSelector" styleClass="overview-card" GridPane.columnIndex="1" GridPane.rowIndex="0" spacing="12">
-            <!-- Header -->
-            <HBox alignment="CENTER_LEFT" spacing="10">
-                <StackPane fx:id="iconCpuSelector" styleClass="overview-icon-box" minWidth="-Infinity" />
-                <Label text="Lập lịch CPU" styleClass="section-title" HBox.hgrow="ALWAYS" minWidth="0" />
-            </HBox>
-
-            <!-- Algorithm Selector (Reusing CPU 2x3 ToggleGroup control & style) -->
-            <GridPane fx:id="gridCpuAlgorithms" styleClass="cpu-alg-grid" hgap="8" vgap="8">
+        <!-- Left: Node Field (Eight staggered, tilted algorithm tiles) -->
+        <VBox fx:id="nodeField" styleClass="overview-node-field" GridPane.columnIndex="0" GridPane.rowIndex="0">
+            <GridPane fx:id="gridAlgorithmNodes" styleClass="algorithm-nodes-grid" alignment="CENTER" VBox.vgrow="ALWAYS">
                 <columnConstraints>
-                    <ColumnConstraints percentWidth="33.333333" hgrow="ALWAYS" />
-                    <ColumnConstraints percentWidth="33.333333" hgrow="ALWAYS" />
-                    <ColumnConstraints percentWidth="33.333333" hgrow="ALWAYS" />
+                    <ColumnConstraints percentWidth="25" halignment="CENTER" hgrow="ALWAYS" />
+                    <ColumnConstraints percentWidth="25" halignment="CENTER" hgrow="ALWAYS" />
+                    <ColumnConstraints percentWidth="25" halignment="CENTER" hgrow="ALWAYS" />
+                    <ColumnConstraints percentWidth="25" halignment="CENTER" hgrow="ALWAYS" />
                 </columnConstraints>
                 <rowConstraints>
-                    <RowConstraints minHeight="36" prefHeight="36" maxHeight="36" vgrow="NEVER" />
-                    <RowConstraints minHeight="36" prefHeight="36" maxHeight="36" vgrow="NEVER" />
+                    <RowConstraints valignment="CENTER" vgrow="ALWAYS" />
+                    <RowConstraints valignment="CENTER" vgrow="ALWAYS" />
                 </rowConstraints>
                 <fx:define>
-                    <ToggleGroup fx:id="algToggleGroup" />
+                    <ToggleGroup fx:id="nodeToggleGroup" />
                 </fx:define>
-                <!-- Row 0: FCFS, SJF, Priority -->
-                <ToggleButton fx:id="btnAlgFcfs" text="FCFS" toggleGroup="$algToggleGroup"
-                              styleClass="cpu-alg-toggle, overview-alg-toggle" maxWidth="Infinity" maxHeight="Infinity"
-                              GridPane.columnIndex="0" GridPane.rowIndex="0"
-                              accessibleText="Thuật toán điều phối FCFS" />
-                <ToggleButton fx:id="btnAlgSjf" text="SJF" toggleGroup="$algToggleGroup"
-                              styleClass="cpu-alg-toggle, overview-alg-toggle" maxWidth="Infinity" maxHeight="Infinity"
-                              GridPane.columnIndex="1" GridPane.rowIndex="0"
-                              accessibleText="Thuật toán điều phối SJF" />
-                <ToggleButton fx:id="btnAlgPriority" text="Priority" toggleGroup="$algToggleGroup"
-                              styleClass="cpu-alg-toggle, overview-alg-toggle" maxWidth="Infinity" maxHeight="Infinity"
-                              GridPane.columnIndex="2" GridPane.rowIndex="0"
-                              accessibleText="Thuật toán điều phối Priority" />
-                <!-- Row 1: RR, SRTF, MLFQ -->
-                <ToggleButton fx:id="btnAlgRr" text="RR" toggleGroup="$algToggleGroup" selected="true"
-                              styleClass="cpu-alg-toggle, overview-alg-toggle" maxWidth="Infinity" maxHeight="Infinity"
-                              GridPane.columnIndex="0" GridPane.rowIndex="1"
-                              accessibleText="Thuật toán điều phối Round Robin (RR)" />
-                <ToggleButton fx:id="btnAlgSrtf" text="SRTF" toggleGroup="$algToggleGroup"
-                              styleClass="cpu-alg-toggle, overview-alg-toggle" maxWidth="Infinity" maxHeight="Infinity"
-                              GridPane.columnIndex="1" GridPane.rowIndex="1"
-                              accessibleText="Thuật toán điều phối SRTF" />
-                <ToggleButton fx:id="btnAlgMlfq" text="MLFQ" toggleGroup="$algToggleGroup"
-                              styleClass="cpu-alg-toggle, overview-alg-toggle" maxWidth="Infinity" maxHeight="Infinity"
-                              GridPane.columnIndex="2" GridPane.rowIndex="1"
-                              accessibleText="Thuật toán điều phối MLFQ" />
+
+                <!-- Row 0: Dijkstra, A*, FCFS, SJF -->
+                <StackPane GridPane.columnIndex="0" GridPane.rowIndex="0">
+                    <ToggleButton fx:id="btnNodeDijkstra" text="Dijkstra" toggleGroup="$nodeToggleGroup" selected="true" rotate="-5"
+                                  styleClass="algorithm-node, algo-node-dijkstra" accessibleText="Thuật toán Dijkstra" />
+                </StackPane>
+                <StackPane translateY="-6" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                    <ToggleButton fx:id="btnNodeAstar" text="A*" toggleGroup="$nodeToggleGroup" rotate="5"
+                                  styleClass="algorithm-node, algo-node-astar" accessibleText="Thuật toán A*" />
+                </StackPane>
+                <StackPane translateY="5" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                    <ToggleButton fx:id="btnNodeFcfs" text="FCFS" toggleGroup="$nodeToggleGroup" rotate="-5"
+                                  styleClass="algorithm-node, algo-node-fcfs" accessibleText="Thuật toán FCFS" />
+                </StackPane>
+                <StackPane GridPane.columnIndex="3" GridPane.rowIndex="0">
+                    <ToggleButton fx:id="btnNodeSjf" text="SJF" toggleGroup="$nodeToggleGroup" rotate="5"
+                                  styleClass="algorithm-node, algo-node-sjf" accessibleText="Thuật toán SJF" />
+                </StackPane>
+
+                <!-- Row 1: Priority, RR, SRTF, MLFQ (Shared bottom-stagger class) -->
+                <StackPane styleClass="bottom-stagger" translateY="-6" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                    <ToggleButton fx:id="btnNodePriority" text="Priority" toggleGroup="$nodeToggleGroup" rotate="-5"
+                                  styleClass="algorithm-node, algo-node-priority" accessibleText="Thuật toán Priority" />
+                </StackPane>
+                <StackPane styleClass="bottom-stagger" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                    <ToggleButton fx:id="btnNodeRr" text="RR" toggleGroup="$nodeToggleGroup" rotate="5"
+                                  styleClass="algorithm-node, algo-node-rr" accessibleText="Thuật toán Round Robin" />
+                </StackPane>
+                <StackPane styleClass="bottom-stagger" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                    <ToggleButton fx:id="btnNodeSrtf" text="SRTF" toggleGroup="$nodeToggleGroup" rotate="-5"
+                                  styleClass="algorithm-node, algo-node-srtf" accessibleText="Thuật toán SRTF" />
+                </StackPane>
+                <StackPane styleClass="bottom-stagger" translateY="5" GridPane.columnIndex="3" GridPane.rowIndex="1">
+                    <ToggleButton fx:id="btnNodeMlfq" text="MLFQ" toggleGroup="$nodeToggleGroup" rotate="5"
+                                  styleClass="algorithm-node, algo-node-mlfq" accessibleText="Thuật toán MLFQ" />
+                </StackPane>
             </GridPane>
+        </VBox>
 
-            <!-- Flexible vertical spacer to align bottom buttons across columns -->
-            <Region VBox.vgrow="ALWAYS" minHeight="4" />
-
-            <!-- Action Row -->
-            <HBox alignment="CENTER_RIGHT">
-                <Button fx:id="btnOpenCpu" text="Mở lập lịch" styleClass="btn-primary" minWidth="-Infinity"
-                        accessibleText="Mở màn hình trực quan lập lịch CPU với thuật toán đã chọn" />
+        <!-- Right: Detail Panel (Title, Hook, Add CTA directly ~16px below summary) -->
+        <VBox fx:id="detailPanel" styleClass="overview-detail-panel" spacing="16" minHeight="-Infinity" GridPane.columnIndex="1" GridPane.rowIndex="0">
+            <VBox fx:id="detailCopyContainer" styleClass="summary-copy" spacing="8">
+                <Label fx:id="summaryTitle" text="Dijkstra" styleClass="summary-title" wrapText="true" />
+                <Label fx:id="summaryHook" styleClass="summary-hook" wrapText="true" />
+            </VBox>
+            <HBox styleClass="action-row" alignment="CENTER_LEFT">
+                <Button fx:id="btnAddAlgorithm" text="Add" styleClass="btn-add-algorithm"
+                        accessibleText="Add Dijkstra" />
             </HBox>
         </VBox>
     </GridPane>
 
     <!-- 3. Phần 2 — Run IT, NOW! (Sample Data Cards) -->
-    <VBox spacing="8">
-        <Label text="Run IT, NOW!" styleClass="section-title, overview-run-title" />
-    </VBox>
+    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="overview-run-title">
+        <VBox.margin>
+            <Insets top="4" />
+        </VBox.margin>
+        <Group mouseTransparent="true">
+            <!-- Supabase logo geometry from packages/common/assets/images/supabase-logo-icon.svg. -->
+            <Group scaleX="0.16" scaleY="0.16">
+                <SVGPath styleClass="overview-supabase-lower"
+                         content="M63.7076 110.284C60.8481 113.885 55.0502 111.912 54.9813 107.314L53.9738 40.0627L99.1935 40.0627C107.384 40.0627 111.952 49.5228 106.859 55.9374L63.7076 110.284Z" />
+                <SVGPath styleClass="overview-supabase-upper"
+                         content="M45.317 2.07103C48.1765 -1.53037 53.9745 0.442937 54.0434 5.041L54.4849 72.2922H9.83113C1.64038 72.2922 -2.92775 62.8321 2.1655 56.4175L45.317 2.07103Z" />
+            </Group>
+        </Group>
+        <TextFlow accessibleText="Run IT, NOW!">
+            <Text text="Run " styleClass="overview-run-word" />
+            <Text text="IT" styleClass="overview-run-word, overview-run-emphasis" />
+            <Text text=", NOW!" styleClass="overview-run-word" />
+        </TextFlow>
+    </HBox>
 
     <GridPane fx:id="gridSection2" hgap="16" vgap="16">
         <columnConstraints>
@@ -116,38 +119,41 @@
         </columnConstraints>
 
         <!-- Sample Card 1: Đường đi ngắn nhất -->
-        <VBox fx:id="cardGraphSample" styleClass="overview-card" GridPane.columnIndex="0" GridPane.rowIndex="0" spacing="12">
+        <VBox fx:id="cardGraphSample" styleClass="overview-card" GridPane.columnIndex="0" GridPane.rowIndex="0"
+              accessibleHelp="Thông số minh họa cho thuật toán Dijkstra">
             <!-- Header -->
             <HBox alignment="CENTER_LEFT" spacing="10">
                 <StackPane fx:id="iconGraphSampleCard" styleClass="overview-icon-box" minWidth="-Infinity" />
-                <Label text="Đường đi ngắn nhất" styleClass="section-title" HBox.hgrow="ALWAYS" minWidth="0" />
-                <Label text="Dữ liệu mẫu" styleClass="overview-sample-badge" minWidth="-Infinity"
-                       accessibleText="Dữ liệu mẫu, không phải kết quả tính toán thời gian thực" />
+                <VBox spacing="2">
+                    <Label text="Đường đi ngắn nhất" styleClass="section-title" wrapText="true" />
+                    <Label text="Dijkstra" styleClass="overview-card-subtitle" />
+                </VBox>
             </HBox>
 
             <!-- Inline Metric Strip -->
-            <HBox styleClass="overview-metric-strip">
-                <VBox styleClass="overview-metric-cell" HBox.hgrow="ALWAYS">
-                    <Label text="Đỉnh" styleClass="overview-metric-key" />
+            <GridPane styleClass="overview-metric-strip" hgap="12">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="33.333" />
+                    <ColumnConstraints percentWidth="33.333" />
+                    <ColumnConstraints percentWidth="33.334" />
+                </columnConstraints>
+                <VBox styleClass="overview-metric-cell" GridPane.columnIndex="0">
                     <Label text="12" styleClass="overview-metric-val" />
+                    <Label text="Đỉnh" styleClass="overview-metric-key" />
                 </VBox>
-                <VBox styleClass="overview-metric-cell" HBox.hgrow="ALWAYS">
-                    <Label text="Cạnh" styleClass="overview-metric-key" />
+                <VBox styleClass="overview-metric-cell" GridPane.columnIndex="1">
                     <Label text="18" styleClass="overview-metric-val" />
+                    <Label text="Cạnh" styleClass="overview-metric-key" />
                 </VBox>
-                <VBox styleClass="overview-metric-cell" HBox.hgrow="ALWAYS">
-                    <Label text="Thuật toán" styleClass="overview-metric-key" />
-                    <Label text="Dijkstra" styleClass="overview-metric-val" />
-                </VBox>
-                <VBox styleClass="overview-metric-cell" HBox.hgrow="ALWAYS">
-                    <Label text="Chi phí" styleClass="overview-metric-key" />
+                <VBox styleClass="overview-metric-cell" GridPane.columnIndex="2">
                     <Label text="16" styleClass="overview-metric-val" />
+                    <Label text="Chi phí" styleClass="overview-metric-key" />
                 </VBox>
-            </HBox>
+            </GridPane>
 
             <!-- Bottom Action Row -->
             <HBox spacing="8" alignment="CENTER_LEFT">
-                <Label fx:id="pathChipGraph" text="A → C → F → J → L" styleClass="overview-chip, mono-font" minWidth="-Infinity" />
+                <Label text="A → C → F → J → L" styleClass="overview-chip, mono-font" minWidth="-Infinity" />
                 <Region HBox.hgrow="ALWAYS" />
                 <Button fx:id="btnRunItGraph" text="Mở đồ thị" styleClass="btn-primary" minWidth="-Infinity"
                         accessibleText="Mở màn hình trực quan thuật toán đồ thị" />
@@ -155,38 +161,41 @@
         </VBox>
 
         <!-- Sample Card 2: Lập lịch CPU -->
-        <VBox fx:id="cardCpuSample" styleClass="overview-card" GridPane.columnIndex="1" GridPane.rowIndex="0" spacing="12">
+        <VBox fx:id="cardCpuSample" styleClass="overview-card" GridPane.columnIndex="1" GridPane.rowIndex="0"
+              accessibleHelp="Thông số minh họa cho thuật toán Round Robin">
             <!-- Header -->
             <HBox alignment="CENTER_LEFT" spacing="10">
                 <StackPane fx:id="iconCpuSampleCard" styleClass="overview-icon-box" minWidth="-Infinity" />
-                <Label text="Lập lịch CPU" styleClass="section-title" HBox.hgrow="ALWAYS" minWidth="0" />
-                <Label text="Dữ liệu mẫu" styleClass="overview-sample-badge" minWidth="-Infinity"
-                       accessibleText="Dữ liệu mẫu, không phải kết quả tính toán thời gian thực" />
+                <VBox spacing="2">
+                    <Label text="Lập lịch CPU" styleClass="section-title" wrapText="true" />
+                    <Label text="Round Robin" styleClass="overview-card-subtitle" />
+                </VBox>
             </HBox>
 
             <!-- Inline Metric Strip -->
-            <HBox styleClass="overview-metric-strip">
-                <VBox styleClass="overview-metric-cell" HBox.hgrow="ALWAYS">
-                    <Label text="Tiến trình" styleClass="overview-metric-key" />
+            <GridPane styleClass="overview-metric-strip" hgap="12">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="33.333" />
+                    <ColumnConstraints percentWidth="33.333" />
+                    <ColumnConstraints percentWidth="33.334" />
+                </columnConstraints>
+                <VBox styleClass="overview-metric-cell" GridPane.columnIndex="0">
                     <Label text="6" styleClass="overview-metric-val" />
+                    <Label text="Tiến trình" styleClass="overview-metric-key" />
                 </VBox>
-                <VBox styleClass="overview-metric-cell" HBox.hgrow="ALWAYS">
-                    <Label text="Thuật toán" styleClass="overview-metric-key" />
-                    <Label text="Round Robin" styleClass="overview-metric-val" />
-                </VBox>
-                <VBox styleClass="overview-metric-cell" HBox.hgrow="ALWAYS">
-                    <Label text="Quantum" styleClass="overview-metric-key" />
+                <VBox styleClass="overview-metric-cell" GridPane.columnIndex="1">
                     <Label text="3" styleClass="overview-metric-val" />
+                    <Label text="Quantum" styleClass="overview-metric-key" />
                 </VBox>
-                <VBox styleClass="overview-metric-cell" HBox.hgrow="ALWAYS">
-                    <Label text="TG chờ TB" styleClass="overview-metric-key" />
+                <VBox styleClass="overview-metric-cell" GridPane.columnIndex="2">
                     <Label text="6.8" styleClass="overview-metric-val" />
+                    <Label text="Chờ trung bình" styleClass="overview-metric-key" wrapText="true" />
                 </VBox>
-            </HBox>
+            </GridPane>
 
             <!-- Bottom Action Row -->
             <HBox spacing="8" alignment="CENTER_LEFT">
-                <Label fx:id="pathChipCpu" text="Gantt timeline 0 → 25" styleClass="overview-chip, mono-font" minWidth="-Infinity" />
+                <Label text="Gantt · 0 → 25" styleClass="overview-chip, mono-font" minWidth="-Infinity" />
                 <Region HBox.hgrow="ALWAYS" />
                 <Button fx:id="btnRunItCpu" text="Mở lập lịch" styleClass="btn-primary" minWidth="-Infinity"
                         accessibleText="Mở màn hình trực quan lập lịch CPU" />

@@ -170,7 +170,7 @@
                             maxWidth="Infinity" defaultButton="true"
                             accessibleText="Chạy mô phỏng lập lịch CPU" />
                     <StackPane fx:id="wrapperCpuCompare" styleClass="trial-lock-wrapper" maxWidth="Infinity">
-                        <Button fx:id="btnCpuCompare" text="Compare Algorithms" styleClass="btn, btn-secondary"
+                        <Button fx:id="btnCpuCompare" text="So sánh thuật toán" styleClass="btn, btn-secondary"
                                 maxWidth="Infinity"
                                 accessibleText="So sánh 6 thuật toán lập lịch CPU" />
                     </StackPane>

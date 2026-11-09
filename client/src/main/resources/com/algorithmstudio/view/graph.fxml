@@ -73,13 +73,13 @@
                         </VBox>
                     </GridPane>
 
-                    <VBox spacing="4">
+                    <VBox spacing="4" styleClass="graph-choice">
                         <Label fx:id="lblGraphAlgorithm" text="Thuật toán" styleClass="graph-field-label" />
                         <ComboBox fx:id="graphAlgorithm" maxWidth="Infinity"
                                   accessibleText="Lựa chọn thuật toán tìm đường đi" />
                     </VBox>
 
-                    <VBox spacing="4">
+                    <VBox spacing="4" styleClass="graph-choice">
                         <Label fx:id="lblGraphMode" text="Chế độ" styleClass="graph-field-label" />
                         <ComboBox fx:id="graphMode" maxWidth="Infinity"
                                   accessibleText="Chế độ phân tích đồ thị" />

@@ -140,7 +140,6 @@ public class CpuSimulationModalController implements Initializable {
     @FXML private Button btnNext;
     @FXML private Button btnReset;
     @FXML private ComboBox<String> cmbSpeed;
-    @FXML private Label lblFooterHint;
     @FXML private Button btnModalClose;
 
     // Lifecycle & Session State

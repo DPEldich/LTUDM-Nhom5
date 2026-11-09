@@ -47,7 +47,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Meaningful, focused UI test suite for ACCOUNT-UI-01 (Loop 1 refactor):
  * - Scoped actual computed font measurement: baseline vs after (+1px exactly once).
- * - Scoped theme colors: Light (page #E9E9EA, comp #E6E9EE, fg #5A6399) & Dark (page/comp #0A0C21, fg #B6BCD4).
+ * - Scoped theme colors for the account workspace and its components.
  * - Exact Stage/Scene sizing at 1366x900 and 1000x680 across expanded & collapsed sidebar.
  * - Sidebar animation forced finish & verified width (expanded >= 240px vs collapsed <= 65px) and distinct hashes.
  * - Compact view scroll to bottom verifying logout button and full lower card accessibility.
@@ -328,7 +328,7 @@ public class AccountUi01Test {
 
     @Test
     @Order(2)
-    @DisplayName("2. Color Palette: Light (#E9E9EA / #E6E9EE / #5A6399) & Dark (#0A0C21 / #B6BCD4)")
+    @DisplayName("2. Color Palette: brighter light and dark workspace backgrounds")
     void test02_ColorPalette() throws Exception {
         runFx(() -> {
             User demoUser = new User("demo", "demo123", "Tài khoản Demo", "Nam", "2000-01-15");
@@ -370,7 +370,7 @@ public class AccountUi01Test {
                 String beFg = getTextFillHex(btnEdit);
                 String blFg = getTextFillHex(btnLogout);
 
-                assertEquals("#e9e9ea", wsBg.toLowerCase(), "Light workspace background must be #E9E9EA");
+                assertEquals("#f4f4f5", wsBg.toLowerCase(), "Light workspace background must be #F4F4F5");
                 assertEquals("#e6e9ee", sfBg.toLowerCase(), "Light surface background must be #E6E9EE");
                 assertEquals("#e6e9ee", nbBg.toLowerCase(), "Light note box background must be #E6E9EE");
                 assertEquals("#5a6399", avBg.toLowerCase(), "Light avatar background must be #5A6399");
@@ -422,7 +422,7 @@ public class AccountUi01Test {
                 String beFg = getTextFillHex(btnEdit);
                 String blFg = getTextFillHex(btnLogout);
 
-                assertEquals("#0a0c21", wsBg.toLowerCase(), "Dark workspace background must be #0A0C21");
+                assertEquals("#151831", wsBg.toLowerCase(), "Dark workspace background must be #151831");
                 assertEquals("#0a0c21", sfBg.toLowerCase(), "Dark surface background must be #0A0C21");
                 assertEquals("#0a0c21", nbBg.toLowerCase(), "Dark note box background must be #0A0C21");
                 assertEquals("#b6bcd4", avFg.toLowerCase(), "Dark avatar text must be #B6BCD4");
@@ -866,11 +866,11 @@ public class AccountUi01Test {
 
         sb.append("--- 2. COMPUTED NUMERIC COLORS ---\n");
         sb.append("Light Mode:\n");
-        sb.append("  page_background:      ").append(measurements.get("color_light_workspace_bg")).append(" (Target #E9E9EA)\n");
+        sb.append("  page_background:      ").append(measurements.get("color_light_workspace_bg")).append(" (Target #F4F4F5)\n");
         sb.append("  component_background: ").append(measurements.get("color_light_surface_bg")).append(" (Target #E6E9EE)\n");
         sb.append("  main_foreground:      ").append(measurements.get("color_light_main_fg")).append(" (Target #5A6399)\n");
         sb.append("Dark Mode:\n");
-        sb.append("  page_background:      ").append(measurements.get("color_dark_workspace_bg")).append(" (Target #0A0C21)\n");
+        sb.append("  page_background:      ").append(measurements.get("color_dark_workspace_bg")).append(" (Target #151831)\n");
         sb.append("  component_background: ").append(measurements.get("color_dark_surface_bg")).append(" (Target #0A0C21)\n");
         sb.append("  main_foreground:      ").append(measurements.get("color_dark_main_fg")).append(" (Target #B6BCD4)\n\n");
 

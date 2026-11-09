@@ -42,7 +42,7 @@
             <StackPane fx:id="formViewport" id="formViewport" alignment="TOP_CENTER">
 
                 <!-- Panel 1: Login Form -->
-                <VBox fx:id="panelLogin" id="panelLogin" styleClass="auth-lavender-form-box" spacing="14">
+                <VBox fx:id="panelLogin" id="panelLogin" styleClass="auth-lavender-form-box" spacing="19">
                     <!-- General / Server Error Message -->
                     <Label fx:id="msgLogin" id="msgLogin" styleClass="auth-error-msg" wrapText="true" visible="false" managed="false" />
 
@@ -90,7 +90,7 @@
                 </VBox>
 
                 <!-- Panel 2: Register Form -->
-                <VBox fx:id="panelRegister" id="panelRegister" styleClass="auth-lavender-form-box" spacing="12" visible="false" managed="false">
+                <VBox fx:id="panelRegister" id="panelRegister" styleClass="auth-lavender-form-box" spacing="17" visible="false" managed="false">
                     <!-- General / Server Error Message -->
                     <Label fx:id="msgRegister" id="msgRegister" styleClass="auth-error-msg" wrapText="true" visible="false" managed="false" />
 
@@ -136,7 +136,7 @@
                     </VBox>
 
                     <!-- Gender & Date of Birth Row -->
-                    <HBox fx:id="regGenderDobBox" id="regGenderDobBox" spacing="10">
+                    <HBox fx:id="regGenderDobBox" id="regGenderDobBox" spacing="15">
                         <VBox styleClass="lavender-field-group" minWidth="0" prefWidth="0" HBox.hgrow="ALWAYS">
                             <StackPane styleClass="lavender-input-wrapper">
                                 <ComboBox fx:id="regGender" id="regGender" minWidth="0" maxWidth="Infinity" styleClass="lavender-combo-field"

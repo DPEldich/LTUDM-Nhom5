@@ -10,12 +10,6 @@
 .graph-workspace {
     -fx-padding: 12px 16px 14px 16px;
     -fx-spacing: 12px;
-    -fx-background-color: #E9E9EA;
-    -fx-background-radius: 12px;
-}
-.root.theme-dark .graph-workspace,
-.theme-dark .graph-workspace {
-    -fx-background-color: #0A0C21;
     -fx-background-radius: 12px;
 }
 
@@ -335,6 +329,22 @@
 .root.theme-dark .graph-workspace .combo-box .cell,
 .theme-dark .graph-workspace .combo-box .cell {
     -fx-text-fill: #B6BCD4;
+}
+
+.graph-workspace .graph-choice .floating-field-outline {
+    -fx-background-color: -choice-glass-sheen;
+    -fx-background-radius: 8px;
+    -fx-border-color: -choice-glass-edge;
+    -fx-border-width: 1px;
+}
+
+.graph-workspace .graph-choice .floating-field-wrapper:hover .floating-field-outline {
+    -fx-background-color: -choice-glass-hover;
+    -fx-border-color: -choice-glass-hover-edge;
+}
+
+.graph-workspace .graph-choice .floating-field-wrapper:field-focused .floating-field-outline {
+    -fx-border-color: -choice-glass-accent;
 }
 
 /* -----------------------------------------------------------------------------

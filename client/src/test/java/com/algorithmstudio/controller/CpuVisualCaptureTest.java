@@ -258,7 +258,7 @@ public class CpuVisualCaptureTest {
         assertNotNull(bg, "Table filler background must not be null in " + theme + " theme");
         assertFalse(bg.getFills().isEmpty(), "Table filler must have background fills in " + theme + " theme");
         Paint fill = bg.getFills().get(0).getFill();
-        Color expectedColor = Color.web(theme.equalsIgnoreCase("dark") ? "#141832" : "#DDE1E8");
+        Color expectedColor = Color.web(theme.equalsIgnoreCase("dark") ? "#141832" : "#E3E7EE");
         assertEquals(expectedColor, fill, "Table filler fill must match header background color (" + expectedColor + ") in " + theme + " theme");
 
         if (filler.getBorder() != null) {
@@ -435,7 +435,7 @@ public class CpuVisualCaptureTest {
             auditReport.append("================================================================================\n");
             auditReport.append("AlgoVisual Task CPU-UI-01 Visual Verification & Geometric Audit Report\n");
             auditReport.append("Generated on: 2026-10-17 | Scope: Tab Lập lịch CPU (Screenshots & Measurements)\n");
-            auditReport.append("Design Contract: Light (#E9E9EA / #E6E9EE / #5A6399) | Dark (#0A0C21 / #B6BCD4)\n");
+            auditReport.append("Design Contract: Light (#F4F4F5 / #E6E9EE / #5A6399) | Dark (#151831 / #B6BCD4)\n");
             auditReport.append("================================================================================\n\n");
 
             try {

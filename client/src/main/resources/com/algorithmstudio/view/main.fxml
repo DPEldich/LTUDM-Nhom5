@@ -16,7 +16,7 @@
         <left>
             <VBox fx:id="sidebar" prefWidth="248" minWidth="56" maxWidth="248" styleClass="shell-sidebar" spacing="4">
                 <!-- 1. Brand Identity with Accessible Toggle Logo Button -->
-                <HBox fx:id="sidebarBrand" alignment="CENTER_LEFT" spacing="8" styleClass="sidebar-brand-box" minHeight="44" prefHeight="44" maxHeight="44">
+                <HBox fx:id="sidebarBrand" alignment="CENTER_LEFT" spacing="6" styleClass="sidebar-brand-box" minHeight="44" prefHeight="44" maxHeight="44">
                     <Button fx:id="btnSidebarToggle" styleClass="sidebar-logo-btn" accessibleText="Thu gọn thanh điều hướng (Ctrl+B)">
                         <tooltip>
                             <Tooltip text="Thu gọn thanh điều hướng (Ctrl+B)" />
@@ -33,7 +33,7 @@
                 <Region prefHeight="8" />
 
                 <!-- Navigation Items (normal readable UI font, no decorative uppercase/monospace) -->
-                <VBox spacing="4">
+                <VBox spacing="5">
                     <Button fx:id="btnNavOverview" text="Tổng quan" styleClass="nav-button" maxWidth="Infinity" accessibleText="Tổng quan hệ thống">
                         <tooltip><Tooltip text="Tổng quan hệ thống" /></tooltip>
                     </Button>
@@ -48,7 +48,7 @@
                     </Button>
                 </VBox>
 
-                <Region prefHeight="8" />
+                <Region prefHeight="9" />
 
                 <VBox fx:id="boxAccountNav" spacing="4">
                     <Button fx:id="btnNavAccount" text="Tài khoản" styleClass="nav-button" maxWidth="Infinity" accessibleText="Quản lý tài khoản">

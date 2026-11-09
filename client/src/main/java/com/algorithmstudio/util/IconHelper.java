@@ -92,6 +92,9 @@ public class IconHelper {
         ICON_PATHS.put("chevron-right", "M9 18l6-6-6-6");
         ICON_PATHS.put("alert-circle", "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 6v4m0 4h.01");
         ICON_PATHS.put("search", "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm10 2l-4.35-4.35");
+        ICON_PATHS.put("compass", "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm4.24 5.76l-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z");
+        ICON_PATHS.put("list-ordered", "M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1");
+        ICON_PATHS.put("layers", "M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5");
     }
 
     /**

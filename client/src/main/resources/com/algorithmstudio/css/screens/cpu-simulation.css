@@ -559,11 +559,6 @@
     -fx-alignment: CENTER_LEFT;
 }
 
-.simulation-modal-root .simulation-footer-note {
-    -fx-font-size: 12px;
-    -fx-text-fill: -color-fg-muted;
-}
-
 .simulation-ctrl-btn {
     -fx-min-height: 36px;
     -fx-pref-height: 36px;
@@ -588,13 +583,12 @@
     -fx-padding: 0;
 }
 
-.simulation-speed-combo {
+.simulation-modal-root .simulation-speed-combo {
     -fx-min-height: 36px;
     -fx-pref-height: 36px;
     -fx-max-height: 36px;
-    -fx-min-width: 84px;
-    -fx-pref-width: 84px;
-    -fx-max-width: 84px;
+    -fx-min-width: 108px;
+    -fx-pref-width: 108px;
     -fx-font-size: 12px;
 }
 

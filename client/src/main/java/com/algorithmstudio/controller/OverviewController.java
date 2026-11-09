@@ -1,13 +1,13 @@
 package com.algorithmstudio.controller;
 
-import com.algorithmstudio.component.FloatingLabelHelper;
-
 import com.algorithmstudio.util.AppState;
 import com.algorithmstudio.util.IconHelper;
+import javafx.animation.FadeTransition;
+import javafx.animation.ParallelTransition;
+import javafx.animation.TranslateTransition;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
@@ -19,119 +19,146 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
 import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
 
 /**
- * Controller for the redesigned Overview workspace.
- * Features:
- * - Section 1: System overview with live algorithm selectors for Graph & CPU modules.
- * - Section 2: "Run IT, NOW!" quick exploration cards with clearly labeled sample data.
+ * Controller for the Overview workspace featuring:
+ * - Section 1: Unified algorithm exploration feature card with 8 staggered, tilted algorithm
+ *   node tiles (Dijkstra, A*, FCFS, SJF, Priority, RR, SRTF, MLFQ) and an interactive detail panel.
+ * - Section 2: "Run IT, NOW!" quick exploration cards with sample data.
  * - Responsive stacking: automatically stacks cards in a single column when available width < 820px.
  */
 public class OverviewController implements Initializable {
 
     @FXML private VBox overviewRoot;
+    @FXML private Label overviewTitle;
 
-    // Section 1: System Overview — Selectors
-    @FXML private GridPane gridSection1;
-    @FXML private VBox cardGraphSelector;
-    @FXML private StackPane iconGraphSelector;
-    @FXML private ComboBox<String> comboGraphAlgorithm;
-    @FXML private Button btnOpenGraph;
+    // Section 1: Unified Algorithm Exploration Feature Card
+    @FXML private GridPane cardFeature;
+    @FXML private VBox nodeField;
+    @FXML private VBox detailPanel;
+    @FXML private VBox detailCopyContainer;
+    @FXML private ToggleGroup nodeToggleGroup;
+    @FXML private Label summaryTitle;
+    @FXML private Label summaryHook;
+    @FXML private Button btnAddAlgorithm;
 
-    @FXML private VBox cardCpuSelector;
-    @FXML private StackPane iconCpuSelector;
-    @FXML private GridPane gridCpuAlgorithms;
-    @FXML private ToggleGroup algToggleGroup;
-    @FXML private ToggleButton btnAlgFcfs;
-    @FXML private ToggleButton btnAlgSjf;
-    @FXML private ToggleButton btnAlgPriority;
-    @FXML private ToggleButton btnAlgRr;
-    @FXML private ToggleButton btnAlgSrtf;
-    @FXML private ToggleButton btnAlgMlfq;
-    @FXML private Button btnOpenCpu;
+    @FXML private ToggleButton btnNodeDijkstra;
+    @FXML private ToggleButton btnNodeAstar;
+    @FXML private ToggleButton btnNodeFcfs;
+    @FXML private ToggleButton btnNodeSjf;
+    @FXML private ToggleButton btnNodePriority;
+    @FXML private ToggleButton btnNodeRr;
+    @FXML private ToggleButton btnNodeSrtf;
+    @FXML private ToggleButton btnNodeMlfq;
 
-    // Section 2: Run IT, NOW! — Sample Exploration Cards
+    // Section 2: Run IT, NOW!
     @FXML private GridPane gridSection2;
     @FXML private VBox cardGraphSample;
     @FXML private StackPane iconGraphSampleCard;
-    @FXML private Label pathChipGraph;
     @FXML private Button btnRunItGraph;
-
     @FXML private VBox cardCpuSample;
     @FXML private StackPane iconCpuSampleCard;
-    @FXML private Label pathChipCpu;
     @FXML private Button btnRunItCpu;
 
     private boolean isStacked = false;
+    private ParallelTransition summaryTransition;
+
+    private record AlgorithmMeta(String key, String title, String hook, String workspace, String icon) {}
+
+    private static final List<AlgorithmMeta> METAS = List.of(
+            new AlgorithmMeta("Dijkstra", "Dijkstra",
+                    "Dijkstra luôn xét đỉnh gần nguồn nhất trong số các đỉnh chưa chốt. Khi trọng số cạnh không âm, nó tìm được đường ngắn nhất. Hãy quan sát cách chi phí lan dần từ đỉnh nguồn.",
+                    "graph", "route"),
+            new AlgorithmMeta("A*", "A*",
+                    "A* kết hợp chi phí đã đi với ước lượng phần đường còn lại để ưu tiên đỉnh có triển vọng. Hãy quan sát cách ước lượng hướng quá trình tìm kiếm về phía đích.",
+                    "graph", "compass"),
+            new AlgorithmMeta("FCFS", "First Come, First Served",
+                    "Tiến trình đến trước được dùng CPU trước và giữ CPU cho đến khi xong. Thử đặt một tiến trình dài ở đầu hàng đợi để thấy các tiến trình ngắn phải chờ ra sao.",
+                    "cpu", "list-ordered"),
+            new AlgorithmMeta("SJF", "Shortest Job First",
+                    "Khi CPU rảnh, SJF chọn tiến trình có thời gian chạy ngắn nhất trong hàng đợi. Hãy quan sát những tiến trình dài phải chờ thế nào khi có nhiều việc ngắn.",
+                    "cpu", "timer"),
+            new AlgorithmMeta("Priority", "Priority Scheduling",
+                    "CPU ưu tiên tiến trình có mức ưu tiên cao nhất trong số các tiến trình đang chờ. Thử đổi mức ưu tiên để xem thứ tự chạy thay đổi thế nào.",
+                    "cpu", "flag"),
+            new AlgorithmMeta("RR", "Round Robin",
+                    "Mỗi tiến trình nhận một lát thời gian gọi là quantum. Hết lượt mà chưa xong, tiến trình quay về cuối hàng đợi. Đổi quantum để thấy nhịp chuyển lượt thay đổi.",
+                    "cpu", "repeat-2"),
+            new AlgorithmMeta("SRTF", "Shortest Remaining Time First",
+                    "CPU luôn ưu tiên tiến trình còn ít thời gian chạy nhất. Thử cho một tiến trình ngắn đến giữa chừng để thấy khi nào tiến trình đang chạy bị ngắt.",
+                    "cpu", "hourglass"),
+            new AlgorithmMeta("MLFQ", "Multilevel Feedback Queue",
+                    "MLFQ xếp tiến trình vào nhiều hàng đợi ưu tiên và điều chỉnh vị trí theo cách chúng dùng CPU. Hãy theo dõi tiến trình dài khi nó dùng hết lượt ở một hàng đợi.",
+                    "cpu", "layers")
+    );
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        // Initialize Graph algorithm options (Dijkstra, A*)
-        if (comboGraphAlgorithm != null) {
-            comboGraphAlgorithm.getItems().setAll("Dijkstra", "A*");
-            comboGraphAlgorithm.setValue("Dijkstra");
-            FloatingLabelHelper.wrap(comboGraphAlgorithm, "Thuật toán đồ thị");
+        overviewTitle.setGraphic(IconHelper.createIcon("layers", 23, "overview-title-icon"));
+
+        List<ToggleButton> buttons = List.of(
+                btnNodeDijkstra, btnNodeAstar, btnNodeFcfs, btnNodeSjf,
+                btnNodePriority, btnNodeRr, btnNodeSrtf, btnNodeMlfq
+        );
+
+        for (int i = 0; i < buttons.size() && i < METAS.size(); i++) {
+            ToggleButton btn = buttons.get(i);
+            AlgorithmMeta meta = METAS.get(i);
+            btn.setUserData(meta);
+            btn.setGraphic(IconHelper.createIcon(meta.icon(), 20, "algo-icon"));
+
+            btn.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> { if (btn.isSelected()) e.consume(); });
+            btn.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+                if (e.getCode() == KeyCode.SPACE && btn.isSelected()) e.consume();
+            });
+
+            TranslateTransition tt = new TranslateTransition(Duration.millis(140), btn);
+            btn.hoverProperty().addListener((obs, oldH, isH) -> {
+                tt.stop();
+                tt.setToY(isH ? -3.0 : 0.0);
+                tt.play();
+            });
         }
 
-        // Initialize CPU algorithm single toggle-group invariant
-        List<ToggleButton> cpuToggles = List.of(btnAlgFcfs, btnAlgSjf, btnAlgPriority, btnAlgRr, btnAlgSrtf, btnAlgMlfq);
-        for (ToggleButton btn : cpuToggles) {
-            if (btn != null) {
-                btn.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
-                    if (btn.isSelected()) e.consume(); // prevent untoggle on click
-                });
-                btn.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
-                    if (e.getCode() == KeyCode.SPACE && btn.isSelected()) e.consume(); // prevent untoggle on space
-                });
-            }
-        }
-
-        if (algToggleGroup != null) {
-            algToggleGroup.selectedToggleProperty().addListener((obs, oldVal, newVal) -> {
-                if (newVal == null && oldVal != null) {
-                    oldVal.setSelected(true);
+        if (nodeToggleGroup != null) {
+            nodeToggleGroup.selectedToggleProperty().addListener((obs, oldVal, newVal) -> {
+                if (newVal == null) {
+                    if (oldVal != null) oldVal.setSelected(true);
+                    return;
+                }
+                if (newVal.getUserData() instanceof AlgorithmMeta meta) {
+                    displayAlgorithm(meta, true);
                 }
             });
-            if (algToggleGroup.getSelectedToggle() == null && btnAlgRr != null) {
-                btnAlgRr.setSelected(true);
-            }
         }
 
-        // Setup Lucide icons
-        if (iconGraphSelector != null && iconGraphSelector.getChildren().isEmpty()) {
-            iconGraphSelector.getChildren().add(IconHelper.createIcon("route", 16, "icon-overview-accent"));
+        if (btnNodeDijkstra != null) {
+            btnNodeDijkstra.setSelected(true);
+            displayAlgorithm(METAS.get(0), false);
         }
-        if (iconCpuSelector != null && iconCpuSelector.getChildren().isEmpty()) {
-            iconCpuSelector.getChildren().add(IconHelper.createIcon("cpu", 16, "icon-overview-accent"));
+
+        if (btnAddAlgorithm != null) {
+            btnAddAlgorithm.setGraphic(IconHelper.createIcon("plus", 14, "algo-icon-add"));
+            btnAddAlgorithm.setOnAction(e -> {
+                if (nodeToggleGroup != null && nodeToggleGroup.getSelectedToggle() != null
+                        && nodeToggleGroup.getSelectedToggle().getUserData() instanceof AlgorithmMeta meta) {
+                    AppState.getInstance().navigateTo(meta.workspace(), meta.key());
+                }
+            });
         }
+
+        // Section 2 icons and navigation
         if (iconGraphSampleCard != null && iconGraphSampleCard.getChildren().isEmpty()) {
             iconGraphSampleCard.getChildren().add(IconHelper.createIcon("route", 16, "icon-overview-accent"));
         }
         if (iconCpuSampleCard != null && iconCpuSampleCard.getChildren().isEmpty()) {
             iconCpuSampleCard.getChildren().add(IconHelper.createIcon("timer", 16, "icon-overview-accent"));
         }
-
-        // Section 1 navigation: passes selected algorithm to target screen (suppressing auto-calculation)
-        if (btnOpenGraph != null) {
-            btnOpenGraph.setGraphic(IconHelper.createIcon("arrow-right", 14, "icon-white"));
-            btnOpenGraph.setOnAction(e -> {
-                String alg = getSelectedGraphAlgorithm();
-                AppState.getInstance().navigateTo("graph", alg);
-            });
-        }
-        if (btnOpenCpu != null) {
-            btnOpenCpu.setGraphic(IconHelper.createIcon("arrow-right", 14, "icon-white"));
-            btnOpenCpu.setOnAction(e -> {
-                String alg = getSelectedCpuAlgorithm();
-                AppState.getInstance().navigateTo("cpu", alg);
-            });
-        }
-
-        // Section 2 navigation: standard navigation without modifying algorithm selection (suppressing auto-calculation)
         if (btnRunItGraph != null) {
             btnRunItGraph.setGraphic(IconHelper.createIcon("arrow-right", 14, "icon-white"));
             btnRunItGraph.setOnAction(e -> AppState.getInstance().navigateToFromOverview("graph"));
@@ -141,12 +168,10 @@ public class OverviewController implements Initializable {
             btnRunItCpu.setOnAction(e -> AppState.getInstance().navigateToFromOverview("cpu"));
         }
 
-        // Responsive width monitoring for adaptive grid stacking
+        // Responsive width monitoring
         if (overviewRoot != null) {
             overviewRoot.widthProperty().addListener((obs, oldW, newW) -> {
-                if (newW != null) {
-                    updateLayoutResponsiveness(newW.doubleValue());
-                }
+                if (newW != null) updateLayoutResponsiveness(newW.doubleValue());
             });
             if (overviewRoot.getWidth() > 0) {
                 updateLayoutResponsiveness(overviewRoot.getWidth());
@@ -154,115 +179,78 @@ public class OverviewController implements Initializable {
         }
     }
 
+    private void displayAlgorithm(AlgorithmMeta meta, boolean animate) {
+        if (summaryTitle != null) summaryTitle.setText(meta.title());
+        if (summaryHook != null) summaryHook.setText(meta.hook());
+        if (btnAddAlgorithm != null) btnAddAlgorithm.setAccessibleText("Add " + meta.title());
+
+        if (animate && detailCopyContainer != null) {
+            if (summaryTransition != null) summaryTransition.stop();
+            detailCopyContainer.setOpacity(0.45);
+            detailCopyContainer.setTranslateY(3.0);
+            FadeTransition ft = new FadeTransition(Duration.millis(175), detailCopyContainer);
+            ft.setFromValue(0.45);
+            ft.setToValue(1.0);
+            TranslateTransition tt = new TranslateTransition(Duration.millis(175), detailCopyContainer);
+            tt.setFromY(3.0);
+            tt.setToY(0.0);
+            summaryTransition = new ParallelTransition(ft, tt);
+            summaryTransition.play();
+        }
+    }
+
     public void updateLayoutResponsiveness(double width) {
-        if (gridSection1 == null || gridSection2 == null) return;
+        if (cardFeature == null || gridSection2 == null) return;
         boolean shouldStack = width > 0 && width < 820;
         if (shouldStack == isStacked) return;
         isStacked = shouldStack;
 
+        cardFeature.getColumnConstraints().clear();
+        gridSection2.getColumnConstraints().clear();
+
         if (shouldStack) {
-            // Stack into 1 column (2 rows)
-            applyStackedGrid(gridSection1, cardGraphSelector, cardCpuSelector);
-            applyStackedGrid(gridSection2, cardGraphSample, cardCpuSample);
+            setColumnPercent(cardFeature, 100.0);
+            setColumnPercent(gridSection2, 100.0);
+
+            GridPane.setColumnIndex(nodeField, 0);
+            GridPane.setRowIndex(nodeField, 0);
+            GridPane.setColumnIndex(detailPanel, 0);
+            GridPane.setRowIndex(detailPanel, 1);
+            GridPane.setColumnIndex(cardGraphSample, 0);
+            GridPane.setRowIndex(cardGraphSample, 0);
+            GridPane.setColumnIndex(cardCpuSample, 0);
+            GridPane.setRowIndex(cardCpuSample, 1);
+
+            if (!cardFeature.getStyleClass().contains("stacked")) {
+                cardFeature.getStyleClass().add("stacked");
+            }
         } else {
-            // Side-by-side (2 columns, 1 row)
-            applySideBySideGrid(gridSection1, cardGraphSelector, cardCpuSelector);
-            applySideBySideGrid(gridSection2, cardGraphSample, cardCpuSample);
+            setColumnPercent(cardFeature, 57.0, 43.0);
+            setColumnPercent(gridSection2, 50.0, 50.0);
+
+            GridPane.setColumnIndex(nodeField, 0);
+            GridPane.setRowIndex(nodeField, 0);
+            GridPane.setColumnIndex(detailPanel, 1);
+            GridPane.setRowIndex(detailPanel, 0);
+            GridPane.setColumnIndex(cardGraphSample, 0);
+            GridPane.setRowIndex(cardGraphSample, 0);
+            GridPane.setColumnIndex(cardCpuSample, 1);
+            GridPane.setRowIndex(cardCpuSample, 0);
+
+            cardFeature.getStyleClass().remove("stacked");
         }
     }
 
-    private void applyStackedGrid(GridPane grid, VBox card1, VBox card2) {
-        grid.getColumnConstraints().clear();
-        ColumnConstraints col = new ColumnConstraints();
-        col.setPercentWidth(100.0);
-        col.setHgrow(Priority.ALWAYS);
-        grid.getColumnConstraints().add(col);
-
-        if (card1 != null) {
-            GridPane.setColumnIndex(card1, 0);
-            GridPane.setRowIndex(card1, 0);
-        }
-        if (card2 != null) {
-            GridPane.setColumnIndex(card2, 0);
-            GridPane.setRowIndex(card2, 1);
-        }
-    }
-
-    private void applySideBySideGrid(GridPane grid, VBox card1, VBox card2) {
-        grid.getColumnConstraints().clear();
-        ColumnConstraints col1 = new ColumnConstraints();
-        col1.setPercentWidth(50.0);
-        col1.setHgrow(Priority.ALWAYS);
-        ColumnConstraints col2 = new ColumnConstraints();
-        col2.setPercentWidth(50.0);
-        col2.setHgrow(Priority.ALWAYS);
-        grid.getColumnConstraints().addAll(col1, col2);
-
-        if (card1 != null) {
-            GridPane.setColumnIndex(card1, 0);
-            GridPane.setRowIndex(card1, 0);
-        }
-        if (card2 != null) {
-            GridPane.setColumnIndex(card2, 1);
-            GridPane.setRowIndex(card2, 0);
+    private void setColumnPercent(GridPane grid, double... percents) {
+        for (double p : percents) {
+            ColumnConstraints col = new ColumnConstraints();
+            col.setPercentWidth(p);
+            col.setHgrow(Priority.ALWAYS);
+            grid.getColumnConstraints().add(col);
         }
     }
 
     public boolean isLayoutStacked() {
         return isStacked;
     }
-
-    public String getSelectedGraphAlgorithm() {
-        return comboGraphAlgorithm != null && comboGraphAlgorithm.getValue() != null
-                ? comboGraphAlgorithm.getValue()
-                : "Dijkstra";
-    }
-
-    public void setSelectedGraphAlgorithm(String alg) {
-        if (comboGraphAlgorithm != null && alg != null) {
-            for (String item : comboGraphAlgorithm.getItems()) {
-                if (item.equalsIgnoreCase(alg.trim())) {
-                    comboGraphAlgorithm.setValue(item);
-                    return;
-                }
-            }
-        }
-    }
-
-    public String getSelectedCpuAlgorithm() {
-        if (btnAlgFcfs != null && btnAlgFcfs.isSelected()) return "FCFS";
-        if (btnAlgSjf != null && btnAlgSjf.isSelected()) return "SJF";
-        if (btnAlgPriority != null && btnAlgPriority.isSelected()) return "Priority";
-        if (btnAlgRr != null && btnAlgRr.isSelected()) return "RR";
-        if (btnAlgSrtf != null && btnAlgSrtf.isSelected()) return "SRTF";
-        if (btnAlgMlfq != null && btnAlgMlfq.isSelected()) return "MLFQ";
-        return "RR";
-    }
-
-    public void setSelectedCpuAlgorithm(String alg) {
-        if (alg == null) return;
-        String upper = alg.trim().toUpperCase();
-        if (upper.contains("FCFS") && btnAlgFcfs != null) btnAlgFcfs.setSelected(true);
-        else if (upper.contains("SJF") && btnAlgSjf != null) btnAlgSjf.setSelected(true);
-        else if (upper.contains("PRIORITY") && btnAlgPriority != null) btnAlgPriority.setSelected(true);
-        else if ((upper.contains("RR") || upper.contains("ROUND")) && btnAlgRr != null) btnAlgRr.setSelected(true);
-        else if (upper.contains("SRTF") && btnAlgSrtf != null) btnAlgSrtf.setSelected(true);
-        else if (upper.contains("MLFQ") && btnAlgMlfq != null) btnAlgMlfq.setSelected(true);
-    }
-
-    // Getters for testing and programmatic validation
-    public VBox getOverviewRoot() { return overviewRoot; }
-    public ComboBox<String> getComboGraphAlgorithm() { return comboGraphAlgorithm; }
-    public GridPane getGridCpuAlgorithms() { return gridCpuAlgorithms; }
-    public ToggleGroup getAlgToggleGroup() { return algToggleGroup; }
-    public ToggleButton getBtnAlgFcfs() { return btnAlgFcfs; }
-    public ToggleButton getBtnAlgSjf() { return btnAlgSjf; }
-    public ToggleButton getBtnAlgPriority() { return btnAlgPriority; }
-    public ToggleButton getBtnAlgRr() { return btnAlgRr; }
-    public ToggleButton getBtnAlgSrtf() { return btnAlgSrtf; }
-    public ToggleButton getBtnAlgMlfq() { return btnAlgMlfq; }
-    public Button getBtnOpenGraph() { return btnOpenGraph; }
-    public Button getBtnOpenCpu() { return btnOpenCpu; }
-    public Button getBtnRunItGraph() { return btnRunItGraph; }
-    public Button getBtnRunItCpu() { return btnRunItCpu; }
 }

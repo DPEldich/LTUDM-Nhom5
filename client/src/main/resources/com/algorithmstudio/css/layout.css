@@ -4,6 +4,17 @@
    Language: JavaFX 17 CSS
    ============================================================================= */
 
+@font-face {
+    font-family: "Google Sans";
+    src: url("../fonts/google-sans/GoogleSans-Regular.ttf");
+}
+
+@font-face {
+    font-family: "Google Sans";
+    font-weight: bold;
+    src: url("../fonts/google-sans/GoogleSans-Bold.ttf");
+}
+
 /* -----------------------------------------------------------------------------
    1. Window & Main Shell Structure
    ----------------------------------------------------------------------------- */
@@ -12,14 +23,43 @@
     -fx-background-color: -color-bg-window;
 }
 
+.sidebar,
+.shell-sidebar,
+.topbar,
+.shell-header {
+    -shell-fg: #4B577C;
+    -shell-nav-icon: #747E9B;
+    -shell-nav-icon-active: #566386;
+    -shell-glass-edge: rgba(134, 146, 188, 0.22);
+    -shell-glass-glint: rgba(255, 255, 255, 0.68);
+    -fx-background-color:
+        radial-gradient(center 4% 0%, radius 88%, rgba(255, 255, 255, 0.60), rgba(255, 255, 255, 0)),
+        linear-gradient(to bottom right,
+            rgba(216, 233, 253, 0.82), rgba(231, 225, 249, 0.72) 65%, rgba(248, 222, 235, 0.65));
+}
+
+.theme-dark .sidebar,
+.theme-dark .shell-sidebar,
+.theme-dark .topbar,
+.theme-dark .shell-header {
+    -shell-fg: #CED6EF;
+    -shell-nav-icon: #959FBE;
+    -shell-nav-icon-active: #C5CDE8;
+    -shell-glass-edge: rgba(195, 208, 250, 0.20);
+    -shell-glass-glint: rgba(211, 224, 255, 0.17);
+    -fx-background-color:
+        radial-gradient(center 4% 0%, radius 88%, rgba(183, 202, 255, 0.16), rgba(183, 202, 255, 0)),
+        linear-gradient(to bottom right,
+            rgba(34, 49, 87, 0.85), rgba(41, 36, 76, 0.78) 65%, rgba(54, 31, 67, 0.73));
+}
+
 /* -----------------------------------------------------------------------------
    2. Single Modern Sidebar (Collapsible: 248px desktop -> 56px compact)
    ----------------------------------------------------------------------------- */
 .sidebar,
 .shell-sidebar {
-    -fx-background-color: -shell-bg;
-    -fx-border-color: transparent -color-separator transparent transparent;
-    -fx-border-width: 0 1px 0 0;
+    -fx-border-color: -shell-glass-glint -shell-glass-edge transparent transparent;
+    -fx-border-width: 1px 1px 0 0;
     -fx-padding: 12px 10px;
     -fx-spacing: 4px;
 }
@@ -30,7 +70,7 @@
 }
 
 .sidebar-brand-box {
-    -fx-padding: 0 6px;
+    -fx-padding: 0 0 0 4px;
     -fx-alignment: CENTER_LEFT;
     -fx-min-height: 44px;
     -fx-pref-height: 44px;
@@ -90,8 +130,8 @@
 }
 
 .brand-title {
-    -fx-font-family: "Cormorant Garamond SemiBold";
-    -fx-font-size: 19px;
+    -fx-font-family: "Google Sans";
+    -fx-font-size: 20px;
     -fx-font-weight: bold;
     -fx-text-fill: -shell-fg;
     -fx-opacity: 1.0;
@@ -110,14 +150,13 @@
     -fx-padding: 10px 8px 4px 8px;
 }
 
-/* Nav Button: +1px font (14px), Segoe UI Variable, normal readable case, opaque */
 .nav-button {
     -fx-background-color: transparent;
     -fx-background-radius: 8px;
     -fx-border-radius: 8px;
     -fx-text-fill: -shell-fg;
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 14px;
+    -fx-font-family: "Google Sans";
+    -fx-font-size: 15px;
     -fx-pref-height: 40px;
     -fx-min-height: 40px;
     -fx-max-height: 40px;
@@ -129,8 +168,9 @@
     -fx-opacity: 1.0;
 }
 
-.nav-button .icon-svg {
-    -fx-stroke: -shell-fg;
+.nav-button .icon-svg,
+.sidebar-profile-btn .icon-svg {
+    -fx-stroke: -shell-nav-icon;
     -fx-opacity: 1.0;
 }
 
@@ -147,8 +187,9 @@
     -fx-text-fill: -shell-hover-fg;
 }
 
-.nav-button:hover .icon-svg {
-    -fx-stroke: -shell-hover-fg;
+.nav-button:hover .icon-svg,
+.nav-button-active .icon-svg {
+    -fx-stroke: -shell-nav-icon-active;
 }
 
 .nav-button:pressed,
@@ -168,18 +209,9 @@
     -fx-opacity: 1.0;
 }
 
-.nav-button-active .icon-svg {
-    -fx-stroke: -shell-active-fg;
-    -fx-opacity: 1.0;
-}
-
 .nav-button-active:hover {
     -fx-background-color: -shell-active-bg;
     -fx-text-fill: -shell-active-fg;
-}
-
-.nav-button-active:hover .icon-svg {
-    -fx-stroke: -shell-active-fg;
 }
 
 .nav-button-active:pressed,
@@ -238,15 +270,10 @@
 }
 
 .sidebar-account-name {
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 13px;
+    -fx-font-family: "Google Sans";
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
     -fx-text-fill: -shell-fg;
-    -fx-opacity: 1.0;
-}
-
-.sidebar-profile-btn .icon-svg {
-    -fx-stroke: -shell-fg;
     -fx-opacity: 1.0;
 }
 
@@ -255,9 +282,8 @@
    ----------------------------------------------------------------------------- */
 .topbar,
 .shell-header {
-    -fx-background-color: -shell-bg;
-    -fx-border-color: transparent transparent -color-separator transparent;
-    -fx-border-width: 0 0 1px 0;
+    -fx-border-color: -shell-glass-glint transparent -shell-glass-edge transparent;
+    -fx-border-width: 1px 0 1px 0;
     -fx-padding: 0 16px;
     -fx-min-height: 44px;
     -fx-pref-height: 44px;
@@ -266,8 +292,8 @@
 }
 
 .topbar-title {
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 15px;
+    -fx-font-family: "Google Sans";
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
     -fx-text-fill: -shell-fg;
     -fx-opacity: 1.0;
@@ -376,8 +402,8 @@
 
 /* Tab Title */
 .graph-tab-title, .cpu-tab-title {
-    -fx-font-family: "Segoe UI", sans-serif;
-    -fx-font-size: 13px;
+    -fx-font-family: "Google Sans";
+    -fx-font-size: 14px;
     -fx-font-weight: normal;
     -fx-text-fill: -tab-text-inactive;
     -fx-max-width: 110px;
@@ -394,8 +420,8 @@
 
 /* Inline Rename Input */
 .graph-tab-rename-input, .cpu-tab-rename-input {
-    -fx-font-family: "Segoe UI", sans-serif;
-    -fx-font-size: 13px;
+    -fx-font-family: "Google Sans";
+    -fx-font-size: 14px;
     -fx-padding: 2px 6px;
     -fx-background-color: -color-bg-base;
     -fx-text-fill: -color-fg-strong;
@@ -555,6 +581,47 @@
     -fx-padding: 24px 28px 40px 28px;
 }
 
+.graph-workspace,
+.cpu-workspace,
+.datasets-workspace,
+.account-workspace {
+    -fx-background-color: #F4F4F5;
+    -fx-font-family: "Google Sans";
+}
+
+.theme-dark .graph-workspace,
+.theme-dark .cpu-workspace,
+.theme-dark .datasets-workspace,
+.theme-dark .account-workspace,
+.theme-dark.graph-workspace,
+.theme-dark.cpu-workspace,
+.theme-dark.datasets-workspace,
+.theme-dark.account-workspace {
+    -fx-background-color: #151831;
+}
+
+.graph-choice,
+.cpu-alg-grid,
+.datasets-workspace {
+    -choice-glass-sheen: linear-gradient(to bottom, rgba(255, 255, 255, 0.38), transparent);
+    -choice-glass-hover: linear-gradient(to bottom, rgba(255, 255, 255, 0.56), rgba(111, 126, 171, 0.04));
+    -choice-glass-edge: linear-gradient(to bottom right, rgba(255, 255, 255, 0.96), rgba(112, 126, 168, 0.38));
+    -choice-glass-hover-edge: #808BB2;
+    -choice-glass-accent: #5A6399;
+    -choice-glass-ink: #5A6399;
+}
+
+.theme-dark .graph-choice,
+.theme-dark .cpu-alg-grid,
+.theme-dark .datasets-workspace {
+    -choice-glass-sheen: linear-gradient(to bottom, rgba(180, 194, 246, 0.11), transparent);
+    -choice-glass-hover: linear-gradient(to bottom, rgba(180, 194, 246, 0.20), rgba(139, 152, 219, 0.04));
+    -choice-glass-edge: linear-gradient(to bottom right, rgba(194, 208, 255, 0.40), rgba(153, 166, 219, 0.23));
+    -choice-glass-hover-edge: #828EBC;
+    -choice-glass-accent: #9BA8E2;
+    -choice-glass-ink: #B6BCD4;
+}
+
 /* -----------------------------------------------------------------------------
    6. Status Bar (Bottom Chrome: 26px)
    ----------------------------------------------------------------------------- */
@@ -611,6 +678,11 @@
     -fx-alignment: CENTER;
 }
 
+.shell-sidebar .account-avatar-text {
+    -fx-font-family: "Google Sans";
+    -fx-font-size: 14px;
+}
+
 .root.theme-dark .account-avatar-text,
 .theme-dark .account-avatar-text {
     -fx-text-fill: #0A0C21;
@@ -627,7 +699,8 @@
     -fx-border-radius: 999px;
     -fx-border-width: 1px;
     -fx-padding: 3px 10px;
-    -fx-font-size: 11.5px;
+    -fx-font-family: "Google Sans";
+    -fx-font-size: 12.5px;
     -fx-font-weight: 600;
     -fx-alignment: CENTER;
 }
@@ -650,7 +723,8 @@
     -fx-border-radius: 6px;
     -fx-background-radius: 6px;
     -fx-text-fill: -color-fg-muted;
-    -fx-font-size: 12.5px;
+    -fx-font-family: "Google Sans";
+    -fx-font-size: 13.5px;
     -fx-font-weight: 600;
     -fx-padding: 6px 12px;
     -fx-cursor: hand;
