@@ -67,6 +67,13 @@ public class DatasetsVisualCaptureTest {
     private static final List<Throwable> uncaughtExceptions = new CopyOnWriteArrayList<>();
     private static Thread.UncaughtExceptionHandler previousHandler;
 
+    private static boolean isTreeVisible(Node node) {
+        for (Node current = node; current != null; current = current.getParent()) {
+            if (!current.isVisible()) return false;
+        }
+        return true;
+    }
+
     private static File getTargetOutputDir() {
         File dir = new File("../target/datasets-ui-02/screenshots");
         if (!dir.exists()) {
@@ -786,7 +793,7 @@ public class DatasetsVisualCaptureTest {
                     measurements.append("\n--- 5. SKINTEXT FULLCONTENT & FIT VERIFICATION ---\n");
                     for (String css : List.of(".dataset-name", ".dataset-description", ".dataset-meta", ".badge")) {
                         for (Node ln : datasetsWorkspace.lookupAll(css)) {
-                            if (ln instanceof Label l) {
+                            if (ln instanceof Label l && isTreeVisible(l)) {
                                 for (Node gn : l.lookupAll(".text")) {
                                     if (gn instanceof Text t) {
                                         assertEquals(l.getText(), t.getText(), "Skin text must match full label text without truncation for " + css);

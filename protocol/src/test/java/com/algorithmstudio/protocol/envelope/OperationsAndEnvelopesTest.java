@@ -206,7 +206,20 @@ public class OperationsAndEnvelopesTest {
         RequestEnvelope<?> decDsvEnv = ProtocolJsonCodec.decodeRequest(ProtocolJsonCodec.encodeRequest(dsvEnv));
         assertEquals("PUBLIC", ((DatasetSetVisibilityRequestDto) decDsvEnv.getPayload()).getVisibility());
 
-        // 22. EMAIL_LINK_SEND
+        // 22. DATASET_SET_STAR
+        DatasetSetStarRequestDto starReq = new DatasetSetStarRequestDto(datasetUuid, true);
+        RequestEnvelope<DatasetSetStarRequestDto> starEnv = RequestEnvelope.of(reqId, OperationType.DATASET_SET_STAR, starReq);
+        RequestEnvelope<?> decStarEnv = ProtocolJsonCodec.decodeRequest(ProtocolJsonCodec.encodeRequest(starEnv));
+        assertEquals(datasetUuid, ((DatasetSetStarRequestDto) decStarEnv.getPayload()).getDatasetId());
+        assertTrue(((DatasetSetStarRequestDto) decStarEnv.getPayload()).isStarred());
+
+        DatasetSetStarResponseDto starResp = new DatasetSetStarResponseDto(datasetUuid, true, 5L);
+        ResponseEnvelope<DatasetSetStarResponseDto> starRespEnv = ResponseEnvelope.success(reqId, starResp);
+        ResponseEnvelope<?> decStarRespEnv = ProtocolJsonCodec.decodeResponse(ProtocolJsonCodec.encodeResponse(starRespEnv), OperationType.DATASET_SET_STAR);
+        assertTrue(((DatasetSetStarResponseDto) decStarRespEnv.getData()).isStarred());
+        assertEquals(5L, ((DatasetSetStarResponseDto) decStarRespEnv.getData()).getStarCount());
+
+        // 23. EMAIL_LINK_SEND
         EmailLinkSendRequestDto linkSendReq = new EmailLinkSendRequestDto("test@example.com", "pass1234");
         RequestEnvelope<EmailLinkSendRequestDto> linkSendEnv = RequestEnvelope.of(reqId, OperationType.EMAIL_LINK_SEND, linkSendReq);
         RequestEnvelope<?> decLinkSendEnv = ProtocolJsonCodec.decodeRequest(ProtocolJsonCodec.encodeRequest(linkSendEnv));

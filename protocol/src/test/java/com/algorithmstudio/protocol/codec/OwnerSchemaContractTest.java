@@ -50,6 +50,16 @@ class OwnerSchemaContractTest {
     @Test void datasetFilterEnumsAreStrict() {
         assertThrows(ProtocolSyntaxException.class, () -> decode("DATASET_LIST", "{\"type\":\"ALIEN\"}"));
         assertThrows(ProtocolSyntaxException.class, () -> decode("DATASET_LIST", "{\"visibility\":\"ALIEN\"}"));
+        assertThrows(ProtocolSyntaxException.class, () -> decode("DATASET_LIST", "{\"sort\":\"ALIEN\"}"));
+        assertDoesNotThrow(() -> decode("DATASET_LIST", "{\"sort\":\"TOP_STAR\"}"));
+        assertDoesNotThrow(() -> decode("DATASET_LIST", "{\"sort\":\"STARED\"}"));
+        assertDoesNotThrow(() -> decode("DATASET_LIST", "{\"sort\":\"DEFAULT\"}"));
+    }
+    @Test void datasetSetStarValidationIsStrict() {
+        assertThrows(ProtocolSyntaxException.class, () -> decode("DATASET_SET_STAR", "{\"datasetId\":\"not-a-uuid\",\"starred\":true}"));
+        assertThrows(ProtocolSyntaxException.class, () -> decode("DATASET_SET_STAR", "{\"datasetId\":\"" + ID + "\"}"));
+        assertThrows(ProtocolSyntaxException.class, () -> decode("DATASET_SET_STAR", "{\"datasetId\":\"" + ID + "\",\"starred\":true,\"extra\":1}"));
+        assertDoesNotThrow(() -> decode("DATASET_SET_STAR", "{\"datasetId\":\"" + ID + "\",\"starred\":true}"));
     }
     @Test void unrecognizedErrorCodesAreNotSilentlyRewritten() {
         String reply = "{\"version\":1,\"requestId\":\"" + ID + "\",\"ok\":false,\"data\":null,\"error\":{\"code\":\"ALIEN\",\"message\":\"Invalid peer response\",\"details\":[],\"retryable\":false}}";

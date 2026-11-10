@@ -7,6 +7,7 @@ import com.algorithmstudio.protocol.dto.dataset.DatasetCreateRequestDto;
 import com.algorithmstudio.protocol.dto.dataset.DatasetDetailDto;
 import com.algorithmstudio.protocol.dto.dataset.DatasetListRequestDto;
 import com.algorithmstudio.protocol.dto.dataset.DatasetListResponseDto;
+import com.algorithmstudio.protocol.dto.dataset.DatasetSetStarResponseDto;
 import com.algorithmstudio.protocol.dto.dataset.DatasetSummaryDto;
 import com.algorithmstudio.protocol.dto.dataset.DatasetUpdateRequestDto;
 import com.algorithmstudio.protocol.error.ErrorCode;
@@ -78,13 +79,20 @@ public class DatasetsController implements Initializable {
     @FXML private ToggleButton filterGraph;
     @FXML private ToggleButton filterCpu;
     @FXML private TextField searchField;
+    @FXML private ToggleButton btnTopStar;
+    @FXML private ToggleButton btnStarred;
+    @FXML private StackPane wrapperStarred;
 
     @FXML private VBox sectionGraph;
     @FXML private VBox sectionCpu;
+    @FXML private VBox sectionUnified;
     @FXML private Label lblGraphCount;
     @FXML private Label lblCpuCount;
+    @FXML private Label lblUnifiedCount;
     @FXML private VBox containerGraphRows;
     @FXML private VBox containerCpuRows;
+    @FXML private VBox containerUnifiedRows;
+    @FXML private StackPane iconUnifiedDatasets;
 
     @FXML private VBox loadingStateBox;
     @FXML private VBox errorStateBox;
@@ -110,6 +118,19 @@ public class DatasetsController implements Initializable {
     private int currentPage = 1;
     private int totalPages = 1;
     private int clampRetries = 0;
+    private String currentSort = "DEFAULT";
+
+    public String getCurrentSort() {
+        return currentSort;
+    }
+
+    public ToggleButton getBtnTopStar() {
+        return btnTopStar;
+    }
+
+    public ToggleButton getBtnStarred() {
+        return btnStarred;
+    }
     private final AtomicLong requestEpoch = new AtomicLong(0);
     private final AtomicLong loadRequestEpoch = new AtomicLong(0);
     private final AtomicLong controllerGeneration = new AtomicLong(0);
@@ -174,6 +195,9 @@ public class DatasetsController implements Initializable {
         if (iconCpuDatasets != null) {
             iconCpuDatasets.getChildren().setAll(IconHelper.createIcon("database", 16, "icon-success"));
         }
+        if (iconUnifiedDatasets != null) {
+            iconUnifiedDatasets.getChildren().setAll(IconHelper.createIcon("database", 16, "icon-accent"));
+        }
 
         // 2. Add Buttons
         if (btnAddGraphDataset != null) {
@@ -188,6 +212,44 @@ public class DatasetsController implements Initializable {
         }
         com.algorithmstudio.util.TrialLockHelper.setupLockWrapper(wrapperAddGraph, btnAddGraphDataset);
         com.algorithmstudio.util.TrialLockHelper.setupLockWrapper(wrapperAddCpu, btnAddCpuDataset);
+
+        // Star Sort Toggles: Top Star & Stared (Mutually Exclusive)
+        if (btnTopStar != null) {
+            btnTopStar.setGraphic(IconHelper.createIcon("star", 14, "icon"));
+            btnTopStar.setOnAction(e -> {
+                if (btnTopStar.isSelected()) {
+                    if (btnStarred != null) {
+                        btnStarred.setSelected(false);
+                    }
+                    currentSort = "TOP_STAR";
+                } else {
+                    currentSort = "DEFAULT";
+                }
+                currentPage = 1;
+                fetchDatasets();
+            });
+        }
+        if (btnStarred != null) {
+            btnStarred.setGraphic(IconHelper.createIcon("star", 14, "icon"));
+            btnStarred.setOnAction(e -> {
+                if (AppState.getInstance().isTrial()) {
+                    btnStarred.setSelected(false);
+                    TrialLockHelper.showTrialLoginPrompt(getWindow());
+                    return;
+                }
+                if (btnStarred.isSelected()) {
+                    if (btnTopStar != null) {
+                        btnTopStar.setSelected(false);
+                    }
+                    currentSort = "STARED";
+                } else {
+                    currentSort = "DEFAULT";
+                }
+                currentPage = 1;
+                fetchDatasets();
+            });
+        }
+        TrialLockHelper.setupLockWrapper(wrapperStarred, btnStarred);
 
         // 3. States & Action Icons
         if (emptyStateIcon != null) {
@@ -294,8 +356,40 @@ public class DatasetsController implements Initializable {
     }
 
     private void onUserChanged(User user) {
-        if (!disposed && viewActive) {
-            Platform.runLater(this::fetchDatasets);
+        if (disposed) return;
+        if (!Platform.isFxApplicationThread()) {
+            Platform.runLater(() -> onUserChanged(user));
+            return;
+        }
+        if (disposed) return;
+
+        // Invalidate pending mutations and list responses immediately on account change
+        cancelInFlightWork();
+        closeActiveDialogs();
+
+        boolean isTrial = AppState.getInstance().isTrial();
+        boolean requiresLogin = !AppState.getInstance().isLoggedIn();
+        if (btnStarred != null) {
+            btnStarred.setDisable(requiresLogin);
+            TrialLockHelper.syncLockState(wrapperStarred, btnStarred);
+        }
+        if (btnAddGraphDataset != null) {
+            btnAddGraphDataset.setDisable(isTrial);
+            TrialLockHelper.syncLockState(wrapperAddGraph, btnAddGraphDataset);
+        }
+        if (btnAddCpuDataset != null) {
+            btnAddCpuDataset.setDisable(isTrial);
+            TrialLockHelper.syncLockState(wrapperAddCpu, btnAddCpuDataset);
+        }
+        if (requiresLogin && "STARED".equalsIgnoreCase(currentSort)) {
+            currentSort = "DEFAULT";
+            if (btnStarred != null) {
+                btnStarred.setSelected(false);
+            }
+        }
+        currentPage = 1;
+        if (viewActive) {
+            fetchDatasets();
         }
     }
 
@@ -323,7 +417,7 @@ public class DatasetsController implements Initializable {
         return com.algorithmstudio.util.ThemeManager.getCurrentWindow();
     }
 
-    private void closeActiveDialogs() {
+    void closeActiveDialogs() {
         if (activeDialogFuture != null && !activeDialogFuture.isDone()) {
             activeDialogFuture.cancel(true);
             activeDialogFuture = null;
@@ -331,6 +425,18 @@ public class DatasetsController implements Initializable {
         if (activeDialog != null) {
             activeDialog.close();
             activeDialog = null;
+        }
+    }
+
+    private void showStarErrorAlert(String header, String content) {
+        Alert alert = DialogHelper.createAlert(Alert.AlertType.ERROR, "Thao tác Star thất bại", header, content, getWindow());
+        this.activeDialog = alert;
+        try {
+            alert.showAndWait();
+        } finally {
+            if (this.activeDialog == alert) {
+                this.activeDialog = null;
+            }
         }
     }
 
@@ -345,13 +451,20 @@ public class DatasetsController implements Initializable {
         }, 300, TimeUnit.MILLISECONDS);
     }
 
-    private void resetFilters() {
+    void resetFilters() {
         if (filterAll != null) {
             filterAll.setSelected(true);
         }
         if (searchField != null) {
             searchField.clear();
         }
+        if (btnTopStar != null) {
+            btnTopStar.setSelected(false);
+        }
+        if (btnStarred != null) {
+            btnStarred.setSelected(false);
+        }
+        currentSort = "DEFAULT";
         currentPage = 1;
         fetchDatasets();
     }
@@ -385,7 +498,7 @@ public class DatasetsController implements Initializable {
             search = searchField.getText().trim();
         }
 
-        DatasetListRequestDto request = new DatasetListRequestDto(type, "ALL", search, currentPage, PAGE_SIZE);
+        DatasetListRequestDto request = new DatasetListRequestDto(type, "ALL", search, currentPage, PAGE_SIZE, currentSort);
 
         CompletableFuture<DatasetListResponseDto> rawFuture;
         try { rawFuture = datasetClient.listAsync(request); }
@@ -437,6 +550,10 @@ public class DatasetsController implements Initializable {
             sectionCpu.setVisible(false);
             sectionCpu.setManaged(false);
         }
+        if (sectionUnified != null) {
+            sectionUnified.setVisible(false);
+            sectionUnified.setManaged(false);
+        }
         if (paginationBox != null) {
             paginationBox.setVisible(false);
             paginationBox.setManaged(false);
@@ -469,6 +586,10 @@ public class DatasetsController implements Initializable {
         if (sectionCpu != null) {
             sectionCpu.setVisible(false);
             sectionCpu.setManaged(false);
+        }
+        if (sectionUnified != null) {
+            sectionUnified.setVisible(false);
+            sectionUnified.setManaged(false);
         }
         if (paginationBox != null) {
             paginationBox.setVisible(false);
@@ -636,6 +757,10 @@ public class DatasetsController implements Initializable {
                 sectionCpu.setVisible(false);
                 sectionCpu.setManaged(false);
             }
+            if (sectionUnified != null) {
+                sectionUnified.setVisible(false);
+                sectionUnified.setManaged(false);
+            }
             if (paginationBox != null) {
                 paginationBox.setVisible(false);
                 paginationBox.setManaged(false);
@@ -651,45 +776,78 @@ public class DatasetsController implements Initializable {
 
         renderPagination();
 
-        List<DatasetSummaryDto> graphItems = new ArrayList<>();
-        List<DatasetSummaryDto> cpuItems = new ArrayList<>();
-        for (DatasetSummaryDto item : result.getItems()) {
-            if ("GRAPH".equalsIgnoreCase(item.getType())) {
-                graphItems.add(item);
-            } else if ("CPU".equalsIgnoreCase(item.getType())) {
-                cpuItems.add(item);
-            }
-        }
+        boolean isStarSort = "TOP_STAR".equalsIgnoreCase(request.getSort()) || "STARED".equalsIgnoreCase(request.getSort()) || "STARRED".equalsIgnoreCase(request.getSort());
+        boolean isUnifiedView = "ALL".equalsIgnoreCase(request.getType()) && isStarSort;
 
-        // Populate Graph section
-        boolean hasGraph = !graphItems.isEmpty();
-        if (sectionGraph != null) {
-            sectionGraph.setVisible(hasGraph);
-            sectionGraph.setManaged(hasGraph);
-        }
-        if (lblGraphCount != null) {
-            lblGraphCount.setText(graphItems.size() + " mẫu");
-        }
-        if (containerGraphRows != null) {
-            containerGraphRows.getChildren().clear();
-            for (DatasetSummaryDto item : graphItems) {
-                containerGraphRows.getChildren().add(createDatasetRow(item, true));
+        if (isUnifiedView) {
+            if (sectionGraph != null) {
+                sectionGraph.setVisible(false);
+                sectionGraph.setManaged(false);
             }
-        }
+            if (sectionCpu != null) {
+                sectionCpu.setVisible(false);
+                sectionCpu.setManaged(false);
+            }
+            if (sectionUnified != null) {
+                sectionUnified.setVisible(true);
+                sectionUnified.setManaged(true);
+            }
+            if (lblUnifiedCount != null) {
+                lblUnifiedCount.setText(result.getItems().size() + " mẫu");
+            }
+            if (containerUnifiedRows != null) {
+                containerUnifiedRows.getChildren().clear();
+                for (DatasetSummaryDto item : result.getItems()) {
+                    boolean isGraph = "GRAPH".equalsIgnoreCase(item.getType());
+                    containerUnifiedRows.getChildren().add(createDatasetRow(item, isGraph));
+                }
+            }
+        } else {
+            if (sectionUnified != null) {
+                sectionUnified.setVisible(false);
+                sectionUnified.setManaged(false);
+            }
 
-        // Populate CPU section
-        boolean hasCpu = !cpuItems.isEmpty();
-        if (sectionCpu != null) {
-            sectionCpu.setVisible(hasCpu);
-            sectionCpu.setManaged(hasCpu);
-        }
-        if (lblCpuCount != null) {
-            lblCpuCount.setText(cpuItems.size() + " mẫu");
-        }
-        if (containerCpuRows != null) {
-            containerCpuRows.getChildren().clear();
-            for (DatasetSummaryDto item : cpuItems) {
-                containerCpuRows.getChildren().add(createDatasetRow(item, false));
+            List<DatasetSummaryDto> graphItems = new ArrayList<>();
+            List<DatasetSummaryDto> cpuItems = new ArrayList<>();
+            for (DatasetSummaryDto item : result.getItems()) {
+                if ("GRAPH".equalsIgnoreCase(item.getType())) {
+                    graphItems.add(item);
+                } else if ("CPU".equalsIgnoreCase(item.getType())) {
+                    cpuItems.add(item);
+                }
+            }
+
+            // Populate Graph section
+            boolean hasGraph = !graphItems.isEmpty();
+            if (sectionGraph != null) {
+                sectionGraph.setVisible(hasGraph);
+                sectionGraph.setManaged(hasGraph);
+            }
+            if (lblGraphCount != null) {
+                lblGraphCount.setText(graphItems.size() + " mẫu");
+            }
+            if (containerGraphRows != null) {
+                containerGraphRows.getChildren().clear();
+                for (DatasetSummaryDto item : graphItems) {
+                    containerGraphRows.getChildren().add(createDatasetRow(item, true));
+                }
+            }
+
+            // Populate CPU section
+            boolean hasCpu = !cpuItems.isEmpty();
+            if (sectionCpu != null) {
+                sectionCpu.setVisible(hasCpu);
+                sectionCpu.setManaged(hasCpu);
+            }
+            if (lblCpuCount != null) {
+                lblCpuCount.setText(cpuItems.size() + " mẫu");
+            }
+            if (containerCpuRows != null) {
+                containerCpuRows.getChildren().clear();
+                for (DatasetSummaryDto item : cpuItems) {
+                    containerCpuRows.getChildren().add(createDatasetRow(item, false));
+                }
             }
         }
     }
@@ -879,7 +1037,6 @@ public class DatasetsController implements Initializable {
         detailsBox.getStyleClass().add("dataset-details-box");
         detailsBox.setPadding(new Insets(0, 0, 0, 48));
 
-        boolean hasDetails = false;
 
         // Description: Only rendered if present and non-blank
         if (item.getDescription() != null && !item.getDescription().isBlank()) {
@@ -890,7 +1047,6 @@ public class DatasetsController implements Initializable {
             descLbl.setMinHeight(Region.USE_PREF_SIZE);
             descLbl.maxWidthProperty().bind(detailsBox.widthProperty());
             detailsBox.getChildren().add(descLbl);
-            hasDetails = true;
         }
 
         // Meta row: only non-redundant metadata
@@ -942,15 +1098,101 @@ public class DatasetsController implements Initializable {
 
         if (hasPreviousMeta) {
             detailsBox.getChildren().add(metaRow);
-            hasDetails = true;
         }
 
-        if (hasDetails) {
-            row.getChildren().addAll(topSection, detailsBox);
-        } else {
-            row.getChildren().add(topSection);
+        // Star Button (DATASET-STAR-01: bottom-right below existing actions)
+        Button btnStar = new Button();
+        btnStar.getStyleClass().addAll("btn-secondary", "btn-compact", "dataset-action-btn", "dataset-btn-star");
+        if (item.isStarredByMe()) {
+            btnStar.getStyleClass().add("dataset-btn-star-active");
         }
+        String starIconClass = item.isStarredByMe() ? "icon-star-filled" : "icon-star-outline";
+        btnStar.setGraphic(IconHelper.createIcon("star", 14, starIconClass));
+        btnStar.setText((item.isStarredByMe() ? "Hủy Star " : "Star ") + item.getStarCount());
+        btnStar.setTooltip(new Tooltip((item.isStarredByMe() ? "Hủy Star (" : "Star (") + item.getStarCount() + " lượt)"));
+        btnStar.setAccessibleText((item.isStarredByMe() ? "Hủy Star bộ dữ liệu " : "Star bộ dữ liệu ") + item.getTitle() + ", hiện có " + item.getStarCount() + " lượt");
+        btnStar.setMinWidth(Region.USE_PREF_SIZE);
+
+        btnStar.setOnAction(e -> {
+            if (AppState.getInstance().isTrial()) {
+                TrialLockHelper.showTrialLoginPrompt(getWindow());
+                return;
+            }
+            handleToggleStar(item, btnStar);
+        });
+
+        Node starNode = AppState.getInstance().isTrial()
+                ? TrialLockHelper.createLockWrapper(btnStar) : btnStar;
+
+        HBox bottomSection = new HBox();
+        bottomSection.setAlignment(Pos.CENTER_LEFT);
+        bottomSection.setSpacing(12);
+        bottomSection.getStyleClass().add("dataset-bottom-section");
+        HBox.setHgrow(detailsBox, javafx.scene.layout.Priority.ALWAYS);
+
+        HBox starBox = new HBox(starNode);
+        starBox.setAlignment(Pos.BOTTOM_RIGHT);
+        starBox.getStyleClass().add("dataset-star-container");
+        starBox.setMinWidth(Region.USE_PREF_SIZE);
+
+        bottomSection.getChildren().addAll(detailsBox, starBox);
+
+        row.getChildren().addAll(topSection, bottomSection);
         return row;
+    }
+
+    private void handleToggleStar(DatasetSummaryDto item, Button btnStar) {
+        if (disposed || !viewActive || item == null || btnStar == null) return;
+        if (AppState.getInstance().isTrial()) {
+            TrialLockHelper.showTrialLoginPrompt(getWindow());
+            return;
+        }
+
+        btnStar.setDisable(true);
+        long epoch = requestEpoch.get();
+        long generation = controllerGeneration.get();
+        long sessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
+        String datasetId = item.getId();
+        boolean targetStarred = !item.isStarredByMe();
+
+        CompletableFuture<DatasetSetStarResponseDto> future;
+        try {
+            future = datasetClient.setStarAsync(datasetId, targetStarred);
+            trackRequest(future);
+        } catch (RuntimeException syncEx) {
+            btnStar.setDisable(false);
+            String msg = syncEx.getCause() != null ? syncEx.getCause().getMessage() : syncEx.getMessage();
+            if (msg == null || msg.isBlank()) msg = "Không thể cập nhật trạng thái Star. Vui lòng thử lại.";
+            showStarErrorAlert("Không thể cập nhật trạng thái Star", msg);
+            return;
+        }
+
+        future.whenComplete((resp, ex) -> {
+            if (disposed || !viewActive || epoch != requestEpoch.get() || generation != controllerGeneration.get() ||
+                sessionEpoch != com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
+                return; // Guard against stale response / account switch / navigation / disposal
+            }
+
+            Platform.runLater(() -> {
+                if (disposed || !viewActive || epoch != requestEpoch.get() || generation != controllerGeneration.get() ||
+                    sessionEpoch != com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
+                    return; // Guard again on FX thread
+                }
+
+                if (ex != null) {
+                    btnStar.setDisable(false);
+                    String msg = ex.getCause() != null ? ex.getCause().getMessage() : ex.getMessage();
+                    if (msg == null || msg.isBlank()) msg = "Không thể cập nhật trạng thái Star. Vui lòng thử lại.";
+                    showStarErrorAlert("Không thể cập nhật trạng thái Star", msg);
+                } else if (resp == null || !datasetId.equals(resp.getDatasetId())) {
+                    btnStar.setDisable(false);
+                    showStarErrorAlert("Phản hồi không hợp lệ", "Máy chủ trả về phản hồi không hợp lệ cho bộ dữ liệu này.");
+                } else {
+                    // Success: Authoritative state confirmed, refresh current page preserving filters/search/sort/page
+                    fetchDatasets(false);
+                }
+            });
+        });
     }
 
     private List<CompletableFuture<DatasetDetailDto>> findAllInFlightSaveFuturesFor(String datasetId) {

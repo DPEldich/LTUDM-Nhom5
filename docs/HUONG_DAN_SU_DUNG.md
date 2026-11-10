@@ -11,7 +11,7 @@ Chuẩn bị theo [hướng dẫn cài chạy](CAI_DAT_VA_CHAY.md). Giữ server
 | Tổng quan | Điều hướng trong phạm vi Trial | Trang tài khoản |
 | Graph | Nhập cơ bản, chọn thuật toán, phân tích, xuất PNG | Nhập nâng cao, mô phỏng, CSV nếu có |
 | CPU | Nhập cơ bản, chạy thuật toán | Nhập nâng cao, so sánh, CSV, mô phỏng |
-| Bộ dữ liệu | Danh sách công khai, tìm kiếm, lọc, phân trang | Tạo và mọi thao tác trong card, gồm tải/sử dụng |
+| Bộ dữ liệu | Danh sách công khai, tìm kiếm, lọc, phân trang, Top Star | Stared, tạo và mọi thao tác trong card, gồm tải/sử dụng, Star/Hủy Star |
 
 Chức năng khóa mở dialog yêu cầu đăng nhập. Hủy giữ dữ liệu; Đăng nhập hoặc Thoát kết thúc Trial và quay về màn hình đăng nhập. Graph hiện xuất PNG.
 
@@ -84,3 +84,13 @@ Luồng lưu thành công, nạp lại sau khởi động lại và giữ bản 
 
 ### 5. Cảnh báo an toàn dữ liệu
 - Khi người dùng đóng tab không gian làm việc hoặc đóng cửa sổ ứng dụng trong khi còn thay đổi chưa được phân tích/lưu hoặc đang lưu dở, hộp thoại xác nhận sẽ xuất hiện cảnh báo để tránh vô tình mất dữ liệu.
+
+
+## Star bộ dữ liệu
+
+- Nút **Star** nằm ở góc dưới bên phải mỗi card, dưới nhóm Nạp/Thu hồi/Sửa/Xóa và hiển thị tổng lượt Star. Khi đã chọn, sao được tô và nút chuyển thành **Hủy Star**. Mỗi tài khoản chỉ Star một lần cho mỗi bộ dữ liệu; có thể hủy rồi chọn lại, kể cả dữ liệu của mình hoặc dữ liệu hệ thống có quyền xem.
+- **Top Star** cạnh thanh tìm kiếm xếp tổng lượt Star giảm dần, gồm cả bộ chưa có Star. **Stared** đưa những bộ bạn đã Star lên trước và vẫn giữ các bộ còn lại. Chọn một chế độ sẽ bỏ chọn chế độ kia; bấm lại nút đang chọn để trở về thứ tự mặc định.
+- Đổi chế độ về trang 1, giữ từ khóa và loại dữ liệu. Ở “Tất cả”, chế độ Star hiển thị danh sách chung Đồ thị/CPU để giữ đúng thứ hạng toàn bộ dữ liệu.
+- Trong lúc lưu Star, nút tạm khóa. Thành công sẽ tải lại trang hiện tại; lỗi giữ trạng thái đang hiển thị và cho phép thử lại. Trial xem được Top Star; Star và Stared cần đăng nhập. Star được lưu trên máy chủ, giữ qua lần đăng nhập/khởi động lại.
+
+Bản cập nhật cần client và server cùng phiên bản, database đã áp dụng V3; xem [hướng dẫn build và migration](CAI_DAT_VA_CHAY.md#3-build-và-migration).

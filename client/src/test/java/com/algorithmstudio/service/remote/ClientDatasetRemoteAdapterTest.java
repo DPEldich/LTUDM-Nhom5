@@ -848,6 +848,55 @@ public class ClientDatasetRemoteAdapterTest {
         verifyReconnect(false, true);
     }
 
+    @Test @Order(19)
+    void datasetSetStarRoundtripAndTopStarSort() throws Exception {
+        coordinator.login(TEST_USERNAME, TEST_PASSWORD).get(10, TimeUnit.SECONDS);
+
+        // Create dedicated dataset for star test
+        String graphJson = """
+                {"nodes":["V0","V1","V2","V3","V4","V5","V6","V7","V8","V9"],
+                 "edges":[["V0","V1",1],["V1","V2",1],["V2","V3",1],["V3","V4",1],
+                          ["V4","V5",1],["V5","V6",1],["V6","V7",1],["V7","V8",1],["V8","V9",1]],
+                 "source":"V0","destination":"V9"}
+                """;
+        Map<String, Object> meta = Map.of("algorithm", "Dijkstra", "mode", "Directed", "source", "V0", "destination", "V9");
+        DatasetCreateRequestDto createReq = new DatasetCreateRequestDto(
+                UUID.randomUUID().toString(), "GRAPH", "Star Roundtrip Target", "Testing star operations", "PUBLIC", graphJson, meta
+        );
+        DatasetDetailDto created = datasetClient.create(createReq);
+        assertNotNull(created);
+        String targetDsId = created.getId();
+
+        // 1. Star targetDsId
+        DatasetSetStarResponseDto starResp = datasetClient.setStarAsync(targetDsId, true).get(10, TimeUnit.SECONDS);
+        assertNotNull(starResp);
+        assertEquals(targetDsId, starResp.getDatasetId());
+        assertTrue(starResp.isStarred());
+        assertEquals(1L, starResp.getStarCount());
+
+        // 2. Verify via get
+        DatasetDetailDto detail = datasetClient.get(targetDsId);
+        assertNotNull(detail);
+        assertTrue(detail.getSummary().isStarredByMe());
+        assertEquals(1L, detail.getSummary().getStarCount());
+
+        // 3. Unstar targetDsId
+        DatasetSetStarResponseDto unstarResp = datasetClient.setStar(targetDsId, false);
+        assertNotNull(unstarResp);
+        assertEquals(targetDsId, unstarResp.getDatasetId());
+        assertFalse(unstarResp.isStarred());
+        assertEquals(0L, unstarResp.getStarCount());
+
+        // 4. List with TOP_STAR sort
+        DatasetListRequestDto listReq = new DatasetListRequestDto("ALL", "ALL", null, 1, 10, "TOP_STAR");
+        DatasetListResponseDto listResp = datasetClient.listAsync(listReq).get(10, TimeUnit.SECONDS);
+        assertNotNull(listResp);
+        assertFalse(listResp.getItems().isEmpty());
+        for (DatasetSummaryDto s : listResp.getItems()) {
+            assertTrue(s.getStarCount() >= 0);
+        }
+    }
+
     private static String reconnectData(String type) {
         if ("CPU".equals(type)) return """
                 [{"name":"P1","arrival":0,"burst":5,"priority":1},

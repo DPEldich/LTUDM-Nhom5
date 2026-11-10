@@ -30,6 +30,7 @@ public enum OperationType {
     DATASET_UPDATE(true),
     DATASET_DELETE(true),
     DATASET_SET_VISIBILITY(true),
+    DATASET_SET_STAR(true),
     EMAIL_LINK_SEND(true),
     EMAIL_LINK_VERIFY(true),
     PASSWORD_CHANGE_OTP_SEND(true),

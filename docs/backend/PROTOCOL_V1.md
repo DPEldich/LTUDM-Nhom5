@@ -374,6 +374,7 @@ Các thao tác hỗ trợ
 24. `EMAIL_LINK_VERIFY`
 25. `PASSWORD_CHANGE_OTP_SEND`
 26. `PASSWORD_CHANGE_OTP_VERIFY`
+27. `DATASET_SET_STAR`
 
 ### 7.1 Định dạng Đầu vào của Cạnh Đồ thị (Edge Input Shape)
 
@@ -665,3 +666,10 @@ CREATE INDEX idx_idempotency_expiry ON idempotency_records (expires_at);
 | `OTP_REQUIRED` | 403 | Thiếu quyền đổi mật khẩu hợp lệ trong phiên | `false` | Xác nhận mã gửi qua email trước khi đổi mật khẩu |
 
 ---
+
+
+### Dataset Star — bổ sung 10/11/2026
+
+`DATASET_SET_STAR` yêu cầu principal, nhận `{datasetId, starred}` và trả `{datasetId, starred, starCount}`. Đây là thao tác đặt trạng thái rõ ràng, gửi lặp không cộng thêm lượt. Mỗi tài khoản chỉ giữ một Star cho mỗi bộ dữ liệu có quyền xem; có thể hủy rồi Star lại. Không tăng phiên bản, thời gian sửa hay lượt nạp của nội dung.
+
+`DATASET_LIST` bổ sung `sort` (`DEFAULT`, `TOP_STAR`, `STARED`) và các trường `starCount`, `starredByMe` trong bản tóm tắt. Máy chủ kiểm tra quyền, tìm kiếm/lọc và sắp xếp trước phân trang. Chi tiết thứ tự, tương thích và quyền Trial theo [schema operation](OPERATION_SCHEMAS.md#dataset-star-semantics-dataset-star-01). Lưu bền vững qua migration V3, không sửa V1/V2 đã áp dụng.

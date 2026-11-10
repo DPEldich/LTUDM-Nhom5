@@ -143,6 +143,21 @@ public class RemoteDatasetClient {
     }
 
     // =========================================================================
+    // 8. DATASET_SET_STAR
+    // =========================================================================
+
+    public CompletableFuture<DatasetSetStarResponseDto> setStarAsync(String datasetId, boolean starred) {
+        Objects.requireNonNull(datasetId, "datasetId cannot be null");
+        DatasetSetStarRequestDto req = new DatasetSetStarRequestDto(datasetId, starred);
+        RequestEnvelope<DatasetSetStarRequestDto> env = RequestEnvelope.of(OperationType.DATASET_SET_STAR, req);
+        return unwrap(coordinator.send(env, OperationType.DATASET_SET_STAR), "Thao tác gắn sao bộ dữ liệu thất bại.");
+    }
+
+    public DatasetSetStarResponseDto setStar(String datasetId, boolean starred) throws Exception {
+        return getBlocking(setStarAsync(datasetId, starred), "Gắn sao bộ dữ liệu");
+    }
+
+    // =========================================================================
     // INTERNAL UTILITIES
     // =========================================================================
 

@@ -13,13 +13,14 @@ import java.util.*;
 
 /**
  * Plain server record representing a persisted dataset in PostgreSQL.
- * PROTOCOL_V1 §9.2, OPERATION_SCHEMAS.md.
+ * PROTOCOL_V1 §9.2, OPERATION_SCHEMAS.md, DATASET-STAR-01.
  *
  * Invariants:
  * 1. Type is immutable (GRAPH or CPU).
  * 2. System seed datasets have owner_id == null and are readonly.
  * 3. Optimistic concurrency control via version > 0.
  * 4. Usage count non-negative; only incremented on successful DATASET_LOAD.
+ * 5. Star count non-negative; star status relative to requester.
  */
 public final class DatasetRecord {
 
@@ -41,6 +42,8 @@ public final class DatasetRecord {
     private final long usageCount;
     private final Instant createdAt;
     private final Instant updatedAt;
+    private final long starCount;
+    private final boolean starredByMe;
 
     public DatasetRecord(
             UUID id,
@@ -56,6 +59,26 @@ public final class DatasetRecord {
             long usageCount,
             Instant createdAt,
             Instant updatedAt
+    ) {
+        this(id, ownerId, ownerUsername, type, title, description, visibility, canonicalData, configMetadata, version, usageCount, createdAt, updatedAt, 0L, false);
+    }
+
+    public DatasetRecord(
+            UUID id,
+            UUID ownerId,
+            String ownerUsername,
+            String type,
+            String title,
+            String description,
+            String visibility,
+            String canonicalData,
+            String configMetadata,
+            int version,
+            long usageCount,
+            Instant createdAt,
+            Instant updatedAt,
+            long starCount,
+            boolean starredByMe
     ) {
         this.id = Objects.requireNonNull(id, "id cannot be null");
         this.ownerId = ownerId; // null for system seed
@@ -82,6 +105,11 @@ public final class DatasetRecord {
         this.usageCount = usageCount;
         this.createdAt = Objects.requireNonNull(createdAt, "createdAt cannot be null");
         this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt cannot be null");
+        if (starCount < 0) {
+            throw new IllegalArgumentException("starCount không được âm: " + starCount);
+        }
+        this.starCount = starCount;
+        this.starredByMe = starredByMe;
     }
 
     public boolean isSystemSeed() {
@@ -110,7 +138,9 @@ public final class DatasetRecord {
                 version,
                 usageCount,
                 createdAt.toString(),
-                updatedAt.toString()
+                updatedAt.toString(),
+                starCount,
+                starredByMe
         );
     }
 
@@ -189,6 +219,14 @@ public final class DatasetRecord {
         return updatedAt;
     }
 
+    public long getStarCount() {
+        return starCount;
+    }
+
+    public boolean isStarredByMe() {
+        return starredByMe;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -204,8 +242,19 @@ public final class DatasetRecord {
 
     @Override
     public String toString() {
-        return "DatasetRecord[id=" + id + ", type=" + type +
-                ", title=" + title + ", visibility=" + visibility +
-                ", version=" + version + ", usageCount=" + usageCount + "]";
+        return "DatasetRecord{" +
+                "id=" + id +
+                ", ownerId=" + ownerId +
+                ", ownerUsername='" + ownerUsername + '\'' +
+                ", type='" + type + '\'' +
+                ", title='" + title + '\'' +
+                ", visibility='" + visibility + '\'' +
+                ", version=" + version +
+                ", usageCount=" + usageCount +
+                ", starCount=" + starCount +
+                ", starredByMe=" + starredByMe +
+                ", createdAt=" + createdAt +
+                ", updatedAt=" + updatedAt +
+                '}';
     }
 }

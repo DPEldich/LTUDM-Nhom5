@@ -43,7 +43,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\migrate.ps1 migrat
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\migrate.ps1 status
 ```
 
-`install` cần thiết để lệnh chạy một module tìm được protocol/core trong Maven cache. Migration dùng credential migrator, schema mặc định public, cấp quyền app; status phải báo migration V1 và V2 đã áp dụng. Migration không phải thao tác chạy mỗi lần mở app; không sửa SQL V1 đã apply hoặc checksum/history để né lỗi. Có checksum mismatch thì dừng và kiểm tra đúng phiên bản/config.
+`install` cần thiết để lệnh chạy một module tìm được protocol/core trong Maven cache. Migration dùng credential migrator, schema mặc định public, cấp quyền app; status phải báo migration V1, V2 và V3 đã áp dụng (V3 bổ sung Star bộ dữ liệu). Migration không phải thao tác chạy mỗi lần mở app; không sửa SQL V1 đã apply hoặc checksum/history để né lỗi. Có checksum mismatch thì dừng và kiểm tra đúng phiên bản/config.
 
 Script migration compile server và copy dependency runtime rồi gọi MigrationCli; không truyền password trong args. Lệnh status là đọc, không apply migration.
 

@@ -882,3 +882,222 @@
 .theme-dark .datasets-workspace .pager-ellipsis {
     -fx-text-fill: #7B83A4;
 }
+
+/* --- 9. DATASET-STAR-01: Toolbar Sort Toggles & Star Controls --- */
+
+/* 9.1. Toolbar Star Sort Toggles */
+.datasets-workspace .toolbar-sort-btn {
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+    -fx-background-color: #DDE1E8;
+    -fx-background-radius: 19px;
+    -fx-border-radius: 19px;
+    -fx-border-color: #CBD2DE;
+    -fx-border-width: 1px;
+    -fx-text-fill: #343958;
+    -fx-padding: 0 14px;
+    -fx-min-height: 38px;
+    -fx-pref-height: 38px;
+    -fx-max-height: 38px;
+    -fx-cursor: hand;
+}
+
+.root.theme-dark .datasets-workspace .toolbar-sort-btn,
+.theme-dark .datasets-workspace .toolbar-sort-btn {
+    -fx-background-color: #141832;
+    -fx-border-color: #2C3352;
+    -fx-text-fill: #B6BCD4;
+}
+
+.datasets-workspace .toolbar-sort-btn:hover {
+    -fx-background-color: #D0D5DE;
+    -fx-border-color: #B5BDCB;
+}
+
+.root.theme-dark .datasets-workspace .toolbar-sort-btn:hover,
+.theme-dark .datasets-workspace .toolbar-sort-btn:hover {
+    -fx-background-color: #1E2442;
+    -fx-border-color: #3B4468;
+    -fx-text-fill: #FFFFFF;
+}
+
+.datasets-workspace .toolbar-sort-btn:selected {
+    -fx-background-color: #D0D5DE;
+    -fx-border-color: #5A6399;
+    -fx-border-width: 2px;
+    -fx-padding: 0 13px;
+    -fx-text-fill: #1E2442;
+    -fx-font-weight: bold;
+}
+
+.root.theme-dark .datasets-workspace .toolbar-sort-btn:selected,
+.theme-dark .datasets-workspace .toolbar-sort-btn:selected {
+    -fx-background-color: #1E2442;
+    -fx-border-color: #7986CB;
+    -fx-border-width: 2px;
+    -fx-padding: 0 13px;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+}
+
+.datasets-workspace .toolbar-sort-btn:focused {
+    -fx-border-color: #5A6399;
+    -fx-border-width: 2px;
+    -fx-padding: 0 13px;
+}
+
+.root.theme-dark .datasets-workspace .toolbar-sort-btn:focused,
+.theme-dark .datasets-workspace .toolbar-sort-btn:focused {
+    -fx-border-color: #7986CB;
+    -fx-border-width: 2px;
+    -fx-padding: 0 13px;
+}
+
+.datasets-workspace .toolbar-sort-btn:pressed {
+    -fx-background-color: #C6CBD6;
+}
+
+.root.theme-dark .datasets-workspace .toolbar-sort-btn:pressed,
+.theme-dark .datasets-workspace .toolbar-sort-btn:pressed {
+    -fx-background-color: #0E1226;
+}
+
+.datasets-workspace .toolbar-sort-btn:disabled {
+    -fx-opacity: 0.45;
+}
+
+/* 9.2. Row Star Button */
+.datasets-workspace .dataset-bottom-section {
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 4px 0 0 0;
+}
+
+.datasets-workspace .dataset-star-container {
+    -fx-alignment: BOTTOM_RIGHT;
+}
+
+.datasets-workspace .dataset-btn-star {
+    -fx-background-color: #E6E9EE;
+    -fx-border-color: #CBD2DE;
+    -fx-text-fill: #5A6399;
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+    -fx-padding: 0 11px;
+    -fx-min-height: 30px;
+    -fx-pref-height: 30px;
+    -fx-max-height: 30px;
+    -fx-cursor: hand;
+}
+
+.root.theme-dark .datasets-workspace .dataset-btn-star,
+.theme-dark .datasets-workspace .dataset-btn-star {
+    -fx-background-color: #141832;
+    -fx-border-color: #2C3352;
+    -fx-text-fill: #B6BCD4;
+}
+
+.datasets-workspace .dataset-btn-star:hover {
+    -fx-background-color: #DDE1E8;
+    -fx-border-color: #B5BDCB;
+    -fx-text-fill: #343958;
+}
+
+.root.theme-dark .datasets-workspace .dataset-btn-star:hover,
+.theme-dark .datasets-workspace .dataset-btn-star:hover {
+    -fx-background-color: #1E2442;
+    -fx-border-color: #3B4468;
+    -fx-text-fill: #FFFFFF;
+}
+
+.datasets-workspace .dataset-btn-star:pressed {
+    -fx-background-color: #D0D5DE;
+}
+
+.root.theme-dark .datasets-workspace .dataset-btn-star:pressed,
+.theme-dark .datasets-workspace .dataset-btn-star:pressed {
+    -fx-background-color: #0E1226;
+}
+
+.datasets-workspace .dataset-btn-star:focused {
+    -fx-border-color: #5A6399;
+    -fx-border-width: 2px;
+    -fx-padding: 0 10px;
+}
+
+.root.theme-dark .datasets-workspace .dataset-btn-star:focused,
+.theme-dark .datasets-workspace .dataset-btn-star:focused {
+    -fx-border-color: #7986CB;
+    -fx-border-width: 2px;
+    -fx-padding: 0 10px;
+}
+
+/* Starred state (starred by me) */
+.datasets-workspace .dataset-btn-star.dataset-btn-star-active {
+    -fx-background-color: #FEF3C7;
+    -fx-border-color: #F59E0B;
+    -fx-text-fill: #92400E;
+    -fx-font-weight: 600;
+}
+
+.root.theme-dark .datasets-workspace .dataset-btn-star.dataset-btn-star-active,
+.theme-dark .datasets-workspace .dataset-btn-star.dataset-btn-star-active {
+    -fx-background-color: #2D2312;
+    -fx-border-color: #D97706;
+    -fx-text-fill: #FDE68A;
+    -fx-font-weight: 600;
+}
+
+.datasets-workspace .dataset-btn-star.dataset-btn-star-active:hover {
+    -fx-background-color: #FDE68A;
+    -fx-border-color: #D97706;
+}
+
+.root.theme-dark .datasets-workspace .dataset-btn-star.dataset-btn-star-active:hover,
+.theme-dark .datasets-workspace .dataset-btn-star.dataset-btn-star-active:hover {
+    -fx-background-color: #3D3018;
+    -fx-border-color: #F59E0B;
+}
+
+.datasets-workspace .dataset-btn-star.dataset-btn-star-active:focused {
+    -fx-border-color: #5A6399;
+    -fx-border-width: 2px;
+    -fx-padding: 0 10px;
+}
+
+.root.theme-dark .datasets-workspace .dataset-btn-star.dataset-btn-star-active:focused,
+.theme-dark .datasets-workspace .dataset-btn-star.dataset-btn-star-active:focused {
+    -fx-border-color: #7986CB;
+    -fx-border-width: 2px;
+    -fx-padding: 0 10px;
+}
+
+.datasets-workspace .dataset-btn-star:disabled {
+    -fx-opacity: 0.50;
+}
+
+/* Star icons */
+.datasets-workspace .icon-star-outline .icon-svg {
+    -fx-fill: transparent;
+    -fx-stroke: #5A6399;
+    -fx-stroke-width: 2px;
+}
+
+.root.theme-dark .datasets-workspace .icon-star-outline .icon-svg,
+.theme-dark .datasets-workspace .icon-star-outline .icon-svg {
+    -fx-fill: transparent;
+    -fx-stroke: #B6BCD4;
+    -fx-stroke-width: 2px;
+}
+
+.datasets-workspace .icon-star-filled .icon-svg {
+    -fx-fill: #F59E0B;
+    -fx-stroke: #D97706;
+    -fx-stroke-width: 1.5px;
+}
+
+.root.theme-dark .datasets-workspace .icon-star-filled .icon-svg,
+.theme-dark .datasets-workspace .icon-star-filled .icon-svg {
+    -fx-fill: #FBBF24;
+    -fx-stroke: #F59E0B;
+    -fx-stroke-width: 1.5px;
+}

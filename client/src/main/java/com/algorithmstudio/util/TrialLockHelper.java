@@ -3,7 +3,7 @@ package com.algorithmstudio.util;
 import com.algorithmstudio.App;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBase;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.input.KeyCode;
@@ -115,7 +115,7 @@ public final class TrialLockHelper {
     /**
      * Creates a new StackPane wrapper enclosing the button, configured for Trial locking.
      */
-    public static StackPane createLockWrapper(Button button) {
+    public static StackPane createLockWrapper(ButtonBase button) {
         StackPane wrapper = new StackPane(button);
         wrapper.getStyleClass().add("trial-lock-wrapper");
         setupLockWrapper(wrapper, button);
@@ -125,7 +125,7 @@ public final class TrialLockHelper {
     /**
      * Configures a wrapper StackPane and its enclosed button for Trial lock behavior.
      */
-    public static void setupLockWrapper(StackPane wrapper, Button innerButton) {
+    public static void setupLockWrapper(StackPane wrapper, ButtonBase innerButton) {
         if (wrapper == null || innerButton == null) return;
 
         if (!wrapper.getStyleClass().contains("trial-lock-wrapper")) {
@@ -158,7 +158,7 @@ public final class TrialLockHelper {
     /**
      * Synchronizes the disabled state of the inner button and focusTraversable state of wrapper.
      */
-    public static void syncLockState(StackPane wrapper, Button innerButton) {
+    public static void syncLockState(StackPane wrapper, ButtonBase innerButton) {
         if (innerButton == null) return;
         boolean isTrial = AppState.getInstance().isTrial();
         if (isTrial) {

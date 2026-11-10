@@ -153,6 +153,7 @@ public final class SchemaBinder {
             case DATASET_UPDATE -> bindDatasetUpdateRequest(payload);
             case DATASET_DELETE -> bindDatasetDeleteRequest(payload);
             case DATASET_SET_VISIBILITY -> bindDatasetSetVisibilityRequest(payload);
+            case DATASET_SET_STAR -> bindDatasetSetStarRequest(payload);
             case EMAIL_LINK_SEND -> bindEmailLinkSendRequest(payload);
             case EMAIL_LINK_VERIFY -> bindEmailLinkVerifyRequest(payload);
             case PASSWORD_CHANGE_OTP_SEND -> bindPasswordChangeOtpSendRequest(payload);
@@ -179,6 +180,7 @@ public final class SchemaBinder {
             case DATASET_LIST -> bindDatasetListResponse(data);
             case DATASET_GET, DATASET_LOAD, DATASET_CREATE, DATASET_UPDATE -> bindDatasetDetail(data);
             case DATASET_SET_VISIBILITY -> bindDatasetSummary(data);
+            case DATASET_SET_STAR -> bindDatasetSetStarResponse(data);
             case EMAIL_LINK_SEND -> bindEmailLinkSendResponse(data);
             case EMAIL_LINK_VERIFY -> bindEmailLinkVerifyResponse(data);
             case PASSWORD_CHANGE_OTP_SEND -> bindPasswordChangeOtpSendResponse(data);
@@ -1335,14 +1337,15 @@ public final class SchemaBinder {
     // Dataset Payloads & Types
     // =========================================================================
 
-    private static final Set<String> DATASET_LIST_REQ_FIELDS = Set.of("type", "visibility", "search", "page", "pageSize");
+    private static final Set<String> DATASET_LIST_REQ_FIELDS = Set.of("type", "visibility", "search", "page", "pageSize", "sort");
     private static final Set<String> DATASET_SUMMARY_FIELDS = Set.of(
             "id", "ownerId", "ownerUsername", "isOwner", "type", "title", "description",
-            "visibility", "version", "usageCount", "createdAt", "updatedAt"
+            "visibility", "version", "usageCount", "createdAt", "updatedAt", "starCount", "starredByMe"
     );
     private static final Set<String> DATASET_DETAIL_FIELDS = Set.of(
             "id", "ownerId", "ownerUsername", "isOwner", "type", "title", "description",
-            "visibility", "version", "usageCount", "createdAt", "updatedAt", "canonicalData", "configMetadata"
+            "visibility", "version", "usageCount", "createdAt", "updatedAt", "canonicalData", "configMetadata",
+            "starCount", "starredByMe"
     );
     private static final Set<String> GRAPH_CONFIG_METADATA_FIELDS = Set.of(
             "algorithm", "mode", "source", "destination"
@@ -1365,6 +1368,8 @@ public final class SchemaBinder {
     );
     private static final Set<String> DATASET_DELETE_REQ_FIELDS = Set.of("datasetId");
     private static final Set<String> DATASET_SET_VISIBILITY_REQ_FIELDS = Set.of("datasetId", "version", "visibility");
+    private static final Set<String> DATASET_SET_STAR_REQ_FIELDS = Set.of("datasetId", "starred");
+    private static final Set<String> DATASET_SET_STAR_RESP_FIELDS = Set.of("datasetId", "starred", "starCount");
     private static final Set<String> VALIDATION_RESP_FIELDS = Set.of("valid", "diagnostics");
 
     public static DatasetListRequestDto bindDatasetListRequest(StrictObject obj) throws ProtocolSyntaxException {
@@ -1389,7 +1394,11 @@ public final class SchemaBinder {
         StrictElement psElem = obj.getOptional("pageSize", "DATASET_LIST");
         if (psElem != null) pageSize = psElem.asPrimitive("pageSize").asInt("pageSize");
 
-        return new DatasetListRequestDto(type, vis, search, page, pageSize);
+        String sort = "DEFAULT";
+        StrictElement sortElem = obj.getOptional("sort", "DATASET_LIST");
+        if (sortElem != null) sort = validateDatasetSort(sortElem.asPrimitive("sort").asString("sort"));
+
+        return new DatasetListRequestDto(type, vis, search, page, pageSize, sort);
     }
 
     public static DatasetSummaryDto bindDatasetSummary(StrictObject obj) throws ProtocolSyntaxException {
@@ -1420,7 +1429,22 @@ public final class SchemaBinder {
         String createdAt = obj.getRequired("createdAt", "DatasetSummary").asPrimitive("createdAt").asString("createdAt");
         String updatedAt = obj.getRequired("updatedAt", "DatasetSummary").asPrimitive("updatedAt").asString("updatedAt");
 
-        return new DatasetSummaryDto(id, ownerId, ownerUsername, isOwner, type, title, desc, visibility, version, usageCount, createdAt, updatedAt);
+        long starCount = 0L;
+        StrictElement scElem = obj.getOptional("starCount", "DatasetSummary");
+        if (scElem != null) {
+            starCount = scElem.asPrimitive("starCount").asLong("starCount");
+            if (starCount < 0) {
+                throw new ProtocolSyntaxException(ErrorCode.BAD_REQUEST, "starCount trong DatasetSummary không được âm: " + starCount);
+            }
+        }
+
+        boolean starredByMe = false;
+        StrictElement sbmElem = obj.getOptional("starredByMe", "DatasetSummary");
+        if (sbmElem != null) {
+            starredByMe = sbmElem.asPrimitive("starredByMe").asBoolean("starredByMe");
+        }
+
+        return new DatasetSummaryDto(id, ownerId, ownerUsername, isOwner, type, title, desc, visibility, version, usageCount, createdAt, updatedAt, starCount, starredByMe);
     }
 
     public static Map<String, Object> bindConfigMetadata(StrictElement elem, String datasetType, String context) throws ProtocolSyntaxException {
@@ -1550,9 +1574,24 @@ public final class SchemaBinder {
         StrictElement metaElem = obj.getRequired("configMetadata", "DatasetDetail");
         Map<String, Object> configMetadata = bindConfigMetadata(metaElem, type, "DatasetDetail.configMetadata");
 
+        long starCount = 0L;
+        StrictElement scElem = obj.getOptional("starCount", "DatasetDetail");
+        if (scElem != null) {
+            starCount = scElem.asPrimitive("starCount").asLong("starCount");
+            if (starCount < 0) {
+                throw new ProtocolSyntaxException(ErrorCode.BAD_REQUEST, "starCount trong DatasetDetail không được âm: " + starCount);
+            }
+        }
+
+        boolean starredByMe = false;
+        StrictElement sbmElem = obj.getOptional("starredByMe", "DatasetDetail");
+        if (sbmElem != null) {
+            starredByMe = sbmElem.asPrimitive("starredByMe").asBoolean("starredByMe");
+        }
+
         return new DatasetDetailDto(
                 id, ownerId, ownerUsername, isOwner, type, title, desc, visibility,
-                version, usageCount, createdAt, updatedAt, canonicalData, configMetadata
+                version, usageCount, createdAt, updatedAt, starCount, starredByMe, canonicalData, configMetadata
         );
     }
 
@@ -1636,6 +1675,26 @@ public final class SchemaBinder {
         int version = obj.getRequired("version", "DATASET_SET_VISIBILITY").asPrimitive("version").asInt("version");
         String vis = validateDatasetVisibility(obj.getRequired("visibility", "DATASET_SET_VISIBILITY").asPrimitive("visibility").asString("visibility"), "DATASET_SET_VISIBILITY.visibility");
         return new DatasetSetVisibilityRequestDto(id, version, vis);
+    }
+
+    public static DatasetSetStarRequestDto bindDatasetSetStarRequest(StrictObject obj) throws ProtocolSyntaxException {
+        obj.validateWhitelist(DATASET_SET_STAR_REQ_FIELDS, "DATASET_SET_STAR");
+        String id = obj.getRequired("datasetId", "DATASET_SET_STAR").asPrimitive("datasetId").asString("datasetId");
+        validateUuid(id, "datasetId");
+        boolean starred = obj.getRequired("starred", "DATASET_SET_STAR").asPrimitive("starred").asBoolean("starred");
+        return new DatasetSetStarRequestDto(id, starred);
+    }
+
+    public static DatasetSetStarResponseDto bindDatasetSetStarResponse(StrictObject obj) throws ProtocolSyntaxException {
+        obj.validateWhitelist(DATASET_SET_STAR_RESP_FIELDS, "DATASET_SET_STAR.data");
+        String id = obj.getRequired("datasetId", "DATASET_SET_STAR.data").asPrimitive("datasetId").asString("datasetId");
+        validateUuid(id, "datasetId");
+        boolean starred = obj.getRequired("starred", "DATASET_SET_STAR.data").asPrimitive("starred").asBoolean("starred");
+        long starCount = obj.getRequired("starCount", "DATASET_SET_STAR.data").asPrimitive("starCount").asLong("starCount");
+        if (starCount < 0) {
+            throw new ProtocolSyntaxException(ErrorCode.BAD_REQUEST, "starCount trong DATASET_SET_STAR.data không được âm: " + starCount);
+        }
+        return new DatasetSetStarResponseDto(id, starred, starCount);
     }
 
     public static ValidationResponseDto bindValidationResponse(StrictObject obj, String context) throws ProtocolSyntaxException {
@@ -1783,6 +1842,23 @@ public final class SchemaBinder {
             return upper;
         }
         throw new ProtocolSyntaxException(ErrorCode.BAD_REQUEST, "Quyền hiển thị dataset lọc không hợp lệ: '" + raw + "'. Chỉ chấp nhận ALL, PRIVATE, PUBLIC.");
+    }
+
+    public static String validateDatasetSort(String raw) throws ProtocolSyntaxException {
+        if (raw == null || raw.isBlank()) {
+            return "DEFAULT";
+        }
+        String upper = raw.trim().toUpperCase();
+        if ("DEFAULT".equals(upper)) {
+            return "DEFAULT";
+        }
+        if ("TOP_STAR".equals(upper)) {
+            return "TOP_STAR";
+        }
+        if ("STARED".equals(upper) || "STARRED".equals(upper)) {
+            return "STARED";
+        }
+        throw new ProtocolSyntaxException(ErrorCode.BAD_REQUEST, "Chế độ sắp xếp dataset không hợp lệ: '" + raw + "'. Chỉ chấp nhận DEFAULT, TOP_STAR, STARED.");
     }
 
     public static String validateDatasetType(String raw, String loc) throws ProtocolSyntaxException {

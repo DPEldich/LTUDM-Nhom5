@@ -217,6 +217,7 @@ public class ServerAuthGateAndErrorMappingTest {
                 protectedRequests.put(OperationType.DATASET_UPDATE, new com.algorithmstudio.protocol.dto.dataset.DatasetUpdateRequestDto("key-1", UUID.randomUUID().toString(), 1, "Title", "Desc", "PUBLIC", "{}", java.util.Map.of("algorithm", "Dijkstra", "mode", "Undirected", "source", "A", "destination", "B")));
                 protectedRequests.put(OperationType.DATASET_DELETE, new com.algorithmstudio.protocol.dto.dataset.DatasetDeleteRequestDto(UUID.randomUUID().toString()));
                 protectedRequests.put(OperationType.DATASET_SET_VISIBILITY, new com.algorithmstudio.protocol.dto.dataset.DatasetSetVisibilityRequestDto(UUID.randomUUID().toString(), 1, "PUBLIC"));
+                protectedRequests.put(OperationType.DATASET_SET_STAR, new com.algorithmstudio.protocol.dto.dataset.DatasetSetStarRequestDto(UUID.randomUUID().toString(), true));
                 protectedRequests.put(OperationType.AUTH_ME, new com.algorithmstudio.protocol.dto.auth.EmptyPayloadDto());
                 protectedRequests.put(OperationType.AUTH_LOGOUT, new com.algorithmstudio.protocol.dto.auth.EmptyPayloadDto());
                 protectedRequests.put(OperationType.PROFILE_UPDATE, new com.algorithmstudio.protocol.dto.auth.ProfileUpdateRequestDto("Name", "Nam", "2000-01-01"));

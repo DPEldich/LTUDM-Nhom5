@@ -8,7 +8,7 @@ import java.util.Objects;
 
 /**
  * Detailed representation of a dataset with normative flat summary fields,
- * canonical JSON data, and config metadata.
+ * canonical JSON data, config metadata, and star counts (DATASET-STAR-01).
  */
 public final class DatasetDetailDto implements Serializable {
 
@@ -24,6 +24,8 @@ public final class DatasetDetailDto implements Serializable {
     private final long usageCount;
     private final String createdAt;
     private final String updatedAt;
+    private final long starCount;
+    private final boolean starredByMe;
     private final String canonicalData;
     private final Map<String, Object> configMetadata;
 
@@ -45,6 +47,8 @@ public final class DatasetDetailDto implements Serializable {
         this.usageCount = summary.getUsageCount();
         this.createdAt = Objects.requireNonNull(summary.getCreatedAt(), "createdAt không được null.");
         this.updatedAt = Objects.requireNonNull(summary.getUpdatedAt(), "updatedAt không được null.");
+        this.starCount = summary.getStarCount();
+        this.starredByMe = summary.isStarredByMe();
         this.canonicalData = Objects.requireNonNull(canonicalData, "canonicalData không được null.");
         this.configMetadata = configMetadata != null
                 ? Collections.unmodifiableMap(new LinkedHashMap<>(configMetadata))
@@ -67,6 +71,27 @@ public final class DatasetDetailDto implements Serializable {
             String canonicalData,
             Map<String, Object> configMetadata
     ) {
+        this(id, ownerId, ownerUsername, isOwner, type, title, description, visibility, version, usageCount, createdAt, updatedAt, 0L, false, canonicalData, configMetadata);
+    }
+
+    public DatasetDetailDto(
+            String id,
+            String ownerId,
+            String ownerUsername,
+            boolean isOwner,
+            String type,
+            String title,
+            String description,
+            String visibility,
+            int version,
+            long usageCount,
+            String createdAt,
+            String updatedAt,
+            long starCount,
+            boolean starredByMe,
+            String canonicalData,
+            Map<String, Object> configMetadata
+    ) {
         this.id = Objects.requireNonNull(id, "id không được null.");
         this.ownerId = ownerId;
         this.ownerUsername = ownerUsername;
@@ -79,6 +104,11 @@ public final class DatasetDetailDto implements Serializable {
         this.usageCount = usageCount;
         this.createdAt = Objects.requireNonNull(createdAt, "createdAt không được null.");
         this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt không được null.");
+        if (starCount < 0) {
+            throw new IllegalArgumentException("starCount không được âm: " + starCount);
+        }
+        this.starCount = starCount;
+        this.starredByMe = starredByMe;
         this.canonicalData = Objects.requireNonNull(canonicalData, "canonicalData không được null.");
         this.configMetadata = configMetadata != null
                 ? Collections.unmodifiableMap(new LinkedHashMap<>(configMetadata))
@@ -86,7 +116,7 @@ public final class DatasetDetailDto implements Serializable {
     }
 
     public DatasetSummaryDto getSummary() {
-        return new DatasetSummaryDto(id, ownerId, ownerUsername, isOwner, type, title, description, visibility, version, usageCount, createdAt, updatedAt);
+        return new DatasetSummaryDto(id, ownerId, ownerUsername, isOwner, type, title, description, visibility, version, usageCount, createdAt, updatedAt, starCount, starredByMe);
     }
 
     public String getId() {
@@ -137,6 +167,14 @@ public final class DatasetDetailDto implements Serializable {
         return updatedAt;
     }
 
+    public long getStarCount() {
+        return starCount;
+    }
+
+    public boolean isStarredByMe() {
+        return starredByMe;
+    }
+
     public String getCanonicalData() {
         return canonicalData;
     }
@@ -153,6 +191,8 @@ public final class DatasetDetailDto implements Serializable {
         return isOwner == that.isOwner &&
                 version == that.version &&
                 usageCount == that.usageCount &&
+                starCount == that.starCount &&
+                starredByMe == that.starredByMe &&
                 Objects.equals(id, that.id) &&
                 Objects.equals(ownerId, that.ownerId) &&
                 Objects.equals(ownerUsername, that.ownerUsername) &&
@@ -168,11 +208,11 @@ public final class DatasetDetailDto implements Serializable {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, ownerId, ownerUsername, isOwner, type, title, description, visibility, version, usageCount, createdAt, updatedAt, canonicalData, configMetadata);
+        return Objects.hash(id, ownerId, ownerUsername, isOwner, type, title, description, visibility, version, usageCount, starCount, starredByMe, createdAt, updatedAt, canonicalData, configMetadata);
     }
 
     @Override
     public String toString() {
-        return "DatasetDetailDto{id='" + id + "', type='" + type + "', title='" + title + "', version=" + version + "}";
+        return "DatasetDetailDto{id='" + id + "', type='" + type + "', title='" + title + "', version=" + version + ", starCount=" + starCount + ", starredByMe=" + starredByMe + "}";
     }
 }

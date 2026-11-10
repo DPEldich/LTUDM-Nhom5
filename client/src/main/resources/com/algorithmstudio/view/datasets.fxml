@@ -44,6 +44,16 @@
                        accessibleText="Tìm kiếm bộ dữ liệu theo tên hoặc thuật toán" />
         </HBox>
 
+        <!-- Star Sort Controls: Top Star & Stared (Mutually Exclusive) -->
+        <HBox alignment="CENTER_LEFT" spacing="8" styleClass="datasets-toolbar-sorts">
+            <ToggleButton fx:id="btnTopStar" text="Top Star" styleClass="btn-secondary, btn-compact, toolbar-sort-btn"
+                          accessibleText="Sắp xếp theo nhiều sao nhất" />
+            <StackPane fx:id="wrapperStarred" styleClass="trial-lock-wrapper">
+                <ToggleButton fx:id="btnStarred" text="Stared" styleClass="btn-secondary, btn-compact, toolbar-sort-btn"
+                              accessibleText="Ưu tiên hiển thị bộ dữ liệu bạn đã gắn sao" />
+            </StackPane>
+        </HBox>
+
         <!-- Add Actions (Kept secondary to avoid misleading persistence) -->
         <HBox alignment="CENTER_LEFT" spacing="8" styleClass="datasets-toolbar-actions">
             <StackPane fx:id="wrapperAddGraph" styleClass="trial-lock-wrapper">
@@ -82,6 +92,18 @@
             </HBox>
 
             <VBox fx:id="containerCpuRows" spacing="8" />
+        </VBox>
+
+        <!-- SECTION 3: UNIFIED DATASETS (Rendered when ALL + Star Sort) -->
+        <VBox fx:id="sectionUnified" spacing="8" styleClass="dataset-section" visible="false" managed="false">
+            <!-- Section Header -->
+            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="dataset-section-header">
+                <StackPane fx:id="iconUnifiedDatasets" styleClass="dataset-section-icon" />
+                <Label text="Tất cả bộ dữ liệu" styleClass="section-title" />
+                <Label fx:id="lblUnifiedCount" text="0 mẫu" styleClass="badge, badge-neutral" />
+            </HBox>
+
+            <VBox fx:id="containerUnifiedRows" spacing="8" />
         </VBox>
 
         <!-- LOADING STATE CONTAINER -->

@@ -107,6 +107,7 @@ public class DatasetService {
         String type = req.getType();
         String visibility = req.getVisibility();
         String search = req.getSearch();
+        String sort = req.getSort();
 
         int page = req.getPage();
         if (page < 1) {
@@ -123,7 +124,7 @@ public class DatasetService {
         }
 
         try (Connection conn = pool.getConnection()) {
-            PagedResult<DatasetRecord> paged = datasetRepo.listVisible(conn, userId, type, visibility, search, page, pageSize);
+            PagedResult<DatasetRecord> paged = datasetRepo.listVisible(conn, userId, type, visibility, search, page, pageSize, sort);
             List<DatasetSummaryDto> items = new ArrayList<>(paged.getItems().size());
             for (DatasetRecord record : paged.getItems()) {
                 items.add(record.toSummaryDto(userId));
@@ -306,6 +307,32 @@ public class DatasetService {
         try (Connection conn = pool.getConnection()) {
             DatasetRecord updated = datasetRepo.setVisibility(conn, userId, datasetId, version, visibility);
             return updated.toSummaryDto(userId);
+        }
+    }
+
+    // =========================================================================
+    // 8. DATASET_SET_STAR
+    // =========================================================================
+
+    public DatasetSetStarResponseDto setStar(DatasetSetStarRequestDto req, ConnectionContext ctx) throws SQLException {
+        UUID userId = requireAuthenticated(ctx);
+        if (req == null || req.getDatasetId() == null) {
+            throw new DatasetValidationException(ErrorCode.BAD_REQUEST, "Payload yêu cầu không được null.");
+        }
+        UUID datasetId = parseUuid(req.getDatasetId(), "datasetId");
+
+        try (Connection conn = pool.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                DatasetSetStarResponseDto result = datasetRepo.setStar(conn, userId, datasetId, req.isStarred());
+                conn.commit();
+                return result;
+            } catch (Exception e) {
+                conn.rollback();
+                throw e;
+            } finally {
+                conn.setAutoCommit(true);
+            }
         }
     }
 

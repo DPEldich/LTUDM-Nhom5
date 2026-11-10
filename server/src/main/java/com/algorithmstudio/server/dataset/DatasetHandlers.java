@@ -110,6 +110,17 @@ public final class DatasetHandlers {
                 return handleFailure(req.getRequestId(), e, "Lỗi máy chủ nội bộ trong quá trình thay đổi chế độ chia sẻ bộ dữ liệu.");
             }
         });
+
+        // 8. DATASET_SET_STAR
+        dispatcher.registerHandler(OperationType.DATASET_SET_STAR, (req, ctx) -> {
+            try {
+                DatasetSetStarRequestDto payload = (DatasetSetStarRequestDto) req.getPayload();
+                DatasetSetStarResponseDto result = service.setStar(payload, ctx);
+                return ResponseEnvelope.success(req.getRequestId(), result);
+            } catch (Exception e) {
+                return handleFailure(req.getRequestId(), e, "Lỗi máy chủ nội bộ trong quá trình cập nhật trạng thái yêu thích bộ dữ liệu.");
+            }
+        });
     }
 
     private static ResponseEnvelope<?> handleFailure(String requestId, Exception e, String defaultInternalMsg) throws Exception {

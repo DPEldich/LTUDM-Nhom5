@@ -4,7 +4,8 @@ import java.io.Serializable;
 import java.util.Objects;
 
 /**
- * Summary view of a dataset (PROTOCOL_V1 §9.2, OPERATION_SCHEMAS).
+ * Summary view of a dataset (PROTOCOL_V1 §9.2, OPERATION_SCHEMAS, DATASET-STAR-01).
+ * Includes total starCount and user-relative starredByMe status.
  */
 public final class DatasetSummaryDto implements Serializable {
 
@@ -20,6 +21,8 @@ public final class DatasetSummaryDto implements Serializable {
     private final long usageCount;
     private final String createdAt;
     private final String updatedAt;
+    private final long starCount;
+    private final boolean starredByMe;
 
     public DatasetSummaryDto(
             String id,
@@ -35,6 +38,25 @@ public final class DatasetSummaryDto implements Serializable {
             String createdAt,
             String updatedAt
     ) {
+        this(id, ownerId, ownerUsername, isOwner, type, title, description, visibility, version, usageCount, createdAt, updatedAt, 0L, false);
+    }
+
+    public DatasetSummaryDto(
+            String id,
+            String ownerId,
+            String ownerUsername,
+            boolean isOwner,
+            String type,
+            String title,
+            String description,
+            String visibility,
+            int version,
+            long usageCount,
+            String createdAt,
+            String updatedAt,
+            long starCount,
+            boolean starredByMe
+    ) {
         this.id = Objects.requireNonNull(id, "id không được null.");
         this.ownerId = ownerId;
         this.ownerUsername = ownerUsername;
@@ -47,6 +69,11 @@ public final class DatasetSummaryDto implements Serializable {
         this.usageCount = usageCount;
         this.createdAt = Objects.requireNonNull(createdAt, "createdAt không được null.");
         this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt không được null.");
+        if (starCount < 0) {
+            throw new IllegalArgumentException("starCount không được âm: " + starCount);
+        }
+        this.starCount = starCount;
+        this.starredByMe = starredByMe;
     }
 
     public String getId() {
@@ -97,12 +124,21 @@ public final class DatasetSummaryDto implements Serializable {
         return updatedAt;
     }
 
+    public long getStarCount() {
+        return starCount;
+    }
+
+    public boolean isStarredByMe() {
+        return starredByMe;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         DatasetSummaryDto that = (DatasetSummaryDto) o;
         return isOwner == that.isOwner && version == that.version && usageCount == that.usageCount
+                && starCount == that.starCount && starredByMe == that.starredByMe
                 && id.equals(that.id) && Objects.equals(ownerId, that.ownerId)
                 && Objects.equals(ownerUsername, that.ownerUsername) && type.equals(that.type)
                 && title.equals(that.title) && description.equals(that.description)
@@ -112,11 +148,11 @@ public final class DatasetSummaryDto implements Serializable {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, ownerId, ownerUsername, isOwner, type, title, description, visibility, version, usageCount, createdAt, updatedAt);
+        return Objects.hash(id, ownerId, ownerUsername, isOwner, type, title, description, visibility, version, usageCount, createdAt, updatedAt, starCount, starredByMe);
     }
 
     @Override
     public String toString() {
-        return "DatasetSummaryDto{id='" + id + "', type='" + type + "', title='" + title + "', visibility='" + visibility + "', version=" + version + '}';
+        return "DatasetSummaryDto{id='" + id + "', type='" + type + "', title='" + title + "', visibility='" + visibility + "', version=" + version + ", starCount=" + starCount + ", starredByMe=" + starredByMe + '}';
     }
 }

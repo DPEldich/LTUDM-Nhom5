@@ -1200,7 +1200,7 @@ public class PostgresIntegrationTest {
                         + " VALUES ('existing_user', 'existing_salt', 'existing_hash', 'Existing User')");
             }
 
-            assertEquals(1, DatabaseMigrator.migrate(migratorConn, schema, appConfig.getUser()));
+            assertEquals(DatabaseMigrator.getAvailableScripts().size() - 1, DatabaseMigrator.migrate(migratorConn, schema, appConfig.getUser()));
             try (Statement statement = migratorConn.createStatement();
                  ResultSet result = statement.executeQuery("SELECT password_hash, email FROM " + quotedSchema
                          + ".users WHERE username = 'existing_user'")) {

@@ -230,7 +230,9 @@ class OwnerTrialAcceptanceTest {
                 ThemeManager.setScene(scene);
                 scene.getRoot().applyCss(); scene.getRoot().layout();
                 var actions = card.lookupAll(".dataset-action-btn");
-                assertEquals(4, actions.size(), "Trial must display load, visibility, edit and delete as locked actions");
+                assertEquals(5, actions.size(), "Trial must display load, visibility, edit, delete and Star as locked actions");
+                locked(root, "btnStarred", "wrapperStarred");
+                assertFalse(root.lookup("#btnTopStar").isDisabled());
                 for (Node action : actions) {
                     assertTrue(action.isDisabled());
                     assertTrue(action.getParent().isFocusTraversable());
