@@ -7,7 +7,7 @@
 <VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:id="accountWorkspace"
       fx:controller="com.algorithmstudio.controller.AccountController"
-      spacing="20" styleClass="page-container, account-workspace" alignment="TOP_CENTER">
+      spacing="20" styleClass="page-container, account-workspace" alignment="TOP_CENTER" minHeight="-Infinity">
 
     <VBox fx:id="accountContainer" styleClass="account-container" maxWidth="1120" spacing="20">
         <!-- Header -->

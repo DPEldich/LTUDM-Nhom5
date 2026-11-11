@@ -193,7 +193,6 @@
 .account-identity {
     -fx-alignment: CENTER_LEFT;
     -fx-padding: 4px 0 14px 0;
-    -fx-min-height: 52px;
     -fx-border-color: transparent transparent #CBD2DE transparent;
     -fx-border-width: 0 0 1px 0;
 }

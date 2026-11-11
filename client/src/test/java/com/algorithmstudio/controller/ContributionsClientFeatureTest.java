@@ -12,14 +12,16 @@ import com.algorithmstudio.util.ThemeManager;
 import javafx.application.Platform;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.fxml.FXMLLoader;
-import javafx.geometry.Pos;
+import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.image.WritableImage;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
@@ -27,7 +29,6 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
 import javafx.scene.shape.SVGPath;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -47,7 +48,6 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 
@@ -125,7 +125,7 @@ public class ContributionsClientFeatureTest {
             }
             StackPane testShell = new StackPane(root);
             testShell.getStyleClass().addAll("main-shell", "workspace-frame");
-            String bgHex = "dark".equals(theme) ? "#151831" : "#F4F4F5";
+            String bgHex = "dark".equals(theme) ? "#151831" : "#F8F8FA";
             testShell.setStyle("-fx-background-color: " + bgHex + ";");
             Scene scene = new Scene(testShell, width, height, Color.valueOf(bgHex));
             AppState.getInstance().setCurrentTheme(theme);
@@ -136,6 +136,105 @@ public class ContributionsClientFeatureTest {
             testShell.layout();
         });
         drainFxEvents();
+    }
+
+    static class ShellFixture {
+        final StackPane mainShell;
+        final ScrollPane contentScrollPane;
+        final StackPane contentArea;
+        final Scene scene;
+
+        ShellFixture(StackPane mainShell, ScrollPane contentScrollPane, StackPane contentArea, Scene scene) {
+            this.mainShell = mainShell;
+            this.contentScrollPane = contentScrollPane;
+            this.contentArea = contentArea;
+            this.scene = scene;
+        }
+    }
+
+    private static ShellFixture createNestedShell(ContributionsController ctrl, Parent contributionsRoot, double appWidth, double appHeight, String theme) throws Exception {
+        ShellFixture[] holder = new ShellFixture[1];
+        runFx(() -> {
+            if (contributionsRoot.getParent() instanceof Pane p) {
+                p.getChildren().clear();
+            }
+
+            StackPane mainShell = new StackPane();
+            mainShell.getStyleClass().add("main-shell");
+            mainShell.setPrefSize(appWidth, appHeight);
+
+            BorderPane borderPane = new BorderPane();
+
+            // 1. Sidebar (width 248)
+            VBox sidebar = new VBox();
+            sidebar.getStyleClass().add("shell-sidebar");
+            sidebar.setPrefWidth(248);
+            sidebar.setMinWidth(248);
+            sidebar.setMaxWidth(248);
+            borderPane.setLeft(sidebar);
+
+            // 2. Center
+            BorderPane centerPane = new BorderPane();
+
+            // Shell Header: 44px
+            HBox header = new HBox();
+            header.getStyleClass().addAll("topbar", "shell-header");
+            header.setMinHeight(44);
+            header.setPrefHeight(44);
+            header.setMaxHeight(44);
+            centerPane.setTop(header);
+
+            // Shell Inset & Workspace Frame
+            StackPane workspaceInset = new StackPane();
+            workspaceInset.getStyleClass().add("workspace-inset");
+
+            StackPane workspaceFrame = new StackPane();
+            workspaceFrame.getStyleClass().add("workspace-frame");
+
+            ScrollPane contentScrollPane = new ScrollPane();
+            contentScrollPane.setId("contentScrollPane");
+            contentScrollPane.setFitToWidth(true);
+            contentScrollPane.setFitToHeight(true);
+            contentScrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+
+            StackPane contentArea = new StackPane();
+            contentArea.setId("contentArea");
+            contentArea.getChildren().add(contributionsRoot);
+
+            contentScrollPane.setContent(contentArea);
+            workspaceFrame.getChildren().add(contentScrollPane);
+            workspaceInset.getChildren().add(workspaceFrame);
+            centerPane.setCenter(workspaceInset);
+
+            // Shell Bottom: 26px
+            HBox statusBar = new HBox();
+            statusBar.getStyleClass().add("status-bar");
+            statusBar.setMinHeight(26);
+            statusBar.setPrefHeight(26);
+            statusBar.setMaxHeight(26);
+            borderPane.setBottom(statusBar);
+
+            borderPane.setCenter(centerPane);
+            mainShell.getChildren().add(borderPane);
+
+            String bgHex = "dark".equals(theme) ? "#151831" : "#F8F8FA";
+            Scene scene = new Scene(mainShell, appWidth, appHeight, Color.valueOf(bgHex));
+            AppState.getInstance().setCurrentTheme(theme);
+            ThemeManager.setScene(scene);
+            ThemeManager.applyTheme(theme);
+
+            mainShell.applyCss();
+            mainShell.layout();
+            if (ctrl != null) {
+                ctrl.applyLayoutMode(contentScrollPane.getWidth());
+            }
+            mainShell.applyCss();
+            mainShell.layout();
+
+            holder[0] = new ShellFixture(mainShell, contentScrollPane, contentArea, scene);
+        });
+        drainFxEvents();
+        return holder[0];
     }
 
     private static File saveSnapshot(Node node, String filename, String theme) throws Exception {
@@ -150,7 +249,7 @@ public class ContributionsClientFeatureTest {
                     }
                 }
                 SnapshotParameters params = new SnapshotParameters();
-                String bgHex = "dark".equals(theme) ? "#151831" : "#F4F4F5";
+                String bgHex = "dark".equals(theme) ? "#151831" : "#F8F8FA";
                 params.setFill(Color.valueOf(bgHex));
                 WritableImage fxImage = node.snapshot(params, null);
                 BufferedImage bImg = SwingFXUtils.fromFXImage(fxImage, null);
@@ -181,9 +280,9 @@ public class ContributionsClientFeatureTest {
         return result[0];
     }
 
-    private static List<DatasetSummaryDto> createMockTop10(String sortMode) {
+    private static List<DatasetSummaryDto> createMockItems(String sortMode, int count) {
         List<DatasetSummaryDto> list = new ArrayList<>();
-        for (int i = 1; i <= 10; i++) {
+        for (int i = 1; i <= count; i++) {
             long star = "TOP_STAR".equals(sortMode) ? (100 - i * 8) : (10 - i);
             long usage = "TOP_USAGE".equals(sortMode) ? (1000 - i * 75) : (50 - i * 4);
             String type = (i % 2 == 1) ? "GRAPH" : "CPU";
@@ -208,6 +307,10 @@ public class ContributionsClientFeatureTest {
             ));
         }
         return list;
+    }
+
+    private static List<DatasetSummaryDto> createMockTop10(String sortMode) {
+        return createMockItems(sortMode, 10);
     }
 
     // =========================================================================
@@ -841,5 +944,187 @@ public class ContributionsClientFeatureTest {
 
         File navFile = saveSnapshot(navBtn.getParent(), "contributions-nav-icon.png", "light");
         assertTrue(navFile.exists() && navFile.length() > 0, "Nav icon screenshot must exist");
+    }
+
+    // =========================================================================
+    // 9. Nested Shell Geometry Regression: Viewport Coverage & Reachable Last Row
+    // =========================================================================
+    @Test
+    @Order(9)
+    @DisplayName("Nested shell embedding: background fills viewport when short, full height & reachable last row when long")
+    void testNestedShellGeometryAndReachableBottom() throws Exception {
+        // Case A: Few rows (2 rows per table) in standard 1366x866 shell
+        MockRemoteDatasetClient shortClient = new MockRemoteDatasetClient();
+        shortClient.listHandler = req -> CompletableFuture.completedFuture(
+                new DatasetListResponseDto(createMockItems(req.getSort(), 2), 2, 1, 10)
+        );
+
+        FXMLLoader shortLoader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/contributions.fxml"));
+        shortLoader.setControllerFactory(param -> new ContributionsController(shortClient));
+
+        Parent[] shortRootHolder = new Parent[1];
+        ContributionsController[] shortCtrlHolder = new ContributionsController[1];
+
+        runFx(() -> {
+            try {
+                shortRootHolder[0] = shortLoader.load();
+                shortCtrlHolder[0] = shortLoader.getController();
+                activeControllers.add(shortCtrlHolder[0]);
+                shortCtrlHolder[0].onNavigatedTo();
+            } catch (Exception e) {
+                fail(e);
+            }
+        });
+        drainFxEvents();
+
+        Parent shortRoot = shortRootHolder[0];
+        ContributionsController shortCtrl = shortCtrlHolder[0];
+
+        // 1366x866 application dimensions adjusted for sidebar (248), header (44), footer (26), and insets (16+2)
+        ShellFixture shortShell = createNestedShell(shortCtrl, shortRoot, 1366, 866, "light");
+        drainFxEvents();
+
+        // Verify wide layout is active
+        assertTrue(shortCtrl.isWideLayout(), "Shell at 1366px width must activate wide 2-column layout");
+        assertEquals(2, shortCtrl.getRowsContainerStar().getChildren().size(), "Star table must have exactly 2 rows");
+        assertEquals(2, shortCtrl.getRowsContainerUsage().getChildren().size(), "Usage table must have exactly 2 rows");
+
+        // Verify fitToHeight is active on contributions scrollPane
+        assertTrue(shortCtrl.getScrollPane().isFitToHeight(), "Contributions ScrollPane must have fitToHeight=true");
+
+        // Measured comparison to the containing shell/outer viewport, allowing only the actual ScrollPane insets
+        runFx(() -> {
+            Node outerViewport = shortShell.contentScrollPane.lookup(".viewport");
+            assertNotNull(outerViewport, "Outer contentScrollPane viewport must exist");
+            Node innerViewport = shortCtrl.getScrollPane().lookup(".viewport");
+            assertNotNull(innerViewport, "Inner contributions ScrollPane viewport must exist");
+
+            Bounds outerBounds = outerViewport.localToScene(outerViewport.getBoundsInLocal());
+            Bounds innerBounds = innerViewport.localToScene(innerViewport.getBoundsInLocal());
+
+            // ScrollPane insets on the inner ScrollPane (borders, padding)
+            double topInset = shortCtrl.getScrollPane().snappedTopInset();
+            double bottomInset = shortCtrl.getScrollPane().snappedBottomInset();
+            double expectedInnerHeight = outerBounds.getHeight() - (topInset + bottomInset);
+
+            assertEquals(expectedInnerHeight, innerBounds.getHeight(), 1.0,
+                    "Inner viewport height must match outer viewport height minus ScrollPane insets");
+
+            // Natural height of 2 rows would be ~260px, but with fitToHeight workspaceRoot fills available viewport height:
+            double workspaceHeight = shortCtrl.getWorkspaceRoot().getHeight();
+            assertTrue(workspaceHeight >= innerBounds.getHeight() - 1.0,
+                    "Workspace root height (" + workspaceHeight + ") must fill or exceed viewport height (" + innerBounds.getHeight() + ")");
+
+            // Short content fits within viewport without requiring scrolling
+            assertTrue(workspaceHeight <= innerBounds.getHeight() + 1.0,
+                    "Short content must fit within viewport without requiring scrolling");
+            assertEquals(0.0, shortCtrl.getScrollPane().getVvalue(), 0.001,
+                    "Initial Vvalue must be 0 when content fits");
+        });
+
+        // Visual evidence of the fixed bottom with few rows
+        File fewRowsFile = saveSnapshot(shortShell.mainShell, "contributions-nested-shell-few-rows-fixed-bottom.png", "light");
+        assertTrue(fewRowsFile.exists() && fewRowsFile.length() > 0, "Few rows visual evidence must be generated");
+
+        // Case B: 10 rows in reduced/narrow viewport (1000x680 shell) -> stacked layout, long content
+        MockRemoteDatasetClient longClient = new MockRemoteDatasetClient();
+        longClient.listHandler = req -> CompletableFuture.completedFuture(
+                new DatasetListResponseDto(createMockTop10(req.getSort()), 10, 1, 10)
+        );
+
+        FXMLLoader longLoader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/contributions.fxml"));
+        longLoader.setControllerFactory(param -> new ContributionsController(longClient));
+
+        Parent[] longRootHolder = new Parent[1];
+        ContributionsController[] longCtrlHolder = new ContributionsController[1];
+
+        runFx(() -> {
+            try {
+                longRootHolder[0] = longLoader.load();
+                longCtrlHolder[0] = longLoader.getController();
+                activeControllers.add(longCtrlHolder[0]);
+                longCtrlHolder[0].onNavigatedTo();
+            } catch (Exception e) {
+                fail(e);
+            }
+        });
+        drainFxEvents();
+
+        Parent longRoot = longRootHolder[0];
+        ContributionsController longCtrl = longCtrlHolder[0];
+
+        // Embed in reduced 1000x680 shell (available width ~734 < BREAKPOINT_WIDE 1080 -> stacked layout)
+        ShellFixture narrowShell = createNestedShell(longCtrl, longRoot, 1000, 680, "light");
+        drainFxEvents();
+
+        assertFalse(longCtrl.isWideLayout(), "Shell at 1000px width must activate stacked 1-column layout");
+        assertEquals(10, longCtrl.getRowsContainerStar().getChildren().size());
+        assertEquals(10, longCtrl.getRowsContainerUsage().getChildren().size());
+
+        // In stacked layout with 20 total rows, natural content height is > 1100px while viewport is ~592px
+        double[] narrowViewportHeightHolder = new double[1];
+        double[] narrowWorkspaceHeightHolder = new double[1];
+        runFx(() -> {
+            Node innerViewport = longCtrl.getScrollPane().lookup(".viewport");
+            assertNotNull(innerViewport, "Inner contributions ScrollPane viewport must exist");
+            narrowViewportHeightHolder[0] = innerViewport.getLayoutBounds().getHeight();
+            narrowWorkspaceHeightHolder[0] = longCtrl.getWorkspaceRoot().getHeight();
+        });
+        double narrowViewportHeight = narrowViewportHeightHolder[0];
+        double narrowWorkspaceHeight = narrowWorkspaceHeightHolder[0];
+
+        assertTrue(narrowWorkspaceHeight > narrowViewportHeight + 300.0,
+                "Long stacked workspace (" + narrowWorkspaceHeight + ") must maintain its full natural height above viewport (" + narrowViewportHeight + ")");
+
+        // Scroll to the very bottom and explicitly apply CSS and layout on the FX thread
+        runFx(() -> {
+            longCtrl.getScrollPane().setVvalue(1.0);
+            narrowShell.mainShell.applyCss();
+            narrowShell.mainShell.layout();
+        });
+        drainFxEvents();
+
+        // Perform geometry inspections on the FX thread: verify last row and padding are inside viewports
+        runFx(() -> {
+            narrowShell.mainShell.applyCss();
+            narrowShell.mainShell.layout();
+
+            Node innerViewport = longCtrl.getScrollPane().lookup(".viewport");
+            assertNotNull(innerViewport, "Inner ScrollPane viewport must exist");
+
+            Node outerViewport = narrowShell.contentScrollPane.lookup(".viewport");
+            assertNotNull(outerViewport, "Outer contentScrollPane viewport must exist");
+
+            HBox lastUsageRow = (HBox) longCtrl.getRowsContainerUsage().getChildren().get(9);
+            assertTrue(lastUsageRow.getHeight() > 25.0, "Last row must have valid rendered height");
+
+            Bounds innerViewportBounds = innerViewport.localToScene(innerViewport.getBoundsInLocal());
+            Bounds outerViewportBounds = outerViewport.localToScene(outerViewport.getBoundsInLocal());
+            Bounds lastRowBounds = lastUsageRow.localToScene(lastUsageRow.getBoundsInLocal());
+            Bounds workspaceBounds = longCtrl.getWorkspaceRoot().localToScene(longCtrl.getWorkspaceRoot().getBoundsInLocal());
+
+            // Assert BOTH top and bottom of the last row lie within the inner viewport (1px tolerance)
+            assertTrue(lastRowBounds.getMinY() >= innerViewportBounds.getMinY() - 1.0,
+                    "Last row top (" + lastRowBounds.getMinY() + ") must lie within inner viewport top (" + innerViewportBounds.getMinY() + ")");
+            assertTrue(lastRowBounds.getMaxY() <= innerViewportBounds.getMaxY() + 1.0,
+                    "Last row bottom (" + lastRowBounds.getMaxY() + ") must lie within inner viewport bottom (" + innerViewportBounds.getMaxY() + ")");
+
+            // Workspace bottom padding remains visible: bottom of workspace is at or above viewport bottom,
+            // and distance between last row bottom and workspace bottom is >= 20px (CSS specifies 32px workspace padding + 22px card padding)
+            double bottomPadding = workspaceBounds.getMaxY() - lastRowBounds.getMaxY();
+            assertTrue(bottomPadding >= 20.0, "Workspace bottom padding must remain visible below the last row (was: " + bottomPadding + ")");
+            assertTrue(workspaceBounds.getMaxY() <= innerViewportBounds.getMaxY() + 1.0,
+                    "Workspace bottom (" + workspaceBounds.getMaxY() + ") must be within inner viewport bottom (" + innerViewportBounds.getMaxY() + ")");
+
+            // Also assert last row lies inside the outer contentScrollPane viewport to cover nested clipping
+            assertTrue(lastRowBounds.getMinY() >= outerViewportBounds.getMinY() - 1.0,
+                    "Last row top must lie within outer contentScrollPane viewport top");
+            assertTrue(lastRowBounds.getMaxY() <= outerViewportBounds.getMaxY() + 1.0,
+                    "Last row bottom must lie within outer contentScrollPane viewport bottom");
+        });
+
+        // Visual evidence of scrolled reachable bottom in stacked shell
+        File scrolledBottomFile = saveSnapshot(narrowShell.mainShell, "contributions-nested-shell-stacked-scrolled-bottom.png", "light");
+        assertTrue(scrolledBottomFile.exists() && scrolledBottomFile.length() > 0, "Scrolled bottom visual evidence must be generated");
     }
 }

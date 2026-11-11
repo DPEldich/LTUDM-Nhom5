@@ -12,11 +12,15 @@ import com.algorithmstudio.util.ThemeManager;
 import javafx.application.Platform;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Bounds;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.image.WritableImage;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -571,6 +575,90 @@ public class AccountUsageClientFeatureTest {
         });
         prepareViewport(viewError, 1366, 800, "light");
         captureScreenshot(viewError.root, 1366, 800, "light", "account_usage_error.png");
+    }
+
+    @Test
+    @Order(7)
+    void accountCardsDoNotOverlapWhenResized() throws Exception {
+        LoadedAccountView view = loadView();
+        runFx(() -> {
+            setupAuthenticatedUser("nhfnphnn", "Phan Thanh Nhàn");
+            view.controller.setUsageClientForTesting(new RemoteAccountUsageClient() {
+                @Override
+                public CompletableFuture<AccountUsageStatsResponseDto> getWeeklyStatsAsync() {
+                    return CompletableFuture.completedFuture(createAllZeroStats(LocalDate.of(2026, 11, 11)));
+                }
+            });
+            view.controller.onNavigatedTo();
+        });
+        drainFxEvents();
+        for (String theme : List.of("light", "dark")) {
+            for (int width : new int[] {1180, 1100, 970, 740, 1100, 1180}) {
+                ScrollPane[] scroll = new ScrollPane[1];
+                runFx(() -> {
+                    if (view.root.getParent() instanceof Pane parent) parent.getChildren().clear();
+                    scroll[0] = new ScrollPane(new StackPane(view.root));
+                    scroll[0].setFitToWidth(true);
+                    scroll[0].setFitToHeight(true);
+                    scroll[0].setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+                    Scene scene = new Scene(scroll[0], width, 748);
+                    ThemeManager.setScene(scene);
+                    AppState.getInstance().setCurrentTheme(theme);
+                    ThemeManager.applyTheme(theme);
+                    for (int i = 0; i < 5; i++) {
+                        scroll[0].requestLayout();
+                        scroll[0].applyCss();
+                        scroll[0].layout();
+                    }
+                });
+                drainFxEvents();
+                runFx(() -> {
+                    scroll[0].applyCss();
+                    scroll[0].layout();
+                    for (Node surface : view.root.lookupAll(".account-surface")) {
+                        assertVerticalLayout((VBox) surface);
+                    }
+                    for (String id : List.of("profileColumn", "securityColumn", "accountContainer", "accountWorkspace")) {
+                        assertVerticalLayout((VBox) view.root.lookup("#" + id));
+                    }
+                    Region identity = (Region) view.root.lookup("#accountIdentity");
+                    for (Node child : ((Pane) identity).getChildren()) {
+                        Bounds bounds = child.getBoundsInParent();
+                        assertTrue(bounds.getMinY() >= identity.getInsets().getTop() - 1,
+                                "Profile header child must stay below its top padding: " + child.getId());
+                        assertTrue(bounds.getMaxY() <= identity.getHeight() - identity.getInsets().getBottom() + 1,
+                                "Profile header child must stay above its bottom border: " + child.getId());
+                    }
+                });
+                captureScreenshot(scroll[0], width, 748, theme, "account_layout_" + theme + "_" + width + ".png");
+                runFx(() -> {
+                    scroll[0].setVvalue(1);
+                    scroll[0].layout();
+                    Node viewport = scroll[0].lookup(".viewport");
+                    Bounds visible = viewport.localToScene(viewport.getLayoutBounds());
+                    Node logout = view.root.lookup("#btnLogout");
+                    Bounds button = logout.localToScene(logout.getLayoutBounds());
+                    assertTrue(button.getMinY() >= visible.getMinY() - 1 && button.getMaxY() <= visible.getMaxY() + 1,
+                            "Logout must remain reachable after scrolling to the bottom");
+                });
+                runFx(() -> ((StackPane) scroll[0].getContent()).getChildren().clear());
+            }
+        }
+    }
+
+    private static void assertVerticalLayout(VBox box) {
+        double bottom = box.getInsets().getTop();
+        for (Node child : box.getChildren()) {
+            if (!child.isManaged()) continue;
+            Bounds bounds = child.getBoundsInParent();
+            assertTrue(bounds.getMinY() >= bottom - 1,
+                    "Components must not overlap in " + box.getId() + ": " + child.getId());
+            bottom = bounds.getMaxY();
+        }
+        assertTrue(bottom <= box.getHeight() - box.getInsets().getBottom() + 1,
+                "Components must fit within card padding: " + box.getId() + " bottom=" + bottom
+                        + " height=" + box.getHeight() + " pref=" + box.prefHeight(box.getWidth()) + " width=" + box.getWidth()
+                        + " min=" + box.minHeight(box.getWidth()) + " pref(-1)=" + box.prefHeight(-1) + " bias=" + box.getContentBias());
     }
 
     private static class LoadedAccountView {

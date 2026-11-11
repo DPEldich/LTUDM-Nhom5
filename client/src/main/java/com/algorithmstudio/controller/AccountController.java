@@ -82,6 +82,8 @@ public class AccountController implements Initializable {
     private RemoteAccountUsageClient usageClient = RemoteAccountUsageClient.getInstance();
     private boolean isNavigatedActive = false;
     private boolean disposed = false;
+    private Boolean wideComposition;
+    private Boolean stackedIdentity;
     private final Consumer<User> userStateListener = this::syncUserData;
     private final Consumer<ClientSessionCoordinator.SessionState> sessionListener = this::onSessionStateChanged;
 
@@ -186,7 +188,10 @@ public class AccountController implements Initializable {
 
     public void updateIdentityLayout(double width) {
         if (accountIdentity == null || identityActionsBox == null) return;
-        if (width < 540.0) {
+        boolean stacked = width < 540.0;
+        if (stackedIdentity != null && stackedIdentity == stacked) return;
+        stackedIdentity = stacked;
+        if (stacked) {
             GridPane.setRowIndex(identityActionsBox, 1);
             GridPane.setColumnIndex(identityActionsBox, 0);
             GridPane.setColumnSpan(identityActionsBox, 3);
@@ -197,11 +202,15 @@ public class AccountController implements Initializable {
             GridPane.setColumnSpan(identityActionsBox, 1);
             GridPane.setHalignment(identityActionsBox, HPos.RIGHT);
         }
+        requestAccountLayout();
     }
 
     private void updateResponsiveComposition(double width) {
         if (accountContainer == null || accountColumns == null || profileColumn == null || securityColumn == null) return;
-        if (width >= 920) {
+        boolean wide = width >= 920;
+        if (wideComposition != null && wideComposition == wide) return;
+        wideComposition = wide;
+        if (wide) {
             // 2-column composition
             if (!accountColumns.getChildren().contains(profileColumn)) {
                 accountColumns.getChildren().setAll(profileColumn, securityColumn);
@@ -227,6 +236,14 @@ public class AccountController implements Initializable {
             securityColumn.setMinWidth(0);
             securityColumn.setMaxWidth(Double.MAX_VALUE);
         }
+        requestAccountLayout();
+    }
+
+    private void requestAccountLayout() {
+        // Row/column changes during layout need a fresh height calculation on the next pulse.
+        Platform.runLater(() -> {
+            if (!disposed && accountWorkspace != null) accountWorkspace.requestLayout();
+        });
     }
 
     public void syncUserData(User user) {

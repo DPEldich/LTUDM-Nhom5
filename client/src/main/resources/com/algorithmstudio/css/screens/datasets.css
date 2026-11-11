@@ -977,9 +977,9 @@
 }
 
 .datasets-workspace .dataset-btn-star {
-    -fx-background-color: #E6E9EE;
-    -fx-border-color: #CBD2DE;
-    -fx-text-fill: #5A6399;
+    -fx-background-color: #F0FDF4;
+    -fx-border-color: #BBF7D0;
+    -fx-text-fill: #15803D;
     -fx-font-size: 13px;
     -fx-font-weight: 500;
     -fx-padding: 0 11px;
@@ -991,82 +991,82 @@
 
 .root.theme-dark .datasets-workspace .dataset-btn-star,
 .theme-dark .datasets-workspace .dataset-btn-star {
-    -fx-background-color: #141832;
-    -fx-border-color: #2C3352;
-    -fx-text-fill: #B6BCD4;
+    -fx-background-color: #10271C;
+    -fx-border-color: #28573C;
+    -fx-text-fill: #86EFAC;
 }
 
 .datasets-workspace .dataset-btn-star:hover {
-    -fx-background-color: #DDE1E8;
-    -fx-border-color: #B5BDCB;
-    -fx-text-fill: #343958;
+    -fx-background-color: #DCFCE7;
+    -fx-border-color: #86EFAC;
+    -fx-text-fill: #166534;
 }
 
 .root.theme-dark .datasets-workspace .dataset-btn-star:hover,
 .theme-dark .datasets-workspace .dataset-btn-star:hover {
-    -fx-background-color: #1E2442;
-    -fx-border-color: #3B4468;
-    -fx-text-fill: #FFFFFF;
+    -fx-background-color: #163B28;
+    -fx-border-color: #3B8056;
+    -fx-text-fill: #DCFCE7;
 }
 
 .datasets-workspace .dataset-btn-star:pressed {
-    -fx-background-color: #D0D5DE;
+    -fx-background-color: #BBF7D0;
 }
 
 .root.theme-dark .datasets-workspace .dataset-btn-star:pressed,
 .theme-dark .datasets-workspace .dataset-btn-star:pressed {
-    -fx-background-color: #0E1226;
+    -fx-background-color: #14532D;
 }
 
 .datasets-workspace .dataset-btn-star:focused {
-    -fx-border-color: #5A6399;
+    -fx-border-color: #15803D;
     -fx-border-width: 2px;
     -fx-padding: 0 10px;
 }
 
 .root.theme-dark .datasets-workspace .dataset-btn-star:focused,
 .theme-dark .datasets-workspace .dataset-btn-star:focused {
-    -fx-border-color: #7986CB;
+    -fx-border-color: #4ADE80;
     -fx-border-width: 2px;
     -fx-padding: 0 10px;
 }
 
 /* Starred state (starred by me) */
 .datasets-workspace .dataset-btn-star.dataset-btn-star-active {
-    -fx-background-color: #FEF3C7;
-    -fx-border-color: #F59E0B;
-    -fx-text-fill: #92400E;
+    -fx-background-color: #DCFCE7;
+    -fx-border-color: #22C55E;
+    -fx-text-fill: #166534;
     -fx-font-weight: 600;
 }
 
 .root.theme-dark .datasets-workspace .dataset-btn-star.dataset-btn-star-active,
 .theme-dark .datasets-workspace .dataset-btn-star.dataset-btn-star-active {
-    -fx-background-color: #2D2312;
-    -fx-border-color: #D97706;
-    -fx-text-fill: #FDE68A;
+    -fx-background-color: #14532D;
+    -fx-border-color: #16A34A;
+    -fx-text-fill: #BBF7D0;
     -fx-font-weight: 600;
 }
 
 .datasets-workspace .dataset-btn-star.dataset-btn-star-active:hover {
-    -fx-background-color: #FDE68A;
-    -fx-border-color: #D97706;
+    -fx-background-color: #BBF7D0;
+    -fx-border-color: #16A34A;
 }
 
 .root.theme-dark .datasets-workspace .dataset-btn-star.dataset-btn-star-active:hover,
 .theme-dark .datasets-workspace .dataset-btn-star.dataset-btn-star-active:hover {
-    -fx-background-color: #3D3018;
-    -fx-border-color: #F59E0B;
+    -fx-background-color: #166534;
+    -fx-border-color: #22C55E;
 }
 
 .datasets-workspace .dataset-btn-star.dataset-btn-star-active:focused {
-    -fx-border-color: #5A6399;
+    -fx-border-color: #15803D;
     -fx-border-width: 2px;
     -fx-padding: 0 10px;
 }
 
 .root.theme-dark .datasets-workspace .dataset-btn-star.dataset-btn-star-active:focused,
 .theme-dark .datasets-workspace .dataset-btn-star.dataset-btn-star-active:focused {
-    -fx-border-color: #7986CB;
+    -fx-border-color: #4ADE80;
     -fx-border-width: 2px;
     -fx-padding: 0 10px;
 }
@@ -1078,26 +1078,26 @@
 /* Star icons */
 .datasets-workspace .icon-star-outline .icon-svg {
     -fx-fill: transparent;
-    -fx-stroke: #5A6399;
+    -fx-stroke: #15803D;
     -fx-stroke-width: 2px;
 }
 
 .root.theme-dark .datasets-workspace .icon-star-outline .icon-svg,
 .theme-dark .datasets-workspace .icon-star-outline .icon-svg {
     -fx-fill: transparent;
-    -fx-stroke: #B6BCD4;
+    -fx-stroke: #86EFAC;
     -fx-stroke-width: 2px;
 }
 
 .datasets-workspace .icon-star-filled .icon-svg {
-    -fx-fill: #F59E0B;
-    -fx-stroke: #D97706;
+    -fx-fill: #22C55E;
+    -fx-stroke: #16A34A;
     -fx-stroke-width: 1.5px;
 }
 
 .root.theme-dark .datasets-workspace .icon-star-filled .icon-svg,
 .theme-dark .datasets-workspace .icon-star-filled .icon-svg {
-    -fx-fill: #FBBF24;
-    -fx-stroke: #F59E0B;
+    -fx-fill: #4ADE80;
+    -fx-stroke: #22C55E;
     -fx-stroke-width: 1.5px;
 }

@@ -17,21 +17,18 @@
             fx:controller="com.algorithmstudio.controller.ContributionsController"
             fx:id="scrollPane"
             fitToWidth="true"
+            fitToHeight="true"
             styleClass="contributions-scroll"
             hbarPolicy="NEVER"
             vbarPolicy="AS_NEEDED">
 
     <VBox fx:id="workspaceRoot" styleClass="contributions-workspace" maxWidth="Infinity">
 
-        <!-- Top Header: Title, Subtitle, Scope Note, and Global Refresh Action -->
+        <!-- Top Header: Title and Global Refresh Action -->
         <HBox styleClass="contributions-header" alignment="CENTER_LEFT" spacing="14" maxWidth="Infinity">
             <StackPane fx:id="iconHeaderAward" styleClass="contributions-header-icon" />
             <VBox HBox.hgrow="ALWAYS" spacing="3" minWidth="0">
                 <Label text="Bảng vinh danh cống hiến" styleClass="page-title" />
-                <Label text="Top 10 bộ dữ liệu công khai có lượt yêu thích (star) và lượt sử dụng (nạp) cao nhất toàn thời gian"
-                       styleClass="contributions-subtitle" wrapText="true" />
-                <Label text="Thống kê công khai toàn thời gian · Tải khi mở màn hình hoặc nhấn làm mới"
-                       styleClass="contributions-scope-note" wrapText="true" />
             </VBox>
             <Button fx:id="btnRefreshAll" text="Làm mới" styleClass="contributions-refresh-btn"
                     accessibleText="Làm mới toàn bộ bảng xếp hạng">
@@ -49,7 +46,6 @@
                     <StackPane fx:id="iconCardStar" styleClass="table-card-icon" />
                     <VBox HBox.hgrow="ALWAYS" spacing="2" minWidth="0">
                         <Label text="Được star nhiều nhất" styleClass="table-card-title" />
-                        <Label text="10 bộ dữ liệu công khai nhận được nhiều lượt đánh giá yêu thích (star) nhất" styleClass="table-card-subtitle" wrapText="true" />
                     </VBox>
                     <Button fx:id="btnRefreshStar" styleClass="table-refresh-btn" accessibleText="Làm mới bảng star">
                         <tooltip><Tooltip text="Làm mới bảng star" /></tooltip>
@@ -101,7 +97,6 @@
                     <StackPane fx:id="iconCardUsage" styleClass="table-card-icon" />
                     <VBox HBox.hgrow="ALWAYS" spacing="2" minWidth="0">
                         <Label text="Được dùng nhiều nhất" styleClass="table-card-title" />
-                        <Label text="10 bộ dữ liệu công khai có số lượt nạp sử dụng thành công nhiều nhất" styleClass="table-card-subtitle" wrapText="true" />
                     </VBox>
                     <Button fx:id="btnRefreshUsage" styleClass="table-refresh-btn" accessibleText="Làm mới bảng sử dụng">
                         <tooltip><Tooltip text="Làm mới bảng sử dụng" /></tooltip>
