@@ -83,6 +83,10 @@ public final class AlgoVisualServer implements AutoCloseable {
     }
 
     public AlgoVisualServer(ServerConfig config, ServerKeyManager keyManager, OperationDispatcher dispatcher, DatabaseConnectionPool dbPool, AlgorithmService algorithmService, DatasetService datasetService, com.algorithmstudio.server.email.EmailSender emailSender) {
+        this(config, keyManager, dispatcher, dbPool, algorithmService, datasetService, null, emailSender);
+    }
+
+    public AlgoVisualServer(ServerConfig config, ServerKeyManager keyManager, OperationDispatcher dispatcher, DatabaseConnectionPool dbPool, AlgorithmService algorithmService, DatasetService datasetService, com.algorithmstudio.server.usage.AccountUsageService accountUsageService, com.algorithmstudio.server.email.EmailSender emailSender) {
         this.config = Objects.requireNonNull(config, "config cannot be null");
         this.keyManager = Objects.requireNonNull(keyManager, "keyManager cannot be null");
         this.dispatcher = Objects.requireNonNull(dispatcher, "dispatcher cannot be null");
@@ -90,6 +94,7 @@ public final class AlgoVisualServer implements AutoCloseable {
         this.registry = new ConnectionRegistry(config.getMaxConnections());
         this.computePool = new ServerComputePool(config.getComputeWorkers(), config.getComputeQueueCapacity());
 
+        com.algorithmstudio.server.usage.AccountUsageService usageService = accountUsageService;
         if (dbPool != null) {
             AuthService authService = emailSender != null
                     ? new AuthService(dbPool, new com.algorithmstudio.server.persistence.repository.UserRepository(),
@@ -100,12 +105,20 @@ public final class AlgoVisualServer implements AutoCloseable {
 
             DatasetService dsService = datasetService != null ? datasetService : new DatasetService(dbPool);
             DatasetHandlers.register(this.dispatcher, dsService);
-        } else if (datasetService != null) {
-            DatasetHandlers.register(this.dispatcher, datasetService);
+
+            if (usageService == null) {
+                usageService = new com.algorithmstudio.server.usage.AccountUsageService(dbPool);
+            }
+            com.algorithmstudio.server.usage.UsageHandlers.register(this.dispatcher, usageService);
+        } else if (usageService != null) {
+            com.algorithmstudio.server.usage.UsageHandlers.register(this.dispatcher, usageService);
         }
 
         // Production algorithm registration with real server-owned headless core (BE-07)
-        AlgorithmHandlers.register(this.dispatcher, algorithmService != null ? algorithmService : new AlgorithmService());
+        AlgorithmService finalAlgoService = algorithmService != null
+                ? algorithmService
+                : (usageService != null ? new AlgorithmService(usageService) : new AlgorithmService());
+        AlgorithmHandlers.register(this.dispatcher, finalAlgoService);
 
         // Dedicated bounded I/O thread pool sized to max connections + 2 for handshake transitions
         int maxIoQueue = config.getMaxConnections() + 8;

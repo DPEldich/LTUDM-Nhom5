@@ -4,6 +4,7 @@ import com.algorithmstudio.protocol.dto.auth.*;
 import com.algorithmstudio.protocol.dto.cpu.*;
 import com.algorithmstudio.protocol.dto.dataset.*;
 import com.algorithmstudio.protocol.dto.graph.*;
+import com.algorithmstudio.protocol.dto.usage.*;
 import com.algorithmstudio.protocol.envelope.*;
 import com.algorithmstudio.protocol.error.ErrorCode;
 import com.algorithmstudio.protocol.error.ProtocolSyntaxException;
@@ -17,6 +18,7 @@ import com.algorithmstudio.service.graph.GraphTraceFrameType;
 import com.algorithmstudio.service.graph.GraphVertexStatus;
 import com.algorithmstudio.service.input.InputDiagnostic;
 
+import java.time.LocalDate;
 import java.util.*;
 
 /**
@@ -158,6 +160,7 @@ public final class SchemaBinder {
             case EMAIL_LINK_VERIFY -> bindEmailLinkVerifyRequest(payload);
             case PASSWORD_CHANGE_OTP_SEND -> bindPasswordChangeOtpSendRequest(payload);
             case PASSWORD_CHANGE_OTP_VERIFY -> bindPasswordChangeOtpVerifyRequest(payload);
+            case ACCOUNT_USAGE_STATS -> bindEmptyPayload(payload, op.name());
         };
     }
 
@@ -185,6 +188,7 @@ public final class SchemaBinder {
             case EMAIL_LINK_VERIFY -> bindEmailLinkVerifyResponse(data);
             case PASSWORD_CHANGE_OTP_SEND -> bindPasswordChangeOtpSendResponse(data);
             case PASSWORD_CHANGE_OTP_VERIFY -> bindPasswordChangeOtpVerifyResponse(data);
+            case ACCOUNT_USAGE_STATS -> bindAccountUsageStatsResponse(data);
         };
     }
 
@@ -390,7 +394,7 @@ public final class SchemaBinder {
     // Graph Payloads & Types
     // =========================================================================
 
-    private static final Set<String> GRAPH_INPUT_FIELDS = Set.of("algorithm", "mode", "source", "destination", "nodes", "edges");
+    private static final Set<String> GRAPH_INPUT_FIELDS = Set.of("algorithm", "mode", "source", "destination", "nodes", "edges", "runId");
     private static final Set<String> GRAPH_EDGE_OBJECT_FIELDS = Set.of("u", "v", "from", "to", "weight");
     private static final Set<String> GRAPH_EDGE_WIRE_FIELDS = Set.of("id", "u", "v", "weight");
     private static final Set<String> GRAPH_TRACE_OPTIONS_FIELDS = Set.of("maxVertices", "maxEdges", "maxFrames");
@@ -431,7 +435,14 @@ public final class SchemaBinder {
             edges.add(bindGraphEdgeInput(edgeElem, "edges[" + i + "]"));
         }
 
-        return new GraphInputDto(alg, mode, src, dst, nodes, edges);
+        StrictElement runIdElem = obj.getNullable("runId");
+        String runId = null;
+        if (runIdElem != null && !runIdElem.isNull()) {
+            runId = runIdElem.asPrimitive("runId").asString("runId");
+            validateUuid(runId, context + ".runId");
+        }
+
+        return new GraphInputDto(alg, mode, src, dst, nodes, edges, runId);
     }
 
     public static GraphEdgeInputDto bindGraphEdgeInput(StrictElement elem, String loc) throws ProtocolSyntaxException {
@@ -698,7 +709,7 @@ public final class SchemaBinder {
     // =========================================================================
 
     private static final Set<String> CPU_INPUT_FIELDS = Set.of(
-            "algorithm", "processes", "quantum", "priorityMode", "mlfqQ0", "mlfqQ1", "mlfqQ2", "mlfqBoost"
+            "algorithm", "processes", "quantum", "priorityMode", "mlfqQ0", "mlfqQ1", "mlfqQ2", "mlfqBoost", "runId"
     );
     private static final Set<String> CPU_COMPARE_INPUT_FIELDS = Set.of(
             "processes", "quantum", "priorityMode", "mlfqQ0", "mlfqQ1", "mlfqQ2", "mlfqBoost"
@@ -811,7 +822,14 @@ public final class SchemaBinder {
             }
         }
 
-        return new CpuInputDto(alg, procs, q, pMode, q0, q1, q2, boost);
+        StrictElement runIdElem = obj.getNullable("runId");
+        String runId = null;
+        if (runIdElem != null && !runIdElem.isNull()) {
+            runId = runIdElem.asPrimitive("runId").asString("runId");
+            validateUuid(runId, context + ".runId");
+        }
+
+        return new CpuInputDto(alg, procs, q, pMode, q0, q1, q2, boost, runId);
     }
 
     public static CpuCompareInputDto bindCpuCompareInput(StrictObject obj) throws ProtocolSyntaxException {
@@ -1855,10 +1873,13 @@ public final class SchemaBinder {
         if ("TOP_STAR".equals(upper)) {
             return "TOP_STAR";
         }
+        if ("TOP_USAGE".equals(upper)) {
+            return "TOP_USAGE";
+        }
         if ("STARED".equals(upper) || "STARRED".equals(upper)) {
             return "STARED";
         }
-        throw new ProtocolSyntaxException(ErrorCode.BAD_REQUEST, "Chế độ sắp xếp dataset không hợp lệ: '" + raw + "'. Chỉ chấp nhận DEFAULT, TOP_STAR, STARED.");
+        throw new ProtocolSyntaxException(ErrorCode.BAD_REQUEST, "Chế độ sắp xếp dataset không hợp lệ: '" + raw + "'. Chỉ chấp nhận DEFAULT, TOP_STAR, TOP_USAGE, STARED.");
     }
 
     public static String validateDatasetType(String raw, String loc) throws ProtocolSyntaxException {
@@ -1961,5 +1982,77 @@ public final class SchemaBinder {
 
     private static Object convertStrictToJava(StrictElement elem) throws ProtocolSyntaxException {
         return convertStrictToJava(elem, "payload");
+    }
+
+    // =========================================================================
+    // Account Usage Statistics (ACCOUNT-USAGE-01)
+    // =========================================================================
+
+    private static final Set<String> ACCOUNT_USAGE_STATS_RESP_FIELDS = Set.of("startDate", "endDate", "totalCount", "dailyUsages");
+    private static final Set<String> USAGE_DAY_FIELDS = Set.of("date", "count");
+
+    public static AccountUsageStatsResponseDto bindAccountUsageStatsResponse(StrictObject obj) throws ProtocolSyntaxException {
+        obj.validateWhitelist(ACCOUNT_USAGE_STATS_RESP_FIELDS, "ACCOUNT_USAGE_STATS.data");
+        String startDate = validateIsoDate(obj.getRequired("startDate", "ACCOUNT_USAGE_STATS.data").asPrimitive("startDate").asString("startDate"), "ACCOUNT_USAGE_STATS.data.startDate");
+        String endDate = validateIsoDate(obj.getRequired("endDate", "ACCOUNT_USAGE_STATS.data").asPrimitive("endDate").asString("endDate"), "ACCOUNT_USAGE_STATS.data.endDate");
+        long totalCount = obj.getRequired("totalCount", "ACCOUNT_USAGE_STATS.data").asPrimitive("totalCount").asLong("totalCount");
+        if (totalCount < 0) {
+            throw new ProtocolSyntaxException(ErrorCode.BAD_REQUEST, "totalCount không thể âm: " + totalCount);
+        }
+
+        StrictArray arr = obj.getRequired("dailyUsages", "ACCOUNT_USAGE_STATS.data").asArray("dailyUsages");
+        if (arr.size() != 7) {
+            throw new ProtocolSyntaxException(ErrorCode.BAD_REQUEST, "dailyUsages phải có đúng 7 phần tử, nhận được: " + arr.size());
+        }
+
+        List<UsageDayDto> list = new ArrayList<>(7);
+        long calculatedTotal = 0;
+        LocalDate prevDate = null;
+        for (int i = 0; i < arr.size(); i++) {
+            StrictObject dayObj = arr.get(i).asObject("dailyUsages[" + i + "]");
+            dayObj.validateWhitelist(USAGE_DAY_FIELDS, "dailyUsages[" + i + "]");
+            String date = validateIsoDate(dayObj.getRequired("date", "dailyUsages[" + i + "]").asPrimitive("date").asString("date"), "dailyUsages[" + i + "].date");
+            long count = dayObj.getRequired("count", "dailyUsages[" + i + "]").asPrimitive("count").asLong("count");
+            if (count < 0) {
+                throw new ProtocolSyntaxException(ErrorCode.BAD_REQUEST, "count không thể âm tại phần tử " + i + ": " + count);
+            }
+            LocalDate parsedDate = LocalDate.parse(date);
+            if (prevDate != null) {
+                if (!parsedDate.equals(prevDate.plusDays(1))) {
+                    throw new ProtocolSyntaxException(ErrorCode.BAD_REQUEST,
+                            "dailyUsages phải là 7 ngày liên tiếp tăng dần: ngày " + date + " không theo sau ngày " + prevDate);
+                }
+            }
+            prevDate = parsedDate;
+            calculatedTotal += count;
+            list.add(new UsageDayDto(date, count));
+        }
+
+        if (!list.get(0).getDate().equals(startDate)) {
+            throw new ProtocolSyntaxException(ErrorCode.BAD_REQUEST,
+                    "startDate (" + startDate + ") không khớp với ngày đầu tiên trong dailyUsages (" + list.get(0).getDate() + ")");
+        }
+        if (!list.get(6).getDate().equals(endDate)) {
+            throw new ProtocolSyntaxException(ErrorCode.BAD_REQUEST,
+                    "endDate (" + endDate + ") không khớp với ngày cuối cùng trong dailyUsages (" + list.get(6).getDate() + ")");
+        }
+        if (calculatedTotal != totalCount) {
+            throw new ProtocolSyntaxException(ErrorCode.BAD_REQUEST,
+                    "totalCount (" + totalCount + ") không khớp với tổng số lượt các ngày (" + calculatedTotal + ")");
+        }
+
+        return new AccountUsageStatsResponseDto(startDate, endDate, totalCount, list);
+    }
+
+    public static String validateIsoDate(String raw, String loc) throws ProtocolSyntaxException {
+        if (raw == null || raw.isBlank()) {
+            throw new ProtocolSyntaxException(ErrorCode.BAD_REQUEST, loc + " không được để trống.");
+        }
+        try {
+            LocalDate.parse(raw.trim());
+            return raw.trim();
+        } catch (Exception e) {
+            throw new ProtocolSyntaxException(ErrorCode.BAD_REQUEST, loc + " phải có định dạng ngày ISO (YYYY-MM-DD): " + raw);
+        }
     }
 }

@@ -219,7 +219,8 @@ public class RemoteAlgorithmClient implements AlgorithmClient {
                 req.getSource() != null ? req.getSource() : "",
                 req.getDestination() != null ? req.getDestination() : "",
                 req.getNodes() != null ? req.getNodes() : Collections.emptyList(),
-                wireEdges
+                wireEdges,
+                req.getRunId()
         );
     }
 
@@ -249,7 +250,8 @@ public class RemoteAlgorithmClient implements AlgorithmClient {
                 req.getMlfqQ0(),
                 req.getMlfqQ1(),
                 req.getMlfqQ2(),
-                req.getMlfqBoost()
+                req.getMlfqBoost(),
+                req.getRunId()
         );
     }
 }

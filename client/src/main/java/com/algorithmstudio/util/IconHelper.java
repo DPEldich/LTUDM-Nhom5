@@ -1,6 +1,7 @@
 package com.algorithmstudio.util;
 
 import javafx.geometry.Pos;
+import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.layout.StackPane;
 import javafx.scene.shape.SVGPath;
@@ -19,6 +20,7 @@ public class IconHelper {
     private static final Map<String, String> ICON_PATHS = new HashMap<>();
 
     static {
+        ICON_PATHS.put("award", "M12 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm3.48 10.89L17 22l-5-3-5 3 1.52-9.11");
         ICON_PATHS.put("waypoints", "M12 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm7 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm-14 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm7-7l7 4m-7-4l-7 10");
         ICON_PATHS.put("house", "M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm6 13V12h6v10");
         ICON_PATHS.put("layout-dashboard", "M3 3h7v9H3zm11 0h7v5h-7zm0 9h7v9h-7zm-11 4h7v5H3z");
@@ -137,6 +139,189 @@ public class IconHelper {
         container.setMaxSize(size, size);
         container.setAlignment(Pos.CENTER);
         if (styleClass != null && !styleClass.isBlank()) {
+            container.getStyleClass().add(styleClass);
+        }
+
+        return container;
+    }
+
+    private static class TwoToneDef {
+        public final String primaryPath;
+        public final String secondaryPath;
+        public final String detailPath;
+        public final String specificClass;
+
+        public TwoToneDef(String primaryPath, String secondaryPath, String detailPath, String specificClass) {
+            this.primaryPath = primaryPath;
+            this.secondaryPath = secondaryPath;
+            this.detailPath = detailPath;
+            this.specificClass = specificClass;
+        }
+
+        public TwoToneDef(String primaryPath, String secondaryPath, String specificClass) {
+            this(primaryPath, secondaryPath, null, specificClass);
+        }
+    }
+
+    private static final Map<String, TwoToneDef> TWO_TONE_ICONS = new HashMap<>();
+
+    static {
+        // 1. Sidebar Cống hiến: violet/blue trophy
+        TwoToneDef navTrophy = new TwoToneDef(
+                "M6 3h12v5a6 6 0 0 1-12 0V3z M12 14v4",
+                "M6 5H4.5a2.5 2.5 0 0 0 0 5H6 M18 5h1.5a2.5 2.5 0 0 1 0 5H18 M5 21h14 M8 18h8",
+                "nav-icon-contributions"
+        );
+        TWO_TONE_ICONS.put("nav-contributions", navTrophy);
+        TWO_TONE_ICONS.put("trophy-nav", navTrophy);
+
+        // 2. Main page header: golden/orange trophy with small star detail
+        TwoToneDef headerTrophy = new TwoToneDef(
+                "M6 3h12v5a6 6 0 0 1-12 0V3z",
+                "M6 5H4.5a2.5 2.5 0 0 0 0 5H6 M18 5h1.5a2.5 2.5 0 0 1 0 5H18 M12 14v4 M5 21h14 M8 18h8",
+                "M12 4.5l.8 1.6 1.8.3-1.3 1.3.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.3 1.8-.3z",
+                "contributions-header-trophy"
+        );
+        TWO_TONE_ICONS.put("trophy-header", headerTrophy);
+        TWO_TONE_ICONS.put("header-award", headerTrophy);
+        TWO_TONE_ICONS.put("award-header", headerTrophy);
+
+        // 3. Được star nhiều nhất: filled gold/yellow star
+        TwoToneDef cardStar = new TwoToneDef(
+                "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z",
+                "M12 2l3.09 6.26L22 9.27l-5 4.87L12 12V2z",
+                "contributions-card-star-icon"
+        );
+        TWO_TONE_ICONS.put("top-star", cardStar);
+        TWO_TONE_ICONS.put("star-card", cardStar);
+        TWO_TONE_ICONS.put("star", cardStar);
+
+        // 4. Được dùng nhiều nhất: blue/teal ascending bar chart
+        TwoToneDef cardUsage = new TwoToneDef(
+                "M16 20V4.5a1.5 1.5 0 0 1 1.5-1.5h1a1.5 1.5 0 0 1 1.5 1.5V20 M2 20h20",
+                "M4 20V14.5a1.5 1.5 0 0 1 1.5-1.5h1a1.5 1.5 0 0 1 1.5 1.5V20 M10 20V9.5a1.5 1.5 0 0 1 1.5-1.5h1a1.5 1.5 0 0 1 1.5 1.5V20",
+                "contributions-card-usage-icon"
+        );
+        TWO_TONE_ICONS.put("top-usage", cardUsage);
+        TWO_TONE_ICONS.put("usage-chart", cardUsage);
+        TWO_TONE_ICONS.put("bar-chart", cardUsage);
+
+        // 5. All refresh buttons: blue circular two-arrow refresh
+        TwoToneDef refreshIcon = new TwoToneDef(
+                "M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8 M3 3v5h5",
+                "M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16 M21 21v-5h-5",
+                "contributions-refresh-icon"
+        );
+        TWO_TONE_ICONS.put("refresh", refreshIcon);
+        TWO_TONE_ICONS.put("refresh-cw", refreshIcon);
+        TWO_TONE_ICONS.put("rotate-ccw", refreshIcon);
+
+        // 6. Each row star: small filled warm yellow star
+        TwoToneDef rowStar = new TwoToneDef(
+                "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z",
+                null,
+                "row-cell-star-icon"
+        );
+        TWO_TONE_ICONS.put("star-row", rowStar);
+
+        // 7. Error icons: orange/red warning
+        TwoToneDef errorIcon = new TwoToneDef(
+                "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z",
+                "M12 7v7 M12 17h.01",
+                "contributions-error-icon"
+        );
+        TWO_TONE_ICONS.put("error", errorIcon);
+        TWO_TONE_ICONS.put("alert-circle", errorIcon);
+        TWO_TONE_ICONS.put("warning", errorIcon);
+
+        // 8. Empty dataset icons: muted lavender database
+        TwoToneDef emptyDb = new TwoToneDef(
+                "M2 6v12c0 2.2 4.5 4 10 4s10-1.8 10-4V6 M2 12c0 2.2 4.5 4 10 4s10-1.8 10-4 M2 18c0 2.2 4.5 4 10 4s10-1.8 10-4",
+                "M12 2C6.5 2 2 3.8 2 6s4.5 4 10 4 10-1.8 10-4-4.5-4-10-4z",
+                "contributions-empty-icon"
+        );
+        TWO_TONE_ICONS.put("empty-database", emptyDb);
+        TWO_TONE_ICONS.put("database", emptyDb);
+    }
+
+    /**
+     * Creates an opt-in colored two-tone vector icon.
+     * Existing createIcon() remains completely untouched for standard Lucide icons.
+     *
+     * @param name Name of colored icon
+     * @param size Dimension in pixels
+     * @return Styled two-tone icon Node
+     */
+    public static Node createColoredIcon(String name, double size) {
+        return createColoredIcon(name, size, null);
+    }
+
+    /**
+     * Creates an opt-in colored two-tone vector icon with an optional extra style class.
+     *
+     * @param name Name of colored icon
+     * @param size Dimension in pixels
+     * @param styleClass Optional CSS style class to add to container
+     * @return Styled two-tone icon Node
+     */
+    public static Node createColoredIcon(String name, double size, String styleClass) {
+        TwoToneDef def = TWO_TONE_ICONS.get(name.toLowerCase());
+        if (def == null) {
+            return createIcon(name, size, styleClass);
+        }
+
+        Group group = new Group();
+
+        // 24x24 bounds guide to maintain exact registration across layers
+        SVGPath boundsGuide = new SVGPath();
+        boundsGuide.setContent("M0 0h24v24H0z");
+        boundsGuide.setFill(javafx.scene.paint.Color.TRANSPARENT);
+        boundsGuide.setStroke(javafx.scene.paint.Color.TRANSPARENT);
+        boundsGuide.getStyleClass().add("icon-bounds-guide");
+        boundsGuide.setMouseTransparent(true);
+        group.getChildren().add(boundsGuide);
+
+        if (def.primaryPath != null) {
+            SVGPath p1 = new SVGPath();
+            p1.setContent(def.primaryPath);
+            p1.setStrokeLineCap(StrokeLineCap.ROUND);
+            p1.setStrokeLineJoin(StrokeLineJoin.ROUND);
+            p1.getStyleClass().addAll("icon-two-tone-primary", "icon-path-primary");
+            group.getChildren().add(p1);
+        }
+
+        if (def.secondaryPath != null) {
+            SVGPath p2 = new SVGPath();
+            p2.setContent(def.secondaryPath);
+            p2.setStrokeLineCap(StrokeLineCap.ROUND);
+            p2.setStrokeLineJoin(StrokeLineJoin.ROUND);
+            p2.getStyleClass().addAll("icon-two-tone-secondary", "icon-path-secondary");
+            group.getChildren().add(p2);
+        }
+
+        if (def.detailPath != null) {
+            SVGPath p3 = new SVGPath();
+            p3.setContent(def.detailPath);
+            p3.setStrokeLineCap(StrokeLineCap.ROUND);
+            p3.setStrokeLineJoin(StrokeLineJoin.ROUND);
+            p3.getStyleClass().addAll("icon-two-tone-detail", "icon-path-detail");
+            group.getChildren().add(p3);
+        }
+
+        double scale = size / 24.0;
+        group.setScaleX(scale);
+        group.setScaleY(scale);
+
+        StackPane container = new StackPane(group);
+        container.setPrefSize(size, size);
+        container.setMinSize(size, size);
+        container.setMaxSize(size, size);
+        container.setAlignment(Pos.CENTER);
+        container.getStyleClass().add("icon-two-tone");
+        if (def.specificClass != null && !def.specificClass.isBlank()) {
+            container.getStyleClass().add(def.specificClass);
+        }
+        if (styleClass != null && !styleClass.isBlank() && !styleClass.equals(def.specificClass)) {
             container.getStyleClass().add(styleClass);
         }
 

@@ -34,7 +34,8 @@ public enum OperationType {
     EMAIL_LINK_SEND(true),
     EMAIL_LINK_VERIFY(true),
     PASSWORD_CHANGE_OTP_SEND(true),
-    PASSWORD_CHANGE_OTP_VERIFY(true);
+    PASSWORD_CHANGE_OTP_VERIFY(true),
+    ACCOUNT_USAGE_STATS(true);
 
     private final boolean requiresPrincipal;
 

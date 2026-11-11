@@ -4,8 +4,9 @@ import java.io.Serializable;
 import java.util.Objects;
 
 /**
- * Payload for DATASET_LIST operation (PROTOCOL_V1 §9.2, DATASET-STAR-01).
- * Supports type, visibility, text search, pagination, and authoritative sort mode.
+ * Payload for DATASET_LIST operation (PROTOCOL_V1 §9.2, DATASET-STAR-01, CONTRIBUTIONS-01).
+ * Supports type, visibility, text search, pagination, and authoritative sort mode:
+ * DEFAULT, TOP_STAR, TOP_USAGE, STARED (or alias STARRED).
  */
 public final class DatasetListRequestDto implements Serializable {
 

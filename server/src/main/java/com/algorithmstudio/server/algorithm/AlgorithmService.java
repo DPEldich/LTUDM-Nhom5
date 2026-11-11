@@ -63,6 +63,7 @@ public class AlgorithmService {
     private final GraphShortestPathEngine graphEngine;
     private final CpuSchedulingEngine cpuEngine;
     private final CpuComparisonService cpuComparisonService;
+    private final com.algorithmstudio.server.usage.AccountUsageService accountUsageService;
 
     // Scoped test probe hook for deterministic mid-flight core interruption and deadline testing
     private volatile CoreCheckpointProbe checkpointProbeForTest;
@@ -87,7 +88,19 @@ public class AlgorithmService {
                 new CpuInputValidator(),
                 new GraphShortestPathEngine(),
                 new CpuSchedulingEngine(),
-                new DefaultCpuComparisonService(new CpuSchedulingEngine())
+                new DefaultCpuComparisonService(new CpuSchedulingEngine()),
+                null
+        );
+    }
+
+    public AlgorithmService(com.algorithmstudio.server.usage.AccountUsageService accountUsageService) {
+        this(
+                new GraphInputValidator(),
+                new CpuInputValidator(),
+                new GraphShortestPathEngine(),
+                new CpuSchedulingEngine(),
+                new DefaultCpuComparisonService(new CpuSchedulingEngine()),
+                accountUsageService
         );
     }
 
@@ -97,11 +110,22 @@ public class AlgorithmService {
             GraphShortestPathEngine graphEngine,
             CpuSchedulingEngine cpuEngine,
             CpuComparisonService cpuComparisonService) {
+        this(graphValidator, cpuValidator, graphEngine, cpuEngine, cpuComparisonService, null);
+    }
+
+    public AlgorithmService(
+            GraphValidationService graphValidator,
+            CpuValidationService cpuValidator,
+            GraphShortestPathEngine graphEngine,
+            CpuSchedulingEngine cpuEngine,
+            CpuComparisonService cpuComparisonService,
+            com.algorithmstudio.server.usage.AccountUsageService accountUsageService) {
         this.graphValidator = Objects.requireNonNull(graphValidator, "graphValidator cannot be null");
         this.cpuValidator = Objects.requireNonNull(cpuValidator, "cpuValidator cannot be null");
         this.graphEngine = Objects.requireNonNull(graphEngine, "graphEngine cannot be null");
         this.cpuEngine = Objects.requireNonNull(cpuEngine, "cpuEngine cannot be null");
         this.cpuComparisonService = Objects.requireNonNull(cpuComparisonService, "cpuComparisonService cannot be null");
+        this.accountUsageService = accountUsageService;
     }
 
     // =========================================================================
@@ -167,6 +191,8 @@ public class AlgorithmService {
 
         checkCancellation(context);
 
+        recordGraphUsageIfApplicable(dto, context);
+
         return DomainWireMapper.mapGraphSolveResultToDto(result);
     }
 
@@ -203,6 +229,9 @@ public class AlgorithmService {
         }
 
         checkCancellation(context);
+
+        recordCpuUsageIfApplicable(dto, context);
+
         return DomainWireMapper.mapCpuResponseToDto(response);
     }
 
@@ -563,6 +592,60 @@ public class AlgorithmService {
                                 " bytes) vượt quá giới hạn tối đa cho phép (" +
                                 BoundedResponseSerializer.MAX_PAYLOAD_BYTES + " bytes tải trọng + 45 bytes mã hóa dây <= 16 MiB).");
             }
+        }
+    }
+
+    private void recordGraphUsageIfApplicable(GraphInputDto dto, ConnectionContext context) throws Exception {
+        if (dto == null || dto.getRunId() == null) {
+            return;
+        }
+        if (context == null || !context.isAuthenticated() || context.getPrincipal() == null) {
+            return;
+        }
+        checkCancellation(context);
+        if (accountUsageService == null) {
+            throw new AlgorithmException(ErrorCode.INTERNAL_ERROR,
+                    "Dịch vụ ghi nhận số lượng sử dụng chưa được cấu hình trên máy chủ.");
+        }
+        try {
+            java.util.UUID runUuid = java.util.UUID.fromString(dto.getRunId());
+            checkCancellation(context);
+            accountUsageService.recordUsage(context.getPrincipal().getUserId(), runUuid, "GRAPH");
+        } catch (InterruptedException e) {
+            throw e;
+        } catch (IllegalArgumentException e) {
+            throw new AlgorithmException(ErrorCode.VALIDATION_FAILED, "Định dạng runId không hợp lệ: " + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Error: Failed to record durable graph usage for runId " + dto.getRunId() + ": " + e.getMessage());
+            throw new AlgorithmException(ErrorCode.INTERNAL_ERROR,
+                    "Không thể lưu trữ dữ liệu thống kê sử dụng bền vững. Vui lòng thử lại với cùng mã phiên.");
+        }
+    }
+
+    private void recordCpuUsageIfApplicable(CpuInputDto dto, ConnectionContext context) throws Exception {
+        if (dto == null || dto.getRunId() == null) {
+            return;
+        }
+        if (context == null || !context.isAuthenticated() || context.getPrincipal() == null) {
+            return;
+        }
+        checkCancellation(context);
+        if (accountUsageService == null) {
+            throw new AlgorithmException(ErrorCode.INTERNAL_ERROR,
+                    "Dịch vụ ghi nhận số lượng sử dụng chưa được cấu hình trên máy chủ.");
+        }
+        try {
+            java.util.UUID runUuid = java.util.UUID.fromString(dto.getRunId());
+            checkCancellation(context);
+            accountUsageService.recordUsage(context.getPrincipal().getUserId(), runUuid, "CPU");
+        } catch (InterruptedException e) {
+            throw e;
+        } catch (IllegalArgumentException e) {
+            throw new AlgorithmException(ErrorCode.VALIDATION_FAILED, "Định dạng runId không hợp lệ: " + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Error: Failed to record durable CPU usage for runId " + dto.getRunId() + ": " + e.getMessage());
+            throw new AlgorithmException(ErrorCode.INTERNAL_ERROR,
+                    "Không thể lưu trữ dữ liệu thống kê sử dụng bền vững. Vui lòng thử lại với cùng mã phiên.");
         }
     }
 }

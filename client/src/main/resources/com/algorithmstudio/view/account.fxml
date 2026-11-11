@@ -31,7 +31,7 @@
                     <Label text="Hồ sơ cá nhân" styleClass="account-section-title" />
                 </VBox>
 
-                <VBox styleClass="account-surface" spacing="14" VBox.vgrow="ALWAYS">
+                <VBox styleClass="account-surface" spacing="14">
                     <!-- Profile Identity Header -->
                     <GridPane fx:id="accountIdentity" styleClass="account-identity" alignment="CENTER_LEFT" hgap="16" vgap="10" minHeight="-Infinity">
                         <columnConstraints>
@@ -94,6 +94,45 @@
                             <Label text="Ngày sinh" styleClass="account-field-label" GridPane.columnIndex="0" />
                             <Label fx:id="accountDobValue" text="Chưa cập nhật" styleClass="account-field-value" wrapText="true" maxWidth="Infinity" minHeight="-Infinity" GridPane.columnIndex="1" />
                         </GridPane>
+                    </VBox>
+                </VBox>
+
+                <!-- Usage Card Section Header & Surface -->
+                <VBox styleClass="account-section-header, usage-section-header" spacing="2">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label text="Số lượng sử dụng" styleClass="account-section-title" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <HBox fx:id="usageTotalBadge" styleClass="badge, account-usage-total-badge" alignment="CENTER" visible="false" managed="false">
+                            <Label fx:id="lblUsageTotal" text="0 lượt" styleClass="account-usage-total-text" />
+                        </HBox>
+                    </HBox>
+                </VBox>
+
+                <VBox fx:id="usageCard" styleClass="account-surface, usage-card" spacing="12">
+                    <!-- Loading state -->
+                    <VBox fx:id="usageLoadingBox" alignment="CENTER" spacing="10" minHeight="160" visible="false" managed="false">
+                        <ProgressIndicator fx:id="usageLoadingSpinner" maxWidth="28" maxHeight="28" />
+                        <Label text="Đang tải dữ liệu sử dụng..." styleClass="account-usage-status-text" />
+                    </VBox>
+
+                    <!-- Error state -->
+                    <VBox fx:id="usageErrorBox" alignment="CENTER" spacing="10" minHeight="160" visible="false" managed="false">
+                        <Label fx:id="lblUsageError" text="Không thể tải dữ liệu sử dụng." styleClass="account-usage-error-text" wrapText="true" textAlignment="CENTER" />
+                        <Button fx:id="btnRetryUsage" text="Thử lại" styleClass="btn-mint-action" />
+                    </VBox>
+
+                    <!-- Guest / unauthenticated state -->
+                    <VBox fx:id="usageGuestBox" alignment="CENTER" spacing="10" minHeight="160" visible="false" managed="false">
+                        <Label text="Vui lòng đăng nhập để xem thống kê sử dụng." styleClass="account-usage-status-text" wrapText="true" textAlignment="CENTER" />
+                    </VBox>
+
+                    <!-- Content box (Chart + Note) -->
+                    <VBox fx:id="usageContentBox" spacing="10">
+                        <StackPane fx:id="chartContainer" minHeight="180" VBox.vgrow="ALWAYS" />
+                        <HBox fx:id="usageNoteBox" styleClass="account-note-box, usage-note-box" alignment="CENTER_LEFT" spacing="8">
+                            <Label text="* Dữ liệu thống kê bắt đầu được ghi nhận từ khi tính năng ra mắt."
+                                   styleClass="account-note-text, usage-note-text" wrapText="true" HBox.hgrow="ALWAYS" />
+                        </HBox>
                     </VBox>
                 </VBox>
             </VBox>

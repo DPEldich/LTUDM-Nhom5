@@ -37,7 +37,8 @@ public final class DatabaseMigrator {
     private static final List<MigrationScript> AVAILABLE_SCRIPTS = List.of(
             new MigrationScript("1", "initial_schema", "db/migration/V1__initial_schema.sql"),
             new MigrationScript("2", "add_user_email", "db/migration/V2__add_user_email.sql"),
-            new MigrationScript("3", "add_dataset_stars", "db/migration/V3__add_dataset_stars.sql")
+            new MigrationScript("3", "add_dataset_stars", "db/migration/V3__add_dataset_stars.sql"),
+            new MigrationScript("4", "add_account_usages", "db/migration/V4__add_account_usages.sql")
     );
 
     public static List<MigrationScript> getAvailableScripts() {
@@ -176,7 +177,7 @@ public final class DatabaseMigrator {
     }
 
     private static void checkUnexpectedExistingTables(Connection conn, String schema) throws SQLException, MigrationException {
-        String sql = "SELECT table_name FROM information_schema.tables WHERE table_schema = ? AND table_name IN ('users', 'datasets', 'dataset_load_events', 'idempotency_records', 'dataset_stars')";
+        String sql = "SELECT table_name FROM information_schema.tables WHERE table_schema = ? AND table_name IN ('users', 'datasets', 'dataset_load_events', 'idempotency_records', 'dataset_stars', 'account_usages')";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, schema);
             try (ResultSet rs = ps.executeQuery()) {
@@ -323,7 +324,7 @@ public final class DatabaseMigrator {
             s.execute("GRANT USAGE ON SCHEMA " + quotedSchema + " TO " + quotedRole);
 
             // DML only on business tables
-            String[] businessTables = {"users", "datasets", "dataset_load_events", "idempotency_records", "dataset_stars"};
+            String[] businessTables = {"users", "datasets", "dataset_load_events", "idempotency_records", "dataset_stars", "account_usages"};
             for (String tbl : businessTables) {
                 try (PreparedStatement checkPs = conn.prepareStatement(
                         "SELECT 1 FROM information_schema.tables WHERE table_schema = ? AND table_name = ?")) {

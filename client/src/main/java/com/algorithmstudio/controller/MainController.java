@@ -50,6 +50,7 @@ public class MainController implements Initializable {
     @FXML private Button btnNavGraph;
     @FXML private Button btnNavCpu;
     @FXML private Button btnNavDatasets;
+    @FXML private Button btnNavContributions;
     @FXML private Button btnNavAccount;
     @FXML private VBox boxAccountNav;
 
@@ -360,6 +361,10 @@ public class MainController implements Initializable {
             btnNavDatasets.setGraphic(IconHelper.createIcon("database", 22, "icon"));
             btnNavDatasets.setOnAction(e -> AppState.getInstance().navigateTo("datasets"));
         }
+        if (btnNavContributions != null) {
+            btnNavContributions.setGraphic(IconHelper.createColoredIcon("nav-contributions", 22, "nav-icon-contributions"));
+            btnNavContributions.setOnAction(e -> AppState.getInstance().navigateTo("contributions"));
+        }
         if (btnNavAccount != null) {
             btnNavAccount.setGraphic(IconHelper.createIcon("user-round", 22, "icon"));
             btnNavAccount.setOnAction(e -> AppState.getInstance().navigateTo("account"));
@@ -574,6 +579,12 @@ public class MainController implements Initializable {
             if (ctrl instanceof DatasetsController dc) {
                 dc.dispose();
             }
+            if (ctrl instanceof ContributionsController cc) {
+                cc.dispose();
+            }
+            if (ctrl instanceof AccountController ac) {
+                ac.dispose();
+            }
         }
         controllerCache.clear();
 
@@ -654,6 +665,7 @@ public class MainController implements Initializable {
         if (btnNavGraph != null) btnNavGraph.getStyleClass().remove("nav-button-active");
         if (btnNavCpu != null) btnNavCpu.getStyleClass().remove("nav-button-active");
         if (btnNavDatasets != null) btnNavDatasets.getStyleClass().remove("nav-button-active");
+        if (btnNavContributions != null) btnNavContributions.getStyleClass().remove("nav-button-active");
         if (btnNavAccount != null) btnNavAccount.getStyleClass().remove("nav-button-active");
 
         String currentNavTitle;
@@ -670,6 +682,10 @@ public class MainController implements Initializable {
             case "datasets" -> {
                 if (btnNavDatasets != null) btnNavDatasets.getStyleClass().add("nav-button-active");
                 currentNavTitle = "Bộ dữ liệu";
+            }
+            case "contributions" -> {
+                if (btnNavContributions != null) btnNavContributions.getStyleClass().add("nav-button-active");
+                currentNavTitle = "Cống hiến";
             }
             case "account" -> {
                 if (btnNavAccount != null) btnNavAccount.getStyleClass().add("nav-button-active");
@@ -758,6 +774,24 @@ public class MainController implements Initializable {
                     dc.onNavigatedTo();
                 } else {
                     dc.onNavigatedFrom();
+                }
+            }
+
+            Object contributionsCtrl = controllerCache.get("contributions");
+            if (contributionsCtrl instanceof ContributionsController cc) {
+                if ("contributions".equalsIgnoreCase(viewId)) {
+                    cc.onNavigatedTo();
+                } else {
+                    cc.onNavigatedFrom();
+                }
+            }
+
+            Object accountCtrl = controllerCache.get("account");
+            if (accountCtrl instanceof AccountController ac) {
+                if ("account".equalsIgnoreCase(viewId)) {
+                    ac.onNavigatedTo();
+                } else {
+                    ac.onNavigatedFrom();
                 }
             }
         }
@@ -1442,6 +1476,7 @@ public class MainController implements Initializable {
         updateNavButton(btnNavGraph, "Đường đi ngắn nhất", collapsed);
         updateNavButton(btnNavCpu, "Lập lịch CPU", collapsed);
         updateNavButton(btnNavDatasets, "Bộ dữ liệu", collapsed);
+        updateNavButton(btnNavContributions, "Cống hiến", collapsed);
         updateNavButton(btnNavAccount, "Tài khoản", collapsed);
 
         if (btnSidebarToggle != null) {
@@ -1516,6 +1551,7 @@ public class MainController implements Initializable {
     public Button getBtnNavGraph() { return btnNavGraph; }
     public Button getBtnNavCpu() { return btnNavCpu; }
     public Button getBtnNavDatasets() { return btnNavDatasets; }
+    public Button getBtnNavContributions() { return btnNavContributions; }
     public Button getBtnNavAccount() { return btnNavAccount; }
     public Button getSidebarAccountRow() { return sidebarAccountRow; }
     public Button getBtnThemeToggle() { return btnThemeToggle; }

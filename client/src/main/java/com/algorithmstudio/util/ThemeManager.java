@@ -86,6 +86,10 @@ public class ThemeManager {
         if (datasetsCss != null) {
             sheets.add(datasetsCss.toExternalForm());
         }
+        java.net.URL contributionsCss = ThemeManager.class.getResource("/com/algorithmstudio/css/screens/contributions.css");
+        if (contributionsCss != null) {
+            sheets.add(contributionsCss.toExternalForm());
+        }
         java.net.URL accountCss = ThemeManager.class.getResource("/com/algorithmstudio/css/screens/account.css");
         if (accountCss != null) {
             sheets.add(accountCss.toExternalForm());

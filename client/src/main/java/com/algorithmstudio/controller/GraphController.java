@@ -219,7 +219,7 @@ public class GraphController implements Initializable {
             btnGraphReset.setOnAction(e -> handleReset());
         }
         if (btnGraphRun != null) {
-            btnGraphRun.setOnAction(e -> handleRun());
+            btnGraphRun.setOnAction(e -> handleManualRun());
         }
         if (btnExportGraph != null) {
             btnExportGraph.setOnAction(e -> handleExport());
@@ -416,17 +416,28 @@ public class GraphController implements Initializable {
             datasetCoordinator.clear();
         }
         setupDefaultState();
-        executeCalculationAsync(true);
+        executeCalculationAsync(true, null);
+    }
+
+    void handleManualRun() {
+        if (this.busy) {
+            return;
+        }
+        executeCalculationAsync(false, java.util.UUID.randomUUID().toString());
     }
 
     void handleRun() {
         if (this.busy) {
             return;
         }
-        executeCalculationAsync(false);
+        executeCalculationAsync(false, null);
     }
 
     private void executeCalculationAsync(boolean isReset) {
+        executeCalculationAsync(isReset, null);
+    }
+
+    private void executeCalculationAsync(boolean isReset, String runId) {
         if (activeTask != null && !activeTask.isDone()) {
             activeTask.cancel(true);
             activeTask = null;
@@ -453,6 +464,9 @@ public class GraphController implements Initializable {
 
                 var parser = new com.algorithmstudio.service.input.GraphInputParser();
                 GraphRequest req = parser.parse(payload, "JSON", alg, mode, src, dst);
+                if (runId != null) {
+                    req.setRunId(runId);
+                }
 
                 var errors = validationService.validate(req).stream()
                         .filter(d -> d.severity() != com.algorithmstudio.service.input.InputDiagnostic.Severity.WARNING)

@@ -16,15 +16,20 @@ public class CpuRequest implements Serializable {
     private int mlfqQ1 = 4;
     private int mlfqQ2 = 8;
     private int mlfqBoost = 20;
+    private String runId;
 
     public CpuRequest() {
     }
 
     public CpuRequest(String algorithm, int quantum, String priorityMode, List<ProcessTask> processes) {
-        this(algorithm, quantum, priorityMode, processes, 2, 4, 8, 20);
+        this(algorithm, quantum, priorityMode, processes, 2, 4, 8, 20, null);
     }
 
     public CpuRequest(String algorithm, int quantum, String priorityMode, List<ProcessTask> processes, int mlfqQ0, int mlfqQ1, int mlfqQ2, int mlfqBoost) {
+        this(algorithm, quantum, priorityMode, processes, mlfqQ0, mlfqQ1, mlfqQ2, mlfqBoost, null);
+    }
+
+    public CpuRequest(String algorithm, int quantum, String priorityMode, List<ProcessTask> processes, int mlfqQ0, int mlfqQ1, int mlfqQ2, int mlfqBoost, String runId) {
         this.algorithm = algorithm;
         this.quantum = quantum;
         this.priorityMode = priorityMode;
@@ -33,6 +38,7 @@ public class CpuRequest implements Serializable {
         this.mlfqQ1 = mlfqQ1;
         this.mlfqQ2 = mlfqQ2;
         this.mlfqBoost = mlfqBoost;
+        this.runId = runId;
     }
 
     public String getAlgorithm() {
@@ -97,5 +103,13 @@ public class CpuRequest implements Serializable {
 
     public void setMlfqBoost(int mlfqBoost) {
         this.mlfqBoost = mlfqBoost;
+    }
+
+    public String getRunId() {
+        return runId;
+    }
+
+    public void setRunId(String runId) {
+        this.runId = runId;
     }
 }

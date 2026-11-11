@@ -52,7 +52,9 @@ class OwnerSchemaContractTest {
         assertThrows(ProtocolSyntaxException.class, () -> decode("DATASET_LIST", "{\"visibility\":\"ALIEN\"}"));
         assertThrows(ProtocolSyntaxException.class, () -> decode("DATASET_LIST", "{\"sort\":\"ALIEN\"}"));
         assertDoesNotThrow(() -> decode("DATASET_LIST", "{\"sort\":\"TOP_STAR\"}"));
+        assertDoesNotThrow(() -> decode("DATASET_LIST", "{\"sort\":\"TOP_USAGE\"}"));
         assertDoesNotThrow(() -> decode("DATASET_LIST", "{\"sort\":\"STARED\"}"));
+        assertDoesNotThrow(() -> decode("DATASET_LIST", "{\"sort\":\"STARRED\"}"));
         assertDoesNotThrow(() -> decode("DATASET_LIST", "{\"sort\":\"DEFAULT\"}"));
     }
     @Test void datasetSetStarValidationIsStrict() {

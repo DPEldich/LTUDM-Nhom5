@@ -27,6 +27,7 @@ public final class CpuInputDto implements Serializable {
     private final Integer mlfqQ1;
     private final Integer mlfqQ2;
     private final Integer mlfqBoost;
+    private final String runId;
 
     public CpuInputDto(
             String algorithm,
@@ -38,6 +39,20 @@ public final class CpuInputDto implements Serializable {
             Integer mlfqQ2,
             Integer mlfqBoost
     ) {
+        this(algorithm, processes, quantum, priorityMode, mlfqQ0, mlfqQ1, mlfqQ2, mlfqBoost, null);
+    }
+
+    public CpuInputDto(
+            String algorithm,
+            List<ProcessInputDto> processes,
+            Integer quantum,
+            String priorityMode,
+            Integer mlfqQ0,
+            Integer mlfqQ1,
+            Integer mlfqQ2,
+            Integer mlfqBoost,
+            String runId
+    ) {
         this.algorithm = Objects.requireNonNull(algorithm, "algorithm không được null.");
         this.processes = processes != null ? Collections.unmodifiableList(new ArrayList<>(processes)) : Collections.emptyList();
         this.quantum = quantum != null ? quantum : DEFAULT_QUANTUM;
@@ -46,6 +61,7 @@ public final class CpuInputDto implements Serializable {
         this.mlfqQ1 = mlfqQ1 != null ? mlfqQ1 : DEFAULT_MLFQ_Q1;
         this.mlfqQ2 = mlfqQ2 != null ? mlfqQ2 : DEFAULT_MLFQ_Q2;
         this.mlfqBoost = mlfqBoost != null ? mlfqBoost : DEFAULT_MLFQ_BOOST;
+        this.runId = runId;
     }
 
     public String getAlgorithm() {
@@ -80,6 +96,10 @@ public final class CpuInputDto implements Serializable {
         return mlfqBoost;
     }
 
+    public String getRunId() {
+        return runId;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -88,16 +108,17 @@ public final class CpuInputDto implements Serializable {
         return algorithm.equals(that.algorithm) && processes.equals(that.processes)
                 && Objects.equals(quantum, that.quantum) && Objects.equals(priorityMode, that.priorityMode)
                 && Objects.equals(mlfqQ0, that.mlfqQ0) && Objects.equals(mlfqQ1, that.mlfqQ1)
-                && Objects.equals(mlfqQ2, that.mlfqQ2) && Objects.equals(mlfqBoost, that.mlfqBoost);
+                && Objects.equals(mlfqQ2, that.mlfqQ2) && Objects.equals(mlfqBoost, that.mlfqBoost)
+                && Objects.equals(runId, that.runId);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(algorithm, processes, quantum, priorityMode, mlfqQ0, mlfqQ1, mlfqQ2, mlfqBoost);
+        return Objects.hash(algorithm, processes, quantum, priorityMode, mlfqQ0, mlfqQ1, mlfqQ2, mlfqBoost, runId);
     }
 
     @Override
     public String toString() {
-        return "CpuInputDto{algorithm='" + algorithm + "', processes=" + processes.size() + ", quantum=" + quantum + '}';
+        return "CpuInputDto{algorithm='" + algorithm + "', processes=" + processes.size() + ", quantum=" + quantum + ", runId='" + runId + "'}";
     }
 }

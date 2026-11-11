@@ -46,6 +46,9 @@
                     <Button fx:id="btnNavDatasets" text="Bộ dữ liệu" styleClass="nav-button" maxWidth="Infinity" accessibleText="Kho dữ liệu mẫu">
                         <tooltip><Tooltip text="Kho dữ liệu mẫu" /></tooltip>
                     </Button>
+                    <Button fx:id="btnNavContributions" text="Cống hiến" styleClass="nav-button" maxWidth="Infinity" accessibleText="Bảng vinh danh cống hiến">
+                        <tooltip><Tooltip text="Bảng vinh danh cống hiến" /></tooltip>
+                    </Button>
                 </VBox>
 
                 <Region prefHeight="9" />

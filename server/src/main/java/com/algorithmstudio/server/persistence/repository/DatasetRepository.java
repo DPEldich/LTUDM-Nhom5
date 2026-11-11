@@ -199,6 +199,8 @@ public final class DatasetRepository {
         String orderByClause;
         if ("TOP_STAR".equals(normalizedSort)) {
             orderByClause = " ORDER BY COALESCE(sc.star_count, 0) DESC, d.created_at DESC, d.id DESC LIMIT ? OFFSET ?";
+        } else if ("TOP_USAGE".equals(normalizedSort)) {
+            orderByClause = " ORDER BY d.usage_count DESC, d.created_at DESC, d.id DESC LIMIT ? OFFSET ?";
         } else if ("STARED".equals(normalizedSort) || "STARRED".equals(normalizedSort)) {
             if (requesterId != null) {
                 orderByClause = " ORDER BY (CASE WHEN sbm.user_id IS NOT NULL THEN 0 ELSE 1 END) ASC, d.created_at DESC, d.id DESC LIMIT ? OFFSET ?";

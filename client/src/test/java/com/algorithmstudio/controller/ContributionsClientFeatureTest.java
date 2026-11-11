@@ -1,0 +1,845 @@
+package com.algorithmstudio.controller;
+
+import com.algorithmstudio.model.User;
+import com.algorithmstudio.protocol.dto.dataset.DatasetListRequestDto;
+import com.algorithmstudio.protocol.dto.dataset.DatasetListResponseDto;
+import com.algorithmstudio.protocol.dto.dataset.DatasetSummaryDto;
+import com.algorithmstudio.service.remote.ClientSessionCoordinator;
+import com.algorithmstudio.service.remote.RemoteDatasetClient;
+import com.algorithmstudio.util.AppState;
+import com.algorithmstudio.util.IconHelper;
+import com.algorithmstudio.util.ThemeManager;
+import javafx.application.Platform;
+import javafx.embed.swing.SwingFXUtils;
+import javafx.fxml.FXMLLoader;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.SnapshotParameters;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.image.WritableImage;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.Paint;
+import javafx.scene.shape.SVGPath;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Focused JavaFX Client tests for CONTRIBUTIONS-01:
+ * - Verifies strict request shape: type ALL, visibility PUBLIC, empty search, page 1, pageSize 10, TOP_STAR and TOP_USAGE.
+ * - Verifies independent table loading, empty, and error/retry states.
+ * - Verifies separate per-table epochs during overlapping refreshes (Star refresh does not abort Usage).
+ * - Verifies navigation away, dispose, and session disconnect drop stale arrivals without cancelling shared RPCs.
+ * - Verifies responsive layout mode switching at BREAKPOINT_WIDE without unnecessary detach/rebuild.
+ * - Captures true rendered screenshots across light/dark and wide/narrow viewports into target/contributions-01/screenshots.
+ */
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+public class ContributionsClientFeatureTest {
+
+    private static final File SCREENSHOTS_DIR = new File("target/contributions-icons-01/screenshots");
+
+    private final List<ContributionsController> activeControllers = new ArrayList<>();
+
+    @BeforeAll
+    static void setUpAll() {
+        try {
+            Platform.startup(() -> {});
+        } catch (IllegalStateException ignored) {
+            // JavaFX runtime already initialized
+        }
+        Platform.setImplicitExit(false);
+        if (!SCREENSHOTS_DIR.exists()) {
+            SCREENSHOTS_DIR.mkdirs();
+        }
+        File legacyDir = new File("target/contributions-01/screenshots");
+        if (!legacyDir.exists()) {
+            legacyDir.mkdirs();
+        }
+    }
+
+    @AfterEach
+    void tearDown() throws Exception {
+        runFx(() -> {
+            for (ContributionsController ctrl : activeControllers) {
+                ctrl.dispose();
+            }
+            activeControllers.clear();
+            AppState.getInstance().setCurrentUser(null);
+        });
+    }
+
+    private static void runFx(Runnable action) throws Exception {
+        CompletableFuture<Void> cf = new CompletableFuture<>();
+        Platform.runLater(() -> {
+            try {
+                action.run();
+                cf.complete(null);
+            } catch (Throwable t) {
+                cf.completeExceptionally(t);
+            }
+        });
+        cf.get(10, TimeUnit.SECONDS);
+    }
+
+    private static void drainFxEvents() throws Exception {
+        for (int i = 0; i < 3; i++) {
+            CompletableFuture<Void> sentinel = new CompletableFuture<>();
+            Platform.runLater(() -> sentinel.complete(null));
+            sentinel.get(5, TimeUnit.SECONDS);
+        }
+    }
+
+    private static void prepareViewport(ContributionsController ctrl, Parent root, double width, double height, String theme) throws Exception {
+        runFx(() -> {
+            if (root.getParent() instanceof Pane p) {
+                p.getChildren().clear();
+            }
+            StackPane testShell = new StackPane(root);
+            testShell.getStyleClass().addAll("main-shell", "workspace-frame");
+            String bgHex = "dark".equals(theme) ? "#151831" : "#F4F4F5";
+            testShell.setStyle("-fx-background-color: " + bgHex + ";");
+            Scene scene = new Scene(testShell, width, height, Color.valueOf(bgHex));
+            AppState.getInstance().setCurrentTheme(theme);
+            ThemeManager.setScene(scene);
+            ThemeManager.applyTheme(theme);
+            ctrl.applyLayoutMode(width);
+            testShell.applyCss();
+            testShell.layout();
+        });
+        drainFxEvents();
+    }
+
+    private static File saveSnapshot(Node node, String filename, String theme) throws Exception {
+        File[] result = new File[1];
+        runFx(() -> {
+            try {
+                Parent parent = (node.getParent() != null) ? node.getParent() : (node instanceof Parent p ? p : null);
+                if (parent != null) {
+                    for (int i = 0; i < 4; i++) {
+                        parent.applyCss();
+                        parent.layout();
+                    }
+                }
+                SnapshotParameters params = new SnapshotParameters();
+                String bgHex = "dark".equals(theme) ? "#151831" : "#F4F4F5";
+                params.setFill(Color.valueOf(bgHex));
+                WritableImage fxImage = node.snapshot(params, null);
+                BufferedImage bImg = SwingFXUtils.fromFXImage(fxImage, null);
+
+                File targetFile = new File(SCREENSHOTS_DIR, filename);
+                ImageIO.write(bImg, "png", targetFile);
+
+                // Also copy to root target if running in submodule
+                File rootIconsTarget = new File("../target/contributions-icons-01/screenshots", filename);
+                if (rootIconsTarget.getParentFile().mkdirs() || rootIconsTarget.getParentFile().exists()) {
+                    ImageIO.write(bImg, "png", rootIconsTarget);
+                }
+
+                File legacyTarget = new File("target/contributions-01/screenshots", filename);
+                if (legacyTarget.getParentFile().mkdirs() || legacyTarget.getParentFile().exists()) {
+                    ImageIO.write(bImg, "png", legacyTarget);
+                }
+                File rootLegacyTarget = new File("../target/contributions-01/screenshots", filename);
+                if (rootLegacyTarget.getParentFile().mkdirs() || rootLegacyTarget.getParentFile().exists()) {
+                    ImageIO.write(bImg, "png", rootLegacyTarget);
+                }
+
+                result[0] = targetFile;
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        });
+        return result[0];
+    }
+
+    private static List<DatasetSummaryDto> createMockTop10(String sortMode) {
+        List<DatasetSummaryDto> list = new ArrayList<>();
+        for (int i = 1; i <= 10; i++) {
+            long star = "TOP_STAR".equals(sortMode) ? (100 - i * 8) : (10 - i);
+            long usage = "TOP_USAGE".equals(sortMode) ? (1000 - i * 75) : (50 - i * 4);
+            String type = (i % 2 == 1) ? "GRAPH" : "CPU";
+            String title = "Đồ thị Mạng Giao Thông & Lập Lịch Tối Ưu #" + i;
+            String owner = (i == 1) ? "danang_traffic_lab" : (i == 2 ? null : "contributor_" + i);
+
+            list.add(new DatasetSummaryDto(
+                    "ds-mock-" + sortMode + "-" + i,
+                    owner != null ? "user-" + i : null,
+                    owner,
+                    false,
+                    type,
+                    title,
+                    "Mô tả chi tiết thuật toán cho bộ dữ liệu xếp hạng #" + i,
+                    "PUBLIC",
+                    1,
+                    usage,
+                    "2026-10-01T00:00:00Z",
+                    "2026-10-07T00:00:00Z",
+                    star,
+                    false
+            ));
+        }
+        return list;
+    }
+
+    // =========================================================================
+    // Controllable Mock Client
+    // =========================================================================
+    static class MockRemoteDatasetClient extends RemoteDatasetClient {
+        final List<DatasetListRequestDto> capturedRequests = new CopyOnWriteArrayList<>();
+        Function<DatasetListRequestDto, CompletableFuture<DatasetListResponseDto>> listHandler =
+                req -> CompletableFuture.completedFuture(new DatasetListResponseDto(createMockTop10(req.getSort()), 10, 1, 10));
+
+        MockRemoteDatasetClient() {
+            super(ClientSessionCoordinator.getInstance());
+        }
+
+        @Override
+        public CompletableFuture<DatasetListResponseDto> listAsync(DatasetListRequestDto request) {
+            capturedRequests.add(request);
+            return listHandler.apply(request);
+        }
+    }
+
+    // =========================================================================
+    // 1. Request Shape & Parameters Verification
+    // =========================================================================
+    @Test
+    @Order(1)
+    @DisplayName("Queries strictly adhere to type=ALL, visibility=PUBLIC, search='', page=1, pageSize=10, sorts")
+    void testRequestShape() throws Exception {
+        MockRemoteDatasetClient mockClient = new MockRemoteDatasetClient();
+
+        runFx(() -> {
+            ContributionsController ctrl = new ContributionsController(mockClient);
+            activeControllers.add(ctrl);
+            ctrl.onNavigatedTo();
+        });
+
+        drainFxEvents();
+
+        assertEquals(2, mockClient.capturedRequests.size(), "onNavigatedTo must issue 2 ranking queries");
+
+        DatasetListRequestDto starReq = mockClient.capturedRequests.stream()
+                .filter(r -> "TOP_STAR".equals(r.getSort()))
+                .findFirst()
+                .orElseThrow();
+        assertEquals("ALL", starReq.getType());
+        assertEquals("PUBLIC", starReq.getVisibility());
+        assertEquals("", starReq.getSearch());
+        assertEquals(1, starReq.getPage());
+        assertEquals(10, starReq.getPageSize());
+
+        DatasetListRequestDto usageReq = mockClient.capturedRequests.stream()
+                .filter(r -> "TOP_USAGE".equals(r.getSort()))
+                .findFirst()
+                .orElseThrow();
+        assertEquals("ALL", usageReq.getType());
+        assertEquals("PUBLIC", usageReq.getVisibility());
+        assertEquals("", usageReq.getSearch());
+        assertEquals(1, usageReq.getPage());
+        assertEquals(10, usageReq.getPageSize());
+    }
+
+    // =========================================================================
+    // 2. Independent Table States: Loading, Error, Empty, and Rows
+    // =========================================================================
+    @Test
+    @Order(2)
+    @DisplayName("Tables operate independently: Star failure does not break Usage success, and vice-versa")
+    void testIndependentTableStates() throws Exception {
+        MockRemoteDatasetClient mockClient = new MockRemoteDatasetClient();
+        mockClient.listHandler = req -> {
+            if ("TOP_STAR".equals(req.getSort())) {
+                return CompletableFuture.failedFuture(new RuntimeException("Mạng chập chờn trên bảng star"));
+            } else {
+                return CompletableFuture.completedFuture(new DatasetListResponseDto(Collections.emptyList(), 0, 1, 10));
+            }
+        };
+
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/contributions.fxml"));
+        loader.setControllerFactory(param -> new ContributionsController(mockClient));
+
+        runFx(() -> {
+            try {
+                Parent root = loader.load();
+                ContributionsController ctrl = loader.getController();
+                activeControllers.add(ctrl);
+                ctrl.onNavigatedTo();
+            } catch (Exception e) {
+                fail(e);
+            }
+        });
+
+        drainFxEvents();
+
+        ContributionsController ctrl = loader.getController();
+        // Star table must show error state
+        assertTrue(ctrl.getErrorBoxStar().isVisible());
+        assertFalse(ctrl.getTableBoxStar().isVisible());
+        assertFalse(ctrl.getLoadingBoxStar().isVisible());
+
+        // Usage table must show empty state (returned 0 items)
+        assertTrue(ctrl.getEmptyBoxUsage().isVisible());
+        assertFalse(ctrl.getErrorBoxUsage().isVisible());
+        assertFalse(ctrl.getTableBoxUsage().isVisible());
+        assertFalse(ctrl.getLoadingBoxUsage().isVisible());
+    }
+
+    // =========================================================================
+    // 3. Separate Request Tokens & Overlapping Refreshes
+    // =========================================================================
+    @Test
+    @Order(3)
+    @DisplayName("Refreshing Star increments only starRequestEpoch; pending Usage request resolves safely")
+    void testSeparateRequestTokensOverlappingRefreshes() throws Exception {
+        MockRemoteDatasetClient mockClient = new MockRemoteDatasetClient();
+        CompletableFuture<DatasetListResponseDto> pendingUsage = new CompletableFuture<>();
+
+        mockClient.listHandler = req -> {
+            if ("TOP_USAGE".equals(req.getSort())) {
+                return pendingUsage; // Slow usage response
+            } else {
+                return CompletableFuture.completedFuture(new DatasetListResponseDto(createMockTop10("TOP_STAR"), 10, 1, 10));
+            }
+        };
+
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/contributions.fxml"));
+        loader.setControllerFactory(param -> new ContributionsController(mockClient));
+
+        runFx(() -> {
+            try {
+                Parent root = loader.load();
+                ContributionsController ctrl = loader.getController();
+                activeControllers.add(ctrl);
+                ctrl.onNavigatedTo();
+            } catch (Exception e) {
+                fail(e);
+            }
+        });
+
+        drainFxEvents();
+
+        ContributionsController ctrl = loader.getController();
+        // Star table is rendered
+        assertTrue(ctrl.getTableBoxStar().isVisible());
+        // Usage table is still loading
+        assertTrue(ctrl.getLoadingBoxUsage().isVisible());
+
+        long starEpochBefore = ctrl.getStarRequestEpoch();
+        long usageEpochBefore = ctrl.getUsageRequestEpoch();
+
+        // Now trigger refresh on Star table only
+        runFx(ctrl::refreshStarTable);
+        drainFxEvents();
+
+        assertEquals(starEpochBefore + 1, ctrl.getStarRequestEpoch(), "Star epoch must increment");
+        assertEquals(usageEpochBefore, ctrl.getUsageRequestEpoch(), "Usage epoch must remain identical!");
+
+        // Now slow usage response arrives
+        runFx(() -> pendingUsage.complete(new DatasetListResponseDto(createMockTop10("TOP_USAGE"), 10, 1, 10)));
+        drainFxEvents();
+
+        // Usage table must successfully render without being invalidated by Star's refresh!
+        assertTrue(ctrl.getTableBoxUsage().isVisible(), "Usage table must render successfully");
+        assertFalse(ctrl.getLoadingBoxUsage().isVisible());
+        assertEquals(10, ctrl.getRowsContainerUsage().getChildren().size());
+    }
+
+    // =========================================================================
+    // 4. Stale Arrival Protection on Navigation Away / Dispose
+    // =========================================================================
+    @Test
+    @Order(4)
+    @DisplayName("Navigation away invalidates epochs; late arrival is safely ignored without errors")
+    void testNavigationAwayStaleGuard() throws Exception {
+        MockRemoteDatasetClient mockClient = new MockRemoteDatasetClient();
+        CompletableFuture<DatasetListResponseDto> pendingStar = new CompletableFuture<>();
+        mockClient.listHandler = req -> pendingStar;
+
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/contributions.fxml"));
+        loader.setControllerFactory(param -> new ContributionsController(mockClient));
+
+        runFx(() -> {
+            try {
+                Parent root = loader.load();
+                ContributionsController ctrl = loader.getController();
+                activeControllers.add(ctrl);
+                ctrl.onNavigatedTo();
+                // Immediately navigate away before network arrives
+                ctrl.onNavigatedFrom();
+            } catch (Exception e) {
+                fail(e);
+            }
+        });
+
+        drainFxEvents();
+
+        ContributionsController ctrl = loader.getController();
+        assertFalse(ctrl.isViewActive());
+
+        // Late response arrives after user has navigated away
+        runFx(() -> pendingStar.complete(new DatasetListResponseDto(createMockTop10("TOP_STAR"), 10, 1, 10)));
+        drainFxEvents();
+
+        // Table must NOT have rendered because view is inactive and epoch was invalidated
+        assertFalse(ctrl.getTableBoxStar().isVisible(), "Late response must be dropped when navigated away");
+    }
+
+    // =========================================================================
+    // 5. Initial TRIAL_CONNECTED Must Not Cancel or Duplicate In-Flight
+    // =========================================================================
+    @Test
+    @Order(5)
+    @DisplayName("Initial TRIAL_CONNECTED state change must not refetch or duplicate in-flight requests")
+    void testInitialTrialConnectedDoesNotCancelOrDuplicateInFlight() throws Exception {
+        MockRemoteDatasetClient mockClient = new MockRemoteDatasetClient();
+        CompletableFuture<DatasetListResponseDto> pendingStar = new CompletableFuture<>();
+        CompletableFuture<DatasetListResponseDto> pendingUsage = new CompletableFuture<>();
+        AtomicInteger callCount = new AtomicInteger(0);
+
+        mockClient.listHandler = req -> {
+            callCount.incrementAndGet();
+            return "TOP_STAR".equals(req.getSort()) ? pendingStar : pendingUsage;
+        };
+
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/contributions.fxml"));
+        loader.setControllerFactory(param -> new ContributionsController(mockClient));
+
+        runFx(() -> {
+            try {
+                Parent root = loader.load();
+                ContributionsController ctrl = loader.getController();
+                activeControllers.add(ctrl);
+                ctrl.onNavigatedTo();
+            } catch (Exception e) {
+                fail(e);
+            }
+        });
+        drainFxEvents();
+
+        ContributionsController ctrl = loader.getController();
+        assertEquals(2, callCount.get(), "Initial navigation must launch exactly 2 requests (Star and Usage)");
+        long starEpoch = ctrl.getStarRequestEpoch();
+        long usageEpoch = ctrl.getUsageRequestEpoch();
+
+        // Simulate TRIAL_CONNECTED with matching session generation
+        runFx(() -> {
+            try {
+                Method m = ContributionsController.class.getDeclaredMethod("onSessionStateChanged", ClientSessionCoordinator.SessionState.class);
+                m.setAccessible(true);
+                m.invoke(ctrl, ClientSessionCoordinator.SessionState.TRIAL_CONNECTED);
+            } catch (Exception e) {
+                fail(e);
+            }
+        });
+        drainFxEvents();
+
+        // Verify requests were not duplicated and epochs were not incremented
+        assertEquals(2, callCount.get(), "TRIAL_CONNECTED must not duplicate requests when already loading");
+        assertEquals(starEpoch, ctrl.getStarRequestEpoch(), "Star request epoch must not change");
+        assertEquals(usageEpoch, ctrl.getUsageRequestEpoch(), "Usage request epoch must not change");
+
+        // Complete in-flight requests
+        runFx(() -> {
+            pendingStar.complete(new DatasetListResponseDto(createMockTop10("TOP_STAR"), 10, 1, 10));
+            pendingUsage.complete(new DatasetListResponseDto(createMockTop10("TOP_USAGE"), 10, 1, 10));
+        });
+        drainFxEvents();
+
+        assertTrue(ctrl.getTableBoxStar().isVisible());
+        assertTrue(ctrl.getTableBoxUsage().isVisible());
+    }
+
+    // =========================================================================
+    // 6. Session Disconnect and Dispose Guard Against Stale Responses
+    // =========================================================================
+    @Test
+    @Order(6)
+    @DisplayName("Session disconnect and dispose invalidate epochs so late network responses are safely dropped")
+    void testSessionDisconnectAndDisposeDropLateResponses() throws Exception {
+        MockRemoteDatasetClient mockClient = new MockRemoteDatasetClient();
+        CompletableFuture<DatasetListResponseDto> pendingStar = new CompletableFuture<>();
+        mockClient.listHandler = req -> pendingStar;
+
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/contributions.fxml"));
+        loader.setControllerFactory(param -> new ContributionsController(mockClient));
+
+        runFx(() -> {
+            try {
+                Parent root = loader.load();
+                ContributionsController ctrl = loader.getController();
+                activeControllers.add(ctrl);
+                ctrl.onNavigatedTo();
+            } catch (Exception e) {
+                fail(e);
+            }
+        });
+        drainFxEvents();
+
+        ContributionsController ctrl = loader.getController();
+
+        // Simulate Session DISCONNECTED
+        runFx(() -> {
+            try {
+                Method m = ContributionsController.class.getDeclaredMethod("onSessionStateChanged", ClientSessionCoordinator.SessionState.class);
+                m.setAccessible(true);
+                m.invoke(ctrl, ClientSessionCoordinator.SessionState.DISCONNECTED);
+            } catch (Exception e) {
+                fail(e);
+            }
+        });
+        drainFxEvents();
+
+        // Both tables show disconnected error state
+        assertTrue(ctrl.getErrorBoxStar().isVisible());
+        assertFalse(ctrl.getTableBoxStar().isVisible());
+
+        // Late response arrives after disconnect
+        runFx(() -> pendingStar.complete(new DatasetListResponseDto(createMockTop10("TOP_STAR"), 10, 1, 10)));
+        drainFxEvents();
+
+        // Stale result must not be rendered
+        assertFalse(ctrl.getTableBoxStar().isVisible(), "Late response after disconnect must be dropped");
+
+        // Dispose
+        runFx(ctrl::dispose);
+        assertTrue(ctrl.isDisposed());
+    }
+
+    // =========================================================================
+    // 7. Synchronous RuntimeException in listAsync Shows Error Per Table
+    // =========================================================================
+    @Test
+    @Order(7)
+    @DisplayName("Synchronous RuntimeException in listAsync displays error in that table while other table succeeds")
+    void testSynchronousListAsyncExceptionDisplaysPerTableError() throws Exception {
+        MockRemoteDatasetClient mockClient = new MockRemoteDatasetClient();
+        mockClient.listHandler = req -> {
+            if ("TOP_STAR".equals(req.getSort())) {
+                throw new RuntimeException("Lỗi IO đồng bộ từ transport");
+            } else {
+                return CompletableFuture.completedFuture(new DatasetListResponseDto(createMockTop10("TOP_USAGE"), 10, 1, 10));
+            }
+        };
+
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/contributions.fxml"));
+        loader.setControllerFactory(param -> new ContributionsController(mockClient));
+
+        runFx(() -> {
+            try {
+                Parent root = loader.load();
+                ContributionsController ctrl = loader.getController();
+                activeControllers.add(ctrl);
+                ctrl.onNavigatedTo();
+            } catch (Exception e) {
+                fail(e);
+            }
+        });
+        drainFxEvents();
+
+        ContributionsController ctrl = loader.getController();
+        // Star table threw synchronously -> error state displayed
+        assertTrue(ctrl.getErrorBoxStar().isVisible(), "Star table must show error state on synchronous exception");
+        assertFalse(ctrl.getTableBoxStar().isVisible());
+        assertFalse(ctrl.getLoadingBoxStar().isVisible());
+
+        // Usage table succeeded -> rendered table
+        assertTrue(ctrl.getTableBoxUsage().isVisible(), "Usage table must succeed and render independently");
+        assertFalse(ctrl.getErrorBoxUsage().isVisible());
+        assertFalse(ctrl.getLoadingBoxUsage().isVisible());
+        assertEquals(10, ctrl.getRowsContainerUsage().getChildren().size());
+    }
+
+    // =========================================================================
+    // 8. Visual Capture & Precise Anti-Clipping Geometry
+    // =========================================================================
+    @Test
+    @Order(8)
+    @DisplayName("Visual verification across light/dark and wide/narrow viewports into target/contributions-01")
+    void testVisualCapturesAndGeometry() throws Exception {
+        MockRemoteDatasetClient mockClient = new MockRemoteDatasetClient();
+        mockClient.listHandler = req -> CompletableFuture.completedFuture(
+                new DatasetListResponseDto(createMockTop10(req.getSort()), 10, 1, 10)
+        );
+
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/contributions.fxml"));
+        loader.setControllerFactory(param -> new ContributionsController(mockClient));
+
+        Parent[] rootHolder = new Parent[1];
+        ContributionsController[] ctrlHolder = new ContributionsController[1];
+
+        runFx(() -> {
+            try {
+                rootHolder[0] = loader.load();
+                ctrlHolder[0] = loader.getController();
+                activeControllers.add(ctrlHolder[0]);
+                ctrlHolder[0].onNavigatedTo();
+            } catch (Exception e) {
+                fail(e);
+            }
+        });
+
+        drainFxEvents();
+
+        Parent root = rootHolder[0];
+        ContributionsController ctrl = ctrlHolder[0];
+
+        // 1. Light Wide (1366x900)
+        prepareViewport(ctrl, root, 1366, 900, "light");
+        File lightWide = saveSnapshot(root.getParent(), "contributions-light-wide-1366x900.png", "light");
+        assertTrue(lightWide.exists() && lightWide.length() > 0, "Light wide screenshot must exist");
+        BufferedImage imgLightWide = ImageIO.read(lightWide);
+        assertEquals(1366, imgLightWide.getWidth(), "Light wide width must be 1366");
+        assertEquals(900, imgLightWide.getHeight(), "Light wide height must be 900");
+
+        // Assert geometry: 2 columns side-by-side in wide mode
+        assertTrue(ctrl.isWideLayout(), "Wide mode must be active at 1366px");
+        assertEquals(2, ctrl.getTablesContainer().getColumnConstraints().size(), "GridPane must have 2 columns when wide");
+        assertTrue(ctrl.getBtnRefreshAll().isVisible());
+        assertTrue(ctrl.getBtnRefreshAll().getWidth() > 0, "Refresh all button must have valid non-zero width");
+
+        // 2. Light Narrow (1000x680)
+        prepareViewport(ctrl, root, 1000, 680, "light");
+        File lightNarrow = saveSnapshot(root.getParent(), "contributions-light-narrow-1000x680.png", "light");
+        assertTrue(lightNarrow.exists() && lightNarrow.length() > 0, "Light narrow screenshot must exist");
+        BufferedImage imgLightNarrow = ImageIO.read(lightNarrow);
+        assertEquals(1000, imgLightNarrow.getWidth(), "Light narrow width must be 1000");
+        assertEquals(680, imgLightNarrow.getHeight(), "Light narrow height must be 680");
+
+        // Assert geometry: 1 column stacked in narrow mode, no horizontal clipping
+        assertFalse(ctrl.isWideLayout(), "Stacked mode must be active at 1000px");
+        assertEquals(1, ctrl.getTablesContainer().getColumnConstraints().size(), "GridPane must have 1 column when narrow");
+
+        // 3. Dark Wide (1366x900)
+        prepareViewport(ctrl, root, 1366, 900, "dark");
+        File darkWide = saveSnapshot(root.getParent(), "contributions-dark-wide-1366x900.png", "dark");
+        assertTrue(darkWide.exists() && darkWide.length() > 0, "Dark wide screenshot must exist");
+        BufferedImage imgDarkWide = ImageIO.read(darkWide);
+        assertEquals(1366, imgDarkWide.getWidth(), "Dark wide width must be 1366");
+        assertEquals(900, imgDarkWide.getHeight(), "Dark wide height must be 900");
+        assertTrue(ctrl.isWideLayout(), "Wide mode must be active at 1366px");
+        assertEquals(2, ctrl.getTablesContainer().getColumnConstraints().size(), "GridPane must have 2 columns when wide");
+
+        // 4. Dark Narrow (1000x680)
+        prepareViewport(ctrl, root, 1000, 680, "dark");
+        File darkNarrow = saveSnapshot(root.getParent(), "contributions-dark-narrow-1000x680.png", "dark");
+        assertTrue(darkNarrow.exists() && darkNarrow.length() > 0, "Dark narrow screenshot must exist");
+        BufferedImage imgDarkNarrow = ImageIO.read(darkNarrow);
+        assertEquals(1000, imgDarkNarrow.getWidth(), "Dark narrow width must be 1000");
+        assertEquals(680, imgDarkNarrow.getHeight(), "Dark narrow height must be 680");
+        assertFalse(ctrl.isWideLayout(), "Stacked mode must be active at 1000px");
+        assertEquals(1, ctrl.getTablesContainer().getColumnConstraints().size(), "GridPane must have 1 column when narrow");
+
+        // Prepare wide mode for geometric alignment assertions
+        prepareViewport(ctrl, root, 1366, 900, "light");
+
+        // Assert rows rendered
+        assertEquals(10, ctrl.getRowsContainerStar().getChildren().size());
+        assertEquals(10, ctrl.getRowsContainerUsage().getChildren().size());
+
+        // Verify rank medals: row 0 has rank-gold, row 1 has rank-silver, row 2 has rank-bronze
+        HBox top1StarRow = (HBox) ctrl.getRowsContainerStar().getChildren().get(0);
+        Label top1StarBadge = (Label) top1StarRow.getChildren().get(0);
+        assertTrue(top1StarBadge.getStyleClass().contains("rank-gold"), "Rank 1 badge must contain rank-gold");
+        assertEquals("1", top1StarBadge.getText(), "Rank 1 badge must display numeric 1");
+
+        HBox top2StarRow = (HBox) ctrl.getRowsContainerStar().getChildren().get(1);
+        Label top2StarBadge = (Label) top2StarRow.getChildren().get(0);
+        assertTrue(top2StarBadge.getStyleClass().contains("rank-silver"), "Rank 2 badge must contain rank-silver");
+        assertEquals("2", top2StarBadge.getText(), "Rank 2 badge must display numeric 2");
+
+        HBox top3StarRow = (HBox) ctrl.getRowsContainerStar().getChildren().get(2);
+        Label top3StarBadge = (Label) top3StarRow.getChildren().get(0);
+        assertTrue(top3StarBadge.getStyleClass().contains("rank-bronze"), "Rank 3 badge must contain rank-bronze");
+        assertEquals("3", top3StarBadge.getText(), "Rank 3 badge must display numeric 3");
+
+        HBox top4StarRow = (HBox) ctrl.getRowsContainerStar().getChildren().get(3);
+        Label top4StarBadge = (Label) top4StarRow.getChildren().get(0);
+        assertTrue(top4StarBadge.getStyleClass().contains("rank-neutral"), "Rank 4 badge must contain rank-neutral");
+        assertEquals("4", top4StarBadge.getText(), "Rank 4 badge must display numeric 4");
+
+        // Verify contributor system fallback when owner is absent
+        Label top2AuthorLbl = (Label) top2StarRow.getChildren().get(2);
+        assertEquals("Hệ thống", top2AuthorLbl.getText(), "Null owner must fallback to 'Hệ thống'");
+
+        // Verify precise geometry: Title width > 120px in wide mode, type badge 62px, GRAPH fits
+        Label top1TitleLbl = (Label) top1StarRow.getChildren().get(1);
+        assertTrue(top1TitleLbl.getWidth() >= 120.0, "Title cell must have width >= 120px in wide mode, was: " + top1TitleLbl.getWidth());
+
+        Label top1TypeBadge = (Label) top1StarRow.getChildren().get(3);
+        assertEquals("GRAPH", top1TypeBadge.getText(), "Type badge must have exact text GRAPH");
+        assertEquals(62.0, top1TypeBadge.getWidth(), 1.0, "Type badge width must be fixed 62px");
+
+        // Verify Column Header X-alignment with Row Cells
+        HBox headerStar = (HBox) ctrl.getTableBoxStar().getChildren().get(0);
+        assertEquals(((Label) headerStar.getChildren().get(0)).getLayoutX(), top1StarBadge.getLayoutX(), 2.0, "Rank X must align");
+        assertEquals(((Label) headerStar.getChildren().get(2)).getLayoutX(), ((Label) top1StarRow.getChildren().get(2)).getLayoutX(), 2.0, "Author X must align");
+        assertEquals(((Label) headerStar.getChildren().get(3)).getLayoutX(), top1TypeBadge.getLayoutX(), 2.0, "Type X must align");
+        assertEquals(((Label) headerStar.getChildren().get(4)).getLayoutX(), ((HBox) top1StarRow.getChildren().get(4)).getLayoutX(), 2.0, "Star X must align");
+        assertEquals(((Label) headerStar.getChildren().get(5)).getLayoutX(), ((HBox) top1StarRow.getChildren().get(5)).getLayoutX(), 2.0, "Usage X must align");
+
+        // Final column within card bounds
+        HBox top1UsageBox = (HBox) top1StarRow.getChildren().get(5);
+        assertTrue(top1UsageBox.getLayoutX() + top1UsageBox.getWidth() <= ctrl.getCardTopStar().getWidth(), "Usage cell must be within card bounds without clipping");
+
+        // 5. CONTRIBUTIONS-ICONS-01: Computed-style & icon size checks
+        HBox top1StarBox = (HBox) top1StarRow.getChildren().get(4);
+        Node starIconNode = top1StarBox.getChildren().get(0);
+        assertEquals(12.0, ((StackPane) starIconNode).getPrefWidth(), 0.1, "Row star width must be 12px");
+        assertEquals(12.0, ((StackPane) starIconNode).getPrefHeight(), 0.1, "Row star height must be 12px");
+        SVGPath starSvg = (SVGPath) starIconNode.lookup(".icon-path-primary");
+        assertNotNull(starSvg, "Row star must contain primary SVGPath");
+        Paint starFill = starSvg.getFill();
+        assertNotNull(starFill, "Row star fill must not be null");
+        assertNotEquals(Color.TRANSPARENT, starFill, "Row star must not be transparent");
+        assertNotEquals(Color.BLACK, starFill, "Row star must not be black");
+        assertNotEquals(Color.WHITE, starFill, "Row star must not be white");
+        assertEquals(Color.valueOf("#E5A100"), starFill, "Row star actual SVG must be filled gold in light mode");
+
+        // Ensure boundsGuide is transparent (prevents gold square artifact)
+        SVGPath boundsGuideLight = (SVGPath) starIconNode.lookup(".icon-bounds-guide");
+        assertNotNull(boundsGuideLight, "Row star must contain boundsGuide");
+        Paint boundsFillLight = boundsGuideLight.getFill();
+        assertTrue(boundsFillLight == null || Color.TRANSPARENT.equals(boundsFillLight), "boundsGuide fill must be transparent in light mode");
+        Paint boundsStrokeLight = boundsGuideLight.getStroke();
+        assertTrue(boundsStrokeLight == null || Color.TRANSPARENT.equals(boundsStrokeLight), "boundsGuide stroke must be transparent in light mode");
+
+        // Verify dark theme boundsGuide transparency and star gold fill
+        prepareViewport(ctrl, root, 1366, 900, "dark");
+        SVGPath starSvgDark = (SVGPath) starIconNode.lookup(".icon-path-primary");
+        assertNotNull(starSvgDark, "Row star must contain primary SVGPath in dark mode");
+        assertEquals(Color.valueOf("#FFD54F"), starSvgDark.getFill(), "Row star actual SVG must be filled gold in dark mode");
+        SVGPath boundsGuideDark = (SVGPath) starIconNode.lookup(".icon-bounds-guide");
+        assertNotNull(boundsGuideDark, "Row star must contain boundsGuide in dark mode");
+        Paint boundsFillDark = boundsGuideDark.getFill();
+        assertTrue(boundsFillDark == null || Color.TRANSPARENT.equals(boundsFillDark), "boundsGuide fill must be transparent in dark mode");
+        Paint boundsStrokeDark = boundsGuideDark.getStroke();
+        assertTrue(boundsStrokeDark == null || Color.TRANSPARENT.equals(boundsStrokeDark), "boundsGuide stroke must be transparent in dark mode");
+
+        // Revert to light mode for remaining checks and state captures
+        prepareViewport(ctrl, root, 1366, 900, "light");
+
+        // Check usage icon differs from play triangle & has correct size
+        Node usageIconNode = ctrl.getCardTopUsage().lookup(".contributions-card-usage-icon");
+        assertNotNull(usageIconNode, "Top usage icon must exist");
+        assertEquals(18.0, ((StackPane) usageIconNode).getPrefWidth(), 0.1, "Usage icon width must be 18px");
+        assertEquals(18.0, ((StackPane) usageIconNode).getPrefHeight(), 0.1, "Usage icon height must be 18px");
+        SVGPath usagePrimarySvg = (SVGPath) usageIconNode.lookup(".icon-path-primary");
+        assertNotNull(usagePrimarySvg, "Usage icon must have a primary SVGPath");
+        assertFalse(usagePrimarySvg.getContent().contains("M5 3l14 9-14 9V3z"), "Usage icon must not be the old play triangle");
+
+        // Check header award trophy icon size
+        Node headerIconNode = ctrl.getWorkspaceRoot().lookup(".contributions-header-trophy");
+        assertNotNull(headerIconNode, "Header trophy icon must exist");
+        assertEquals(26.0, ((StackPane) headerIconNode).getPrefWidth(), 0.1, "Header trophy width must be 26px");
+        assertEquals(26.0, ((StackPane) headerIconNode).getPrefHeight(), 0.1, "Header trophy height must be 26px");
+
+        // Check card star icon size
+        Node cardStarIconNode = ctrl.getCardTopStar().lookup(".contributions-card-star-icon");
+        assertNotNull(cardStarIconNode, "Card star icon must exist");
+        assertEquals(18.0, ((StackPane) cardStarIconNode).getPrefWidth(), 0.1, "Card star width must be 18px");
+        assertEquals(18.0, ((StackPane) cardStarIconNode).getPrefHeight(), 0.1, "Card star height must be 18px");
+
+        // Check refresh button icon sizes
+        assertEquals(16.0, ((StackPane) ctrl.getBtnRefreshAll().getGraphic()).getPrefWidth(), 0.1, "Refresh all icon must be 16px");
+        assertEquals(14.0, ((StackPane) ctrl.getBtnRefreshStar().getGraphic()).getPrefWidth(), 0.1, "Refresh star icon must be 14px");
+        assertEquals(14.0, ((StackPane) ctrl.getBtnRefreshUsage().getGraphic()).getPrefWidth(), 0.1, "Refresh usage icon must be 14px");
+
+        // 6. Compact error & empty-state capture
+        runFx(() -> {
+            try {
+                Method showError = ContributionsController.class.getDeclaredMethod("showErrorState",
+                        VBox.class, Label.class, VBox.class, VBox.class, VBox.class, Throwable.class);
+                showError.setAccessible(true);
+                showError.invoke(ctrl, ctrl.getErrorBoxStar(), ctrl.getWorkspaceRoot().lookup("#lblErrorStar"),
+                        ctrl.getLoadingBoxStar(), ctrl.getEmptyBoxStar(), ctrl.getTableBoxStar(),
+                        new RuntimeException("Lỗi kết nối máy chủ mô phỏng"));
+
+                Method showEmpty = ContributionsController.class.getDeclaredMethod("showEmptyState",
+                        VBox.class, VBox.class, VBox.class, VBox.class);
+                showEmpty.setAccessible(true);
+                showEmpty.invoke(ctrl, ctrl.getEmptyBoxUsage(), ctrl.getLoadingBoxUsage(), ctrl.getErrorBoxUsage(), ctrl.getTableBoxUsage());
+            } catch (Exception e) {
+                fail(e);
+            }
+        });
+        drainFxEvents();
+
+        Node errIcon = ctrl.getErrorBoxStar().lookup(".contributions-error-icon");
+        assertNotNull(errIcon, "Error icon must exist");
+        assertEquals(32.0, ((StackPane) errIcon).getPrefWidth(), 0.1, "Error icon width must be 32px");
+        assertEquals(32.0, ((StackPane) errIcon).getPrefHeight(), 0.1, "Error icon height must be 32px");
+
+        Node emptyIcon = ctrl.getEmptyBoxUsage().lookup(".contributions-empty-icon");
+        assertNotNull(emptyIcon, "Empty icon must exist");
+        assertEquals(32.0, ((StackPane) emptyIcon).getPrefWidth(), 0.1, "Empty icon width must be 32px");
+        assertEquals(32.0, ((StackPane) emptyIcon).getPrefHeight(), 0.1, "Empty icon height must be 32px");
+
+        File statesFile = saveSnapshot(ctrl.getTablesContainer(), "contributions-states-compact.png", "light");
+        assertTrue(statesFile.exists() && statesFile.length() > 0, "States compact screenshot must exist");
+
+        // 7. Sidebar nav icon check & capture
+        Button[] navBtnHolder = new Button[1];
+        runFx(() -> {
+            Button navBtn = new Button("Cống hiến");
+            navBtn.getStyleClass().addAll("nav-button", "nav-button-active");
+            Node navIcon = IconHelper.createColoredIcon("nav-contributions", 22, "nav-icon-contributions");
+            navBtn.setGraphic(navIcon);
+            navBtnHolder[0] = navBtn;
+
+            StackPane navShell = new StackPane(navBtn);
+            navShell.setStyle("-fx-background-color: #E9EBEF; -fx-padding: 12px;");
+            Scene navScene = new Scene(navShell, 220, 60);
+            ThemeManager.setScene(navScene);
+            ThemeManager.applyTheme("light");
+            navShell.applyCss();
+            navShell.layout();
+        });
+        drainFxEvents();
+
+        Button navBtn = navBtnHolder[0];
+        Node navGraphic = navBtn.getGraphic();
+        assertNotNull(navGraphic, "Nav button graphic must exist");
+        assertEquals(22.0, ((StackPane) navGraphic).getPrefWidth(), 0.1, "Nav icon width must be 22px");
+
+        SVGPath navPrimary = (SVGPath) navGraphic.lookup(".icon-path-primary");
+        assertNotNull(navPrimary, "Nav icon must have primary SVGPath");
+        Paint navStroke = navPrimary.getStroke();
+        assertNotNull(navStroke, "Nav icon stroke must not be null");
+        assertNotEquals(Color.TRANSPARENT, navStroke, "Nav icon stroke must not be transparent");
+        assertNotEquals(Color.BLACK, navStroke, "Nav icon stroke must not be black");
+        assertNotEquals(Color.WHITE, navStroke, "Nav icon stroke must not be white");
+
+        File navFile = saveSnapshot(navBtn.getParent(), "contributions-nav-icon.png", "light");
+        assertTrue(navFile.exists() && navFile.length() > 0, "Nav icon screenshot must exist");
+    }
+}

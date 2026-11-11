@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.algorithmstudio.controller.ContributionsController"
+            fx:id="scrollPane"
+            fitToWidth="true"
+            styleClass="contributions-scroll"
+            hbarPolicy="NEVER"
+            vbarPolicy="AS_NEEDED">
+
+    <VBox fx:id="workspaceRoot" styleClass="contributions-workspace" maxWidth="Infinity">
+
+        <!-- Top Header: Title, Subtitle, Scope Note, and Global Refresh Action -->
+        <HBox styleClass="contributions-header" alignment="CENTER_LEFT" spacing="14" maxWidth="Infinity">
+            <StackPane fx:id="iconHeaderAward" styleClass="contributions-header-icon" />
+            <VBox HBox.hgrow="ALWAYS" spacing="3" minWidth="0">
+                <Label text="Bảng vinh danh cống hiến" styleClass="page-title" />
+                <Label text="Top 10 bộ dữ liệu công khai có lượt yêu thích (star) và lượt sử dụng (nạp) cao nhất toàn thời gian"
+                       styleClass="contributions-subtitle" wrapText="true" />
+                <Label text="Thống kê công khai toàn thời gian · Tải khi mở màn hình hoặc nhấn làm mới"
+                       styleClass="contributions-scope-note" wrapText="true" />
+            </VBox>
+            <Button fx:id="btnRefreshAll" text="Làm mới" styleClass="contributions-refresh-btn"
+                    accessibleText="Làm mới toàn bộ bảng xếp hạng">
+                <tooltip><Tooltip text="Làm mới toàn bộ bảng xếp hạng cống hiến" /></tooltip>
+            </Button>
+        </HBox>
+
+        <!-- Responsive Tables Container: 2 columns when wide, stacked when narrow -->
+        <GridPane fx:id="tablesContainer" hgap="20" vgap="20" maxWidth="Infinity">
+
+            <!-- Card 1: Top Star -->
+            <VBox fx:id="cardTopStar" styleClass="contributions-table-card" maxWidth="Infinity">
+                <!-- Header -->
+                <HBox styleClass="table-card-header" alignment="CENTER_LEFT" spacing="10">
+                    <StackPane fx:id="iconCardStar" styleClass="table-card-icon" />
+                    <VBox HBox.hgrow="ALWAYS" spacing="2" minWidth="0">
+                        <Label text="Được star nhiều nhất" styleClass="table-card-title" />
+                        <Label text="10 bộ dữ liệu công khai nhận được nhiều lượt đánh giá yêu thích (star) nhất" styleClass="table-card-subtitle" wrapText="true" />
+                    </VBox>
+                    <Button fx:id="btnRefreshStar" styleClass="table-refresh-btn" accessibleText="Làm mới bảng star">
+                        <tooltip><Tooltip text="Làm mới bảng star" /></tooltip>
+                    </Button>
+                </HBox>
+
+                <!-- Content Area (StackPane for State Switching) -->
+                <StackPane fx:id="contentAreaStar" maxWidth="Infinity">
+                    <!-- Loading State -->
+                    <VBox fx:id="loadingBoxStar" styleClass="table-state-box" spacing="12">
+                        <ProgressIndicator prefWidth="36" prefHeight="36" />
+                        <Label text="Đang tải bảng xếp hạng star..." styleClass="table-state-label" />
+                    </VBox>
+
+                    <!-- Error State -->
+                    <VBox fx:id="errorBoxStar" styleClass="table-state-box" spacing="12" visible="false" managed="false">
+                        <StackPane fx:id="iconErrorStar" styleClass="table-state-icon-error" />
+                        <Label fx:id="lblErrorStar" text="Không thể tải dữ liệu." styleClass="table-state-error-text" />
+                        <Button fx:id="btnRetryStar" text="Thử lại" styleClass="btn-secondary" />
+                    </VBox>
+
+                    <!-- Empty State -->
+                    <VBox fx:id="emptyBoxStar" styleClass="table-state-box" spacing="12" visible="false" managed="false">
+                        <StackPane fx:id="iconEmptyStar" styleClass="table-state-icon-empty" />
+                        <Label text="Chưa có bộ dữ liệu nào trong bảng xếp hạng" styleClass="table-state-label" />
+                    </VBox>
+
+                    <!-- Table Data View -->
+                    <VBox fx:id="tableBoxStar" styleClass="table-data-box" spacing="6" visible="false" managed="false">
+                        <!-- Table Column Headers -->
+                        <HBox styleClass="table-header-row" alignment="CENTER_LEFT" spacing="8">
+                            <Label text="#" styleClass="col-header" minWidth="32" prefWidth="32" maxWidth="32" alignment="CENTER" />
+                            <Label text="Bộ dữ liệu" styleClass="col-header" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="120" maxWidth="Infinity" />
+                            <Label text="Tác giả" styleClass="col-header" minWidth="95" prefWidth="95" maxWidth="95" />
+                            <Label text="Loại" styleClass="col-header" minWidth="62" prefWidth="62" maxWidth="62" alignment="CENTER" />
+                            <Label text="Star" styleClass="col-header" minWidth="52" prefWidth="52" maxWidth="52" alignment="CENTER_RIGHT" />
+                            <Label text="Lượt nạp" styleClass="col-header" minWidth="68" prefWidth="68" maxWidth="68" alignment="CENTER_RIGHT" />
+                        </HBox>
+                        <!-- Dynamic Rows Container -->
+                        <VBox fx:id="rowsContainerStar" spacing="6" maxWidth="Infinity" />
+                    </VBox>
+                </StackPane>
+            </VBox>
+
+            <!-- Card 2: Top Usage -->
+            <VBox fx:id="cardTopUsage" styleClass="contributions-table-card" maxWidth="Infinity">
+                <!-- Header -->
+                <HBox styleClass="table-card-header" alignment="CENTER_LEFT" spacing="10">
+                    <StackPane fx:id="iconCardUsage" styleClass="table-card-icon" />
+                    <VBox HBox.hgrow="ALWAYS" spacing="2" minWidth="0">
+                        <Label text="Được dùng nhiều nhất" styleClass="table-card-title" />
+                        <Label text="10 bộ dữ liệu công khai có số lượt nạp sử dụng thành công nhiều nhất" styleClass="table-card-subtitle" wrapText="true" />
+                    </VBox>
+                    <Button fx:id="btnRefreshUsage" styleClass="table-refresh-btn" accessibleText="Làm mới bảng sử dụng">
+                        <tooltip><Tooltip text="Làm mới bảng sử dụng" /></tooltip>
+                    </Button>
+                </HBox>
+
+                <!-- Content Area (StackPane for State Switching) -->
+                <StackPane fx:id="contentAreaUsage" maxWidth="Infinity">
+                    <!-- Loading State -->
+                    <VBox fx:id="loadingBoxUsage" styleClass="table-state-box" spacing="12">
+                        <ProgressIndicator prefWidth="36" prefHeight="36" />
+                        <Label text="Đang tải bảng xếp hạng sử dụng..." styleClass="table-state-label" />
+                    </VBox>
+
+                    <!-- Error State -->
+                    <VBox fx:id="errorBoxUsage" styleClass="table-state-box" spacing="12" visible="false" managed="false">
+                        <StackPane fx:id="iconErrorUsage" styleClass="table-state-icon-error" />
+                        <Label fx:id="lblErrorUsage" text="Không thể tải dữ liệu." styleClass="table-state-error-text" />
+                        <Button fx:id="btnRetryUsage" text="Thử lại" styleClass="btn-secondary" />
+                    </VBox>
+
+                    <!-- Empty State -->
+                    <VBox fx:id="emptyBoxUsage" styleClass="table-state-box" spacing="12" visible="false" managed="false">
+                        <StackPane fx:id="iconEmptyUsage" styleClass="table-state-icon-empty" />
+                        <Label text="Chưa có bộ dữ liệu nào trong bảng xếp hạng" styleClass="table-state-label" />
+                    </VBox>
+
+                    <!-- Table Data View -->
+                    <VBox fx:id="tableBoxUsage" styleClass="table-data-box" spacing="6" visible="false" managed="false">
+                        <!-- Table Column Headers -->
+                        <HBox styleClass="table-header-row" alignment="CENTER_LEFT" spacing="8">
+                            <Label text="#" styleClass="col-header" minWidth="32" prefWidth="32" maxWidth="32" alignment="CENTER" />
+                            <Label text="Bộ dữ liệu" styleClass="col-header" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="120" maxWidth="Infinity" />
+                            <Label text="Tác giả" styleClass="col-header" minWidth="95" prefWidth="95" maxWidth="95" />
+                            <Label text="Loại" styleClass="col-header" minWidth="62" prefWidth="62" maxWidth="62" alignment="CENTER" />
+                            <Label text="Star" styleClass="col-header" minWidth="52" prefWidth="52" maxWidth="52" alignment="CENTER_RIGHT" />
+                            <Label text="Lượt nạp" styleClass="col-header" minWidth="68" prefWidth="68" maxWidth="68" alignment="CENTER_RIGHT" />
+                        </HBox>
+                        <!-- Dynamic Rows Container -->
+                        <VBox fx:id="rowsContainerUsage" spacing="6" maxWidth="Infinity" />
+                    </VBox>
+                </StackPane>
+            </VBox>
+
+        </GridPane>
+
+    </VBox>
+</ScrollPane>

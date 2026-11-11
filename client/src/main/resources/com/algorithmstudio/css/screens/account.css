@@ -682,6 +682,152 @@
 }
 
 /* -----------------------------------------------------------------------------
+   8b. Usage Statistics Card & Chart (ACCOUNT-USAGE-01)
+   ----------------------------------------------------------------------------- */
+.account-workspace .usage-card {
+    -fx-padding: 16px 20px;
+    -fx-spacing: 12px;
+}
+
+.account-workspace .account-usage-total-badge {
+    -fx-background-color: #DDE8F8;
+    -fx-border-color: #B5CEF5;
+    -fx-background-radius: 999px;
+    -fx-border-radius: 999px;
+    -fx-border-width: 1px;
+    -fx-padding: 3px 10px;
+}
+
+.account-workspace .account-usage-total-text {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1D4ED8;
+}
+
+.root.theme-dark .account-workspace .account-usage-total-badge,
+.theme-dark .account-workspace .account-usage-total-badge,
+.theme-dark.account-workspace .account-usage-total-badge {
+    -fx-background-color: #172442;
+    -fx-border-color: #243D73;
+}
+
+.root.theme-dark .account-workspace .account-usage-total-text,
+.theme-dark .account-workspace .account-usage-total-text,
+.theme-dark.account-workspace .account-usage-total-text {
+    -fx-text-fill: #60A5FA;
+}
+
+.account-workspace .account-usage-status-text {
+    -fx-font-size: 13px;
+    -fx-text-fill: #5A6399;
+}
+
+.root.theme-dark .account-workspace .account-usage-status-text,
+.theme-dark .account-workspace .account-usage-status-text,
+.theme-dark.account-workspace .account-usage-status-text {
+    -fx-text-fill: #B6BCD4;
+}
+
+.account-workspace .account-usage-error-text {
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+    -fx-text-fill: #D33E2B;
+}
+
+.root.theme-dark .account-workspace .account-usage-error-text,
+.theme-dark .account-workspace .account-usage-error-text,
+.theme-dark.account-workspace .account-usage-error-text {
+    -fx-text-fill: #F87171;
+}
+
+.account-workspace .account-usage-chart {
+    -fx-padding: 0;
+}
+
+.account-workspace .account-usage-chart .chart-plot-background {
+    -fx-background-color: transparent;
+}
+
+.account-workspace .account-usage-chart .chart-vertical-grid-lines {
+    -fx-stroke: transparent;
+}
+
+.account-workspace .account-usage-chart .chart-horizontal-grid-lines {
+    -fx-stroke: #CBD2DE;
+    -fx-stroke-dash-array: 2 4;
+}
+
+.root.theme-dark .account-workspace .account-usage-chart .chart-horizontal-grid-lines,
+.theme-dark .account-workspace .account-usage-chart .chart-horizontal-grid-lines,
+.theme-dark.account-workspace .account-usage-chart .chart-horizontal-grid-lines {
+    -fx-stroke: #2C3352;
+}
+
+.account-workspace .account-usage-chart .axis {
+    -fx-tick-label-font-size: 11px;
+    -fx-tick-label-fill: #7882A4;
+}
+
+.root.theme-dark .account-workspace .account-usage-chart .axis,
+.theme-dark .account-workspace .account-usage-chart .axis,
+.theme-dark.account-workspace .account-usage-chart .axis {
+    -fx-tick-label-fill: #8E95B8;
+}
+
+.account-workspace .account-usage-chart .axis:bottom {
+    -fx-border-color: #CBD2DE transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.root.theme-dark .account-workspace .account-usage-chart .axis:bottom,
+.theme-dark .account-workspace .account-usage-chart .axis:bottom,
+.theme-dark.account-workspace .account-usage-chart .axis:bottom {
+    -fx-border-color: #2C3352 transparent transparent transparent;
+}
+
+.account-workspace .account-usage-chart .chart-bar {
+    -fx-bar-fill: linear-gradient(to top, #0284C7, #0D9488);
+    -fx-background-color: -fx-bar-fill;
+    -fx-background-radius: 4px 4px 0 0;
+}
+
+.account-workspace .account-usage-chart .chart-bar:hover {
+    -fx-bar-fill: linear-gradient(to top, #0369A1, #0F766E);
+    -fx-cursor: hand;
+}
+
+.root.theme-dark .account-workspace .account-usage-chart .chart-bar,
+.theme-dark .account-workspace .account-usage-chart .chart-bar,
+.theme-dark.account-workspace .account-usage-chart .chart-bar {
+    -fx-bar-fill: linear-gradient(to top, #0284C7, #14B8A6);
+}
+
+.root.theme-dark .account-workspace .account-usage-chart .chart-bar:hover,
+.theme-dark .account-workspace .account-usage-chart .chart-bar:hover,
+.theme-dark.account-workspace .account-usage-chart .chart-bar:hover {
+    -fx-bar-fill: linear-gradient(to top, #38BDF8, #2DD4BF);
+}
+
+.account-workspace .usage-note-box {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 4px 0 0 2px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.account-workspace .usage-note-text {
+    -fx-font-size: 11px;
+    -fx-font-style: italic;
+    -fx-text-fill: #7882A4;
+}
+
+.root.theme-dark .account-workspace .usage-note-text,
+.theme-dark .account-workspace .usage-note-text,
+.theme-dark.account-workspace .usage-note-text {
+    -fx-text-fill: #8E95B8;
+}
+
+/* -----------------------------------------------------------------------------
    9. External Dialog & Form Styles (Unchanged Preservation)
    ----------------------------------------------------------------------------- */
 .dialog-form-row {

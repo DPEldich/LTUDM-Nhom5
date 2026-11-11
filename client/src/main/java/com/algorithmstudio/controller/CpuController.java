@@ -478,7 +478,7 @@ public class CpuController implements Initializable {
 
         // Setup actions
         if (btnCpuReset != null) btnCpuReset.setOnAction(e -> handleReset());
-        if (btnCpuRun != null) btnCpuRun.setOnAction(e -> handleRun());
+        if (btnCpuRun != null) btnCpuRun.setOnAction(e -> handleManualRun());
         if (btnCpuCompare != null) btnCpuCompare.setOnAction(e -> openCpuComparisonModal());
         if (btnExportCpu != null) btnExportCpu.setOnAction(e -> handleExportCsv());
         if (btnAdvancedCpu != null) btnAdvancedCpu.setOnAction(e -> openAdvancedInput());
@@ -658,17 +658,28 @@ public class CpuController implements Initializable {
             datasetCoordinator.clear();
         }
         setupDefaultState();
-        executeSchedulingAsync(true);
+        executeSchedulingAsync(true, null);
+    }
+
+    private void handleManualRun() {
+        if (this.busy) {
+            return;
+        }
+        executeSchedulingAsync(false, java.util.UUID.randomUUID().toString());
     }
 
     private void handleRun() {
         if (this.busy) {
             return;
         }
-        executeSchedulingAsync(false);
+        executeSchedulingAsync(false, null);
     }
 
     private void executeSchedulingAsync(boolean isReset) {
+        executeSchedulingAsync(isReset, null);
+    }
+
+    private void executeSchedulingAsync(boolean isReset, String runId) {
         if (activeTask != null && !activeTask.isDone()) {
             activeTask.cancel(true);
             activeTask = null;
@@ -694,6 +705,9 @@ public class CpuController implements Initializable {
                     return;
                 }
                 CpuRequest req = parsePayload(payload, alg, quantum, priorityMode, q0, q1, q2, boost);
+                if (runId != null) {
+                    req.setRunId(runId);
+                }
                 if (token != executionVersion.get() || Thread.currentThread().isInterrupted()) {
                     return;
                 }
