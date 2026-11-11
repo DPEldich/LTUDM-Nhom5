@@ -674,7 +674,8 @@
 .update-modal-surface .floating-field-wrapper .text-field,
 .update-modal-surface .floating-field-wrapper .combo-box,
 .update-modal-surface .floating-field-wrapper .date-picker,
-.password-modal-surface .dialog-password-field {
+.password-modal-surface .dialog-password-field,
+.password-modal-surface #emailVerificationContainer .text-field {
     -fx-min-height: 46px;
     -fx-pref-height: 46px;
     -fx-font-size: 14px;
