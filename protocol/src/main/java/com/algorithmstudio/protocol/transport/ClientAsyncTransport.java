@@ -29,7 +29,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * 3. Queue-full yields explicit failure (fails CompletableFuture immediately).
  * 4. Mismatched requestId or operation closes connection and fails all affected requests.
  * 5. Generation/epoch counter isolates reconnection cycles: stale work is dropped, not replayed on fresh sessions.
- * 6. Request cancellation compares PendingRpc identity (==) and closes active connection promptly.
+ * 6. Request cancellation compares PendingRpc identity (==); cancelling an in-flight
+ *    request only suppresses its result so an authenticated shared channel survives.
  * 7. Synchronized send-vs-close prevents stranded futures.
  * 8. Total monotonic RPC deadline closes socket for blocked writes or slow drips with atomic disarm.
  * 9. Fresh handshake and fresh AES session keys generated on every connection (never reused).
@@ -159,33 +160,19 @@ public final class ClientAsyncTransport implements AutoCloseable {
     }
 
     private void handleRpcCancellation(PendingRpc<?> rpc) {
-        List<PendingRpc<?>> affected = null;
-        Socket sockToClose = null;
-        EncryptedChannel chToClose = null;
-
         synchronized (stateLock) {
             if (currentInFlightRpc == rpc) {
-                // Active in-flight RPC cancelled: invalidate session epoch and drain queued work
-                long failedEpoch = currentEpoch;
-                currentEpoch++;
-                affected = drainQueueForEpochUnderLock(failedEpoch);
-
-                sockToClose = connectingSocket;
-                connectingSocket = null;
-                chToClose = activeChannel;
-                activeChannel = null;
-                currentInFlightRpc = null;
+                /*
+                 * The protocol is strictly serialized, so the worker must finish
+                 * reading this response before it can send the next request.
+                 * Do not close the shared channel here: authentication and other
+                 * server-side session state are bound to this TCP connection.
+                 * executeSingleRpc will discard completion because this future is
+                 * already cancelled, then the queued request can proceed.
+                 */
+                return;
             } else {
                 requestQueue.remove(rpc);
-            }
-        }
-
-        closeQuietly(sockToClose, chToClose);
-
-        if (affected != null) {
-            CancellationException ce = new CancellationException("Phiên kết nối bị hủy do yêu cầu đang xử lý bị hủy.");
-            for (PendingRpc<?> q : affected) {
-                q.future.completeExceptionally(ce);
             }
         }
     }

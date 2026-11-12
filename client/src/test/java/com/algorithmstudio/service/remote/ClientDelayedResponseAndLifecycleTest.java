@@ -5,6 +5,7 @@ import com.algorithmstudio.model.CpuRequest;
 import com.algorithmstudio.model.CpuResponse;
 import com.algorithmstudio.model.GraphRequest;
 import com.algorithmstudio.model.GraphResponse;
+import com.algorithmstudio.protocol.envelope.ResponseEnvelope;
 import com.algorithmstudio.service.AlgorithmClient;
 
 import javafx.application.Platform;
@@ -190,7 +191,7 @@ public class ClientDelayedResponseAndLifecycleTest {
     }
 
     @Test
-    @DisplayName("Actual encrypted TCP delayed response leaves JavaFX thread responsive and cancellation cleans up")
+    @DisplayName("Actual encrypted TCP delayed response preserves shared connection after request cancellation")
     void testActualEncryptedTcpDelayedResponseLeavesJavaFxThreadResponsiveAndCancellationCleansUp() throws Exception {
         // Label: Production ClientAsyncTransport with held server-handler fixture.
         // Full authenticated algorithm adapter cancellation is verified in inherited BE-08 ClientRemoteAdapterIntegrationTest.testSolveShortestPathCancellation;
@@ -261,16 +262,28 @@ public class ClientDelayedResponseAndLifecycleTest {
                     pingFuture.cancel(true);
                     assertTrue(pingFuture.isCancelled(), "Future must be marked cancelled");
 
-                    // Await serverExited and assert serverInterrupted BEFORE any release of serverHold!
-                    assertTrue(serverExited.await(3, TimeUnit.SECONDS), "Server worker must exit promptly upon client cancellation");
-                    assertTrue(serverInterrupted.get(), "Server worker must be interrupted when client cancels in-flight TCP RPC");
+                    // Cancellation is local to the frame. The shared authenticated
+                    // channel must remain alive until the serialized response is read.
+                    assertFalse(serverExited.await(300, TimeUnit.MILLISECONDS),
+                            "Server request must not be interrupted by frame cancellation");
+                    assertFalse(serverInterrupted.get(),
+                            "Server worker must not be interrupted by frame cancellation");
 
-                    // Assert transport channel invalidated / closed on accepted request cancellation
+                    serverHold.countDown();
+                    assertTrue(serverExited.await(3, TimeUnit.SECONDS),
+                            "Server must finish the cancelled request normally");
+
+                    // The next request must reuse the authenticated channel.
+                    ResponseEnvelope<com.algorithmstudio.protocol.dto.auth.PingResponseDto> nextPing =
+                            transport.ping().get(3, TimeUnit.SECONDS);
+                    assertTrue(nextPing.isOk(), "A new frame request must succeed on the shared connection");
+
                     java.lang.reflect.Field chField = com.algorithmstudio.protocol.transport.ClientAsyncTransport.class.getDeclaredField("activeChannel");
                     chField.setAccessible(true);
                     com.algorithmstudio.protocol.crypto.EncryptedChannel activeCh =
                             (com.algorithmstudio.protocol.crypto.EncryptedChannel) chField.get(transport);
-                    assertTrue(activeCh == null || !activeCh.isOpen(), "Transport active channel must be invalidated/closed on accepted cancellation");
+                    assertNotNull(activeCh, "Shared active channel must remain available after cancellation");
+                    assertTrue(activeCh.isOpen(), "Shared active channel must remain open after cancellation");
 
                 } finally {
                     serverHold.countDown();
