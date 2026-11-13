@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cpu>
+  <processes>
+    <process name="P1" arrival="0" burst="3" priority="2" />
+    <process name="P2" arrival="6" burst="4" priority="1" />
+    <process name="P3" arrival="13" burst="2" priority="3" />
+    <process name="P4" arrival="18" burst="5" priority="2" />
+  </processes>
+</cpu>

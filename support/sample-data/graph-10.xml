@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Source: X01, Destination: X16 -->
+<graph mode="Directed">
+  <nodes>
+    <node>X01</node>
+    <node>X02</node>
+    <node>X03</node>
+    <node>X04</node>
+    <node>X05</node>
+    <node>X06</node>
+    <node>X07</node>
+    <node>X08</node>
+    <node>X09</node>
+    <node>X10</node>
+    <node>X11</node>
+    <node>X12</node>
+    <node>X13</node>
+    <node>X14</node>
+    <node>X15</node>
+    <node>X16</node>
+  </nodes>
+  <edges>
+    <edge source="X01" target="X02" weight="4" />
+    <edge source="X02" target="X01" weight="2" />
+    <edge source="X02" target="X03" weight="3" />
+    <edge source="X03" target="X02" weight="2" />
+    <edge source="X05" target="X06" weight="3" />
+    <edge source="X06" target="X05" weight="2" />
+    <edge source="X06" target="X07" weight="4" />
+    <edge source="X07" target="X06" weight="2" />
+    <edge source="X10" target="X11" weight="3" />
+    <edge source="X11" target="X10" weight="2" />
+    <edge source="X11" target="X12" weight="4" />
+    <edge source="X12" target="X11" weight="2" />
+    <edge source="X15" target="X16" weight="3" />
+    <edge source="X16" target="X15" weight="2" />
+    <edge source="X01" target="X06" weight="6" />
+    <edge source="X06" target="X01" weight="4" />
+    <edge source="X06" target="X11" weight="5" />
+    <edge source="X11" target="X06" weight="3" />
+    <edge source="X11" target="X16" weight="5" />
+    <edge source="X16" target="X11" weight="3" />
+    <edge source="X03" target="X04" weight="3" />
+    <edge source="X04" target="X03" weight="3" />
+    <edge source="X07" target="X08" weight="2" />
+    <edge source="X08" target="X07" weight="2" />
+    <edge source="X09" target="X10" weight="3" />
+    <edge source="X10" target="X09" weight="3" />
+    <edge source="X13" target="X14" weight="2" />
+    <edge source="X14" target="X13" weight="2" />
+    <edge source="X14" target="X15" weight="3" />
+    <edge source="X15" target="X14" weight="3" />
+    <edge source="X01" target="X05" weight="3" />
+    <edge source="X05" target="X01" weight="3" />
+    <edge source="X05" target="X09" weight="2" />
+    <edge source="X09" target="X05" weight="2" />
+    <edge source="X02" target="X06" weight="3" />
+    <edge source="X06" target="X02" weight="3" />
+    <edge source="X06" target="X10" weight="3" />
+    <edge source="X10" target="X06" weight="3" />
+    <edge source="X03" target="X07" weight="2" />
+    <edge source="X07" target="X03" weight="2" />
+    <edge source="X07" target="X11" weight="3" />
+    <edge source="X11" target="X07" weight="3" />
+    <edge source="X04" target="X08" weight="3" />
+    <edge source="X08" target="X04" weight="3" />
+    <edge source="X08" target="X12" weight="2" />
+    <edge source="X12" target="X08" weight="2" />
+    <edge source="X12" target="X16" weight="3" />
+    <edge source="X16" target="X12" weight="3" />
+    <edge source="X09" target="X13" weight="4" />
+    <edge source="X10" target="X14" weight="2" />
+    <edge source="X11" target="X15" weight="3" />
+    <edge source="X02" target="X07" weight="4" />
+    <edge source="X07" target="X12" weight="5" />
+    <edge source="X05" target="X10" weight="4" />
+    <edge source="X10" target="X15" weight="4" />
+  </edges>
+</graph>

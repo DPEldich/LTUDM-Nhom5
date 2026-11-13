@@ -36,7 +36,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Controller for the minimal Lavender Login / Register screen (LAVENDER-01).
- * Features full-window lavender background, centered 480px form without card wrapping,
+ * Features full-window lavender background, centered 380-400px form without card wrapping,
  * native 32px triangle logo, floating labels when populated, password visibility toggle,
  * inline validation errors, sane date parsing, and keyboard accessibility.
  */
@@ -169,6 +169,24 @@ public class LoginController implements Initializable {
         if (authShell instanceof Region r) {
             r.setMaxHeight(Region.USE_PREF_SIZE);
             r.setMinHeight(Region.USE_PREF_SIZE);
+            r.setMinWidth(340.0);
+            r.setPrefWidth(380.0);
+            r.setMaxWidth(400.0);
+        }
+        if (formViewport != null) {
+            formViewport.setMinWidth(340.0);
+            formViewport.setPrefWidth(380.0);
+            formViewport.setMaxWidth(400.0);
+        }
+        if (panelLogin != null) {
+            panelLogin.setMinWidth(340.0);
+            panelLogin.setPrefWidth(380.0);
+            panelLogin.setMaxWidth(400.0);
+        }
+        if (panelRegister != null) {
+            panelRegister.setMinWidth(340.0);
+            panelRegister.setPrefWidth(380.0);
+            panelRegister.setMaxWidth(400.0);
         }
 
         setupTabs();
@@ -190,17 +208,25 @@ public class LoginController implements Initializable {
         }
 
         if (regGenderDobBox != null && regGenderDobBox.getChildren().size() >= 2) {
+            regGenderDobBox.setMaxWidth(400.0);
             Node col1 = regGenderDobBox.getChildren().get(0);
             Node col2 = regGenderDobBox.getChildren().get(1);
             if (col1 instanceof Region r1 && col2 instanceof Region r2) {
                 javafx.beans.binding.DoubleBinding halfWidth = javafx.beans.binding.Bindings.createDoubleBinding(
-                        () -> Math.max(0.0, (regGenderDobBox.getWidth() - regGenderDobBox.getSpacing()) / 2.0),
+                        () -> {
+                            double boxW = regGenderDobBox.getWidth();
+                            if (boxW <= 0) boxW = 380.0;
+                            double clampedW = Math.min(400.0, boxW);
+                            return Math.max(0.0, (clampedW - regGenderDobBox.getSpacing()) / 2.0);
+                        },
                         regGenderDobBox.widthProperty(), regGenderDobBox.spacingProperty()
                 );
                 r1.prefWidthProperty().bind(halfWidth);
                 r2.prefWidthProperty().bind(halfWidth);
-                r1.minWidthProperty().bind(halfWidth);
-                r2.minWidthProperty().bind(halfWidth);
+                r1.maxWidthProperty().bind(halfWidth);
+                r2.maxWidthProperty().bind(halfWidth);
+                r1.setMinWidth(0);
+                r2.setMinWidth(0);
             }
         }
 

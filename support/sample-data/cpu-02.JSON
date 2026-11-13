@@ -1,0 +1,32 @@
+[
+    {
+        "name":  "P1",
+        "arrival":  0,
+        "burst":  10,
+        "priority":  4
+    },
+    {
+        "name":  "P2",
+        "arrival":  0,
+        "burst":  1,
+        "priority":  1
+    },
+    {
+        "name":  "P3",
+        "arrival":  0,
+        "burst":  2,
+        "priority":  3
+    },
+    {
+        "name":  "P4",
+        "arrival":  0,
+        "burst":  7,
+        "priority":  5
+    },
+    {
+        "name":  "P5",
+        "arrival":  0,
+        "burst":  5,
+        "priority":  2
+    }
+]

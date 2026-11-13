@@ -1,0 +1,6 @@
+name arrival burst priority
+P1 0 25 5
+P2 1 2 2
+P3 2 1 1
+P4 3 3 3
+P5 4 2 1

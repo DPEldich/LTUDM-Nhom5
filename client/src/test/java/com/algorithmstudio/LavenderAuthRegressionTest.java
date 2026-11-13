@@ -602,9 +602,16 @@ public class LavenderAuthRegressionTest {
             root.applyCss();
             root.layout();
 
+            // Verify form container and panel register are constrained to 380-400px and never stretched
+            assertTrue(controller.getPanelRegister().getWidth() <= 405.0,
+                    "panelRegister must be <= 405px (not stretched across viewport), got: " + controller.getPanelRegister().getWidth());
+            assertTrue(controller.getPanelRegister().getWidth() >= 340.0,
+                    "panelRegister must be >= 340px, got: " + controller.getPanelRegister().getWidth());
+
             // 1. Verify row allocation: equal half columns (50% each)
             HBox genderDobBox = controller.getRegGenderDobBox();
             assertNotNull(genderDobBox, "regGenderDobBox exists");
+            assertTrue(genderDobBox.getWidth() <= 405.0, "regGenderDobBox must be <= 405px, got: " + genderDobBox.getWidth());
             Node colGender = genderDobBox.getChildren().get(0);
             Node colDob = genderDobBox.getChildren().get(1);
             double wGender = colGender.getBoundsInParent().getWidth();

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Source: A1, Destination: C4 -->
+<graph mode="Directed">
+  <nodes>
+    <node>A1</node>
+    <node>A2</node>
+    <node>A3</node>
+    <node>A4</node>
+    <node>B1</node>
+    <node>B2</node>
+    <node>B3</node>
+    <node>B4</node>
+    <node>C1</node>
+    <node>C2</node>
+    <node>C3</node>
+    <node>C4</node>
+  </nodes>
+  <edges>
+    <edge source="A1" target="A2" weight="4" />
+    <edge source="A2" target="A1" weight="2" />
+    <edge source="B1" target="B2" weight="3" />
+    <edge source="B2" target="B1" weight="2" />
+    <edge source="B2" target="C3" weight="4" />
+    <edge source="C3" target="B2" weight="2" />
+    <edge source="C3" target="C4" weight="4" />
+    <edge source="C4" target="C3" weight="2" />
+    <edge source="A2" target="B2" weight="5" />
+    <edge source="B2" target="A2" weight="3" />
+    <edge source="A3" target="B3" weight="3" />
+    <edge source="B3" target="A3" weight="2" />
+    <edge source="B4" target="C4" weight="3" />
+    <edge source="C4" target="B4" weight="2" />
+    <edge source="A2" target="A3" weight="2" />
+    <edge source="A3" target="A2" weight="2" />
+    <edge source="B2" target="B3" weight="3" />
+    <edge source="B3" target="B2" weight="3" />
+    <edge source="B3" target="B4" weight="2" />
+    <edge source="B4" target="B3" weight="2" />
+    <edge source="C2" target="C3" weight="2" />
+    <edge source="C3" target="C2" weight="2" />
+    <edge source="A1" target="B1" weight="3" />
+    <edge source="B1" target="A1" weight="3" />
+    <edge source="B1" target="C1" weight="2" />
+    <edge source="C1" target="B1" weight="2" />
+    <edge source="B2" target="C2" weight="3" />
+    <edge source="C2" target="B2" weight="3" />
+    <edge source="B3" target="C3" weight="3" />
+    <edge source="C3" target="B3" weight="3" />
+    <edge source="A3" target="A4" weight="4" />
+    <edge source="C1" target="C2" weight="4" />
+    <edge source="A4" target="B4" weight="3" />
+    <edge source="A2" target="B3" weight="5" />
+    <edge source="B3" target="A4" weight="4" />
+  </edges>
+</graph>

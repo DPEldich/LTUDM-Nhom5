@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Source: N0, Destination: N5 -->
+<graph mode="Directed">
+  <nodes>
+    <node>N0</node>
+    <node>N1</node>
+    <node>N2</node>
+    <node>N3</node>
+    <node>N4</node>
+    <node>N5</node>
+    <node>N6</node>
+    <node>N7</node>
+    <node>N8</node>
+    <node>N9</node>
+  </nodes>
+  <edges>
+    <edge source="N0" target="N1" weight="3" />
+    <edge source="N1" target="N0" weight="2" />
+    <edge source="N4" target="N5" weight="4" />
+    <edge source="N5" target="N4" weight="2" />
+    <edge source="N5" target="N6" weight="3" />
+    <edge source="N6" target="N5" weight="2" />
+    <edge source="N0" target="N8" weight="5" />
+    <edge source="N8" target="N0" weight="3" />
+    <edge source="N8" target="N5" weight="5" />
+    <edge source="N5" target="N8" weight="3" />
+    <edge source="N8" target="N9" weight="4" />
+    <edge source="N9" target="N8" weight="2" />
+    <edge source="N1" target="N2" weight="3" />
+    <edge source="N2" target="N1" weight="3" />
+    <edge source="N2" target="N3" weight="2" />
+    <edge source="N3" target="N2" weight="2" />
+    <edge source="N6" target="N7" weight="3" />
+    <edge source="N7" target="N6" weight="3" />
+    <edge source="N7" target="N0" weight="3" />
+    <edge source="N0" target="N7" weight="3" />
+    <edge source="N2" target="N9" weight="3" />
+    <edge source="N9" target="N2" weight="3" />
+    <edge source="N9" target="N4" weight="3" />
+    <edge source="N4" target="N9" weight="3" />
+    <edge source="N3" target="N4" weight="4" />
+    <edge source="N1" target="N8" weight="3" />
+    <edge source="N6" target="N8" weight="4" />
+  </edges>
+</graph>

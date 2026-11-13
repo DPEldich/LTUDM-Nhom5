@@ -87,25 +87,44 @@ public class ClientAsyncTransportTest {
 
     @Test
     @DisplayName("Client queue capacity rejection when queue is full")
-    void testClientQueueCapacityRejection() {
-        // Create config with queue capacity = 2
-        ClientTransportConfig config = new ClientTransportConfig(
-                "127.0.0.1", 65534, serverPin, 1000, 1000, 1000, 2
-        );
+    void testClientQueueCapacityRejection() throws Exception {
+        try (ServerSocket serverSocket = new ServerSocket(0)) {
+            int port = serverSocket.getLocalPort();
+            CountDownLatch clientConnectedLatch = new CountDownLatch(1);
+            CountDownLatch releaseServerLatch = new CountDownLatch(1);
+            ExecutorService serverExec = Executors.newSingleThreadExecutor();
 
-        try (ClientAsyncTransport transport = new ClientAsyncTransport(config)) {
-            List<CompletableFuture<?>> futures = new ArrayList<>();
-            // Fill queue without server running (worker will block attempting to connect)
-            for (int i = 0; i < 2; i++) {
-                futures.add(transport.ping());
+            serverExec.submit(() -> {
+                try (Socket s = serverSocket.accept()) {
+                    clientConnectedLatch.countDown();
+                    releaseServerLatch.await(5, TimeUnit.SECONDS);
+                } catch (Exception ignored) {}
+            });
+
+            // Create config with queue capacity = 2
+            ClientTransportConfig config = new ClientTransportConfig(
+                    "127.0.0.1", port, serverPin, 5000, 5000, 5000, 2
+            );
+
+            try (ClientAsyncTransport transport = new ClientAsyncTransport(config)) {
+                // First request is picked up by worker thread and blocks in handshake
+                CompletableFuture<?> inFlight = transport.ping();
+                assertTrue(clientConnectedLatch.await(5, TimeUnit.SECONDS), "Client worker should connect to server");
+
+                // Fill queue to its capacity = 2 while worker is busy with the in-flight request
+                CompletableFuture<?> q1 = transport.ping();
+                CompletableFuture<?> q2 = transport.ping();
+
+                // 3rd request must be rejected immediately because queue capacity of 2 is exhausted
+                CompletableFuture<ResponseEnvelope<PingResponseDto>> rejected = transport.ping();
+                assertTrue(rejected.isCompletedExceptionally());
+                ExecutionException ex = assertThrows(ExecutionException.class, () -> rejected.get(1, TimeUnit.SECONDS));
+                assertInstanceOf(IllegalStateException.class, ex.getCause());
+                assertTrue(ex.getCause().getMessage().contains("Hàng đợi client đã đầy"));
+            } finally {
+                releaseServerLatch.countDown();
+                serverExec.shutdownNow();
             }
-
-            // 3rd request must be rejected immediately because capacity is 2
-            CompletableFuture<ResponseEnvelope<PingResponseDto>> rejected = transport.ping();
-            assertTrue(rejected.isCompletedExceptionally());
-            ExecutionException ex = assertThrows(ExecutionException.class, () -> rejected.get(1, TimeUnit.SECONDS));
-            assertInstanceOf(IllegalStateException.class, ex.getCause());
-            assertTrue(ex.getCause().getMessage().contains("Hàng đợi client đã đầy"));
         }
     }
 

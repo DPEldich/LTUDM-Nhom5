@@ -328,8 +328,15 @@
     -fx-spacing: 16px;
     -fx-alignment: TOP_CENTER;
     -fx-min-width: 340px;
-    -fx-pref-width: 480px;
-    -fx-max-width: 480px;
+    -fx-pref-width: 380px;
+    -fx-max-width: 400px;
+}
+
+.auth-lavender-form-box {
+    -fx-alignment: TOP_CENTER;
+    -fx-min-width: 340px;
+    -fx-pref-width: 380px;
+    -fx-max-width: 400px;
 }
 
 /* Brand Lockup: 56px logo beside EXACT text 'Algorithms Studio' with Cormorant Garamond */
@@ -437,6 +444,7 @@
     -fx-font-family: "Google Sans";
     -fx-spacing: 3px;
     -fx-alignment: TOP_LEFT;
+    -fx-max-width: 400px;
 }
 
 .lavender-input-wrapper {
@@ -456,6 +464,7 @@
     -fx-min-height: 64px;
     -fx-max-height: 64px;
     -fx-padding: 8px 0 0 0;
+    -fx-max-width: 400px;
     -fx-alignment: CENTER_LEFT;
 }
 
@@ -879,6 +888,14 @@
 /* Compact mode (48px inputs, 44px CTA) */
 .compact-height .auth-lavender-panel {
     -fx-spacing: 10px;
+    -fx-min-width: 340px;
+    -fx-pref-width: 380px;
+    -fx-max-width: 400px;
+}
+.compact-height .auth-lavender-form-box {
+    -fx-min-width: 340px;
+    -fx-pref-width: 380px;
+    -fx-max-width: 400px;
 }
 .compact-height .auth-lavender-container {
     -fx-padding: 16px 12px;

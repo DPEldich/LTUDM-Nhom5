@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Source: T01, Destination: T15 -->
+<graph mode="Directed">
+  <nodes>
+    <node>T01</node>
+    <node>T02</node>
+    <node>T03</node>
+    <node>T04</node>
+    <node>T05</node>
+    <node>T06</node>
+    <node>T07</node>
+    <node>T08</node>
+    <node>T09</node>
+    <node>T10</node>
+    <node>T11</node>
+    <node>T12</node>
+    <node>T13</node>
+    <node>T14</node>
+    <node>T15</node>
+  </nodes>
+  <edges>
+    <edge source="T01" target="T02" weight="4" />
+    <edge source="T02" target="T01" weight="2" />
+    <edge source="T01" target="T03" weight="5" />
+    <edge source="T03" target="T01" weight="3" />
+    <edge source="T02" target="T04" weight="3" />
+    <edge source="T04" target="T02" weight="2" />
+    <edge source="T03" target="T07" weight="3" />
+    <edge source="T07" target="T03" weight="2" />
+    <edge source="T06" target="T12" weight="4" />
+    <edge source="T12" target="T06" weight="2" />
+    <edge source="T07" target="T15" weight="4" />
+    <edge source="T15" target="T07" weight="2" />
+    <edge source="T06" target="T07" weight="4" />
+    <edge source="T07" target="T06" weight="2" />
+    <edge source="T11" target="T12" weight="4" />
+    <edge source="T12" target="T11" weight="2" />
+    <edge source="T02" target="T05" weight="3" />
+    <edge source="T05" target="T02" weight="3" />
+    <edge source="T03" target="T06" weight="3" />
+    <edge source="T06" target="T03" weight="3" />
+    <edge source="T04" target="T05" weight="2" />
+    <edge source="T05" target="T04" weight="2" />
+    <edge source="T05" target="T10" weight="2" />
+    <edge source="T10" target="T05" weight="2" />
+    <edge source="T05" target="T11" weight="3" />
+    <edge source="T11" target="T05" weight="3" />
+    <edge source="T06" target="T13" weight="2" />
+    <edge source="T13" target="T06" weight="2" />
+    <edge source="T07" target="T14" weight="3" />
+    <edge source="T14" target="T07" weight="3" />
+    <edge source="T09" target="T10" weight="2" />
+    <edge source="T10" target="T09" weight="2" />
+    <edge source="T13" target="T14" weight="2" />
+    <edge source="T14" target="T13" weight="2" />
+    <edge source="T04" target="T08" weight="4" />
+    <edge source="T04" target="T09" weight="3" />
+    <edge source="T08" target="T09" weight="3" />
+    <edge source="T14" target="T15" weight="2" />
+  </edges>
+</graph>
