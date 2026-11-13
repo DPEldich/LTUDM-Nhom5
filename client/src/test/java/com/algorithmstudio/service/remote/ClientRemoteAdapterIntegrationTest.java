@@ -712,8 +712,8 @@ public class ClientRemoteAdapterIntegrationTest {
 
     @Test
     @Order(18)
-    @DisplayName("Midflight cancellation: Cancelling in-flight encrypted request allows clean reauthentication")
-    void testMidflightCancellationAndReauthentication() throws Exception {
+    @DisplayName("Midflight cancellation: Authenticated session and queued requests remain usable")
+    void testMidflightCancellationPreservesAuthentication() throws Exception {
         coordinator.login(TEST_USERNAME, TEST_PASSWORD).get(5, TimeUnit.SECONDS);
         assertTrue(coordinator.isAuthenticated());
 
@@ -751,17 +751,26 @@ public class ClientRemoteAdapterIntegrationTest {
             businessFuture.cancel(true);
             assertTrue(businessFuture.isCancelled());
 
-            assertTrue(handlerTerminated.await(3, TimeUnit.SECONDS), "Cancellation must stop the handler without releasing its hold");
-            assertTrue(interrupted.get(), "Server worker must receive interruption from disconnect");
-            assertFalse(coordinator.isAuthenticated(), "Cancelled channel must invalidate principal");
-            assertThrows(Exception.class, () -> algoClient.solveShortestPath(req));
+            assertFalse(handlerTerminated.await(300, TimeUnit.MILLISECONDS),
+                    "Request cancellation must leave the shared connection and server handler alive");
+            assertFalse(interrupted.get(), "Frame cancellation must not interrupt the server worker");
+            assertTrue(coordinator.isAuthenticated(), "Frame cancellation must preserve the authenticated principal");
+
+            CompletableFuture<ResponseEnvelope<GraphSolveResponseDto>> nextRequest = coordinator.send(
+                    RequestEnvelope.of(OperationType.GRAPH_SOLVE, RemoteAlgorithmClient.toGraphInputDto(req)),
+                    OperationType.GRAPH_SOLVE);
+            handlerHold.countDown();
+            assertTrue(handlerTerminated.await(3, TimeUnit.SECONDS), "Cancelled request must finish normally");
+            ResponseEnvelope<GraphSolveResponseDto> nextResponse = nextRequest.get(5, TimeUnit.SECONDS);
+            assertTrue(nextResponse.isOk(), "Queued business request must reuse the authenticated connection");
+            assertNotNull(nextResponse.getData());
+            assertFalse(interrupted.get(), "Completing a cancelled request must not interrupt the server worker");
 
             // Restore production handler
             algoService.setCheckpointProbeForTest(null);
             AlgorithmHandlers.register(dispatcher, algoService);
 
-            // Fresh login and subsequent business request must work cleanly and capacity is reusable
-            coordinator.login(TEST_USERNAME, TEST_PASSWORD).get(5, TimeUnit.SECONDS);
+            // Subsequent business requests must work without another login.
             assertTrue(coordinator.isAuthenticated());
 
             GraphResponse res = algoClient.solveShortestPath(req);

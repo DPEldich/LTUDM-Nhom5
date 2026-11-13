@@ -29,7 +29,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * 3. Queue-full yields explicit failure (fails CompletableFuture immediately).
  * 4. Mismatched requestId or operation closes connection and fails all affected requests.
  * 5. Generation/epoch counter isolates reconnection cycles: stale work is dropped, not replayed on fresh sessions.
- * 6. Request cancellation compares PendingRpc identity (==) and closes active connection promptly.
+ * 6. Request cancellation compares PendingRpc identity (==); cancelling an in-flight
+ *    request on an established channel only suppresses its result so authentication survives.
+ *    Cancellation during connection setup closes the unfinished connection promptly.
  * 7. Synchronized send-vs-close prevents stranded futures.
  * 8. Total monotonic RPC deadline closes socket for blocked writes or slow drips with atomic disarm.
  * 9. Fresh handshake and fresh AES session keys generated on every connection (never reused).
@@ -161,31 +163,30 @@ public final class ClientAsyncTransport implements AutoCloseable {
     private void handleRpcCancellation(PendingRpc<?> rpc) {
         List<PendingRpc<?>> affected = null;
         Socket sockToClose = null;
-        EncryptedChannel chToClose = null;
 
         synchronized (stateLock) {
             if (currentInFlightRpc == rpc) {
-                // Active in-flight RPC cancelled: invalidate session epoch and drain queued work
+                if (activeChannel != null && activeChannel.isOpen()) {
+                    // Read and discard the response before serving queued work on the shared channel.
+                    return;
+                }
+                // No established session exists yet; cancel its connection setup promptly.
                 long failedEpoch = currentEpoch;
                 currentEpoch++;
                 affected = drainQueueForEpochUnderLock(failedEpoch);
-
                 sockToClose = connectingSocket;
                 connectingSocket = null;
-                chToClose = activeChannel;
-                activeChannel = null;
                 currentInFlightRpc = null;
             } else {
                 requestQueue.remove(rpc);
             }
         }
 
-        closeQuietly(sockToClose, chToClose);
-
+        closeQuietly(sockToClose, null);
         if (affected != null) {
-            CancellationException ce = new CancellationException("Phiên kết nối bị hủy do yêu cầu đang xử lý bị hủy.");
-            for (PendingRpc<?> q : affected) {
-                q.future.completeExceptionally(ce);
+            CancellationException cancellation = new CancellationException("Phiên kết nối bị hủy trong quá trình bắt tay.");
+            for (PendingRpc<?> queued : affected) {
+                queued.future.completeExceptionally(cancellation);
             }
         }
     }
@@ -361,9 +362,9 @@ public final class ClientAsyncTransport implements AutoCloseable {
 
         Socket socket = new Socket();
         synchronized (stateLock) {
-            if (closed) {
+            if (closed || currentEpoch != expectedEpoch) {
                 try { socket.close(); } catch (IOException ignored) {}
-                throw new IllegalStateException("Client transport đã đóng.");
+                throw new CancellationException("Phiên kết nối đã bị hủy trước khi kết nối.");
             }
             connectingSocket = socket;
         }

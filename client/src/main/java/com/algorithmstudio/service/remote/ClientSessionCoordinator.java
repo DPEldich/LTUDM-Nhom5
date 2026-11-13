@@ -91,6 +91,17 @@ public class ClientSessionCoordinator implements AutoCloseable {
     }
     private final java.util.Map<ClientAsyncTransport, TransportLease> transportLeases = new java.util.IdentityHashMap<>();
 
+    private static boolean isRequestCancellation(Throwable failure) {
+        Throwable current = failure;
+        while (current != null) {
+            if (current instanceof CancellationException) {
+                return true;
+            }
+            current = current.getCause();
+        }
+        return false;
+    }
+
     private synchronized ExecutorService getLifecycleExecutor() {
         if (lifecycleExecutor == null || lifecycleExecutor.isShutdown()) {
             lifecycleExecutor = new ThreadPoolExecutor(
@@ -726,12 +737,17 @@ public class ClientSessionCoordinator implements AutoCloseable {
                 }
 
                 if (ex != null) {
-                    if (!isTrial) {
+                    // A frame may cancel its own request while the authenticated
+                    // session remains valid. Do not tear down the shared transport
+                    // for that local cancellation; the transport keeps the
+                    // authenticated channel and discards the late response.
+                    boolean requestCancellation = isRequestCancellation(ex);
+                    if (!requestCancellation && !isTrial) {
                         this.currentProfile = null;
                         setStateUnderLock(SessionState.DISCONNECTED);
                         syncAppStateUser(null);
                         closeTransportUnderLock();
-                    } else {
+                    } else if (!requestCancellation) {
                         setStateUnderLock(SessionState.DISCONNECTED);
                         closeActiveTransportOnlyUnderLock();
                     }

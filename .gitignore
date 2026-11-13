@@ -11,6 +11,7 @@ target/
 bin/
 out/
 *.class
+dependency-reduced-pom.xml
 
 # Generated visual QA captures (test runners may recreate these folders)
 **/docs/**/screenshots/
