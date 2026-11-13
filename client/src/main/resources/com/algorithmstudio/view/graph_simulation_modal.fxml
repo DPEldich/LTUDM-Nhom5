@@ -3,7 +3,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<VBox fx:id="modalRoot" styleClass="graph-sim-modal-root" spacing="0" accessibleText="Mô phỏng từng bước đồ thị"
+<VBox fx:id="modalRoot" styleClass="graph-sim-modal-root, auth-glass-card" spacing="0" accessibleText="Mô phỏng từng bước đồ thị"
       xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.algorithmstudio.controller.GraphSimulationModalController">
 

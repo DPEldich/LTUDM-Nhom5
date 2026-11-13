@@ -30,6 +30,33 @@ public class DialogHelper {
 
     private DialogHelper() {}
 
+    /** Reuses authentication glass and blurs only the owning window while this dialog is visible. */
+    public static void useGlassSurface(Dialog<?> dialog) {
+        if (dialog == null || dialog.getDialogPane() == null) return;
+        DialogPane pane = dialog.getDialogPane();
+        if (pane.getProperties().putIfAbsent("glass-dialog-installed", Boolean.TRUE) != null) return;
+        pane.getStyleClass().add("auth-glass-card");
+        Node[] backdrop = new Node[1];
+        javafx.scene.effect.Effect[] previousEffect = new javafx.scene.effect.Effect[1];
+        javafx.scene.effect.GaussianBlur blur = new javafx.scene.effect.GaussianBlur(8);
+        dialog.showingProperty().addListener((obs, before, showing) -> {
+            if (showing) {
+                Window owner = dialog.getOwner();
+                if (owner == null || owner.getScene() == null) return;
+                Node shell = owner.getScene().lookup("#primaryShell");
+                backdrop[0] = shell != null ? shell : owner.getScene().getRoot();
+                previousEffect[0] = backdrop[0].getEffect();
+                backdrop[0].setEffect(blur);
+            } else {
+                if (backdrop[0] != null && backdrop[0].getEffect() == blur) {
+                    backdrop[0].setEffect(previousEffect[0]);
+                }
+                backdrop[0] = null;
+                previousEffect[0] = null;
+            }
+        });
+    }
+
     /**
      * Styles any JavaFX Dialog or Alert according to the Soft Profile contract.
      */

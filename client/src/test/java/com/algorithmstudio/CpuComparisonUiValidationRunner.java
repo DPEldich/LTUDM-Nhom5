@@ -572,8 +572,8 @@ public final class CpuComparisonUiValidationRunner extends Application {
             require(modal.getTableComparison().getItems().isEmpty(), "tableComparison items cleanly emptied");
             require(modal.getRowsWaitContainer().getChildren().isEmpty(), "rowsWaitContainer cleanly emptied");
             require(modal.getRowsTurnaroundContainer().getChildren().isEmpty(), "rowsTurnaroundContainer cleanly emptied");
-            require("6 thuật toán • Cùng bộ dữ liệu".equals(modal.getLblModalSubtitle().getText()), "loading subtitle has user-facing placeholder");
-            require(!modal.getLblModalSubtitle().getText().contains("N tiến trình"), "no literal 'N tiến trình' placeholder");
+            require(modal.getModalRoot().lookup("#lblModalSubtitle") == null, "Removed header stays absent during loading");
+            require(modal.getModalRoot().lookup(".comparison-config-strip") == null, "Configuration strip is removed");
 
             // 5E: Large valid metric rendering (up to 32-bit float ranges)
             CpuComparisonResult largeResult = createSyntheticResult(dummySnap,
@@ -582,7 +582,7 @@ public final class CpuComparisonUiValidationRunner extends Application {
                     new double[]{1234567.89, 9876543.21, 500000.00, 250000.00, 100000.00, 50000.00});
 
             modal.setReadyState(dummySnap, largeResult);
-            require("6 thuật toán • 4 tiến trình • Cùng bộ dữ liệu".equals(modal.getLblModalSubtitle().getText()), "ready state displays accurate process count in subtitle");
+            require(modal.getCurrentSnapshot().getProcesses().size() == 4, "Comparison retains the original process snapshot");
             require(modal.getRowsWaitContainer().getChildren().size() == 6, "6 large metric rows rendered");
 
             // Check that row values have 104px pref width and format with 2 decimals
@@ -627,36 +627,18 @@ public final class CpuComparisonUiValidationRunner extends Application {
             scene.getRoot().applyCss();
             scene.getRoot().layout();
             var m = main.getCpuComparisonModalController();
-            require(m.getConfigChipsBox() != null, "configChipsBox is bound");
-            require(m.getConfigChipsBox() instanceof FlowPane, "configChipsBox is a FlowPane");
-            FlowPane fp = m.getConfigChipsBox();
-            require(fp.getHgap() == 8.0 && fp.getVgap() == 6.0, "FlowPane gap styling preserved");
+            require(m.getModalRoot().lookup(".comparison-config-strip") == null, "Configuration strip remains absent");
+            require(m.getModalRoot().lookup("#iconModalHead") == null, "Header icon is removed");
+            require(m.getModalRoot().lookup(".comparison-title") == null, "Header title is removed");
+            require(m.getCurrentSnapshot().getQuantum() == Integer.MAX_VALUE, "Max quantum remains in the comparison snapshot");
+            require(m.getCurrentSnapshot().getMlfqQ0() == Integer.MAX_VALUE, "MLFQ configuration remains intact");
 
-            Label mlfqChip = m.getChipMlfqConfig();
-            require(mlfqChip.isWrapText(), "MLFQ chip has wrapText enabled");
-            String mlfqText = mlfqChip.getText();
-            require("MLFQ: Q0=2147483647, Q1=2147483647, Q2=2147483647 • Boost=2147483647".equals(mlfqText),
-                    "MLFQ chip displays all 4 complete 2147483647 values: " + mlfqText);
-            require(!mlfqText.contains("ms") && !mlfqText.contains("tick"), "No ms units in MLFQ chip text");
-
-            Label rrChip = m.getChipRrQuantum();
-            require("RR: q=2147483647".equals(rrChip.getText()), "RR chip displays full max quantum");
-            require(!rrChip.getText().contains("ms") && !rrChip.getText().contains("tick"), "No ms units in RR chip");
-
-            Label priorityChip = m.getChipPriorityMode();
-            require(!priorityChip.getText().contains("ms") && !priorityChip.getText().contains("tick"), "No ms units in Priority chip");
-
-            // Header icon check (uses icon-primary and is visible)
-            require(m.getIconModalHead() != null, "Header icon container exists");
-            require(!m.getIconModalHead().getChildren().isEmpty(), "Header icon has graphic");
-            require(m.getIconModalHead().getChildren().get(0).getStyleClass().contains("icon-primary"), "Header icon uses icon-primary");
-
-            // Capture screenshot showing complete 2147483647 values in FlowPane at small viewport
+            // Capture result cards with the removed configuration strip.
             var snap = scene.snapshot(null);
-            File out = SCREENSHOT_DIR.resolve("adv02_mlfq_intmax_flowpane.png").toFile();
+            File out = SCREENSHOT_DIR.resolve("adv02_mlfq_intmax_comparison.png").toFile();
             try {
                 ImageIO.write(SwingFXUtils.fromFXImage(snap, null), "png", out);
-                require(out.exists() && out.length() > 0, "MLFQ IntMAX FlowPane screenshot saved");
+                require(out.exists() && out.length() > 0, "MLFQ IntMAX comparison screenshot saved");
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }

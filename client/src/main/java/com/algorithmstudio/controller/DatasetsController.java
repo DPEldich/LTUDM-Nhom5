@@ -410,6 +410,12 @@ public class DatasetsController implements Initializable {
         }
     }
 
+    private <T> Optional<T> showDatasetDialog(Dialog<T> dialog) {
+        dialog.getDialogPane().getStyleClass().add("dataset-dialog");
+        DialogHelper.useGlassSurface(dialog);
+        return dialog.showAndWait();
+    }
+
     private javafx.stage.Window getWindow() {
         if (paginationBox != null && paginationBox.getScene() != null) {
             return paginationBox.getScene().getWindow();
@@ -432,7 +438,7 @@ public class DatasetsController implements Initializable {
         Alert alert = DialogHelper.createAlert(Alert.AlertType.ERROR, "Thao tác Star thất bại", header, content, getWindow());
         this.activeDialog = alert;
         try {
-            alert.showAndWait();
+            showDatasetDialog(alert);
         } finally {
             if (this.activeDialog == alert) {
                 this.activeDialog = null;
@@ -1230,7 +1236,7 @@ public class DatasetsController implements Initializable {
         }
         if (item == null || item.getId() == null || item.getId().isBlank()) {
             Alert alert = DialogHelper.createAlert(Alert.AlertType.ERROR, "Lỗi nạp dữ liệu", "Bộ dữ liệu không hợp lệ", "Thông tin bộ dữ liệu không tồn tại.", getWindow());
-            alert.showAndWait();
+            showDatasetDialog(alert);
             return;
         }
         String idempotencyKey = UUID.randomUUID().toString();
@@ -1263,12 +1269,12 @@ public class DatasetsController implements Initializable {
                     if (ex != null) {
                         String msg = ex.getCause() != null ? ex.getCause().getMessage() : ex.getMessage();
                         Alert alert = DialogHelper.createAlert(Alert.AlertType.ERROR, "Lỗi nạp dữ liệu", "Không thể nạp bộ dữ liệu", msg != null ? msg : "Yêu cầu nạp thất bại.", getWindow());
-                        alert.showAndWait();
+                        showDatasetDialog(alert);
                         return;
                     }
                     if (detail == null || detail.getCanonicalData() == null || detail.getCanonicalData().isBlank()) {
                         Alert alert = DialogHelper.createAlert(Alert.AlertType.ERROR, "Lỗi nạp dữ liệu", "Dữ liệu bộ dữ liệu không hợp lệ", "Bộ dữ liệu không chứa nội dung dữ liệu hợp lệ.", getWindow());
-                        alert.showAndWait();
+                        showDatasetDialog(alert);
                         return;
                     }
                     if ("GRAPH".equalsIgnoreCase(detail.getType())) {
@@ -1313,7 +1319,7 @@ public class DatasetsController implements Initializable {
                 Alert alert = DialogHelper.createAlert(Alert.AlertType.WARNING, "Cấu hình chưa đủ điều kiện", "Đồ thị cần tối thiểu 10 đỉnh",
                         "Bộ dữ liệu đồ thị yêu cầu tối thiểu 10 đỉnh (hiện tại có "
                         + (nodes != null ? nodes.size() : 0) + " đỉnh). Vui lòng thêm đỉnh trong không gian làm việc Đồ thị trước khi lưu.", getWindow());
-                alert.showAndWait();
+                showDatasetDialog(alert);
                 return;
             }
             Set<String> nodeSet = new HashSet<>();
@@ -1325,18 +1331,18 @@ public class DatasetsController implements Initializable {
             if (src != null && !nodeSet.contains(src)) {
                 Alert alert = DialogHelper.createAlert(Alert.AlertType.WARNING, "Đỉnh xuất phát không hợp lệ", "Đỉnh source không có trong đồ thị",
                         "Đỉnh xuất phát '" + src + "' không tồn tại trong danh sách đỉnh của đồ thị.", getWindow());
-                alert.showAndWait();
+                showDatasetDialog(alert);
                 return;
             }
             if (dst != null && !nodeSet.contains(dst)) {
                 Alert alert = DialogHelper.createAlert(Alert.AlertType.WARNING, "Đỉnh đích không hợp lệ", "Đỉnh destination không có trong đồ thị",
                         "Đỉnh đích '" + dst + "' không tồn tại trong danh sách đỉnh của đồ thị.", getWindow());
-                alert.showAndWait();
+                showDatasetDialog(alert);
                 return;
             }
         } catch (Exception e) {
             Alert alert = DialogHelper.createAlert(Alert.AlertType.ERROR, "Lỗi dữ liệu đồ thị", "Dữ liệu đồ thị không hợp lệ", e.getMessage(), getWindow());
-            alert.showAndWait();
+            showDatasetDialog(alert);
             return;
         }
 
@@ -1362,7 +1368,7 @@ public class DatasetsController implements Initializable {
             metadata = cc.getConfigMetadata();
         } catch (IllegalArgumentException e) {
             Alert alert = DialogHelper.createAlert(Alert.AlertType.ERROR, "Lỗi cấu hình CPU", "Cấu hình không hợp lệ", e.getMessage(), getWindow());
-            alert.showAndWait();
+            showDatasetDialog(alert);
             return;
         }
 
@@ -1374,12 +1380,12 @@ public class DatasetsController implements Initializable {
                 Alert alert = DialogHelper.createAlert(Alert.AlertType.WARNING, "Cấu hình chưa đủ điều kiện", "CPU cần tối thiểu 4 tiến trình",
                         "Bộ dữ liệu CPU yêu cầu tối thiểu 4 tiến trình (hiện tại có "
                         + (procs != null ? procs.size() : 0) + " tiến trình). Vui lòng thêm tiến trình trong không gian làm việc CPU trước khi lưu.", getWindow());
-                alert.showAndWait();
+                showDatasetDialog(alert);
                 return;
             }
         } catch (Exception e) {
             Alert alert = DialogHelper.createAlert(Alert.AlertType.ERROR, "Lỗi dữ liệu CPU", "Dữ liệu CPU không hợp lệ", e.getMessage(), getWindow());
-            alert.showAndWait();
+            showDatasetDialog(alert);
             return;
         }
 
@@ -1527,7 +1533,7 @@ public class DatasetsController implements Initializable {
             }));
         });
 
-        dialog.showAndWait();
+        showDatasetDialog(dialog);
     }
 
     private void handleEditDataset(DatasetSummaryDto item) {
@@ -1547,7 +1553,7 @@ public class DatasetsController implements Initializable {
                     }
                     if (ex != null) {
                         Alert alert = DialogHelper.createAlert(Alert.AlertType.ERROR, "Lỗi", "Không thể tải thông tin bộ dữ liệu", ex.getMessage(), getWindow());
-                        alert.showAndWait();
+                        showDatasetDialog(alert);
                         return;
                     }
                     showEditDialog(detail);
@@ -1686,7 +1692,7 @@ public class DatasetsController implements Initializable {
             }));
         });
 
-        dialog.showAndWait();
+        showDatasetDialog(dialog);
     }
 
     private void handleToggleVisibility(DatasetSummaryDto item) {
@@ -1712,7 +1718,7 @@ public class DatasetsController implements Initializable {
                 getWindow()
         );
 
-        Optional<ButtonType> result = confirm.showAndWait();
+        Optional<ButtonType> result = showDatasetDialog(confirm);
         if (result.isPresent() && (result.get().getButtonData() == ButtonBar.ButtonData.OK_DONE || result.get() == ButtonType.OK)) {
             long epoch = requestEpoch.get();
             long generation = controllerGeneration.get();
@@ -1733,7 +1739,7 @@ public class DatasetsController implements Initializable {
                                 errMsg = "Bộ dữ liệu đã bị cập nhật ở phiên khác. Danh sách sẽ được tự động làm mới.";
                             }
                             Alert alert = DialogHelper.createAlert(Alert.AlertType.ERROR, "Lỗi thay đổi quyền hiển thị", errHeader, errMsg, getWindow());
-                            alert.showAndWait();
+                            showDatasetDialog(alert);
                         }
                         fetchDatasets();
                     }));
@@ -1754,7 +1760,7 @@ public class DatasetsController implements Initializable {
                 getWindow()
         );
 
-        Optional<ButtonType> result = confirm.showAndWait();
+        Optional<ButtonType> result = showDatasetDialog(confirm);
         if (result.isPresent() && (result.get().getButtonData() == ButtonBar.ButtonData.OK_DONE || result.get() == ButtonType.OK)) {
             long epoch = requestEpoch.get();
             long generation = controllerGeneration.get();
@@ -1769,7 +1775,7 @@ public class DatasetsController implements Initializable {
                         if (ex != null) {
                             Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
                             Alert alert = DialogHelper.createAlert(Alert.AlertType.ERROR, "Lỗi xóa dữ liệu", "Không thể xóa bộ dữ liệu", cause.getMessage(), getWindow());
-                            alert.showAndWait();
+                            showDatasetDialog(alert);
                         }
                         fetchDatasets();
                     }));

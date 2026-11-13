@@ -30,8 +30,6 @@ public class CpuComparisonModalController implements Initializable {
     // FXML Bindings - Root & Header
     @FXML private VBox modalRoot;
     @FXML private HBox modalHeader;
-    @FXML private StackPane iconModalHead;
-    @FXML private Label lblModalSubtitle;
     @FXML private Button btnCloseHeader;
 
     // FXML Bindings - State Views
@@ -50,10 +48,6 @@ public class CpuComparisonModalController implements Initializable {
     @FXML private VBox readyContent;
 
     // Config Strip
-    @FXML private FlowPane configChipsBox;
-    @FXML private Label chipRrQuantum;
-    @FXML private Label chipPriorityMode;
-    @FXML private Label chipMlfqConfig;
 
     // Chart Cards & Rows Containers
     @FXML private VBox cardsContainer;
@@ -99,9 +93,6 @@ public class CpuComparisonModalController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         // Setup Header & Close Icons
-        if (iconModalHead != null) {
-            iconModalHead.getChildren().setAll(IconHelper.createIcon("bar-chart-3", 18, "icon-primary"));
-        }
         if (btnCloseHeader != null) {
             btnCloseHeader.setGraphic(IconHelper.createIcon("x", 16, "icon-muted"));
             btnCloseHeader.setOnAction(e -> handleClose());
@@ -327,12 +318,6 @@ public class CpuComparisonModalController implements Initializable {
         this.currentSnapshot = null;
         this.currentResult = null;
 
-        if (lblModalSubtitle != null) {
-            lblModalSubtitle.setText("6 thuật toán • Cùng bộ dữ liệu");
-        }
-        if (chipRrQuantum != null) chipRrQuantum.setText("");
-        if (chipPriorityMode != null) chipPriorityMode.setText("");
-        if (chipMlfqConfig != null) chipMlfqConfig.setText("");
 
         if (lblWaitScale != null) lblWaitScale.setText("");
         if (lblTurnaroundScale != null) lblTurnaroundScale.setText("");
@@ -438,24 +423,6 @@ public class CpuComparisonModalController implements Initializable {
             readyScrollPane.setVisible(true);
             readyScrollPane.setManaged(true);
             readyScrollPane.setVvalue(0.0);
-        }
-
-        // Subtitle
-        if (lblModalSubtitle != null) {
-            lblModalSubtitle.setText("6 thuật toán • " + snapshot.getProcesses().size() + " tiến trình • Cùng bộ dữ liệu");
-        }
-
-        // Config Strip Chips
-        if (chipRrQuantum != null) {
-            chipRrQuantum.setText("RR: q=" + snapshot.getQuantum());
-        }
-        if (chipPriorityMode != null) {
-            String pDesc = snapshot.getPriorityMode().contains("Lower") ? "Thấp hơn = Ưu tiên hơn" : "Cao hơn = Ưu tiên hơn";
-            chipPriorityMode.setText("Priority: " + pDesc);
-        }
-        if (chipMlfqConfig != null) {
-            chipMlfqConfig.setText(String.format("MLFQ: Q0=%d, Q1=%d, Q2=%d • Boost=%d",
-                    snapshot.getMlfqQ0(), snapshot.getMlfqQ1(), snapshot.getMlfqQ2(), snapshot.getMlfqBoost()));
         }
 
         // Render Chart Cards (Fixed 6 algorithm order)
@@ -747,11 +714,5 @@ public class CpuComparisonModalController implements Initializable {
     public Label getLblErrorGuidance() { return lblErrorGuidance; }
     public CpuComparisonSnapshot getCurrentSnapshot() { return currentSnapshot; }
     public CpuComparisonResult getCurrentResult() { return currentResult; }
-    public FlowPane getConfigChipsBox() { return configChipsBox; }
-    public Label getChipRrQuantum() { return chipRrQuantum; }
-    public Label getChipPriorityMode() { return chipPriorityMode; }
-    public Label getChipMlfqConfig() { return chipMlfqConfig; }
-    public Label getLblModalSubtitle() { return lblModalSubtitle; }
-    public StackPane getIconModalHead() { return iconModalHead; }
     public double getLastKnownBodyWidth() { return lastKnownBodyWidth; }
 }

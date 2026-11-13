@@ -43,23 +43,20 @@
    2. Main Modal Card Container (Matches Advanced Input Architecture)
    ----------------------------------------------------------------------------- */
 .comparison-modal-root {
-    -fx-background-color: -color-bg-raised;
-    -fx-border-color: -color-border;
     -fx-border-width: 1px;
     -fx-border-radius: 16px;
     -fx-background-radius: 16px;
     -fx-padding: 0;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.22), 18, 0, 0, 5);
 }
 
 /* -----------------------------------------------------------------------------
    3. Modal Header
    ----------------------------------------------------------------------------- */
 .comparison-modal-root .comparison-header {
-    -fx-padding: 14px 20px;
-    -fx-background-color: -color-bg-raised;
+    -fx-padding: 6px 14px;
+    -fx-background-color: transparent;
     -fx-background-radius: 16px 16px 0 0;
-    -fx-alignment: CENTER_LEFT;
+    -fx-alignment: CENTER_RIGHT;
 }
 
 .comparison-modal-root .comparison-header-icon-box {
@@ -121,7 +118,7 @@
    ----------------------------------------------------------------------------- */
 .comparison-modal-root .comparison-state-view {
     -fx-padding: 48px 24px;
-    -fx-background-color: -color-bg-base;
+    -fx-background-color: transparent;
     -fx-alignment: CENTER;
 }
 
@@ -177,12 +174,12 @@
 }
 
 .comparison-modal-root .comparison-scroll-pane > .viewport {
-    -fx-background-color: -color-bg-base;
+    -fx-background-color: transparent;
 }
 
 .comparison-modal-root .comparison-body {
     -fx-padding: 16px 20px;
-    -fx-background-color: -color-bg-base;
+    -fx-background-color: transparent;
     -fx-spacing: 16px;
 }
 
@@ -444,7 +441,7 @@
    ----------------------------------------------------------------------------- */
 .comparison-modal-root .comparison-footer {
     -fx-padding: 12px 20px;
-    -fx-background-color: -color-bg-raised;
+    -fx-background-color: transparent;
     -fx-background-radius: 0 0 16px 16px;
     -fx-alignment: CENTER_LEFT;
 }

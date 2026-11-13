@@ -1101,3 +1101,23 @@
     -fx-stroke: #22C55E;
     -fx-stroke-width: 1.5px;
 }
+
+/* Dataset dialogs use the same single-line field height as account popups. */
+.dataset-dialog .floating-field-wrapper {
+    -fx-min-height: 54px;
+}
+
+.dataset-dialog .text-field,
+.dataset-dialog .combo-box {
+    -fx-min-height: 46px;
+    -fx-pref-height: 46px;
+    -fx-font-size: 14px;
+}
+
+.dataset-dialog .text-area {
+    -fx-font-size: 14px;
+}
+
+.dataset-dialog .header-panel {
+    -fx-background-color: transparent;
+}

@@ -366,6 +366,8 @@ public class InspectorCollapseRegressionTest {
             double initialWidth = scrollPane.getWidth();
             assertEquals(300.0, initialWidth, 2.0, "CPU inspector initial expanded width must be 300px");
 
+            double expandedHeight = scrollPane.getHeight();
+
             // Collapse inspector
             helper.setCollapsed(true, false);
             root.applyCss();
@@ -373,6 +375,7 @@ public class InspectorCollapseRegressionTest {
 
             assertTrue(helper.isCollapsed(), "Helper must report collapsed state");
             assertEquals(52.0, scrollPane.getWidth(), 1.0, "Collapsed scrollPane must have width 52px");
+            assertEquals(54, scrollPane.getHeight(), 1, "Collapsed inspector must fit just the restore button");
 
             StackPane restoreIcon = helper.getRestoreIconBox();
             assertNotNull(restoreIcon, "restoreIconBox must exist");
@@ -381,6 +384,7 @@ public class InspectorCollapseRegressionTest {
 
             Bounds iconBounds = restoreIcon.localToScene(restoreIcon.getBoundsInLocal());
             Bounds scrollBounds = scrollPane.localToScene(scrollPane.getBoundsInLocal());
+            assertTrue(iconBounds.getMaxY() <= scrollBounds.getMaxY() + 1, "Restore icon must remain fully visible");
 
             assertTrue(iconBounds.getWidth() > 0 && iconBounds.getHeight() > 0, "Restore icon must have non-zero dimensions");
             assertTrue(iconBounds.getMinX() >= scrollBounds.getMinX() - 1.0,
@@ -399,6 +403,7 @@ public class InspectorCollapseRegressionTest {
             root.layout();
 
             assertFalse(helper.isCollapsed(), "Restoring must expand inspector");
+            assertEquals(expandedHeight, scrollPane.getHeight(), 1, "Expansion restores full inspector height");
             assertEquals(300.0, scrollPane.getWidth(), 2.0, "Restored inspector width must be 300px");
 
             // Verify header constraints restored and title width not truncated
@@ -454,6 +459,8 @@ public class InspectorCollapseRegressionTest {
 
             assertEquals(280.0, scrollPane.getWidth(), 2.0, "Graph inspector initial width must be 280px");
 
+            double expandedHeight = scrollPane.getHeight();
+
             // Collapse inspector
             helper.setCollapsed(true, false);
             root.applyCss();
@@ -461,6 +468,7 @@ public class InspectorCollapseRegressionTest {
 
             assertTrue(helper.isCollapsed());
             assertEquals(52.0, scrollPane.getWidth(), 1.0, "Collapsed scrollPane must have width 52px");
+            assertEquals(54, scrollPane.getHeight(), 1, "Collapsed inspector must fit just the restore button");
 
             StackPane restoreIcon = helper.getRestoreIconBox();
             assertNotNull(restoreIcon);
@@ -468,6 +476,7 @@ public class InspectorCollapseRegressionTest {
 
             Bounds iconBounds = restoreIcon.localToScene(restoreIcon.getBoundsInLocal());
             Bounds scrollBounds = scrollPane.localToScene(scrollPane.getBoundsInLocal());
+            assertTrue(iconBounds.getMaxY() <= scrollBounds.getMaxY() + 1, "Restore icon must remain fully visible");
 
             assertTrue(iconBounds.getWidth() > 0 && iconBounds.getHeight() > 0);
             assertTrue(iconBounds.getMinX() >= scrollBounds.getMinX() - 1.0,
@@ -484,6 +493,7 @@ public class InspectorCollapseRegressionTest {
             root.layout();
 
             assertFalse(helper.isCollapsed(), "Restoring must expand inspector");
+            assertEquals(expandedHeight, scrollPane.getHeight(), 1, "Expansion restores full inspector height");
             assertEquals(280.0, scrollPane.getWidth(), 2.0);
 
             // Verify header constraints restored and title width not truncated

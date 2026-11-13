@@ -52,7 +52,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * - Exact restoration of previous shell effect on all exit paths (normal close, Escape, modal replacement, dispose, session changes).
  * - Idempotent cleanup: sentinel effect preserved across simulation, ordinary modals, and disposal.
  * - Direct CPU<->Graph switching clears owners and preserves original shell effect across round-trip.
- * - One tone brighter local theme styling in light and dark modes resolved on root and inner cards.
+ * - Authentication glass shells and readable inner cards in light and dark themes.
  * - ComboBox speed values (0.5×, 1.0×, 2.0×) render completely without truncation.
  * - Real JavaFX visual capture generation under target/simulation-appearance with valid trace fixtures.
  */
@@ -222,6 +222,37 @@ public class SimulationModalAppearanceTest {
         return dir;
     }
 
+    private static void assertAuthGlass(Region surface, String theme) {
+        Region reference = new Region();
+        reference.getStyleClass().add("auth-glass-card");
+        StackPane referenceRoot = new StackPane(reference);
+        referenceRoot.getStyleClass().add("theme-" + theme);
+        Scene referenceScene = new Scene(referenceRoot, 200, 120);
+        referenceScene.getStylesheets().setAll(ThemeManager.getThemeStylesheets(theme));
+        referenceRoot.applyCss();
+        referenceRoot.layout();
+
+        assertTrue(surface.getStyleClass().contains("auth-glass-card"));
+        assertEquals(reference.getBackground().getFills().size(), surface.getBackground().getFills().size());
+        for (int i = 0; i < reference.getBackground().getFills().size(); i++) {
+            assertEquals(reference.getBackground().getFills().get(i).getFill(),
+                    surface.getBackground().getFills().get(i).getFill(), "Simulation shares the auth glass gradients");
+        }
+        assertEquals(reference.getBorder().getStrokes().get(0).getTopStroke(),
+                surface.getBorder().getStrokes().get(0).getTopStroke(), "Reflective glass edge matches authentication");
+        assertEquals(1, surface.getOpacity(), 0.001, "Only the background is translucent, keeping text crisp");
+        List<String> sections = surface.getStyleClass().contains("comparison-modal-root")
+                ? List.of(".comparison-header", ".comparison-footer")
+                : List.of(".simulation-header", ".simulation-footer");
+        for (String section : sections) {
+            Region region = (Region) surface.lookup(section);
+            assertNotNull(region);
+            for (var fill : region.getBackground().getFills()) {
+                assertEquals(Color.TRANSPARENT, fill.getFill(), "Header and footer reveal the shared glass surface");
+            }
+        }
+    }
+
     @Test
     @DisplayName("SIM-APPEARANCE-01: Graph simulation applies blur to shell, leaves popup sharp, and clears on close")
     void testGraphSimulationAppliesBlurAndDimming() throws Exception {
@@ -335,15 +366,15 @@ public class SimulationModalAppearanceTest {
                     "Sentinel effect must be restored after simulation modal close");
 
             // 3. Open ordinary modal (non-simulation dialog)
-            main.openCpuComparisonModal(new Button());
-            assertTrue(main.isCpuComparisonModalActive());
+            main.openApiModal();
+            assertTrue(main.getModalOverlay().isVisible());
             assertFalse(main.isSimulationBlurActive());
             assertSame(sentinel, main.getPrimaryShell().getEffect(),
                     "Sentinel effect must NOT be overwritten when ordinary modal opens");
 
             // 4. Close ordinary modal -> clearSimulationAppearance is idempotent
             main.closeModal();
-            assertFalse(main.isCpuComparisonModalActive());
+            assertFalse(main.getModalOverlay().isVisible());
             assertFalse(main.isSimulationBlurActive());
             assertSame(sentinel, main.getPrimaryShell().getEffect(),
                     "Sentinel effect must remain the SAME instance after ordinary modal close");
@@ -425,10 +456,10 @@ public class SimulationModalAppearanceTest {
             assertTrue(main.isSimulationBlurActive());
             assertTrue(main.getModalOverlay().getStyleClass().contains("simulation-backdrop"));
 
-            // Open CPU comparison modal (non-simulation dialog)
-            main.openCpuComparisonModal(new Button());
+            // Open an ordinary API dialog
+            main.openApiModal();
             assertFalse(main.isGraphSimulationModalActive(), "Graph simulation must be closed");
-            assertTrue(main.isCpuComparisonModalActive(), "CPU comparison modal must be active");
+            assertTrue(main.getModalOverlay().isVisible(), "Ordinary modal must be active");
 
             // Simulation blur and simulation-only dimming must be cleared
             assertFalse(main.isSimulationBlurActive(), "Simulation blur must be inactive");
@@ -543,9 +574,9 @@ public class SimulationModalAppearanceTest {
         MainController main = loadMainController(1360, 880, "light");
 
         runOnFx(() -> {
-            // 1. Open non-simulation modal (CpuComparisonModal) to inspect ordinary modal styling
-            CpuComparisonModalController compModal = main.openCpuComparisonModal(new Button());
-            assertNotNull(compModal);
+            // 1. Open an ordinary API dialog to inspect its unchanged styling
+            main.openApiModal();
+            assertFalse(main.getModalCardContainer().getChildren().isEmpty());
             Scene scene = main.getModalOverlay().getScene();
             scene.getRoot().applyCss();
             scene.getRoot().layout();
@@ -612,16 +643,16 @@ public class SimulationModalAppearanceTest {
     }
 
     @Test
-    @DisplayName("SIM-APPEARANCE-01: Verify dark theme resolves brighter surfaces (#353538, #2E2E31) vs normal (#2D2D30, #252526)")
-    void testSimulationStyleBrighterInDarkTheme() throws Exception {
+    @DisplayName("SIM-APPEARANCE-01: Dark simulation uses authentication glass and preserves readable inner cards")
+    void testSimulationGlassMatchesAuthInDarkTheme() throws Exception {
         MainController main = loadMainController(1360, 880, "dark");
 
         runOnFx(() -> {
             Scene scene = main.getModalOverlay().getScene();
 
             // 1. Inspect normal modal surface in dark theme
-            CpuComparisonModalController normalModal = main.openCpuComparisonModal(new Button());
-            assertNotNull(normalModal);
+            main.openApiModal();
+            assertFalse(main.getModalCardContainer().getChildren().isEmpty());
             scene.getRoot().applyCss();
             scene.getRoot().layout();
 
@@ -629,6 +660,7 @@ public class SimulationModalAppearanceTest {
             assertNotNull(normalCard, "Normal modal card must be present");
             assertNotNull(normalCard.getBackground(), "Normal modal card must have background");
             Color normalDarkFill = (Color) normalCard.getBackground().getFills().get(0).getFill();
+            assertEquals(1, normalDarkFill.getOpacity(), 0.001, "Ordinary dialogs keep their opaque surface");
             main.closeModal();
 
             // 2. Inspect CPU simulation modal in dark theme
@@ -641,14 +673,11 @@ public class SimulationModalAppearanceTest {
             scene.getRoot().applyCss();
             scene.getRoot().layout();
 
-            // Check simulation modal root surface resolves brighter (#353538) than normal modal card (#2D2D30)
+            // The shell reuses authentication glass, while data cards retain their readable surface.
             Region simRoot = (Region) main.getModalOverlay().lookup(".simulation-modal-root");
             assertNotNull(simRoot, "Simulation modal root must be present");
             assertNotNull(simRoot.getBackground(), "Simulation modal root must have background");
-            Color simDarkRootFill = (Color) simRoot.getBackground().getFills().get(0).getFill();
-
-            assertTrue(simDarkRootFill.getRed() > normalDarkFill.getRed(),
-                    "Dark simulation modal root (" + simDarkRootFill + ") must resolve brighter than normal modal card (" + normalDarkFill + ")");
+            assertAuthGlass(simRoot, "dark");
 
             // Check inner simulation card resolves brighter (#2E2E31) than standard dark surface (#252526)
             Region simCard = (Region) main.getModalOverlay().lookup(".simulation-card");
@@ -689,6 +718,61 @@ public class SimulationModalAppearanceTest {
 
             main.closeModal();
         });
+    }
+
+    @Test
+    @DisplayName("Comparison popup uses glass, removes the header and configuration strip, and preserves six results")
+    void testComparisonGlassAndResultsAtDesktopAndCompactSizes() throws Exception {
+        for (String theme : List.of("light", "dark")) {
+            for (int width : List.of(1360, 960)) {
+                int height = width == 1360 ? 880 : 640;
+                MainController main = loadMainController(width, height, theme);
+                try {
+                    runOnFx(() -> {
+                        main.showView("cpu");
+                        CpuComparisonModalController modal = main.openCpuComparisonModal(new Button());
+                        assertNotNull(modal);
+                        var snapshot = com.algorithmstudio.service.cpu.CpuComparisonSnapshot.captureFromCanonicalJson("""
+                                [
+                                  {"name":"P1","arrival":0,"burst":5,"priority":2},
+                                  {"name":"P2","arrival":1,"burst":3,"priority":1},
+                                  {"name":"P3","arrival":2,"burst":6,"priority":4},
+                                  {"name":"P4","arrival":3,"burst":2,"priority":3}
+                                ]
+                                """);
+                        var result = new com.algorithmstudio.service.cpu.DefaultCpuComparisonService().compare(snapshot);
+                        modal.setReadyState(snapshot, result);
+                        main.finishSimulationBlurTransition();
+                        Scene scene = main.getModalOverlay().getScene();
+                        scene.getRoot().applyCss();
+                        scene.getRoot().layout();
+                        assertAuthGlass(modal.getModalRoot(), theme);
+                        assertTrue(main.getPrimaryShell().getEffect() instanceof GaussianBlur);
+                        assertTrue(main.getModalOverlay().getStyleClass().contains("glass-modal-backdrop"));
+                        assertNull(modal.getModalRoot().lookup("#iconModalHead"));
+                        assertNull(modal.getModalRoot().lookup("#lblModalSubtitle"));
+                        assertNull(modal.getModalRoot().lookup(".comparison-title"));
+                        assertNull(modal.getModalRoot().lookup(".comparison-config-strip"));
+                        assertEquals(6, modal.getTableComparison().getItems().size());
+                        assertEquals(6, modal.getRowsWaitContainer().getChildren().size());
+                        assertEquals(6, modal.getRowsTurnaroundContainer().getChildren().size());
+                        Region header = (Region) modal.getModalRoot().lookup("#modalHeader");
+                        assertTrue(header.getHeight() <= 48, "Results get a compact header containing only close");
+                        assertNotNull(modal.getBtnCloseHeader().getGraphic());
+                        File file = new File(getTargetOutputDir(), "comparison-glass-" + theme + "-" + width + ".png");
+                        ImageIO.write(SwingFXUtils.fromFXImage(scene.snapshot(null), null), "png", file);
+                        main.closeModal();
+                        assertFalse(main.getModalOverlay().getStyleClass().contains("glass-modal-backdrop"));
+                        assertNull(main.getPrimaryShell().getEffect());
+                    });
+                } finally {
+                    runOnFx(() -> {
+                        main.disposePermanently();
+                        if (testStage != null) { testStage.close(); testStage = null; }
+                    });
+                }
+            }
+        }
     }
 
     @Test
@@ -757,6 +841,7 @@ public class SimulationModalAppearanceTest {
                 scene.getRoot().applyCss();
                 scene.getRoot().layout();
 
+                assertAuthGlass(modal.getModalRoot(), theme);
                 var overviewBounds = overview.localToScene(overview.getLayoutBounds());
                 var closeBounds = modal.getBtnCloseHeader().localToScene(modal.getBtnCloseHeader().getLayoutBounds());
                 assertTrue(overviewBounds.getMaxX() <= closeBounds.getMinX(), "Wrapped summary must leave space for close");
@@ -821,6 +906,7 @@ public class SimulationModalAppearanceTest {
                 scene.getRoot().applyCss();
                 scene.getRoot().layout();
 
+                assertAuthGlass(modal.getModalRoot(), theme);
                 var overviewBounds = overview.localToScene(overview.getLayoutBounds());
                 var closeBounds = modal.getBtnCloseHeader().localToScene(modal.getBtnCloseHeader().getLayoutBounds());
                 assertTrue(overviewBounds.getMaxX() <= closeBounds.getMinX(), "CPU summary leaves room for close");

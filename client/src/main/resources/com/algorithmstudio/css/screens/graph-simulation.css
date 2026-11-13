@@ -76,13 +76,10 @@
    2. Main Modal Container
    ----------------------------------------------------------------------------- */
 .graph-sim-modal-root {
-    -fx-background-color: -color-bg-raised;
-    -fx-border-color: -color-border;
     -fx-border-width: 1px;
     -fx-border-radius: 16px;
     -fx-background-radius: 16px;
     -fx-padding: 0;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.22), 18, 0, 0, 5);
 }
 
 /* -----------------------------------------------------------------------------
@@ -90,7 +87,7 @@
    ----------------------------------------------------------------------------- */
 .graph-sim-modal-root .simulation-header {
     -fx-padding: 14px 20px;
-    -fx-background-color: -color-bg-raised;
+    -fx-background-color: transparent;
     -fx-background-radius: 16px 16px 0 0;
     -fx-alignment: CENTER_LEFT;
 }
@@ -517,7 +514,7 @@
    ----------------------------------------------------------------------------- */
 .graph-sim-modal-root .simulation-footer {
     -fx-padding: 12px 20px;
-    -fx-background-color: -color-bg-raised;
+    -fx-background-color: transparent;
     -fx-background-radius: 0 0 16px 16px;
     -fx-alignment: CENTER_LEFT;
 }

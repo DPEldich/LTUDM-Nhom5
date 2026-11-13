@@ -340,7 +340,10 @@
     -fx-background-color: rgba(18, 12, 32, 0.32);
 }
 
-.auth-glass-card {
+.auth-glass-card,
+.update-modal-surface.auth-glass-card,
+.password-modal-surface.auth-glass-card,
+.custom-dialog-pane.dataset-dialog.auth-glass-card {
     -fx-background-color:
         linear-gradient(to bottom right, rgba(255, 255, 255, 0.16), rgba(248, 242, 255, 0.10)),
         radial-gradient(center 0% 0%, radius 95%, rgba(255, 255, 255, 0.18), transparent);
@@ -352,7 +355,13 @@
 }
 
 .theme-dark .auth-glass-card,
-.theme-dark.auth-root .auth-glass-card {
+.theme-dark.auth-root .auth-glass-card,
+.theme-dark .update-modal-surface.auth-glass-card,
+.theme-dark .password-modal-surface.auth-glass-card,
+.update-modal-surface.auth-glass-card.theme-dark,
+.password-modal-surface.auth-glass-card.theme-dark,
+.theme-dark .custom-dialog-pane.dataset-dialog.auth-glass-card,
+.custom-dialog-pane.dataset-dialog.auth-glass-card.theme-dark {
     -fx-background-color:
         linear-gradient(to bottom right, rgba(35, 29, 69, 0.22), rgba(53, 36, 77, 0.16)),
         radial-gradient(center 0% 0%, radius 95%, rgba(226, 220, 255, 0.06), transparent);

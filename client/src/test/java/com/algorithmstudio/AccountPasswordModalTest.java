@@ -1134,4 +1134,104 @@ public class AccountPasswordModalTest {
         });
     }
 
+    private void captureAccountGlass(MainController main, String theme, String name) throws Exception {
+        Parent sceneRoot = main.getModalOverlay().getScene().getRoot();
+        main.finishSimulationBlurTransition();
+        sceneRoot.applyCss();
+        sceneRoot.layout();
+        javafx.scene.layout.Region surface = (javafx.scene.layout.Region) main.getModalCardContainer().getChildren().get(0);
+        assertTrue(surface.getStyleClass().contains("auth-glass-card"));
+        assertTrue(main.getPrimaryShell().getEffect() instanceof javafx.scene.effect.GaussianBlur);
+        assertTrue(main.getModalOverlay().getStyleClass().contains("glass-modal-backdrop"));
+        assertFalse(main.getModalOverlay().getStyleClass().contains("simulation-backdrop"));
+        assertEquals(1, surface.getOpacity(), 0.001);
+
+        javafx.scene.layout.Region reference = new javafx.scene.layout.Region();
+        reference.getStyleClass().add("auth-glass-card");
+        StackPane referenceRoot = new StackPane(reference);
+        referenceRoot.getStyleClass().add("theme-" + theme);
+        Scene referenceScene = new Scene(referenceRoot, 200, 120);
+        referenceScene.getStylesheets().setAll(ThemeManager.getThemeStylesheets(theme));
+        referenceRoot.applyCss();
+        referenceRoot.layout();
+        assertEquals(reference.getBackground().getFills().size(), surface.getBackground().getFills().size());
+        for (int i = 0; i < reference.getBackground().getFills().size(); i++) {
+            assertEquals(reference.getBackground().getFills().get(i).getFill(),
+                    surface.getBackground().getFills().get(i).getFill());
+        }
+        assertEquals(reference.getBorder().getStrokes().get(0).getTopStroke(),
+                surface.getBorder().getStrokes().get(0).getTopStroke());
+        saveSnapshot(sceneRoot, name + "_" + theme + ".png");
+    }
+
+    @Test
+    void accountPopupsShareAuthGlassAndRestoreTheBackgroundOnCloseOrReplacement() throws Exception {
+        User previousUser = AppState.getInstance().getCurrentUser();
+        String previousTheme = AppState.getInstance().getCurrentTheme();
+        Scene previousScene = ThemeManager.getCurrentScene();
+        boolean previousSuppression = AppState.getInstance().isSuppressCalculationOnNavigation();
+        try {
+            for (String theme : new String[]{"light", "dark"}) {
+                MainController[] main = new MainController[1];
+                javafx.stage.Stage[] stage = new javafx.stage.Stage[1];
+                var sentinel = new javafx.scene.effect.BoxBlur(2, 2, 1);
+                MockPasswordService service = new MockPasswordService();
+                service.emailHandler = (operation, payload) -> {
+                    assertEquals(OperationType.PASSWORD_CHANGE_OTP_SEND, operation);
+                    return CompletableFuture.completedFuture(ResponseEnvelope.success("fixture",
+                            new PasswordChangeOtpSendResponseDto(true, "t***@example.com", 60)));
+                };
+                try {
+                    runFx(() -> {
+                        AppState.getInstance().setCurrentUser(new User("tester", "", "Test User", "Nam", "1990-01-01"));
+                        AppState.getInstance().setCurrentTheme(theme);
+                        AppState.getInstance().setSuppressCalculationOnNavigation(true);
+                        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/main.fxml"));
+                        Parent root = loader.load();
+                        main[0] = loader.getController();
+                        Scene scene = new Scene(root, 1200, 820);
+                        ThemeManager.setScene(scene);
+                        main[0].getPasswordModalController().setPasswordService(service);
+                        stage[0] = new javafx.stage.Stage();
+                        stage[0].setScene(scene);
+                        stage[0].show();
+                        main[0].showView("account");
+                        main[0].getPrimaryShell().setEffect(sentinel);
+                        main[0].openUpdateModal();
+                        captureAccountGlass(main[0], theme, "profile_glass");
+
+                        main[0].openApiModal();
+                        assertSame(sentinel, main[0].getPrimaryShell().getEffect(), "Ordinary popup restores the previous effect");
+                        assertFalse(main[0].getModalOverlay().getStyleClass().contains("glass-modal-backdrop"));
+                        main[0].closeModal();
+                        main[0].openPasswordModal(new Button());
+                    });
+                    drainFxQueue();
+                    runFx(() -> {
+                        assertFalse(main[0].isModalDismissLocked());
+                        captureAccountGlass(main[0], theme, "password_verification_glass");
+                        main[0].closeModal();
+                        assertSame(sentinel, main[0].getPrimaryShell().getEffect());
+                        main[0].openEmailLinkModal(new Button());
+                        captureAccountGlass(main[0], theme, "email_link_glass");
+                        main[0].closeModal();
+                        assertSame(sentinel, main[0].getPrimaryShell().getEffect());
+                        assertFalse(main[0].getModalOverlay().getStyleClass().contains("glass-modal-backdrop"));
+                    });
+                } finally {
+                    runFx(() -> {
+                        if (main[0] != null) main[0].disposePermanently();
+                        if (stage[0] != null) stage[0].close();
+                    });
+                }
+            }
+        } finally {
+            runFx(() -> {
+                AppState.getInstance().setCurrentUser(previousUser);
+                AppState.getInstance().setCurrentTheme(previousTheme);
+                AppState.getInstance().setSuppressCalculationOnNavigation(previousSuppression);
+                ThemeManager.setScene(previousScene);
+            });
+        }
+    }
 }

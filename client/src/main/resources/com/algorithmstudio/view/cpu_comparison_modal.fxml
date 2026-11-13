@@ -3,17 +3,12 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<VBox fx:id="modalRoot" styleClass="comparison-modal-root" spacing="0"
+<VBox fx:id="modalRoot" styleClass="comparison-modal-root, auth-glass-card" spacing="0" accessibleText="So sánh 6 thuật toán lập lịch CPU"
       xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.algorithmstudio.controller.CpuComparisonModalController">
 
     <!-- 1. FIXED HEADER -->
-    <HBox fx:id="modalHeader" styleClass="comparison-header" spacing="12" alignment="CENTER_LEFT">
-        <StackPane fx:id="iconModalHead" styleClass="comparison-header-icon-box" />
-        <VBox spacing="2" HBox.hgrow="ALWAYS">
-            <Label text="So sánh thuật toán" styleClass="comparison-title" />
-            <Label fx:id="lblModalSubtitle" text="6 thuật toán • Cùng bộ dữ liệu" styleClass="comparison-subtitle" />
-        </VBox>
+    <HBox fx:id="modalHeader" styleClass="comparison-header" spacing="12" alignment="CENTER_RIGHT">
         <Button fx:id="btnCloseHeader" styleClass="modal-close-btn" accessibleText="Đóng so sánh thuật toán" />
     </HBox>
 
@@ -41,16 +36,6 @@
         <!-- 2C. Ready Scrollable View -->
         <ScrollPane fx:id="readyScrollPane" styleClass="comparison-scroll-pane" fitToWidth="true" visible="false" managed="false">
             <VBox fx:id="readyContent" styleClass="comparison-body" spacing="16">
-                <!-- Config Parameters Strip -->
-                <VBox styleClass="comparison-config-strip" spacing="6">
-                    <FlowPane fx:id="configChipsBox" hgap="8" vgap="6" alignment="CENTER_LEFT">
-                        <Label fx:id="chipRrQuantum" text="RR: q=3" styleClass="comparison-chip" wrapText="true" />
-                        <Label fx:id="chipPriorityMode" text="Priority: Thấp hơn = ưu tiên hơn" styleClass="comparison-chip" wrapText="true" />
-                        <Label fx:id="chipMlfqConfig" text="MLFQ: Q0=2, Q1=4, Q2=8 • Boost=20" styleClass="comparison-chip" wrapText="true" />
-                    </FlowPane>
-                    <Label text="Đơn vị: đơn vị thời gian • Giả định: không I/O, thời gian chuyển ngữ cảnh = 0" styleClass="comparison-config-note" />
-                </VBox>
-
                 <!-- Cards Container (Switches between HBox when >= 900 and VBox when < 900) -->
                 <VBox fx:id="cardsContainer" spacing="16" styleClass="comparison-cards-container">
                     <!-- Avg WT Card -->

@@ -10,6 +10,7 @@
       prefWidth="560" maxWidth="580" maxHeight="-Infinity" spacing="0">
     <styleClass>
         <String fx:value="dialog-surface" />
+        <String fx:value="auth-glass-card" />
         <String fx:value="update-modal-surface" />
     </styleClass>
 

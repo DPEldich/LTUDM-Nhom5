@@ -936,7 +936,9 @@
 }
 
 .modal-backdrop.simulation-backdrop,
-.modal-overlay.simulation-backdrop {
+.modal-overlay.simulation-backdrop,
+.modal-backdrop.glass-modal-backdrop,
+.modal-overlay.glass-modal-backdrop {
     -fx-background-color: rgba(0, 0, 0, 0.25);
 }
 
@@ -1316,6 +1318,9 @@
 
 .inspector-collapsed {
     -fx-padding: 0;
+    -fx-min-height: 54px;
+    -fx-pref-height: 54px;
+    -fx-max-height: 54px;
 }
 
 .cpu-workspace .cpu-inspector-scroll.inspector-collapsed .cpu-inspector,

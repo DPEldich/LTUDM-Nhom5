@@ -3,7 +3,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<VBox fx:id="modalRoot" styleClass="simulation-modal-root" spacing="0" accessibleText="Mô phỏng từng bước lập lịch CPU"
+<VBox fx:id="modalRoot" styleClass="simulation-modal-root, auth-glass-card" spacing="0" accessibleText="Mô phỏng từng bước lập lịch CPU"
       xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.algorithmstudio.controller.CpuSimulationModalController">
 

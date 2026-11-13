@@ -943,6 +943,7 @@ public class MainController implements Initializable {
         authModalController.setTab(tab);
         authModalController.updateCloseButtonVisibility();
 
+        clearSimulationAppearance();
         modalCardContainer.getChildren().setAll(authModalNode);
 
         // When not logged in, overlay is 100% solid, hiding the dashboard completely
@@ -981,6 +982,7 @@ public class MainController implements Initializable {
 
         modalOverlay.getStyleClass().remove("modal-overlay-solid");
         modalCardContainer.getChildren().setAll(updateModalNode);
+        applyGlassModalAppearance();
         modalOverlay.setVisible(true);
         modalOverlay.setManaged(true);
         modalOverlay.requestFocus();
@@ -1023,6 +1025,7 @@ public class MainController implements Initializable {
 
         modalOverlay.getStyleClass().remove("modal-overlay-solid");
         modalCardContainer.getChildren().setAll(passwordModalNode);
+        applyGlassModalAppearance();
         modalOverlay.setVisible(true);
         modalOverlay.setManaged(true);
         modalOverlay.requestFocus();
@@ -1077,6 +1080,7 @@ public class MainController implements Initializable {
         if (isCpuComparisonModalActive || isCpuSimulationModalActive || isGraphSimulationModalActive) closeModal();
         if (apiModalNode == null) return;
         modalOverlay.getStyleClass().remove("modal-overlay-solid");
+        clearSimulationAppearance();
         modalCardContainer.getChildren().setAll(apiModalNode);
         modalOverlay.setVisible(true);
         modalOverlay.setManaged(true);
@@ -1118,6 +1122,7 @@ public class MainController implements Initializable {
         sharedInputModalController.setOnCloseCallback(this::closeModal);
 
         modalOverlay.getStyleClass().remove("modal-overlay-solid");
+        clearSimulationAppearance();
         modalCardContainer.getChildren().setAll(sharedInputModalNode);
         modalOverlay.setVisible(true);
         modalOverlay.setManaged(true);
@@ -1242,7 +1247,9 @@ public class MainController implements Initializable {
 
         isCpuComparisonModalActive = true;
         modalOverlay.getStyleClass().remove("modal-overlay-solid");
+        clearSimulationAppearance();
         modalCardContainer.getChildren().setAll(cpuComparisonModalNode);
+        applyGlassModalAppearance();
         modalOverlay.setVisible(true);
         modalOverlay.setManaged(true);
         modalOverlay.requestFocus();
@@ -1422,7 +1429,18 @@ public class MainController implements Initializable {
         return graphSimulationModalController;
     }
 
+    private void applyGlassModalAppearance() {
+        applySimulationAppearance();
+        if (modalOverlay != null) {
+            modalOverlay.getStyleClass().remove("simulation-backdrop");
+            if (!modalOverlay.getStyleClass().contains("glass-modal-backdrop")) {
+                modalOverlay.getStyleClass().add("glass-modal-backdrop");
+            }
+        }
+    }
+
     public void applySimulationAppearance() {
+        if (modalOverlay != null) modalOverlay.getStyleClass().remove("glass-modal-backdrop");
         if (modalOverlay != null && !modalOverlay.getStyleClass().contains("simulation-backdrop")) {
             modalOverlay.getStyleClass().add("simulation-backdrop");
         }
@@ -1475,7 +1493,7 @@ public class MainController implements Initializable {
             simulationBlurEffect = null;
         }
         if (modalOverlay != null) {
-            modalOverlay.getStyleClass().remove("simulation-backdrop");
+            modalOverlay.getStyleClass().removeAll("simulation-backdrop", "glass-modal-backdrop");
         }
     }
 
