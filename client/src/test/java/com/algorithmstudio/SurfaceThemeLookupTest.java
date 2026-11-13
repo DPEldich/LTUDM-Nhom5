@@ -10,6 +10,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.Region;
 import javafx.scene.shape.SVGPath;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
@@ -20,6 +21,87 @@ import java.util.logging.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SurfaceThemeLookupTest {
+    @Test void groupedGlassSidebarCollapsesCleanlyInBothThemes() throws Exception {
+        try { Platform.startup(() -> {}); } catch (IllegalStateException alreadyStarted) {}
+        Platform.setImplicitExit(false);
+        Scene previousScene = ThemeManager.getCurrentScene();
+        User previousUser = AppState.getInstance().getCurrentUser();
+        String previousTheme = AppState.getInstance().getCurrentTheme();
+        boolean previousCollapsed = AppState.getInstance().isSidebarCollapsed();
+        MainController[] controller = new MainController[1];
+        try {
+            fx(() -> {
+                try {
+                    AppState.getInstance().setCurrentUser(new User("fixture", "", "Demo User", "", ""));
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/main.fxml"));
+                    Parent root = loader.load();
+                    controller[0] = loader.getController();
+                    Scene scene = new Scene(root, 1366, 900);
+                    ThemeManager.setScene(scene);
+                    for (String theme : List.of("light", "dark")) {
+                        AppState.getInstance().setCurrentTheme(theme);
+                        ThemeManager.applyTheme(theme);
+                        for (boolean collapsed : List.of(false, true, false)) {
+                            controller[0].setSidebarState(collapsed);
+                            root.applyCss();
+                            root.layout();
+                            Region sidebar = (Region) root.lookup("#sidebar");
+                            assertEquals(collapsed ? 56 : 248, sidebar.getWidth(), 0.1);
+                            var captions = sidebar.lookupAll(".sidebar-section-label");
+                            assertEquals(3, captions.size());
+                            for (var caption : captions) {
+                                assertEquals(!collapsed, caption.isVisible());
+                                assertEquals(!collapsed, caption.isManaged());
+                            }
+                            for (var node : sidebar.lookupAll(".nav-button")) {
+                                Button nav = (Button) node;
+                                assertEquals(collapsed, nav.getText().isEmpty());
+                                assertNotNull(nav.getTooltip(), "Collapsed icons retain their labels in tooltips");
+                                assertFalse(nav.getAccessibleText().isBlank());
+                                assertEquals(23, ((Region) nav.getGraphic()).getPrefWidth());
+                            }
+                            var image = sidebar.snapshot(null, null);
+                            Color top = image.getPixelReader().getColor(5, 70);
+                            Color bottom = image.getPixelReader().getColor(5, (int) image.getHeight() - 70);
+                            assertNotEquals(top, bottom, "Glass sidebar must retain its tonal gradient");
+                            assertEquals(theme.equals("light"), top.getBrightness() > 0.75, "Surface must adapt to the theme");
+                            for (var caption : captions) {
+                                if (!caption.isVisible()) continue;
+                                var center = sidebar.sceneToLocal(caption.localToScene(0, caption.getLayoutBounds().getHeight() / 2));
+                                Color backdrop = image.getPixelReader().getColor((int) image.getWidth() - 14, (int) center.getY());
+                                double foreground = luminance((Color) ((Label) caption).getTextFill());
+                                double background = luminance(backdrop);
+                                double contrast = (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
+                                assertTrue(contrast >= 4.5, "Section label contrast: " + contrast);
+                            }
+                            java.io.File directory = new java.io.File("target/sidebar-glass");
+                            assertTrue(directory.exists() || directory.mkdirs());
+                            assertTrue(javax.imageio.ImageIO.write(javafx.embed.swing.SwingFXUtils.fromFXImage(image, null), "png",
+                                    new java.io.File(directory, theme + (collapsed ? "-collapsed.png" : "-expanded.png"))));
+                        }
+                    }
+                } catch (java.io.IOException e) { throw new RuntimeException(e); }
+            });
+        } finally {
+            fx(() -> {
+                if (controller[0] != null) controller[0].disposePermanently();
+                AppState.getInstance().setSidebarCollapsed(previousCollapsed);
+                AppState.getInstance().setCurrentUser(previousUser);
+                AppState.getInstance().setCurrentTheme(previousTheme);
+                ThemeManager.setScene(previousScene);
+            });
+        }
+    }
+
+    private static double luminance(Color color) {
+        double[] values = {color.getRed(), color.getGreen(), color.getBlue()};
+        for (int i = 0; i < values.length; i++) {
+            double value = values[i];
+            values[i] = value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+        }
+        return values[0] * 0.2126 + values[1] * 0.7152 + values[2] * 0.0722;
+    }
+
     @Test void sidebarAccountButtonHasNoLookupWarningsFromColdStart() throws Exception {
         try { Platform.startup(() -> {}); } catch (IllegalStateException alreadyStarted) {}
         Platform.setImplicitExit(false);
@@ -52,7 +134,22 @@ class SurfaceThemeLookupTest {
                 } catch (Exception e) { throw new RuntimeException(e); }
             });
             for (String theme : List.of("light", "dark")) {
-                fx(() -> { AppState.getInstance().setCurrentTheme(theme); ThemeManager.applyTheme(theme); });
+                fx(() -> {
+                    AppState.getInstance().setCurrentTheme(theme);
+                    ThemeManager.applyTheme(theme);
+                    Parent root = stage[0].getScene().getRoot();
+                    root.applyCss();
+                    for (String name : List.of("Overview", "Graph", "Cpu", "Datasets", "Contributions", "Account")) {
+                        Button nav = (Button) root.lookup("#btnNav" + name);
+                        StackPane graphic = (StackPane) nav.getGraphic();
+                        assertEquals(23, graphic.getPrefWidth(), name + " icon width");
+                        assertEquals(23, graphic.getPrefHeight(), name + " icon height");
+                        assertEquals(1, graphic.lookupAll(".icon-svg").size(), name + " uses one outline path");
+                        SVGPath path = (SVGPath) graphic.lookup(".icon-svg");
+                        assertEquals(Color.TRANSPARENT, path.getFill(), name + " icon has no fill");
+                        assertEquals(1.8, path.getStrokeWidth(), 0.01, name + " icon stroke width");
+                    }
+                });
                 for (int i = 0; i < 4; i++) {
                     fx(() -> trigger[0].fire());
                     fx(() -> {

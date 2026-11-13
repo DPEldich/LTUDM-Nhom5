@@ -106,7 +106,7 @@
 }
 
 .graph-stat-card {
-    -fx-background-color: #DDE1E8;
+    -fx-background-color: #EDF1F8;
     -fx-border-color: #CBD2DE;
     -fx-border-width: 1px;
     -fx-border-radius: 8px;
@@ -145,7 +145,7 @@
    5. Center/Right Visualization Pane
    ----------------------------------------------------------------------------- */
 .graph-visualization {
-    -fx-background-color: #E6E9EE;
+    -fx-background-color: #F2F5FA;
     -fx-border-color: #D3D8E2;
     -fx-border-width: 1px;
     -fx-border-radius: 12px;
@@ -166,7 +166,7 @@
 
 /* Canvas viewport frame */
 .graph-canvas-frame {
-    -fx-background-color: #F0F3F7;
+    -fx-background-color: #FAFBFD;
     -fx-border-color: #CBD2DE;
     -fx-border-width: 1px;
     -fx-border-radius: 8px;
@@ -183,7 +183,7 @@
    6. Result Strip (Two Rows, Left Aligned)
    ----------------------------------------------------------------------------- */
 .graph-result-strip {
-    -fx-background-color: #DDE1E8;
+    -fx-background-color: #E9EEF6;
     -fx-border-color: #CBD2DE;
     -fx-border-width: 1px;
     -fx-border-radius: 8px;
@@ -208,7 +208,7 @@
 }
 
 .graph-path-chip {
-    -fx-background-color: #E6E9EE;
+    -fx-background-color: #F2F5FA;
     -fx-border-color: #CBD2DE;
     -fx-border-width: 1px;
     -fx-border-radius: 6px;
@@ -278,16 +278,36 @@
 }
 
 .graph-workspace .btn-secondary {
-    -fx-background-color: #DDE1E8;
+    -fx-background-color: #EDF1F8;
     -fx-border-color: #CBD2DE;
     -fx-text-fill: #5A6399;
     -fx-font-weight: 600;
 }
 .graph-workspace .btn-secondary:hover {
-    -fx-background-color: #D3D8E2;
+    -fx-background-color: #E6ECF5;
 }
 .graph-workspace .btn-secondary:pressed {
-    -fx-background-color: #C5CBD6;
+    -fx-background-color: #DCE4F0;
+}
+
+.theme-light .graph-workspace #btnAdvancedGraph {
+    -fx-background-color: #FAFBFE;
+}
+.theme-light .graph-workspace #btnAdvancedGraph:hover {
+    -fx-background-color: #F1F5FB;
+}
+.theme-light .graph-workspace #btnAdvancedGraph:pressed {
+    -fx-background-color: #E7EEF8;
+}
+
+.theme-light .graph-visualization .btn-secondary {
+    -fx-background-color: #E9EEF6;
+}
+.theme-light .graph-visualization .btn-secondary:hover {
+    -fx-background-color: #E1E7F0;
+}
+.theme-light .graph-visualization .btn-secondary:pressed {
+    -fx-background-color: #D5DEEB;
 }
 .root.theme-dark .graph-workspace .btn-secondary,
 .theme-dark .graph-workspace .btn-secondary {

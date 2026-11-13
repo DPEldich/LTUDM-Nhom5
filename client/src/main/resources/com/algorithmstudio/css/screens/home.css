@@ -215,21 +215,27 @@
    4. Overview System Feature Card, Algorithm Nodes, Detail Panel & Add Action
    ----------------------------------------------------------------------------- */
 .overview-page .overview-feature-card {
-    -algo-border-idle: rgba(119, 132, 176, 0.17);
+    -algo-border-idle: linear-gradient(to bottom right, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.34) 48%, rgba(119, 132, 176, 0.24));
+    -node-glass-sheen: linear-gradient(to bottom right, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.12) 46%, rgba(255, 255, 255, 0.04));
     -overview-feature-divider: rgba(115, 124, 172, 0.18);
     -fx-border-radius: 19px;
     -fx-background-radius: 19px;
 }
 .root.theme-dark .overview-page .overview-feature-card,
 .theme-dark .overview-page .overview-feature-card {
-    -algo-border-idle: rgba(177, 189, 245, 0.15);
+    -algo-border-idle: linear-gradient(to bottom right, rgba(211, 224, 255, 0.45), rgba(211, 224, 255, 0.12) 48%, rgba(177, 189, 245, 0.10));
+    -node-glass-sheen: linear-gradient(to bottom right, rgba(219, 230, 255, 0.18), rgba(219, 230, 255, 0.04) 46%, rgba(219, 230, 255, 0.01));
     -overview-feature-divider: rgba(194, 204, 249, 0.17);
 }
 
 /* The node field tints the glass surface beneath it. */
 .overview-page .overview-node-field {
-    -fx-background-color: linear-gradient(to bottom right,
-        rgba(148, 173, 241, 0.20), rgba(180, 167, 235, 0.10) 50%, rgba(215, 177, 241, 0.20));
+    -fx-background-color:
+        radial-gradient(center 8% 8%, radius 85%, rgba(255, 255, 255, 0.76), transparent),
+        radial-gradient(center 95% 90%, radius 75%, rgba(168, 146, 232, 0.28), transparent),
+        linear-gradient(to bottom right, rgba(214, 232, 255, 0.48), rgba(228, 216, 247, 0.40));
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.18));
+    -fx-border-width: 1px;
     -fx-background-radius: 18px 0 0 18px;
     -fx-border-radius: 18px 0 0 18px;
     -fx-padding: 22px 38px 22px 14px;
@@ -238,8 +244,11 @@
 }
 .root.theme-dark .overview-page .overview-node-field,
 .theme-dark .overview-page .overview-node-field {
-    -fx-background-color: linear-gradient(to bottom right,
-        rgba(126, 151, 226, 0.17), rgba(108, 98, 181, 0.08) 50%, rgba(155, 106, 211, 0.17));
+    -fx-background-color:
+        radial-gradient(center 8% 8%, radius 85%, rgba(168, 195, 255, 0.23), transparent),
+        radial-gradient(center 95% 90%, radius 75%, rgba(165, 120, 230, 0.20), transparent),
+        linear-gradient(to bottom right, rgba(75, 99, 157, 0.32), rgba(85, 61, 128, 0.28));
+    -fx-border-color: linear-gradient(to bottom right, rgba(211, 224, 255, 0.32), rgba(211, 224, 255, 0.06));
 }
 
 .overview-page .overview-feature-card.stacked .overview-node-field {
@@ -265,24 +274,24 @@
 }
 
 /* Looked-up Color Tokens (Light Theme) */
-.algo-node-dijkstra { -algo-ink: #375AB4; -algo-bg: #F3F5FC; -algo-bg-hover: #E7EDF9; -algo-bg-selected: #DFE7F8; -algo-border-hover: #B0C2EB99; -algo-border-selected: #375AB4D9; }
-.algo-node-astar    { -algo-ink: #6645A4; -algo-bg: #F6F3FC; -algo-bg-hover: #EEE6F9; -algo-bg-selected: #E6DAF7; -algo-border-hover: #CBBBEB99; -algo-border-selected: #6645A4D9; }
-.algo-node-fcfs     { -algo-ink: #0D726D; -algo-bg: #F0F8F7; -algo-bg-hover: #E0F2F0; -algo-bg-selected: #D2EFEB; -algo-border-hover: #A3D8D499; -algo-border-selected: #0D726DD9; }
-.algo-node-sjf      { -algo-ink: #8B590B; -algo-bg: #FBF7EE; -algo-bg-hover: #F7EED8; -algo-bg-selected: #F3E5C1; -algo-border-hover: #E5CD9A99; -algo-border-selected: #8B590BD9; }
-.algo-node-priority { -algo-ink: #AC355B; -algo-bg: #FCF2F5; -algo-bg-hover: #F8DFE7; -algo-bg-selected: #F4CCD8; -algo-border-hover: #EBA9BE99; -algo-border-selected: #AC355BD9; }
-.algo-node-rr       { -algo-ink: #347641; -algo-bg: #F2F8F3; -algo-bg-hover: #E2F2E5; -algo-bg-selected: #D4EED8; -algo-border-hover: #ACD9B499; -algo-border-selected: #347641D9; }
-.algo-node-srtf     { -algo-ink: #A24920; -algo-bg: #FBF3EE; -algo-bg-hover: #F7E4D8; -algo-bg-selected: #F4D5C2; -algo-border-hover: #EBB89E99; -algo-border-selected: #A24920D9; }
-.algo-node-mlfq     { -algo-ink: #176F9B; -algo-bg: #F1F7FB; -algo-bg-hover: #DEEFF8; -algo-bg-selected: #CFE6F4; -algo-border-hover: #A3D1EB99; -algo-border-selected: #176F9BD9; }
+.algo-node-dijkstra { -algo-ink: #375AB4; -algo-bg: rgba(243, 245, 252, 0.42); -algo-bg-hover: rgba(231, 237, 249, 0.60); -algo-bg-selected: rgba(223, 231, 248, 0.78); -algo-border-hover: #B0C2EB99; -algo-border-selected: #375AB4D9; }
+.algo-node-astar    { -algo-ink: #6645A4; -algo-bg: rgba(246, 243, 252, 0.42); -algo-bg-hover: rgba(238, 230, 249, 0.60); -algo-bg-selected: rgba(230, 218, 247, 0.78); -algo-border-hover: #CBBBEB99; -algo-border-selected: #6645A4D9; }
+.algo-node-fcfs     { -algo-ink: #0D726D; -algo-bg: rgba(240, 248, 247, 0.42); -algo-bg-hover: rgba(224, 242, 240, 0.60); -algo-bg-selected: rgba(210, 239, 235, 0.78); -algo-border-hover: #A3D8D499; -algo-border-selected: #0D726DD9; }
+.algo-node-sjf      { -algo-ink: #8B590B; -algo-bg: rgba(251, 247, 238, 0.42); -algo-bg-hover: rgba(247, 238, 216, 0.60); -algo-bg-selected: rgba(243, 229, 193, 0.78); -algo-border-hover: #E5CD9A99; -algo-border-selected: #8B590BD9; }
+.algo-node-priority { -algo-ink: #AC355B; -algo-bg: rgba(252, 242, 245, 0.42); -algo-bg-hover: rgba(248, 223, 231, 0.60); -algo-bg-selected: rgba(244, 204, 216, 0.78); -algo-border-hover: #EBA9BE99; -algo-border-selected: #AC355BD9; }
+.algo-node-rr       { -algo-ink: #347641; -algo-bg: rgba(242, 248, 243, 0.42); -algo-bg-hover: rgba(226, 242, 229, 0.60); -algo-bg-selected: rgba(212, 238, 216, 0.78); -algo-border-hover: #ACD9B499; -algo-border-selected: #347641D9; }
+.algo-node-srtf     { -algo-ink: #A24920; -algo-bg: rgba(251, 243, 238, 0.42); -algo-bg-hover: rgba(247, 228, 216, 0.60); -algo-bg-selected: rgba(244, 213, 194, 0.78); -algo-border-hover: #EBB89E99; -algo-border-selected: #A24920D9; }
+.algo-node-mlfq     { -algo-ink: #176F9B; -algo-bg: rgba(241, 247, 251, 0.42); -algo-bg-hover: rgba(222, 239, 248, 0.60); -algo-bg-selected: rgba(207, 230, 244, 0.78); -algo-border-hover: #A3D1EB99; -algo-border-selected: #176F9BD9; }
 
 /* Looked-up Color Tokens (Dark Theme) */
-.root.theme-dark .algo-node-dijkstra, .theme-dark .algo-node-dijkstra { -algo-ink: #9BB5FF; -algo-bg: #24273E; -algo-bg-hover: #2B314F; -algo-bg-selected: #303960; -algo-border-hover: #55648F99; -algo-border-selected: #9BB5FFD9; }
-.root.theme-dark .algo-node-astar,    .theme-dark .algo-node-astar    { -algo-ink: #C5A8FF; -algo-bg: #2A253E; -algo-bg-hover: #332B4F; -algo-bg-selected: #3C2F60; -algo-border-hover: #65548F99; -algo-border-selected: #C5A8FFD9; }
-.root.theme-dark .algo-node-fcfs,     .theme-dark .algo-node-fcfs     { -algo-ink: #71D9CE; -algo-bg: #1F2E2D; -algo-bg-hover: #243B39; -algo-bg-selected: #284744; -algo-border-hover: #436B6799; -algo-border-selected: #71D9CED9; }
-.root.theme-dark .algo-node-sjf,      .theme-dark .algo-node-sjf      { -algo-ink: #F4C777; -algo-bg: #332B1E; -algo-bg-hover: #3F3422; -algo-bg-selected: #4C3E25; -algo-border-hover: #78633E99; -algo-border-selected: #F4C777D9; }
-.root.theme-dark .algo-node-priority, .theme-dark .algo-node-priority { -algo-ink: #FA96B4; -algo-bg: #362129; -algo-bg-hover: #442733; -algo-bg-selected: #512D3C; -algo-border-hover: #834A5F99; -algo-border-selected: #FA96B4D9; }
-.root.theme-dark .algo-node-rr,       .theme-dark .algo-node-rr       { -algo-ink: #9DDEAB; -algo-bg: #222F25; -algo-bg-hover: #2A3C2F; -algo-bg-selected: #314838; -algo-border-hover: #4D735699; -algo-border-selected: #9DDEABD9; }
-.root.theme-dark .algo-node-srtf,     .theme-dark .algo-node-srtf     { -algo-ink: #FFAB80; -algo-bg: #35241C; -algo-bg-hover: #432C20; -algo-bg-selected: #503324; -algo-border-hover: #7E513A99; -algo-border-selected: #FFAB80D9; }
-.root.theme-dark .algo-node-mlfq,     .theme-dark .algo-node-mlfq     { -algo-ink: #89D3FA; -algo-bg: #202D38; -algo-bg-hover: #263948; -algo-bg-selected: #2C4558; -algo-border-hover: #456D8B99; -algo-border-selected: #89D3FAD9; }
+.root.theme-dark .algo-node-dijkstra, .theme-dark .algo-node-dijkstra { -algo-ink: #9BB5FF; -algo-bg: rgba(36, 39, 62, 0.48); -algo-bg-hover: rgba(43, 49, 79, 0.62); -algo-bg-selected: rgba(48, 57, 96, 0.80); -algo-border-hover: #55648F99; -algo-border-selected: #9BB5FFD9; }
+.root.theme-dark .algo-node-astar,    .theme-dark .algo-node-astar    { -algo-ink: #C5A8FF; -algo-bg: rgba(42, 37, 62, 0.48); -algo-bg-hover: rgba(51, 43, 79, 0.62); -algo-bg-selected: rgba(60, 47, 96, 0.80); -algo-border-hover: #65548F99; -algo-border-selected: #C5A8FFD9; }
+.root.theme-dark .algo-node-fcfs,     .theme-dark .algo-node-fcfs     { -algo-ink: #71D9CE; -algo-bg: rgba(31, 46, 45, 0.48); -algo-bg-hover: rgba(36, 59, 57, 0.62); -algo-bg-selected: rgba(40, 71, 68, 0.80); -algo-border-hover: #436B6799; -algo-border-selected: #71D9CED9; }
+.root.theme-dark .algo-node-sjf,      .theme-dark .algo-node-sjf      { -algo-ink: #F4C777; -algo-bg: rgba(51, 43, 30, 0.48); -algo-bg-hover: rgba(63, 52, 34, 0.62); -algo-bg-selected: rgba(76, 62, 37, 0.80); -algo-border-hover: #78633E99; -algo-border-selected: #F4C777D9; }
+.root.theme-dark .algo-node-priority, .theme-dark .algo-node-priority { -algo-ink: #FA96B4; -algo-bg: rgba(54, 33, 41, 0.48); -algo-bg-hover: rgba(68, 39, 51, 0.62); -algo-bg-selected: rgba(81, 45, 60, 0.80); -algo-border-hover: #834A5F99; -algo-border-selected: #FA96B4D9; }
+.root.theme-dark .algo-node-rr,       .theme-dark .algo-node-rr       { -algo-ink: #9DDEAB; -algo-bg: rgba(34, 47, 37, 0.48); -algo-bg-hover: rgba(42, 60, 47, 0.62); -algo-bg-selected: rgba(49, 72, 56, 0.80); -algo-border-hover: #4D735699; -algo-border-selected: #9DDEABD9; }
+.root.theme-dark .algo-node-srtf,     .theme-dark .algo-node-srtf     { -algo-ink: #FFAB80; -algo-bg: rgba(53, 36, 28, 0.48); -algo-bg-hover: rgba(67, 44, 32, 0.62); -algo-bg-selected: rgba(80, 51, 36, 0.80); -algo-border-hover: #7E513A99; -algo-border-selected: #FFAB80D9; }
+.root.theme-dark .algo-node-mlfq,     .theme-dark .algo-node-mlfq     { -algo-ink: #89D3FA; -algo-bg: rgba(32, 45, 56, 0.48); -algo-bg-hover: rgba(38, 57, 72, 0.62); -algo-bg-selected: rgba(44, 69, 88, 0.80); -algo-border-hover: #456D8B99; -algo-border-selected: #89D3FAD9; }
 
 /* Shared Algorithm Node Rules */
 .overview-page .algorithm-node {
@@ -295,7 +304,8 @@
     -fx-alignment: CENTER;
     -fx-content-display: TOP;
     -fx-graphic-text-gap: 4px;
-    -fx-background-color: -algo-bg;
+    -fx-background-color: -algo-bg, -node-glass-sheen;
+    -fx-background-insets: 0;
     -fx-border-color: -algo-border-idle;
     -fx-border-width: 1px;
     -fx-background-radius: 14px;
@@ -306,11 +316,12 @@
     -fx-text-fill: #252943;
     -fx-padding: 6px 2px;
     -fx-cursor: HAND;
-    -fx-effect: null;
+    -fx-effect: dropshadow(gaussian, rgba(54, 56, 100, 0.12), 8, 0.08, 0, 3);
 }
 .root.theme-dark .overview-page .algorithm-node,
 .theme-dark .overview-page .algorithm-node {
     -fx-text-fill: #F3F1FC;
+    -fx-effect: dropshadow(gaussian, rgba(5, 8, 24, 0.28), 8, 0.08, 0, 3);
 }
 
 .overview-page .algorithm-node .icon-svg {
@@ -318,19 +329,18 @@
 }
 
 .overview-page .algorithm-node:hover {
-    -fx-background-color: -algo-bg-hover;
+    -fx-background-color: -algo-bg-hover, -node-glass-sheen;
     -fx-border-color: -algo-border-hover;
 }
 
 .overview-page .algorithm-node:selected {
-    -fx-background-color: -algo-bg-selected;
-    -fx-border-color: -algo-border-selected;
-    -fx-border-width: 2px;
+    -fx-background-color: -algo-bg-selected, -node-glass-sheen;
+    -fx-border-color: transparent;
+    -fx-effect: dropshadow(gaussian, rgba(54, 56, 100, 0.22), 12, 0.10, 0, 4);
 }
-
-.overview-page .algorithm-node:pressed {
-    -fx-scale-x: 0.97;
-    -fx-scale-y: 0.97;
+.root.theme-dark .overview-page .algorithm-node:selected,
+.theme-dark .overview-page .algorithm-node:selected {
+    -fx-effect: dropshadow(gaussian, rgba(5, 8, 24, 0.42), 12, 0.10, 0, 4);
 }
 
 /* Additive focus indicator/ring for all tile states (including focused+selected, focused+hover) */
@@ -344,7 +354,7 @@
 
 /* A neutral translucent pane keeps the summary legible. */
 .overview-page .overview-detail-panel {
-    -fx-background-color: rgba(252, 250, 255, 0.20);
+    -fx-background-color: rgba(252, 250, 255, 0.76);
     -fx-background-radius: 0 18px 18px 0;
     -fx-border-radius: 0 18px 18px 0;
     -fx-border-color: transparent transparent transparent -overview-feature-divider;

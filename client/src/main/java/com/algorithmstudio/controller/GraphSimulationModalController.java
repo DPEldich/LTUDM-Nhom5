@@ -60,9 +60,6 @@ public class GraphSimulationModalController implements Initializable {
     // FXML Bindings - Root & Header
     @FXML private VBox modalRoot;
     @FXML private HBox modalHeader;
-    @FXML private StackPane iconModalHead;
-    @FXML private Label lblModalTitle;
-    @FXML private Label lblModalSubtitle;
     @FXML private Button btnCloseHeader;
 
     // FXML Bindings - State Views
@@ -119,7 +116,6 @@ public class GraphSimulationModalController implements Initializable {
     @FXML private Button btnNext;
     @FXML private Button btnReset;
     @FXML private ComboBox<String> cmbSpeed;
-    @FXML private Label lblFooterHint;
     @FXML private Button btnModalClose;
 
     // Canvas Component
@@ -184,9 +180,6 @@ public class GraphSimulationModalController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         // Setup Header & Close Icons
-        if (iconModalHead != null) {
-            iconModalHead.getChildren().setAll(IconHelper.createIcon("route", 18, "icon-primary"));
-        }
         if (btnCloseHeader != null) {
             btnCloseHeader.setGraphic(IconHelper.createIcon("x", 16, "icon-muted"));
             btnCloseHeader.setOnAction(e -> handleClose());
@@ -450,6 +443,7 @@ public class GraphSimulationModalController implements Initializable {
 
     public void setLoadingState() {
         disposeSession();
+        if (overviewBar != null) overviewBar.setVisible(false);
         if (loadingView != null) {
             loadingView.setVisible(true);
             loadingView.setManaged(true);
@@ -462,14 +456,12 @@ public class GraphSimulationModalController implements Initializable {
             readyScrollPane.setVisible(false);
             readyScrollPane.setManaged(false);
         }
-        if (lblModalSubtitle != null) {
-            lblModalSubtitle.setText("Đang khởi tạo phiên mô phỏng thuật toán...");
-        }
         disableFooterControls();
     }
 
     public void setErrorState(Throwable error) {
         disposeSession();
+        if (overviewBar != null) overviewBar.setVisible(false);
         if (loadingView != null) {
             loadingView.setVisible(false);
             loadingView.setManaged(false);
@@ -545,16 +537,8 @@ public class GraphSimulationModalController implements Initializable {
             session.setSpeed(1.0);
         }
 
-        // Subtitle
         String alg = snapshot.getAlgorithm();
         String mode = snapshot.getMode();
-        String src = snapshot.getSource();
-        String dst = snapshot.getDestination();
-        int n = trace.solveResult() != null && trace.solveResult().nodes() != null ? trace.solveResult().nodes().size() : 0;
-        int m = trace.solveResult() != null && trace.solveResult().edges() != null ? trace.solveResult().edges().size() : 0;
-        if (lblModalSubtitle != null) {
-            lblModalSubtitle.setText(alg + " • " + src + " → " + dst + " • " + mode + " • " + n + " đỉnh, " + m + " cạnh");
-        }
         if (lblAlgorithmMode != null) {
             lblAlgorithmMode.setText(alg + " (" + mode + ")");
         }
@@ -590,6 +574,7 @@ public class GraphSimulationModalController implements Initializable {
         initVertexRows(nodes);
 
         // Show Ready View
+        if (overviewBar != null) overviewBar.setVisible(true);
         if (loadingView != null) {
             loadingView.setVisible(false);
             loadingView.setManaged(false);
@@ -1031,7 +1016,6 @@ public class GraphSimulationModalController implements Initializable {
     public Button getBtnNext() { return btnNext; }
     public Button getBtnReset() { return btnReset; }
     public ComboBox<String> getCmbSpeed() { return cmbSpeed; }
-    public Label getLblModalSubtitle() { return lblModalSubtitle; }
     public Label getLblStepIndex() { return lblStepIndex; }
     public Label getBadgePlaybackState() { return badgePlaybackState; }
     public Label getLblPathSummary() { return lblPathSummary; }

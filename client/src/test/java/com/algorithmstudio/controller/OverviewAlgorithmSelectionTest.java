@@ -2,6 +2,8 @@ package com.algorithmstudio.controller;
 
 import com.algorithmstudio.model.User;
 import com.algorithmstudio.util.AppState;
+import com.algorithmstudio.util.ThemeManager;
+import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -9,8 +11,11 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -20,6 +25,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -174,6 +180,95 @@ public class OverviewAlgorithmSelectionTest {
         });
 
         future.get(5, TimeUnit.SECONDS);
+    }
+
+    @Test
+    @DisplayName("Selection dims other tiles, enlarges the active tile and restores rotation after rapid or repeated clicks")
+    void testSelectionEmphasisAndShake() throws Exception {
+        CompletableFuture<Void> done = new CompletableFuture<>();
+        Platform.runLater(() -> {
+            try {
+                Parent root = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/overview.fxml")).load();
+                Scene scene = new Scene(root, 1100, 800);
+                root.getStyleClass().add("theme-light");
+                scene.getStylesheets().setAll(ThemeManager.getThemeStylesheets("light"));
+                root.applyCss();
+                root.layout();
+                List<ToggleButton> tiles = List.of("Dijkstra", "Astar", "Fcfs", "Sjf", "Priority", "Rr", "Srtf", "Mlfq")
+                        .stream().map(name -> (ToggleButton) root.lookup("#btnNode" + name)).toList();
+                assertNodeEmphasis(tiles, tiles.get(0));
+                ToggleButton fcfs = tiles.get(2);
+                double fcfsAngle = fcfs.getRotate();
+                AtomicBoolean shook = new AtomicBoolean();
+                fcfs.rotateProperty().addListener((obs, oldValue, value) -> {
+                    if (Math.abs(value.doubleValue() - fcfsAngle) > 0.1) shook.set(true);
+                });
+                fcfs.fire();
+                Label title = (Label) root.lookup("#summaryTitle");
+                Label hook = (Label) root.lookup("#summaryHook");
+                assertEquals(0.0, title.getOpacity(), 0.001, "Title must fade in on selection");
+                assertEquals(0.0, hook.getOpacity(), 0.001, "Hook must fade in after the title");
+                assertTrue(title.getTranslateY() > 0, "Title must slide into place");
+                assertTrue(hook.getTranslateY() > title.getTranslateY(), "Hook has its own motion");
+                PauseTransition firstSettle = new PauseTransition(Duration.millis(450));
+                firstSettle.setOnFinished(event -> {
+                    try {
+                        assertTrue(shook.get(), "Click must visibly shake the selected tile");
+                        assertEquals(fcfsAngle, fcfs.getRotate(), 0.001, "Shake must restore the original tilt");
+                        assertNodeEmphasis(tiles, fcfs);
+                        assertSummaryMotionSettled(title, hook);
+                        assertEquals("First Come, First Served", ((Label) root.lookup("#summaryTitle")).getText());
+
+                        ToggleButton rr = tiles.get(5);
+                        double rrAngle = rr.getRotate();
+                        AtomicBoolean shookAgain = new AtomicBoolean();
+                        rr.rotateProperty().addListener((obs, oldValue, value) -> {
+                            if (Math.abs(value.doubleValue() - rrAngle) > 0.1) shookAgain.set(true);
+                        });
+                        tiles.get(3).fire();
+                        rr.fire();
+                        tiles.get(6).fire();
+                        rr.fire();
+                        // A real press on the selected tile must replay the shake without deselecting it.
+                        rr.fireEvent(new MouseEvent(MouseEvent.MOUSE_PRESSED, 0, 0, 0, 0, MouseButton.PRIMARY, 1,
+                                false, false, false, false, true, false, false, false, false, false, null));
+                        assertEquals(0.0, title.getOpacity(), 0.001, "Reselecting must replay the text motion");
+                        PauseTransition finalSettle = new PauseTransition(Duration.millis(450));
+                        finalSettle.setOnFinished(lastEvent -> {
+                            try {
+                                root.applyCss();
+                                assertNodeEmphasis(tiles, rr);
+                                assertSummaryMotionSettled(title, hook);
+                                assertTrue(shookAgain.get(), "Repeated clicks must replay the shake");
+                                assertEquals(rrAngle, rr.getRotate(), 0.001, "Repeated clicks must not accumulate rotation");
+                                assertEquals(fcfsAngle, fcfs.getRotate(), 0.001);
+                                assertEquals("Round Robin", ((Label) root.lookup("#summaryTitle")).getText());
+                                done.complete(null);
+                            } catch (Throwable error) { done.completeExceptionally(error); }
+                        });
+                        finalSettle.play();
+                    } catch (Throwable error) { done.completeExceptionally(error); }
+                });
+                firstSettle.play();
+            } catch (Throwable error) { done.completeExceptionally(error); }
+        });
+        done.get(5, TimeUnit.SECONDS);
+    }
+
+    private static void assertNodeEmphasis(List<ToggleButton> tiles, ToggleButton selected) {
+        for (ToggleButton tile : tiles) {
+            assertEquals(tile == selected, tile.isSelected());
+            assertEquals(tile == selected ? 1.0 : 0.60, tile.getOpacity(), 0.001, tile.getText() + " opacity");
+            assertEquals(tile == selected ? 1.15 : 1.0, tile.getScaleX(), 0.001, tile.getText() + " scale X");
+            assertEquals(tile.getScaleX(), tile.getScaleY(), 0.001, "Scaling must preserve proportions");
+        }
+    }
+
+    private static void assertSummaryMotionSettled(Label... labels) {
+        for (Label label : labels) {
+            assertEquals(1.0, label.getOpacity(), 0.001, "Summary text must finish fully visible");
+            assertEquals(0.0, label.getTranslateY(), 0.001, "Summary text must return to its layout position");
+        }
     }
 
     @Test

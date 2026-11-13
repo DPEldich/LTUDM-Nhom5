@@ -7,18 +7,30 @@
 
 /* --- 1. Workspace Background and Base Layout --- */
 .contributions-scroll {
-    -fx-background-color: #F8F8FA;
-    -fx-background: #F8F8FA;
+    -fx-background-color: #FCFCFD;
+    -fx-background: #FCFCFD;
 }
 
 .contributions-scroll > .viewport {
-    -fx-background-color: #F8F8FA;
-    -fx-background: #F8F8FA;
+    -fx-background-color: #FCFCFD;
+    -fx-background: #FCFCFD;
 }
 
 .contributions-workspace {
-    -fx-background-color: #F8F8FA;
-    -fx-background: #F8F8FA;
+    -fx-font-family: "Google Sans";
+    -ranking-text: #252D43;
+    -ranking-muted: #55617A;
+    -ranking-accent: #454F87;
+    -ranking-card: #FFFFFF;
+    -ranking-row: #FCFCFE;
+    -ranking-header: #F5F7FC;
+    -ranking-hover: #F4F7FF;
+    -ranking-gold: #FFF7D9;
+    -ranking-silver: #F2F5FA;
+    -ranking-bronze: #FFF1E8;
+    -ranking-border: #DCE2EE;
+    -fx-background-color: #FCFCFD;
+    -fx-background: #FCFCFD;
     -fx-padding: 20px 24px 32px 24px;
     -fx-spacing: 20px;
 
@@ -32,20 +44,31 @@
 
 .root.theme-dark .contributions-scroll,
 .theme-dark .contributions-scroll {
-    -fx-background-color: #151831;
-    -fx-background: #151831;
+    -fx-background-color: #1B1E35;
+    -fx-background: #1B1E35;
 }
 
 .root.theme-dark .contributions-scroll > .viewport,
 .theme-dark .contributions-scroll > .viewport {
-    -fx-background-color: #151831;
-    -fx-background: #151831;
+    -fx-background-color: #1B1E35;
+    -fx-background: #1B1E35;
 }
 
 .root.theme-dark .contributions-workspace,
 .theme-dark .contributions-workspace {
-    -fx-background-color: #151831;
-    -fx-background: #151831;
+    -ranking-text: #EDF0FA;
+    -ranking-muted: #B0B9D1;
+    -ranking-accent: #C1CBFF;
+    -ranking-card: #242940;
+    -ranking-row: #2B314B;
+    -ranking-header: #323A56;
+    -ranking-hover: #384364;
+    -ranking-gold: #FFF0B8;
+    -ranking-silver: #E8EDF5;
+    -ranking-bronze: #FBE5D7;
+    -ranking-border: #46516F;
+    -fx-background-color: #1B1E35;
+    -fx-background: #1B1E35;
 
     -choice-glass-sheen: linear-gradient(to bottom, rgba(180, 194, 246, 0.11), transparent);
     -choice-glass-hover: linear-gradient(to bottom, rgba(180, 194, 246, 0.20), rgba(139, 152, 219, 0.04));
@@ -64,47 +87,28 @@
 .contributions-workspace .page-title {
     -fx-font-size: 26px;
     -fx-font-weight: bold;
-    -fx-text-fill: #5A6399;
+    -fx-text-fill: -ranking-accent;
 }
 
-.root.theme-dark .contributions-workspace .page-title,
-.theme-dark .contributions-workspace .page-title {
-    -fx-text-fill: #B6BCD4;
-}
-
-.contributions-workspace .contributions-header-icon {
-    -fx-background-color: rgba(255, 255, 255, 0.70), -choice-glass-sheen;
-    -fx-background-radius: 10px;
-    -fx-border-radius: 10px;
-    -fx-border-color: -choice-glass-edge;
-    -fx-border-width: 1px;
-    -fx-padding: 8px;
-    -fx-min-width: 42px;
-    -fx-min-height: 42px;
-    -fx-pref-width: 42px;
-    -fx-pref-height: 42px;
-    -fx-alignment: CENTER;
-}
-
-.root.theme-dark .contributions-workspace .contributions-header-icon,
-.theme-dark .contributions-workspace .contributions-header-icon {
-    -fx-background-color: rgba(36, 43, 70, 0.88), -choice-glass-sheen;
-    -fx-border-color: -choice-glass-edge;
+.contributions-workspace .contributions-subtitle,
+.contributions-workspace .table-card-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: -ranking-muted;
 }
 
 .contributions-workspace .contributions-refresh-btn {
-    -fx-font-size: 13px;
-    -fx-font-weight: 600;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
     -fx-background-color: rgba(255, 255, 255, 0.88), -choice-glass-sheen;
     -fx-background-radius: 19px;
     -fx-border-radius: 19px;
     -fx-border-color: -choice-glass-edge;
     -fx-border-width: 1px;
-    -fx-text-fill: #5A6399;
+    -fx-text-fill: -ranking-accent;
     -fx-padding: 0 16px;
-    -fx-min-height: 38px;
-    -fx-pref-height: 38px;
-    -fx-max-height: 38px;
+    -fx-min-height: 40px;
+    -fx-pref-height: 40px;
+    -fx-max-height: 40px;
     -fx-cursor: hand;
 }
 
@@ -135,20 +139,20 @@
 
 /* --- 3. Liquid Glass Table Cards --- */
 .contributions-workspace .contributions-table-card {
-    -fx-background-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.78), rgba(243, 245, 250, 0.72)), -choice-glass-sheen;
+    -fx-background-color: -ranking-card;
     -fx-background-radius: 16px;
     -fx-border-radius: 16px;
-    -fx-border-color: -choice-glass-edge;
+    -fx-border-color: -ranking-border;
     -fx-border-width: 1px;
-    -fx-padding: 18px 20px 22px 20px;
+    -fx-padding: 18px 18px 22px 18px;
     -fx-spacing: 14px;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 10, 0.2, 0, 3);
 }
 
 .root.theme-dark .contributions-workspace .contributions-table-card,
 .theme-dark .contributions-workspace .contributions-table-card {
-    -fx-background-color: linear-gradient(to bottom, rgba(30, 34, 52, 0.88), rgba(18, 20, 36, 0.84)), -choice-glass-sheen;
-    -fx-border-color: -choice-glass-edge;
+    -fx-background-color: -ranking-card;
+    -fx-border-color: -ranking-border;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 14, 0.2, 0, 4);
 }
 
@@ -160,26 +164,15 @@
     -fx-border-width: 0 0 1px 0;
 }
 
-.contributions-workspace .table-card-icon {
-    -fx-background-color: -choice-glass-sheen;
-    -fx-background-radius: 10px;
-    -fx-border-radius: 10px;
-    -fx-border-color: -choice-glass-edge;
-    -fx-border-width: 1px;
-    -fx-min-width: 36px;
-    -fx-min-height: 36px;
-    -fx-pref-width: 36px;
-    -fx-pref-height: 36px;
-    -fx-alignment: CENTER;
-}
-
 .contributions-workspace .table-card-title {
-    -fx-font-size: 17px;
+    -fx-font-size: 18px;
     -fx-font-weight: bold;
-    -fx-text-fill: -color-fg-strong;
+    -fx-text-fill: -ranking-text;
 }
 
 .contributions-workspace .table-refresh-btn {
+    -fx-min-width: 36px;
+    -fx-min-height: 36px;
     -fx-background-color: transparent;
     -fx-background-radius: 8px;
     -fx-padding: 6px;
@@ -202,68 +195,53 @@
 /* 3.2. Table Data Header Row */
 .contributions-workspace .table-header-row {
     -fx-alignment: CENTER_LEFT;
-    -fx-padding: 8px 12px;
-    -fx-background-color: rgba(130, 140, 175, 0.08);
+    -fx-padding: 10px 12px;
+    -fx-background-color: -ranking-header;
     -fx-background-radius: 8px;
     -fx-border-radius: 8px;
     -fx-border-color: transparent;
     -fx-border-width: 1px;
 }
 
-.root.theme-dark .contributions-workspace .table-header-row,
-.theme-dark .contributions-workspace .table-header-row {
-    -fx-background-color: rgba(255, 255, 255, 0.04);
-}
-
 .contributions-workspace .col-header {
-    -fx-font-size: 12px;
+    -fx-font-size: 13px;
     -fx-font-weight: bold;
-    -fx-text-fill: #747CA8;
-}
-
-.root.theme-dark .contributions-workspace .col-header,
-.theme-dark .contributions-workspace .col-header {
-    -fx-text-fill: #8E96B5;
+    -fx-text-fill: -ranking-muted;
 }
 
 /* 3.3. Table Data Row (Liquid Glass Surface) */
 .contributions-workspace .table-data-row {
     -fx-alignment: CENTER_LEFT;
-    -fx-padding: 9px 12px;
-    -fx-background-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.70), rgba(246, 248, 252, 0.50));
+    -fx-padding: 10px 12px;
+    -fx-min-height: 50px;
+    -fx-background-color: -ranking-row;
     -fx-background-radius: 10px;
     -fx-border-radius: 10px;
-    -fx-border-color: rgba(205, 214, 230, 0.7);
+    -fx-border-color: -ranking-border;
     -fx-border-width: 1px;
 }
 
-.root.theme-dark .contributions-workspace .table-data-row,
-.theme-dark .contributions-workspace .table-data-row {
-    -fx-background-color: linear-gradient(to bottom, rgba(38, 44, 68, 0.50), rgba(22, 25, 42, 0.40));
-    -fx-border-color: rgba(90, 105, 150, 0.35);
-}
-
 .contributions-workspace .table-data-row:hover {
-    -fx-background-color: -choice-glass-hover;
+    -fx-background-color: -ranking-hover;
     -fx-border-color: -choice-glass-hover-edge;
 }
 
 /* 3.4. Cells & Typography */
 .contributions-workspace .row-cell-title {
-    -fx-font-size: 13px;
-    -fx-font-weight: 600;
-    -fx-text-fill: -color-fg-strong;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ranking-text;
 }
 
 .contributions-workspace .row-cell-author {
-    -fx-font-size: 12px;
-    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 13px;
+    -fx-text-fill: -ranking-muted;
 }
 
 .contributions-workspace .row-cell-stat {
-    -fx-font-size: 13px;
-    -fx-font-weight: 600;
-    -fx-text-fill: -color-fg-strong;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ranking-text;
 }
 
 .contributions-workspace .icon-bounds-guide,
@@ -287,7 +265,7 @@
 
 /* 3.5. Badges for Dataset Types */
 .contributions-workspace .badge-type {
-    -fx-font-size: 10px;
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
     -fx-background-radius: 6px;
     -fx-border-radius: 6px;
@@ -296,85 +274,82 @@
 }
 
 .contributions-workspace .badge-type-graph {
-    -fx-background-color: rgba(142, 68, 173, 0.14);
+    -fx-background-color: #F7F1FD;
     -fx-border-color: rgba(142, 68, 173, 0.35);
     -fx-border-width: 1px;
-    -fx-text-fill: #8E44AD;
+    -fx-text-fill: #71329A;
 }
 
 .root.theme-dark .contributions-workspace .badge-type-graph,
 .theme-dark .contributions-workspace .badge-type-graph {
-    -fx-background-color: rgba(187, 134, 252, 0.18);
+    -fx-background-color: #46325E;
     -fx-border-color: rgba(187, 134, 252, 0.40);
     -fx-text-fill: #D7B7FD;
 }
 
 .contributions-workspace .badge-type-cpu {
-    -fx-background-color: rgba(0, 122, 255, 0.12);
+    -fx-background-color: #F0F5FF;
     -fx-border-color: rgba(0, 122, 255, 0.35);
     -fx-border-width: 1px;
-    -fx-text-fill: #0066CC;
+    -fx-text-fill: #1557A0;
 }
 
 .root.theme-dark .contributions-workspace .badge-type-cpu,
 .theme-dark .contributions-workspace .badge-type-cpu {
-    -fx-background-color: rgba(55, 148, 255, 0.18);
+    -fx-background-color: #233F64;
     -fx-border-color: rgba(55, 148, 255, 0.40);
     -fx-text-fill: #82BAFF;
 }
 
 /* 3.6. Rank Badges (Gold, Silver, Bronze, Neutral) */
 .contributions-workspace .rank-badge {
-    -fx-min-width: 32px;
+    -fx-min-width: 40px;
     -fx-min-height: 26px;
-    -fx-pref-width: 32px;
+    -fx-pref-width: 40px;
     -fx-pref-height: 26px;
-    -fx-max-width: 32px;
+    -fx-max-width: 40px;
     -fx-max-height: 26px;
     -fx-background-radius: 13px;
     -fx-border-radius: 13px;
     -fx-border-width: 1px;
     -fx-alignment: CENTER;
-    -fx-font-size: 11px;
+    -fx-font-size: 13px;
     -fx-font-weight: bold;
 }
 
 /* Top 1 — Gold */
 .contributions-workspace .rank-gold {
-    -fx-background-color: linear-gradient(to bottom, #FFE566, #E5A100);
-    -fx-border-color: #FFD700;
-    -fx-text-fill: #453200;
-    -fx-effect: dropshadow(gaussian, rgba(229, 161, 0, 0.45), 6, 0.25, 0, 1);
+    -fx-background-color: -ranking-gold;
+    -fx-border-color: #D4AF42;
+    -fx-text-fill: #664800;
 }
 
 /* Top 2 — Silver */
 .contributions-workspace .rank-silver {
-    -fx-background-color: linear-gradient(to bottom, #FFFFFF, #B4BDCC);
+    -fx-background-color: -ranking-silver;
     -fx-border-color: #CBD5E1;
     -fx-text-fill: #1E293B;
-    -fx-effect: dropshadow(gaussian, rgba(148, 163, 184, 0.35), 5, 0.2, 0, 1);
 }
 
 /* Top 3 — Bronze */
 .contributions-workspace .rank-bronze {
-    -fx-background-color: linear-gradient(to bottom, #FFC7A2, #C4794E);
+    -fx-background-color: -ranking-bronze;
     -fx-border-color: #DE9368;
-    -fx-text-fill: #431E09;
-    -fx-effect: dropshadow(gaussian, rgba(196, 121, 78, 0.35), 5, 0.2, 0, 1);
+    -fx-text-fill: #7D3E1C;
 }
 
 /* Ranks 4-10 — Neutral */
 .contributions-workspace .rank-neutral {
-    -fx-background-color: rgba(130, 140, 175, 0.12);
+    -fx-background-color: -ranking-header;
     -fx-border-color: rgba(130, 140, 175, 0.25);
-    -fx-text-fill: -color-fg-muted;
+    -fx-text-fill: -ranking-muted;
 }
 
 .root.theme-dark .contributions-workspace .rank-neutral,
 .theme-dark .contributions-workspace .rank-neutral {
-    -fx-background-color: rgba(255, 255, 255, 0.06);
+    -fx-background-color: -ranking-header;
     -fx-border-color: rgba(255, 255, 255, 0.15);
-    -fx-text-fill: #9DA0A6;
+    -fx-text-fill: -ranking-muted;
 }
 
 /* --- 4. State Boxes: Loading, Error, Empty --- */
@@ -385,8 +360,8 @@
 }
 
 .contributions-workspace .table-state-label {
-    -fx-font-size: 13px;
-    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 14px;
+    -fx-text-fill: -ranking-muted;
     -fx-text-alignment: CENTER;
 }
 
@@ -470,85 +445,6 @@
 .theme-dark .nav-button-active .nav-icon-contributions .icon-path-secondary,
 .root.theme-dark .nav-button-active .nav-icon-contributions .icon-path-secondary {
     -fx-stroke: #BFDBFE;
-}
-
-/* --- 5.2. Main Page Header: Golden/Orange Trophy with Star Detail --- */
-.contributions-workspace .contributions-header-trophy .icon-path-primary {
-    -fx-stroke: #D97706;
-    -fx-fill: rgba(245, 158, 11, 0.26);
-    -fx-stroke-width: 1.8px;
-}
-.contributions-workspace .contributions-header-trophy .icon-path-secondary {
-    -fx-stroke: #EA580C;
-    -fx-fill: transparent;
-    -fx-stroke-width: 1.8px;
-}
-.contributions-workspace .contributions-header-trophy .icon-path-detail {
-    -fx-stroke: #B45309;
-    -fx-fill: #F59E0B;
-    -fx-stroke-width: 0.6px;
-}
-
-.theme-dark .contributions-workspace .contributions-header-trophy .icon-path-primary,
-.root.theme-dark .contributions-workspace .contributions-header-trophy .icon-path-primary {
-    -fx-stroke: #FBBF24;
-    -fx-fill: rgba(251, 191, 36, 0.28);
-}
-.theme-dark .contributions-workspace .contributions-header-trophy .icon-path-secondary,
-.root.theme-dark .contributions-workspace .contributions-header-trophy .icon-path-secondary {
-    -fx-stroke: #FB923C;
-    -fx-fill: transparent;
-}
-.theme-dark .contributions-workspace .contributions-header-trophy .icon-path-detail,
-.root.theme-dark .contributions-workspace .contributions-header-trophy .icon-path-detail {
-    -fx-stroke: #F59E0B;
-    -fx-fill: #FDE047;
-    -fx-stroke-width: 0.6px;
-}
-
-/* --- 5.3. Card Header: Được Star Nhiều Nhất (Filled Gold/Yellow Star) --- */
-.contributions-workspace .contributions-card-star-icon .icon-path-primary {
-    -fx-fill: #F59E0B;
-    -fx-stroke: #D97706;
-    -fx-stroke-width: 1.5px;
-}
-.contributions-workspace .contributions-card-star-icon .icon-path-secondary {
-    -fx-fill: rgba(255, 255, 255, 0.38);
-    -fx-stroke: transparent;
-}
-
-.theme-dark .contributions-workspace .contributions-card-star-icon .icon-path-primary,
-.root.theme-dark .contributions-workspace .contributions-card-star-icon .icon-path-primary {
-    -fx-fill: #FBBF24;
-    -fx-stroke: #F59E0B;
-}
-.theme-dark .contributions-workspace .contributions-card-star-icon .icon-path-secondary,
-.root.theme-dark .contributions-workspace .contributions-card-star-icon .icon-path-secondary {
-    -fx-fill: rgba(255, 255, 255, 0.26);
-    -fx-stroke: transparent;
-}
-
-/* --- 5.4. Card Header: Được Dùng Nhiều Nhất (Blue/Teal Ascending Bar Chart) --- */
-.contributions-workspace .contributions-card-usage-icon .icon-path-primary {
-    -fx-stroke: #2563EB;
-    -fx-fill: rgba(37, 99, 235, 0.22);
-    -fx-stroke-width: 1.8px;
-}
-.contributions-workspace .contributions-card-usage-icon .icon-path-secondary {
-    -fx-stroke: #0D9488;
-    -fx-fill: rgba(13, 148, 136, 0.26);
-    -fx-stroke-width: 1.8px;
-}
-
-.theme-dark .contributions-workspace .contributions-card-usage-icon .icon-path-primary,
-.root.theme-dark .contributions-workspace .contributions-card-usage-icon .icon-path-primary {
-    -fx-stroke: #60A5FA;
-    -fx-fill: rgba(96, 165, 250, 0.26);
-}
-.theme-dark .contributions-workspace .contributions-card-usage-icon .icon-path-secondary,
-.root.theme-dark .contributions-workspace .contributions-card-usage-icon .icon-path-secondary {
-    -fx-stroke: #2DD4BF;
-    -fx-fill: rgba(45, 212, 191, 0.28);
 }
 
 /* --- 5.5. All Refresh Buttons: Blue Circular Two-Arrow Refresh --- */

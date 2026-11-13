@@ -44,19 +44,17 @@ public class ContributionsController implements Initializable {
     public static final String SORT_TOP_STAR = "TOP_STAR";
     public static final String SORT_TOP_USAGE = "TOP_USAGE";
     public static final int RANKING_PAGE_SIZE = 10;
-    public static final double BREAKPOINT_WIDE = 1080.0;
+    public static final double BREAKPOINT_WIDE = 1200.0;
 
     // --- FXML Bindings ---
     @FXML private ScrollPane scrollPane;
     @FXML private VBox workspaceRoot;
-    @FXML private StackPane iconHeaderAward;
     @FXML private Button btnRefreshAll;
 
     @FXML private GridPane tablesContainer;
 
     // Card 1: Top Star
     @FXML private VBox cardTopStar;
-    @FXML private StackPane iconCardStar;
     @FXML private Button btnRefreshStar;
     @FXML private StackPane contentAreaStar;
     @FXML private VBox loadingBoxStar;
@@ -71,7 +69,6 @@ public class ContributionsController implements Initializable {
 
     // Card 2: Top Usage
     @FXML private VBox cardTopUsage;
-    @FXML private StackPane iconCardUsage;
     @FXML private Button btnRefreshUsage;
     @FXML private StackPane contentAreaUsage;
     @FXML private VBox loadingBoxUsage;
@@ -122,14 +119,8 @@ public class ContributionsController implements Initializable {
     }
 
     private void setupIcons() {
-        if (iconHeaderAward != null) {
-            iconHeaderAward.getChildren().setAll(IconHelper.createColoredIcon("trophy-header", 26, "contributions-header-trophy"));
-        }
         if (btnRefreshAll != null) {
             btnRefreshAll.setGraphic(IconHelper.createColoredIcon("refresh", 16, "contributions-refresh-icon"));
-        }
-        if (iconCardStar != null) {
-            iconCardStar.getChildren().setAll(IconHelper.createColoredIcon("top-star", 18, "contributions-card-star-icon"));
         }
         if (btnRefreshStar != null) {
             btnRefreshStar.setGraphic(IconHelper.createColoredIcon("refresh", 14, "contributions-refresh-icon"));
@@ -141,9 +132,6 @@ public class ContributionsController implements Initializable {
             iconEmptyStar.getChildren().setAll(IconHelper.createColoredIcon("empty-database", 32, "contributions-empty-icon"));
         }
 
-        if (iconCardUsage != null) {
-            iconCardUsage.getChildren().setAll(IconHelper.createColoredIcon("top-usage", 18, "contributions-card-usage-icon"));
-        }
         if (btnRefreshUsage != null) {
             btnRefreshUsage.setGraphic(IconHelper.createColoredIcon("refresh", 14, "contributions-refresh-icon"));
         }
@@ -441,9 +429,9 @@ public class ContributionsController implements Initializable {
             rankBadge.getStyleClass().add("rank-neutral");
             rankBadge.setTooltip(new Tooltip("Hạng " + rank));
         }
-        rankBadge.setMinWidth(32);
-        rankBadge.setPrefWidth(32);
-        rankBadge.setMaxWidth(32);
+        rankBadge.setMinWidth(40);
+        rankBadge.setPrefWidth(40);
+        rankBadge.setMaxWidth(40);
         rankBadge.setAlignment(Pos.CENTER);
 
         // 2. Title Cell (With full-title tooltip)
@@ -455,11 +443,14 @@ public class ContributionsController implements Initializable {
         titleLbl.setEllipsisString("...");
         HBox.setHgrow(titleLbl, Priority.ALWAYS);
 
-        String tipText = item.getTitle();
+        String tipText = titleLbl.getText();
         if (item.getDescription() != null && !item.getDescription().isBlank()) {
             tipText += "\n" + item.getDescription();
         }
-        titleLbl.setTooltip(new Tooltip(tipText));
+        Tooltip titleTooltip = new Tooltip(tipText);
+        titleTooltip.setWrapText(true);
+        titleTooltip.setMaxWidth(420);
+        titleLbl.setTooltip(titleTooltip);
 
         // 3. Contributor / Author (Fallback to "Hệ thống" when owner is absent)
         String authorName = (item.getOwnerUsername() != null && !item.getOwnerUsername().isBlank())
@@ -473,9 +464,9 @@ public class ContributionsController implements Initializable {
         authorLbl.setEllipsisString("...");
         authorLbl.setTooltip(new Tooltip("Người đóng góp: " + authorName));
 
-        // 4. Type Badge (GRAPH or CPU)
+        // 4. Localized type label; protocol values remain GRAPH / CPU.
         String type = item.getType() != null ? item.getType().toUpperCase() : "GRAPH";
-        Label typeBadge = new Label(type);
+        Label typeBadge = new Label("CPU".equals(type) ? "CPU" : "Đồ thị");
         typeBadge.getStyleClass().add("badge-type");
         if ("CPU".equalsIgnoreCase(type)) {
             typeBadge.getStyleClass().add("badge-type-cpu");
@@ -490,9 +481,9 @@ public class ContributionsController implements Initializable {
         // 5. Star Stat Cell
         HBox starBox = new HBox(4);
         starBox.setAlignment(Pos.CENTER_RIGHT);
-        starBox.setMinWidth(52);
-        starBox.setPrefWidth(52);
-        starBox.setMaxWidth(52);
+        starBox.setMinWidth(72);
+        starBox.setPrefWidth(72);
+        starBox.setMaxWidth(72);
         Node starIcon = IconHelper.createColoredIcon("star-row", 12, "row-cell-star-icon");
         Label starLbl = new Label(String.valueOf(item.getStarCount()));
         starLbl.getStyleClass().add("row-cell-stat");

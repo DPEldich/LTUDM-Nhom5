@@ -178,10 +178,10 @@ public final class CpuSimulationUiValidationRunner extends Application {
             require(modal.getLblStepIndex().getText().startsWith("Mốc 0 /"), "Step index starts at Mốc 0");
             require("Sẵn sàng".equals(modal.getBadgePlaybackState().getText()), "State badge says Sẵn sàng");
 
-            // Subtitle
-            String sub = modal.getLblModalSubtitle().getText();
-            require(sub.contains("RR"), "Subtitle contains RR algorithm name");
-            require(sub.contains("q=3"), "Subtitle contains q=3 config");
+            // Session information is now in the fixed header, without the old subtitle.
+            require(modal.getModalRoot().lookup("#lblModalSubtitle") == null, "Old subtitle is removed");
+            require(modal.getLblSimTime().getParent().getParent().getParent()
+                    == modal.getModalRoot().lookup("#modalHeader"), "Overview stays in the fixed header");
 
             // Footer control dimensions & gaps
             Button btnPlay = modal.getBtnPlayPause();

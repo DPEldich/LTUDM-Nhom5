@@ -8,10 +8,13 @@ import com.algorithmstudio.util.AppState;
 import com.algorithmstudio.util.IconHelper;
 import com.algorithmstudio.util.ThemeManager;
 import javafx.application.Platform;
+import javafx.animation.Animation;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
+import javafx.scene.effect.Effect;
+import javafx.scene.effect.GaussianBlur;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.util.Duration;
@@ -25,7 +28,6 @@ import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.*;
-import javafx.scene.shape.Circle;
 
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -66,9 +68,6 @@ public class MainController implements Initializable {
     @FXML private Button btnSidebarExitTrial;
 
     // Status Bar
-    @FXML private Circle serverStatusDot;
-    @FXML private Label serverStatusText;
-    @FXML private HBox serverStatusBox;
 
     // Topbar
     @FXML private Label pageTitle;
@@ -89,6 +88,9 @@ public class MainController implements Initializable {
     @FXML private Button btnAddCpuWorkspace;
     private CpuWorkspaceManager cpuWorkspaceManager;
 
+    // Primary desktop shell (SIM-APPEARANCE-01)
+    @FXML private BorderPane primaryShell;
+
     // Center content
     @FXML private ScrollPane contentScrollPane;
     @FXML private StackPane contentArea;
@@ -96,6 +98,13 @@ public class MainController implements Initializable {
     // Modal overlay
     @FXML private StackPane modalOverlay;
     @FXML private StackPane modalCardContainer;
+
+    // Simulation blur backdrop & appearance state (SIM-APPEARANCE-01)
+    private static final double SIMULATION_BLUR_RADIUS = 18.0;
+    private static final Duration SIMULATION_BLUR_DURATION = Duration.millis(160);
+    private Effect previousShellEffect;
+    private Timeline simulationBlurTimeline;
+    private GaussianBlur simulationBlurEffect;
 
     private final Map<String, Node> viewCache = new HashMap<>();
     private final Map<String, Object> controllerCache = new HashMap<>();
@@ -134,7 +143,7 @@ public class MainController implements Initializable {
     private Timeline sidebarTransition;
     private final java.util.function.Consumer<String> appNavigationListener = this::showView;
     private final java.util.function.Consumer<User> appUserListener = this::syncAccountTrigger;
-    private final java.util.function.Consumer<ClientSessionCoordinator.SessionState> sessionStateListener = this::updateServerStatus;
+    private final java.util.function.Consumer<ClientSessionCoordinator.SessionState> sessionStateListener = this::onSessionStateChanged;
     private boolean permanentlyDisposed = false;
     private Timeline logoSpinTimeline;
 
@@ -270,6 +279,9 @@ public class MainController implements Initializable {
         // Block workspace switching during any active modal overlay (GRAPH-MULTIWINDOW-01, CPU-MULTIWINDOW-01)
         modalOverlay.visibleProperty().addListener((obs, oldV, isVisible) -> {
             boolean blocked = isVisible != null && isVisible;
+            if (!blocked && (isCpuSimulationModalActive || isGraphSimulationModalActive || simulationBlurEffect != null)) {
+                clearSimulationAppearance();
+            }
             if (graphWorkspaceManager != null) {
                 graphWorkspaceManager.setSwitchingBlocked(blocked);
             }
@@ -346,27 +358,27 @@ public class MainController implements Initializable {
 
     private void initSidebarNav() {
         if (btnNavOverview != null) {
-            btnNavOverview.setGraphic(IconHelper.createIcon("layout-dashboard", 22, "icon"));
+            btnNavOverview.setGraphic(IconHelper.createIcon("layout-dashboard", 23, "icon"));
             btnNavOverview.setOnAction(e -> AppState.getInstance().navigateTo("overview"));
         }
         if (btnNavGraph != null) {
-            btnNavGraph.setGraphic(IconHelper.createIcon("route", 22, "icon"));
+            btnNavGraph.setGraphic(IconHelper.createIcon("route", 23, "icon"));
             btnNavGraph.setOnAction(e -> AppState.getInstance().navigateTo("graph"));
         }
         if (btnNavCpu != null) {
-            btnNavCpu.setGraphic(IconHelper.createIcon("cpu", 22, "icon"));
+            btnNavCpu.setGraphic(IconHelper.createIcon("cpu", 23, "icon"));
             btnNavCpu.setOnAction(e -> AppState.getInstance().navigateTo("cpu"));
         }
         if (btnNavDatasets != null) {
-            btnNavDatasets.setGraphic(IconHelper.createIcon("database", 22, "icon"));
+            btnNavDatasets.setGraphic(IconHelper.createIcon("database", 23, "icon"));
             btnNavDatasets.setOnAction(e -> AppState.getInstance().navigateTo("datasets"));
         }
         if (btnNavContributions != null) {
-            btnNavContributions.setGraphic(IconHelper.createColoredIcon("nav-contributions", 22, "nav-icon-contributions"));
+            btnNavContributions.setGraphic(IconHelper.createIcon("trophy", 23, "icon"));
             btnNavContributions.setOnAction(e -> AppState.getInstance().navigateTo("contributions"));
         }
         if (btnNavAccount != null) {
-            btnNavAccount.setGraphic(IconHelper.createIcon("user-round", 22, "icon"));
+            btnNavAccount.setGraphic(IconHelper.createIcon("user-round", 23, "icon"));
             btnNavAccount.setOnAction(e -> AppState.getInstance().navigateTo("account"));
         }
     }
@@ -550,6 +562,7 @@ public class MainController implements Initializable {
             cpuSimulationModalController.cancelAndClose();
             isCpuSimulationModalActive = false;
         }
+        clearSimulationAppearance();
         if (passwordModalController != null) {
             passwordModalController.dispose();
         }
@@ -1139,7 +1152,8 @@ public class MainController implements Initializable {
         }
         boolean isPasswordModalActive = modalCardContainer != null && passwordModalNode != null
                 && modalCardContainer.getChildren().contains(passwordModalNode);
-        if (!AppState.getInstance().isLoggedIn() && !isPasswordModalActive) {
+        boolean isSimulationActive = isCpuSimulationModalActive || isGraphSimulationModalActive;
+        if (!AppState.getInstance().isLoggedIn() && !isPasswordModalActive && !isSimulationActive) {
             // Cannot dismiss login screen if unauthenticated!
             return;
         }
@@ -1162,6 +1176,7 @@ public class MainController implements Initializable {
             graphSimulationModalController.cancelAndClose();
             isGraphSimulationModalActive = false;
         }
+        clearSimulationAppearance();
         modalOverlay.setVisible(false);
         modalOverlay.setManaged(false);
         modalOverlay.getStyleClass().remove("modal-overlay-solid");
@@ -1278,7 +1293,14 @@ public class MainController implements Initializable {
             openAuthModal("login");
             return null;
         }
-        if (isCpuComparisonModalActive || isGraphSimulationModalActive) closeModal();
+        if (isCpuComparisonModalActive) {
+            closeModal();
+        } else if (isGraphSimulationModalActive) {
+            if (graphSimulationModalController != null) {
+                graphSimulationModalController.cancelAndClose();
+            }
+            isGraphSimulationModalActive = false;
+        }
         if (cpuSimulationModalNode == null) {
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/cpu_simulation_modal.fxml"));
@@ -1301,6 +1323,7 @@ public class MainController implements Initializable {
         isCpuSimulationModalActive = true;
         modalOverlay.getStyleClass().remove("modal-overlay-solid");
         modalCardContainer.getChildren().setAll(cpuSimulationModalNode);
+        applySimulationAppearance();
         modalOverlay.setVisible(true);
         modalOverlay.setManaged(true);
         modalOverlay.requestFocus();
@@ -1347,7 +1370,17 @@ public class MainController implements Initializable {
             openAuthModal("login");
             return null;
         }
-        if (isCpuComparisonModalActive || isCpuSimulationModalActive) closeModal();
+        if (isCpuComparisonModalActive) {
+            closeModal();
+        } else if (isCpuSimulationModalActive) {
+            if (cpuSimulationModalController != null) {
+                cpuSimulationModalController.cancelAndClose();
+                cpuSimulationModalController.setOnCancellationListener(null);
+                cpuSimulationModalController.setOwner(null);
+            }
+            this.cpuSimulationModalOwner = null;
+            isCpuSimulationModalActive = false;
+        }
         if (graphSimulationModalNode == null) {
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/graph_simulation_modal.fxml"));
@@ -1366,6 +1399,7 @@ public class MainController implements Initializable {
         isGraphSimulationModalActive = true;
         modalOverlay.getStyleClass().remove("modal-overlay-solid");
         modalCardContainer.getChildren().setAll(graphSimulationModalNode);
+        applySimulationAppearance();
         modalOverlay.setVisible(true);
         modalOverlay.setManaged(true);
         modalOverlay.requestFocus();
@@ -1386,6 +1420,71 @@ public class MainController implements Initializable {
 
     public GraphSimulationModalController getGraphSimulationModalController() {
         return graphSimulationModalController;
+    }
+
+    public void applySimulationAppearance() {
+        if (modalOverlay != null && !modalOverlay.getStyleClass().contains("simulation-backdrop")) {
+            modalOverlay.getStyleClass().add("simulation-backdrop");
+        }
+        if (primaryShell == null) return;
+        if (simulationBlurEffect == null) {
+            previousShellEffect = primaryShell.getEffect();
+            simulationBlurEffect = new GaussianBlur(0.0);
+            primaryShell.setEffect(simulationBlurEffect);
+            startSimulationBlurTimeline(0.0, SIMULATION_BLUR_RADIUS);
+        } else {
+            if (simulationBlurTimeline == null || simulationBlurTimeline.getStatus() != Animation.Status.RUNNING) {
+                simulationBlurEffect.setRadius(SIMULATION_BLUR_RADIUS);
+            }
+        }
+    }
+
+    private void startSimulationBlurTimeline(double fromRadius, double toRadius) {
+        if (simulationBlurTimeline != null) {
+            simulationBlurTimeline.stop();
+            simulationBlurTimeline = null;
+        }
+        simulationBlurEffect.setRadius(fromRadius);
+        simulationBlurTimeline = new Timeline(
+                new KeyFrame(Duration.ZERO, new KeyValue(simulationBlurEffect.radiusProperty(), fromRadius)),
+                new KeyFrame(SIMULATION_BLUR_DURATION, new KeyValue(simulationBlurEffect.radiusProperty(), toRadius, Interpolator.EASE_OUT))
+        );
+        simulationBlurTimeline.play();
+    }
+
+    public void finishSimulationBlurTransition() {
+        if (simulationBlurTimeline != null) {
+            simulationBlurTimeline.stop();
+            simulationBlurTimeline = null;
+        }
+        if (simulationBlurEffect != null) {
+            simulationBlurEffect.setRadius(SIMULATION_BLUR_RADIUS);
+        }
+    }
+
+    public void clearSimulationAppearance() {
+        if (simulationBlurTimeline != null) {
+            simulationBlurTimeline.stop();
+            simulationBlurTimeline = null;
+        }
+        if (simulationBlurEffect != null) {
+            if (primaryShell != null) {
+                primaryShell.setEffect(previousShellEffect);
+            }
+            previousShellEffect = null;
+            simulationBlurEffect = null;
+        }
+        if (modalOverlay != null) {
+            modalOverlay.getStyleClass().remove("simulation-backdrop");
+        }
+    }
+
+    public boolean isSimulationBlurActive() {
+        return simulationBlurEffect != null;
+    }
+
+    public BorderPane getPrimaryShell() {
+        return primaryShell;
     }
 
     private void suspendDefaultButtons(Parent parent) {
@@ -1450,15 +1549,18 @@ public class MainController implements Initializable {
     }
 
     private void applySidebarPresentation(boolean collapsed) {
-
+        boolean visibleText = !collapsed;
         if (sidebar != null) {
             sidebar.getStyleClass().remove("sidebar-collapsed");
             if (collapsed) {
                 sidebar.getStyleClass().add("sidebar-collapsed");
             }
+            for (Node label : sidebar.lookupAll(".sidebar-section-label")) {
+                label.setVisible(visibleText);
+                label.setManaged(visibleText);
+            }
         }
 
-        boolean visibleText = !collapsed;
         if (brandCopy != null) {
             brandCopy.setVisible(visibleText);
             brandCopy.setManaged(visibleText);
@@ -1516,6 +1618,9 @@ public class MainController implements Initializable {
         }
         if (user == null && passwordModalController != null) {
             passwordModalController.onSessionInvalidated();
+        }
+        if (user == null && (isGraphSimulationModalActive || isCpuSimulationModalActive)) {
+            closeModal();
         }
     }
 
@@ -1586,27 +1691,10 @@ public class MainController implements Initializable {
         );
     }
 
-    private void updateServerStatus(ClientSessionCoordinator.SessionState state) {
-        if (serverStatusDot == null || serverStatusText == null) return;
-        switch (state) {
-            case AUTHENTICATED -> {
-                serverStatusDot.setStyle("-fx-fill: -color-success;");
-                serverStatusText.setText("Máy chủ trực tuyến");
-            }
-            case TRIAL_CONNECTED -> {
-                serverStatusDot.setStyle("-fx-fill: -color-success;");
-                serverStatusText.setText("Chế độ dùng thử (Máy chủ trực tuyến)");
-            }
-            case CONNECTING -> {
-                serverStatusDot.setStyle("-fx-fill: -color-warning;");
-                serverStatusText.setText("Đang kết nối máy chủ...");
-            }
-            case DISCONNECTED -> {
-                serverStatusDot.setStyle("-fx-fill: -color-danger;");
-                serverStatusText.setText(AppState.getInstance().isTrial()
-                        ? "Mất kết nối máy chủ (Dùng thử)"
-                        : "Mất kết nối máy chủ");
-            }
+    private void onSessionStateChanged(ClientSessionCoordinator.SessionState state) {
+        if (state == ClientSessionCoordinator.SessionState.DISCONNECTED
+                && (isGraphSimulationModalActive || isCpuSimulationModalActive)) {
+            closeModal();
         }
     }
 }

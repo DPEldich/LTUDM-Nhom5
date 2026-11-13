@@ -58,9 +58,6 @@ public class CpuSimulationModalController implements Initializable {
     // FXML Bindings - Root & Header
     @FXML private VBox modalRoot;
     @FXML private HBox modalHeader;
-    @FXML private StackPane iconModalHead;
-    @FXML private Label lblModalTitle;
-    @FXML private Label lblModalSubtitle;
     @FXML private Button btnCloseHeader;
 
     // FXML Bindings - State Views
@@ -164,9 +161,6 @@ public class CpuSimulationModalController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         // Setup Header & Close Icons
-        if (iconModalHead != null) {
-            iconModalHead.getChildren().setAll(IconHelper.createIcon("play", 18, "icon-primary"));
-        }
         if (btnCloseHeader != null) {
             btnCloseHeader.setGraphic(IconHelper.createIcon("x", 16, "icon-muted"));
             btnCloseHeader.setOnAction(e -> handleClose());
@@ -368,6 +362,7 @@ public class CpuSimulationModalController implements Initializable {
 
     public void setLoadingState() {
         dispose();
+        if (overviewBar != null) overviewBar.setVisible(false);
         this.cancelled = false;
         if (loadingView != null) {
             loadingView.setVisible(true);
@@ -381,9 +376,6 @@ public class CpuSimulationModalController implements Initializable {
             readyScrollPane.setVisible(false);
             readyScrollPane.setManaged(false);
         }
-        if (lblModalSubtitle != null) {
-            lblModalSubtitle.setText("Đang khởi tạo phiên mô phỏng...");
-        }
 
         // Disable playback buttons while loading
         disableFooterControls();
@@ -391,6 +383,7 @@ public class CpuSimulationModalController implements Initializable {
 
     public void setErrorState(Throwable error) {
         dispose();
+        if (overviewBar != null) overviewBar.setVisible(false);
         if (loadingView != null) {
             loadingView.setVisible(false);
             loadingView.setManaged(false);
@@ -454,18 +447,7 @@ public class CpuSimulationModalController implements Initializable {
         // Initialize Replay Gantt Chart
         replayGanttPane.setTrace(trace);
 
-        // Update Header Subtitle
         String alg = snapshot.getAlgorithm();
-        int pCount = snapshot.getProcessCount();
-        String configStr = switch (alg) {
-            case "RR" -> "q=" + snapshot.getQuantum();
-            case "Priority" -> "Chế độ: " + snapshot.getPriorityMode();
-            case "MLFQ" -> "Q0=" + snapshot.getMlfqQ0() + ", Q1=" + snapshot.getMlfqQ1() + ", Q2=" + snapshot.getMlfqQ2() + ", Boost=" + snapshot.getMlfqBoost();
-            default -> "Mặc định";
-        };
-        if (lblModalSubtitle != null) {
-            lblModalSubtitle.setText(alg + " • " + pCount + " tiến trình • " + configStr);
-        }
 
         // Install queue views into container once
         boolean isMlfq = "MLFQ".equalsIgnoreCase(alg);
@@ -490,6 +472,7 @@ public class CpuSimulationModalController implements Initializable {
             errorView.setVisible(false);
             errorView.setManaged(false);
         }
+        if (overviewBar != null) overviewBar.setVisible(true);
         if (readyScrollPane != null) {
             readyScrollPane.setVisible(true);
             readyScrollPane.setManaged(true);
@@ -1223,7 +1206,6 @@ public class CpuSimulationModalController implements Initializable {
     public Button getBtnNext() { return btnNext; }
     public Button getBtnReset() { return btnReset; }
     public ComboBox<String> getCmbSpeed() { return cmbSpeed; }
-    public Label getLblModalSubtitle() { return lblModalSubtitle; }
     public Label getLblSimTime() { return lblSimTime; }
     public Label getLblStepIndex() { return lblStepIndex; }
     public Label getLblCpuStatus() { return lblCpuStatus; }

@@ -10,6 +10,7 @@ import com.algorithmstudio.util.AppState;
 import com.algorithmstudio.util.IconHelper;
 import com.algorithmstudio.util.ThemeManager;
 import javafx.application.Platform;
+import javafx.css.PseudoClass;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Bounds;
@@ -24,11 +25,13 @@ import javafx.scene.image.WritableImage;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
 import javafx.scene.shape.SVGPath;
+import javafx.scene.text.Text;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -799,7 +802,7 @@ public class ContributionsClientFeatureTest {
         assertTrue(top1TitleLbl.getWidth() >= 120.0, "Title cell must have width >= 120px in wide mode, was: " + top1TitleLbl.getWidth());
 
         Label top1TypeBadge = (Label) top1StarRow.getChildren().get(3);
-        assertEquals("GRAPH", top1TypeBadge.getText(), "Type badge must have exact text GRAPH");
+        assertEquals("Đồ thị", top1TypeBadge.getText(), "GRAPH type must use a readable Vietnamese label");
         assertEquals(62.0, top1TypeBadge.getWidth(), 1.0, "Type badge width must be fixed 62px");
 
         // Verify Column Header X-alignment with Row Cells
@@ -851,26 +854,9 @@ public class ContributionsClientFeatureTest {
         // Revert to light mode for remaining checks and state captures
         prepareViewport(ctrl, root, 1366, 900, "light");
 
-        // Check usage icon differs from play triangle & has correct size
-        Node usageIconNode = ctrl.getCardTopUsage().lookup(".contributions-card-usage-icon");
-        assertNotNull(usageIconNode, "Top usage icon must exist");
-        assertEquals(18.0, ((StackPane) usageIconNode).getPrefWidth(), 0.1, "Usage icon width must be 18px");
-        assertEquals(18.0, ((StackPane) usageIconNode).getPrefHeight(), 0.1, "Usage icon height must be 18px");
-        SVGPath usagePrimarySvg = (SVGPath) usageIconNode.lookup(".icon-path-primary");
-        assertNotNull(usagePrimarySvg, "Usage icon must have a primary SVGPath");
-        assertFalse(usagePrimarySvg.getContent().contains("M5 3l14 9-14 9V3z"), "Usage icon must not be the old play triangle");
-
-        // Check header award trophy icon size
-        Node headerIconNode = ctrl.getWorkspaceRoot().lookup(".contributions-header-trophy");
-        assertNotNull(headerIconNode, "Header trophy icon must exist");
-        assertEquals(26.0, ((StackPane) headerIconNode).getPrefWidth(), 0.1, "Header trophy width must be 26px");
-        assertEquals(26.0, ((StackPane) headerIconNode).getPrefHeight(), 0.1, "Header trophy height must be 26px");
-
-        // Check card star icon size
-        Node cardStarIconNode = ctrl.getCardTopStar().lookup(".contributions-card-star-icon");
-        assertNotNull(cardStarIconNode, "Card star icon must exist");
-        assertEquals(18.0, ((StackPane) cardStarIconNode).getPrefWidth(), 0.1, "Card star width must be 18px");
-        assertEquals(18.0, ((StackPane) cardStarIconNode).getPrefHeight(), 0.1, "Card star height must be 18px");
+        // Headings use text without decorative icons or their surrounding tiles.
+        assertNull(ctrl.getWorkspaceRoot().lookup(".contributions-header-icon"));
+        assertTrue(ctrl.getWorkspaceRoot().lookupAll(".table-card-icon").isEmpty());
 
         // Check refresh button icon sizes
         assertEquals(16.0, ((StackPane) ctrl.getBtnRefreshAll().getGraphic()).getPrefWidth(), 0.1, "Refresh all icon must be 16px");
@@ -914,12 +900,14 @@ public class ContributionsClientFeatureTest {
         Button[] navBtnHolder = new Button[1];
         runFx(() -> {
             Button navBtn = new Button("Cống hiến");
+            navBtn.setId("btnNavContributions");
             navBtn.getStyleClass().addAll("nav-button", "nav-button-active");
-            Node navIcon = IconHelper.createColoredIcon("nav-contributions", 22, "nav-icon-contributions");
+            Node navIcon = IconHelper.createIcon("trophy", 23, "icon");
             navBtn.setGraphic(navIcon);
             navBtnHolder[0] = navBtn;
 
             StackPane navShell = new StackPane(navBtn);
+            navShell.getStyleClass().add("shell-sidebar");
             navShell.setStyle("-fx-background-color: #E9EBEF; -fx-padding: 12px;");
             Scene navScene = new Scene(navShell, 220, 60);
             ThemeManager.setScene(navScene);
@@ -932,15 +920,15 @@ public class ContributionsClientFeatureTest {
         Button navBtn = navBtnHolder[0];
         Node navGraphic = navBtn.getGraphic();
         assertNotNull(navGraphic, "Nav button graphic must exist");
-        assertEquals(22.0, ((StackPane) navGraphic).getPrefWidth(), 0.1, "Nav icon width must be 22px");
+        assertEquals(23.0, ((StackPane) navGraphic).getPrefWidth(), 0.1, "Nav icon width must be 23px");
 
-        SVGPath navPrimary = (SVGPath) navGraphic.lookup(".icon-path-primary");
+        SVGPath navPrimary = (SVGPath) navGraphic.lookup(".icon-svg");
         assertNotNull(navPrimary, "Nav icon must have primary SVGPath");
         Paint navStroke = navPrimary.getStroke();
         assertNotNull(navStroke, "Nav icon stroke must not be null");
         assertNotEquals(Color.TRANSPARENT, navStroke, "Nav icon stroke must not be transparent");
         assertNotEquals(Color.BLACK, navStroke, "Nav icon stroke must not be black");
-        assertNotEquals(Color.WHITE, navStroke, "Nav icon stroke must not be white");
+        assertEquals(Color.web("#2F4F82"), navStroke, "Active sidebar icons use deep blue on the light glass");
 
         File navFile = saveSnapshot(navBtn.getParent(), "contributions-nav-icon.png", "light");
         assertTrue(navFile.exists() && navFile.length() > 0, "Nav icon screenshot must exist");
@@ -984,8 +972,8 @@ public class ContributionsClientFeatureTest {
         ShellFixture shortShell = createNestedShell(shortCtrl, shortRoot, 1366, 866, "light");
         drainFxEvents();
 
-        // Verify wide layout is active
-        assertTrue(shortCtrl.isWideLayout(), "Shell at 1366px width must activate wide 2-column layout");
+        // An expanded sidebar leaves too little room for two readable tables.
+        assertFalse(shortCtrl.isWideLayout(), "Shell at 1366px with expanded sidebar must stack the tables");
         assertEquals(2, shortCtrl.getRowsContainerStar().getChildren().size(), "Star table must have exactly 2 rows");
         assertEquals(2, shortCtrl.getRowsContainerUsage().getChildren().size(), "Usage table must have exactly 2 rows");
 
@@ -1053,7 +1041,7 @@ public class ContributionsClientFeatureTest {
         Parent longRoot = longRootHolder[0];
         ContributionsController longCtrl = longCtrlHolder[0];
 
-        // Embed in reduced 1000x680 shell (available width ~734 < BREAKPOINT_WIDE 1080 -> stacked layout)
+        // Embed in reduced 1000x680 shell (available width ~734 -> stacked layout)
         ShellFixture narrowShell = createNestedShell(longCtrl, longRoot, 1000, 680, "light");
         drainFxEvents();
 
@@ -1126,5 +1114,81 @@ public class ContributionsClientFeatureTest {
         // Visual evidence of scrolled reachable bottom in stacked shell
         File scrolledBottomFile = saveSnapshot(narrowShell.mainShell, "contributions-nested-shell-stacked-scrolled-bottom.png", "light");
         assertTrue(scrolledBottomFile.exists() && scrolledBottomFile.length() > 0, "Scrolled bottom visual evidence must be generated");
+    }
+
+    @Test
+    @Order(10)
+    @DisplayName("Ranking text remains readable and columns fit across both themes and the layout breakpoint")
+    void testRankingReadabilityAndLayoutBoundary() throws Exception {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/contributions.fxml"));
+        Parent[] root = new Parent[1];
+        runFx(() -> {
+            try { root[0] = loader.load(); }
+            catch (IOException e) { throw new RuntimeException(e); }
+            ContributionsController ctrl = loader.getController();
+            activeControllers.add(ctrl);
+            ctrl.renderStarRows(createMockTop10("TOP_STAR"));
+            ctrl.getLoadingBoxStar().setVisible(false);
+            ctrl.getLoadingBoxStar().setManaged(false);
+            ctrl.getTableBoxStar().setVisible(true);
+            ctrl.getTableBoxStar().setManaged(true);
+        });
+        ContributionsController ctrl = loader.getController();
+        for (String theme : List.of("light", "dark")) {
+            for (double width : new double[]{720, 1199, 1200, 1202, 1366}) {
+                prepareViewport(ctrl, root[0], width, 900, theme);
+                runFx(() -> {
+                    assertEquals(ctrl.getScrollPane().getWidth() >= ContributionsController.BREAKPOINT_WIDE,
+                            ctrl.isWideLayout(), "Layout must follow the available content width");
+                    HBox header = (HBox) ctrl.getTableBoxStar().getChildren().get(0);
+                    for (Node node : header.getChildren()) {
+                        Label label = (Label) node;
+                        Text fullText = new Text(label.getText());
+                        fullText.setFont(label.getFont());
+                        assertTrue(fullText.getLayoutBounds().getWidth() <= label.getWidth() + 1,
+                                () -> "Clipped column header: " + label.getText());
+                        assertReadable(label, header);
+                    }
+                    for (Node node : ctrl.getRowsContainerStar().getChildren()) {
+                        HBox row = (HBox) node;
+                        Label title = (Label) row.getChildren().get(1);
+                        Label author = (Label) row.getChildren().get(2);
+                        Label type = (Label) row.getChildren().get(3);
+                        assertTrue(title.getWidth() >= 120, "Dataset titles need at least 120px");
+                        assertEquals("Google Sans", title.getFont().getFamily());
+                        assertEquals(14, title.getFont().getSize());
+                        assertTrue(title.getTooltip().getText().startsWith(title.getText()));
+                        assertReadable(title, row);
+                        assertReadable(author, row);
+                        assertReadable(type, type);
+                        assertReadable((Label) row.getChildren().get(0), (Region) row.getChildren().get(0));
+                        Node lastCell = row.getChildren().get(5);
+                        assertTrue(lastCell.getBoundsInParent().getMaxX() <= row.getWidth(), "Counts must fit in the row");
+                        row.pseudoClassStateChanged(PseudoClass.getPseudoClass("hover"), true);
+                        row.applyCss();
+                        assertReadable(title, row);
+                        assertReadable(author, row);
+                        row.pseudoClassStateChanged(PseudoClass.getPseudoClass("hover"), false);
+                    }
+                });
+            }
+        }
+    }
+
+    private static void assertReadable(Label label, Region surface) {
+        Color foreground = (Color) label.getTextFill();
+        Color background = (Color) surface.getBackground().getFills().get(0).getFill();
+        double a = luminance(foreground), b = luminance(background);
+        double contrast = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        assertTrue(contrast >= 4.5, () -> label.getText() + " contrast is " + contrast);
+    }
+
+    private static double luminance(Color color) {
+        double[] channels = {color.getRed(), color.getGreen(), color.getBlue()};
+        for (int i = 0; i < channels.length; i++) {
+            double c = channels[i];
+            channels[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        }
+        return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
     }
 }

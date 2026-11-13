@@ -3,17 +3,40 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<VBox fx:id="modalRoot" styleClass="graph-sim-modal-root" spacing="0"
+<VBox fx:id="modalRoot" styleClass="graph-sim-modal-root" spacing="0" accessibleText="Mô phỏng từng bước đồ thị"
       xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.algorithmstudio.controller.GraphSimulationModalController">
 
     <!-- 1. FIXED HEADER -->
     <HBox fx:id="modalHeader" styleClass="simulation-header" spacing="12" alignment="CENTER_LEFT">
-        <StackPane fx:id="iconModalHead" styleClass="simulation-header-icon-box" />
-        <VBox spacing="2" HBox.hgrow="ALWAYS" minWidth="0">
-            <Label fx:id="lblModalTitle" text="Mô phỏng từng bước — Đồ thị" styleClass="simulation-title" wrapText="true" />
-            <Label fx:id="lblModalSubtitle" text="Đang chuẩn bị phiên..." styleClass="simulation-subtitle" wrapText="true" />
-        </VBox>
+        <FlowPane fx:id="overviewBar" styleClass="simulation-overview-bar" hgap="12" vgap="8" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS" minWidth="0" visible="false">
+            <HBox styleClass="simulation-pill" alignment="CENTER_LEFT" spacing="6">
+                <Label text="Bước:" styleClass="simulation-pill-label" />
+                <Label fx:id="lblStepIndex" text="0 / 0" styleClass="simulation-pill-value" />
+            </HBox>
+
+            <HBox styleClass="simulation-pill" alignment="CENTER_LEFT" spacing="6">
+                <Label text="Cấu hình:" styleClass="simulation-pill-label" />
+                <Label fx:id="lblAlgorithmMode" text="Dijkstra (Undirected)" styleClass="simulation-pill-value" />
+            </HBox>
+
+            <HBox styleClass="simulation-pill" alignment="CENTER_LEFT" spacing="6">
+                <Label text="Thao tác:" styleClass="simulation-pill-label" />
+                <Label fx:id="lblCurrentEvent" text="Khởi tạo" styleClass="simulation-pill-value" />
+            </HBox>
+
+            <HBox styleClass="simulation-pill" alignment="CENTER_LEFT" spacing="6">
+                <Label text="Đường đi:" styleClass="simulation-pill-label" />
+                <Label fx:id="lblPathSummary" text="—" styleClass="simulation-pill-value" />
+            </HBox>
+
+            <HBox styleClass="simulation-pill" alignment="CENTER_LEFT" spacing="6">
+                <Label text="Chi phí:" styleClass="simulation-pill-label" />
+                <Label fx:id="lblCostSummary" text="—" styleClass="simulation-pill-value" />
+            </HBox>
+
+            <Label fx:id="badgePlaybackState" text="SẴN SÀNG" styleClass="simulation-badge-state" />
+        </FlowPane>
         <Button fx:id="btnCloseHeader" styleClass="modal-close-btn" accessibleText="Đóng cửa sổ mô phỏng từng bước đồ thị" />
     </HBox>
 
@@ -42,36 +65,6 @@
         <!-- 2C. Ready Scrollable View -->
         <ScrollPane fx:id="readyScrollPane" styleClass="simulation-scroll-pane" fitToWidth="true" visible="false" managed="false">
             <VBox fx:id="readyContent" styleClass="simulation-body" spacing="14">
-
-                <!-- Overview Bar -->
-                <FlowPane fx:id="overviewBar" styleClass="simulation-overview-bar" hgap="12" vgap="8" alignment="CENTER_LEFT">
-                    <HBox styleClass="simulation-pill" alignment="CENTER_LEFT" spacing="6">
-                        <Label text="Bước:" styleClass="simulation-pill-label" />
-                        <Label fx:id="lblStepIndex" text="0 / 0" styleClass="simulation-pill-value" />
-                    </HBox>
-
-                    <HBox styleClass="simulation-pill" alignment="CENTER_LEFT" spacing="6">
-                        <Label text="Cấu hình:" styleClass="simulation-pill-label" />
-                        <Label fx:id="lblAlgorithmMode" text="Dijkstra (Undirected)" styleClass="simulation-pill-value" />
-                    </HBox>
-
-                    <HBox styleClass="simulation-pill" alignment="CENTER_LEFT" spacing="6">
-                        <Label text="Thao tác:" styleClass="simulation-pill-label" />
-                        <Label fx:id="lblCurrentEvent" text="Khởi tạo" styleClass="simulation-pill-value" />
-                    </HBox>
-
-                    <HBox styleClass="simulation-pill" alignment="CENTER_LEFT" spacing="6">
-                        <Label text="Đường đi:" styleClass="simulation-pill-label" />
-                        <Label fx:id="lblPathSummary" text="—" styleClass="simulation-pill-value" />
-                    </HBox>
-
-                    <HBox styleClass="simulation-pill" alignment="CENTER_LEFT" spacing="6">
-                        <Label text="Chi phí:" styleClass="simulation-pill-label" />
-                        <Label fx:id="lblCostSummary" text="—" styleClass="simulation-pill-value" />
-                    </HBox>
-
-                    <Label fx:id="badgePlaybackState" text="SẴN SÀNG" styleClass="simulation-badge-state" />
-                </FlowPane>
 
                 <!-- Responsive Cards Container (Side-by-side if width >= 900px, Stacked if < 900px) -->
                 <VBox fx:id="cardsContainer" spacing="14">
@@ -169,9 +162,6 @@
             <ComboBox fx:id="cmbSpeed" styleClass="combo-field, simulation-speed-combo"
                       accessibleText="Lựa chọn tốc độ phát mô phỏng" />
         </HBox>
-
-        <Label fx:id="lblFooterHint" text="Mô phỏng từng bước quyết định; tốc độ phục vụ minh họa." styleClass="simulation-footer-note"
-               wrapText="true" HBox.hgrow="ALWAYS" minWidth="0" />
 
         <Region HBox.hgrow="ALWAYS" />
 

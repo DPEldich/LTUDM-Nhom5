@@ -3,7 +3,12 @@ package com.algorithmstudio.controller;
 import com.algorithmstudio.util.AppState;
 import com.algorithmstudio.util.IconHelper;
 import javafx.animation.FadeTransition;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
 import javafx.animation.ParallelTransition;
+import javafx.animation.ScaleTransition;
+import javafx.animation.Timeline;
 import javafx.animation.TranslateTransition;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -13,6 +18,7 @@ import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
@@ -67,6 +73,10 @@ public class OverviewController implements Initializable {
 
     private boolean isStacked = false;
     private ParallelTransition summaryTransition;
+    private ParallelTransition nodeSelectionTransition;
+    private Timeline nodeShake;
+    private ToggleButton shakingNode;
+    private double restingRotation;
 
     private record AlgorithmMeta(String key, String title, String hook, String workspace, String icon) {}
 
@@ -112,10 +122,23 @@ public class OverviewController implements Initializable {
             btn.setUserData(meta);
             btn.setGraphic(IconHelper.createIcon(meta.icon(), 20, "algo-icon"));
 
-            btn.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> { if (btn.isSelected()) e.consume(); });
-            btn.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
-                if (e.getCode() == KeyCode.SPACE && btn.isSelected()) e.consume();
+            btn.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
+                if (btn.isSelected()) {
+                    if (e.getButton() == MouseButton.PRIMARY) {
+                        shakeNode(btn);
+                        displayAlgorithm(meta, true);
+                    }
+                    e.consume();
+                }
             });
+            btn.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+                if (e.getCode() == KeyCode.SPACE && btn.isSelected()) {
+                    shakeNode(btn);
+                    displayAlgorithm(meta, true);
+                    e.consume();
+                }
+            });
+            btn.setOnAction(e -> shakeNode(btn));
 
             TranslateTransition tt = new TranslateTransition(Duration.millis(140), btn);
             btn.hoverProperty().addListener((obs, oldH, isH) -> {
@@ -134,6 +157,7 @@ public class OverviewController implements Initializable {
                 if (newVal.getUserData() instanceof AlgorithmMeta meta) {
                     displayAlgorithm(meta, true);
                 }
+                updateNodeEmphasis(buttons, true);
             });
         }
 
@@ -141,6 +165,7 @@ public class OverviewController implements Initializable {
             btnNodeDijkstra.setSelected(true);
             displayAlgorithm(METAS.get(0), false);
         }
+        updateNodeEmphasis(buttons, false);
 
         if (btnAddAlgorithm != null) {
             btnAddAlgorithm.setGraphic(IconHelper.createIcon("plus", 14, "algo-icon-add"));
@@ -179,6 +204,46 @@ public class OverviewController implements Initializable {
         }
     }
 
+    private void updateNodeEmphasis(List<ToggleButton> buttons, boolean animate) {
+        if (nodeSelectionTransition != null) nodeSelectionTransition.stop();
+        nodeSelectionTransition = new ParallelTransition();
+        for (ToggleButton button : buttons) {
+            double opacity = button.isSelected() ? 1.0 : 0.60;
+            double scale = button.isSelected() ? 1.15 : 1.0;
+            if (animate) {
+                FadeTransition fade = new FadeTransition(Duration.millis(180), button);
+                fade.setToValue(opacity);
+                ScaleTransition resize = new ScaleTransition(Duration.millis(180), button);
+                resize.setToX(scale);
+                resize.setToY(scale);
+                nodeSelectionTransition.getChildren().addAll(fade, resize);
+            } else {
+                button.setOpacity(opacity);
+                button.setScaleX(scale);
+                button.setScaleY(scale);
+            }
+        }
+        if (animate) nodeSelectionTransition.play();
+    }
+
+    private void shakeNode(ToggleButton button) {
+        if (nodeShake != null) {
+            nodeShake.stop();
+            shakingNode.setRotate(restingRotation);
+        }
+        shakingNode = button;
+        restingRotation = button.getRotate();
+        nodeShake = new Timeline(
+                new KeyFrame(Duration.ZERO, new KeyValue(button.rotateProperty(), restingRotation)),
+                new KeyFrame(Duration.millis(45), new KeyValue(button.rotateProperty(), restingRotation - 5, Interpolator.EASE_BOTH)),
+                new KeyFrame(Duration.millis(90), new KeyValue(button.rotateProperty(), restingRotation + 4, Interpolator.EASE_BOTH)),
+                new KeyFrame(Duration.millis(135), new KeyValue(button.rotateProperty(), restingRotation - 3, Interpolator.EASE_BOTH)),
+                new KeyFrame(Duration.millis(175), new KeyValue(button.rotateProperty(), restingRotation + 2, Interpolator.EASE_BOTH)),
+                new KeyFrame(Duration.millis(220), new KeyValue(button.rotateProperty(), restingRotation, Interpolator.EASE_BOTH))
+        );
+        nodeShake.play();
+    }
+
     private void displayAlgorithm(AlgorithmMeta meta, boolean animate) {
         if (summaryTitle != null) summaryTitle.setText(meta.title());
         if (summaryHook != null) summaryHook.setText(meta.hook());
@@ -186,15 +251,24 @@ public class OverviewController implements Initializable {
 
         if (animate && detailCopyContainer != null) {
             if (summaryTransition != null) summaryTransition.stop();
-            detailCopyContainer.setOpacity(0.45);
-            detailCopyContainer.setTranslateY(3.0);
-            FadeTransition ft = new FadeTransition(Duration.millis(175), detailCopyContainer);
-            ft.setFromValue(0.45);
-            ft.setToValue(1.0);
-            TranslateTransition tt = new TranslateTransition(Duration.millis(175), detailCopyContainer);
-            tt.setFromY(3.0);
-            tt.setToY(0.0);
-            summaryTransition = new ParallelTransition(ft, tt);
+            summaryTransition = new ParallelTransition();
+            List<Label> labels = List.of(summaryTitle, summaryHook);
+            for (int i = 0; i < labels.size(); i++) {
+                Label label = labels.get(i);
+                label.setOpacity(0.0);
+                label.setTranslateY(i == 0 ? 10.0 : 14.0);
+                Duration duration = Duration.millis(i == 0 ? 200 : 250);
+                Duration delay = Duration.millis(i * 65);
+                FadeTransition fade = new FadeTransition(duration, label);
+                fade.setToValue(1.0);
+                fade.setDelay(delay);
+                fade.setInterpolator(Interpolator.EASE_OUT);
+                TranslateTransition slide = new TranslateTransition(duration, label);
+                slide.setToY(0.0);
+                slide.setDelay(delay);
+                slide.setInterpolator(Interpolator.EASE_OUT);
+                summaryTransition.getChildren().addAll(fade, slide);
+            }
             summaryTransition.play();
         }
     }

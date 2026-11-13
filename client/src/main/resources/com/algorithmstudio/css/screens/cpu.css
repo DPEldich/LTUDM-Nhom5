@@ -100,7 +100,7 @@
 }
 
 .cpu-workspace .cpu-inspector {
-    -fx-background-color: #ECEFF4;
+    -fx-background-color: #F8FAFD;
     -fx-border-color: #D3D8E2;
     -fx-border-width: 1px;
     -fx-border-radius: 12px;
@@ -161,6 +161,19 @@
 
 .cpu-workspace .cpu-alg-toggle:disabled {
     -fx-opacity: 0.5;
+}
+
+.theme-light .cpu-alg-toggle {
+    -fx-background-color: #FAFBFE;
+}
+.theme-light .cpu-alg-toggle:hover {
+    -fx-background-color: #F2F5FC;
+}
+.theme-light .cpu-alg-toggle:selected {
+    -fx-background-color: #F0F4FC;
+}
+.theme-light .cpu-alg-toggle:selected:hover {
+    -fx-background-color: #E6ECF7;
 }
 /* Dynamic Process Count row beneath parameters */
 .cpu-workspace .cpu-process-count-row {
@@ -232,16 +245,26 @@
 }
 
 .cpu-workspace .btn-secondary {
-    -fx-background-color: #DDE1E8;
+    -fx-background-color: #EDF1F8;
     -fx-border-color: #CBD2DE;
     -fx-text-fill: #5A6399;
     -fx-font-weight: 600;
 }
 .cpu-workspace .btn-secondary:hover {
-    -fx-background-color: #D3D8E2;
+    -fx-background-color: #E6ECF5;
 }
 .cpu-workspace .btn-secondary:pressed {
-    -fx-background-color: #C5CBD6;
+    -fx-background-color: #DCE4F0;
+}
+
+.theme-light .cpu-visualization .btn-secondary {
+    -fx-background-color: #E9EEF6;
+}
+.theme-light .cpu-visualization .btn-secondary:hover {
+    -fx-background-color: #E1E7F0;
+}
+.theme-light .cpu-visualization .btn-secondary:pressed {
+    -fx-background-color: #D5DEEB;
 }
 .root.theme-dark .cpu-workspace .btn-secondary,
 .theme-dark .cpu-workspace .btn-secondary {
@@ -372,7 +395,7 @@
 
 /* Section: Gantt Timeline Card */
 .cpu-workspace .cpu-gantt-section {
-    -fx-background-color: #E6E9EE;
+    -fx-background-color: #F2F5FA;
     -fx-border-color: #D3D8E2;
     -fx-border-width: 1px;
     -fx-border-radius: 12px;
@@ -398,7 +421,7 @@
 }
 
 .cpu-workspace .cpu-gantt-frame {
-    -fx-background-color: #F0F3F7;
+    -fx-background-color: #FAFBFD;
     -fx-border-color: #CBD2DE;
     -fx-border-width: 1px;
     -fx-border-radius: 8px;
@@ -413,7 +436,7 @@
 
 /* Section: Metrics Strip (UX-01 Compact Horizontal Hierarchy) */
 .cpu-workspace .cpu-metrics-strip {
-    -fx-background-color: #E6E9EE;
+    -fx-background-color: #F2F5FA;
     -fx-border-color: #CBD2DE;
     -fx-border-width: 1px;
     -fx-border-radius: 8px;
@@ -468,7 +491,7 @@
 
 /* Section: Process Result Table Container */
 .cpu-workspace .cpu-table-section {
-    -fx-background-color: #ECEFF4;
+    -fx-background-color: #F8FAFD;
     -fx-border-color: #D3D8E2;
     -fx-border-width: 1px;
     -fx-border-radius: 12px;
@@ -488,7 +511,7 @@
 .cpu-workspace .data-table,
 .cpu-workspace .table-view {
     -fx-table-cell-border-color: transparent;
-    -fx-background-color: #ECEFF4;
+    -fx-background-color: #F8FAFD;
     -fx-border-color: #CBD2DE;
     -fx-border-width: 1px;
     -fx-border-radius: 8px;
@@ -504,7 +527,7 @@
 
 .cpu-workspace .data-table .column-header-background,
 .cpu-workspace .data-table.table-view .column-header-background {
-    -fx-background-color: #E3E7EE;
+    -fx-background-color: #EEF2F8;
     -fx-border-color: transparent transparent #CBD2DE transparent;
     -fx-border-width: 0 0 1px 0;
 }
@@ -535,7 +558,7 @@
 
 .cpu-workspace .data-table .table-row-cell,
 .cpu-workspace .data-table.table-view .table-row-cell {
-    -fx-background-color: #ECEFF4;
+    -fx-background-color: #F8FAFD;
     -fx-border-color: transparent transparent #D3D8E2 transparent;
     -fx-border-width: 0 0 1px 0;
     -fx-padding: 0;
@@ -560,7 +583,7 @@
 }
 
 .cpu-workspace .data-table .table-row-cell:odd {
-    -fx-background-color: #E5E9EF;
+    -fx-background-color: #F3F6FA;
 }
 .root.theme-dark .cpu-workspace .data-table .table-row-cell:odd {
     -fx-background-color: #0F1229;
@@ -568,7 +591,7 @@
 
 .cpu-workspace .data-table .table-row-cell:hover,
 .cpu-workspace .data-table.table-view .table-row-cell:hover {
-    -fx-background-color: #E3E7EE;
+    -fx-background-color: #EEF2F8;
 }
 .root.theme-dark .cpu-workspace .data-table .table-row-cell:hover,
 .theme-dark .cpu-workspace .data-table .table-row-cell:hover {
@@ -583,7 +606,7 @@
 
 .cpu-workspace .data-table .table-row-cell:selected,
 .cpu-workspace .data-table.table-view .table-row-cell:selected {
-    -fx-background-color: #CBD2DE;
+    -fx-background-color: #E1E8F3;
     -fx-background-insets: 1 4;
     -fx-background-radius: 6px;
     -fx-border-color: #5A6399;
@@ -608,7 +631,7 @@
 }
 
 .cpu-workspace .data-table .corner {
-    -fx-background-color: #E3E7EE;
+    -fx-background-color: #EEF2F8;
 }
 .root.theme-dark .cpu-workspace .data-table .corner {
     -fx-background-color: #141832;
@@ -616,7 +639,7 @@
 
 .cpu-workspace .data-table .filler,
 .cpu-workspace .data-table.table-view .filler {
-    -fx-background-color: #E3E7EE;
+    -fx-background-color: #EEF2F8;
     -fx-background-insets: 0;
     -fx-border-color: transparent;
     -fx-border-width: 0;
@@ -727,7 +750,7 @@
 
 /* CPU-Scoped Gantt Overrides (+1px typography & theme tokens) */
 .cpu-workspace .gantt-track {
-    -fx-background-color: #E6E9EE;
+    -fx-background-color: #F2F5FA;
     -fx-border-color: #CBD2DE;
     -fx-border-width: 1px;
     -fx-border-radius: 8px;

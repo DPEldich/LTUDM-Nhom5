@@ -109,7 +109,7 @@
 }
 
 .comparison-modal-root .modal-close-btn:pressed {
-    -fx-background-color: -color-bg-control-active;
+    -fx-background-color: -color-bg-control-pressed;
 }
 
 .comparison-modal-root .comparison-separator {

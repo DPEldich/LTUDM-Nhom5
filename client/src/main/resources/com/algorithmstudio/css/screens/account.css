@@ -1,8 +1,8 @@
 /* =============================================================================
    Algorithm Studio — Account & Settings Screen (ACCOUNT-UI-01)
    Palette:
-     Light: pagebg #F4F4F5, componentbg #E6E9EE, mainfg #5A6399
-     Dark:  pagebg #151831, componentbg #0A0C21, fg #B6BCD4
+     Light: pagebg #FAFAFB, componentbg #F6F8FC, mainfg #5A6399
+     Dark:  pagebg #1B1E35, componentbg #0A0C21, fg #B6BCD4
    Typography:
      +1px computed font size exactly once, scoped under .account-workspace
    ============================================================================= */
@@ -92,7 +92,7 @@
 }
 
 .account-workspace .badge.neutral {
-    -fx-background-color: #DDE1E8;
+    -fx-background-color: #EDF1F8;
     -fx-border-color: #CBD2DE;
 }
 
@@ -171,7 +171,7 @@
    4. Component Surface Groups (Cards)
    ----------------------------------------------------------------------------- */
 .account-workspace .account-surface {
-    -fx-background-color: #E6E9EE;
+    -fx-background-color: #F6F8FC;
     -fx-background-radius: 12px;
     -fx-border-color: #CBD2DE;
     -fx-border-radius: 12px;
@@ -278,7 +278,7 @@
     -fx-min-width: 180px;
     -fx-pref-width: 180px;
     -fx-padding: 0 16px;
-    -fx-background-color: #E6E9EE;
+    -fx-background-color: #F6F8FC;
     -fx-border-color: #CBD2DE;
     -fx-border-radius: 8px;
     -fx-background-radius: 8px;
@@ -294,7 +294,7 @@
 
 .account-workspace #btnEditProfile:hover,
 .account-workspace .btn-secondary:hover {
-    -fx-background-color: #DDE1E8;
+    -fx-background-color: #EDF1F8;
     -fx-border-color: #B4BED0;
     -fx-text-fill: #434A75;
 }
@@ -641,7 +641,7 @@
    8. System Notice / Note Box
    ----------------------------------------------------------------------------- */
 .account-workspace .account-note-box {
-    -fx-background-color: #E6E9EE;
+    -fx-background-color: #F6F8FC;
     -fx-background-radius: 10px;
     -fx-border-color: #CBD2DE;
     -fx-border-radius: 10px;

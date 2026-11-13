@@ -935,6 +935,11 @@
     -fx-alignment: CENTER;
 }
 
+.modal-backdrop.simulation-backdrop,
+.modal-overlay.simulation-backdrop {
+    -fx-background-color: rgba(0, 0, 0, 0.25);
+}
+
 .dialog-surface,
 .modal-card {
     -fx-background-color: -color-bg-raised;

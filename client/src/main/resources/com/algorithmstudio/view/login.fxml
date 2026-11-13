@@ -3,15 +3,20 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
 
-<ScrollPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+<StackPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+           fx:id="authRoot" id="authRoot" fx:controller="com.algorithmstudio.controller.LoginController"
+           styleClass="auth-view">
+<ScrollPane
             fx:id="authScrollPane" id="authScrollPane"
-            fx:controller="com.algorithmstudio.controller.LoginController"
             fitToWidth="true" fitToHeight="true"
             hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
             styleClass="auth-root, auth-lavender-root">
 
     <StackPane fx:id="authBackgroundPane" id="authBackgroundPane" alignment="CENTER" minHeight="-Infinity" styleClass="auth-lavender-container">
+        <Region fx:id="authGlassCard" id="authGlassCard" styleClass="auth-glass-card" mouseTransparent="true"
+                minWidth="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" maxHeight="-Infinity" />
         <!-- Centered 380-400px Form Container (maxHeight USE_PREF_SIZE / -Infinity, centered vertically) -->
         <VBox fx:id="authShell" id="authShell" alignment="TOP_CENTER" styleClass="auth-lavender-panel"
               minWidth="340" prefWidth="380" maxWidth="400" minHeight="-Infinity" maxHeight="-Infinity" StackPane.alignment="CENTER">
@@ -32,6 +37,8 @@
                     <ColumnConstraints percentWidth="50" />
                     <ColumnConstraints percentWidth="50" />
                 </columnConstraints>
+                <Region fx:id="authTabIndicator" id="authTabIndicator" styleClass="auth-tab-indicator"
+                        managed="false" mouseTransparent="true" />
                 <Button fx:id="tabLogin" id="tabLogin" text="Đăng nhập" styleClass="auth-segment-btn, auth-segment-btn-active"
                         maxWidth="Infinity" accessibleText="Chuyển sang biểu mẫu đăng nhập" />
                 <Button fx:id="tabRegister" id="tabRegister" GridPane.columnIndex="1" text="Đăng ký" styleClass="auth-segment-btn"
@@ -43,18 +50,13 @@
 
                 <!-- Panel 1: Login Form -->
                 <VBox fx:id="panelLogin" id="panelLogin" styleClass="auth-lavender-form-box" spacing="19" minWidth="340" prefWidth="380" maxWidth="400">
-                    <!-- General / Server Error Message -->
-                    <Label fx:id="msgLogin" id="msgLogin" styleClass="auth-error-msg" wrapText="true" visible="false" managed="false" />
-
                     <!-- Username Field -->
                     <VBox styleClass="lavender-field-group">
                         <StackPane styleClass="lavender-input-wrapper">
                             <TextField fx:id="loginUsername" id="loginUsername" promptText="Tên đăng nhập" styleClass="lavender-input-field"
                                        accessibleText="Tên đăng nhập" />
-                            <Label fx:id="lblLoginUsername" id="lblLoginUsername" text="Tên đăng nhập" styleClass="lavender-floating-label"
-                                   StackPane.alignment="TOP_LEFT" mouseTransparent="true" visible="false" managed="false" />
                         </StackPane>
-                        <Label fx:id="errLoginUsername" id="errLoginUsername" styleClass="lavender-field-error" visible="false" managed="false" />
+
                     </VBox>
 
                     <!-- Password Field with Eye Toggle -->
@@ -64,8 +66,6 @@
                                            accessibleText="Mật khẩu đăng nhập" />
                             <TextField fx:id="loginPasswordVisible" id="loginPasswordVisible" promptText="Mật khẩu" styleClass="lavender-input-field, lavender-password-field"
                                        accessibleText="Mật khẩu đăng nhập hiển thị" visible="false" managed="false" />
-                            <Label fx:id="lblLoginPassword" id="lblLoginPassword" text="Mật khẩu" styleClass="lavender-floating-label"
-                                   StackPane.alignment="TOP_LEFT" mouseTransparent="true" visible="false" managed="false" />
                             <Button fx:id="btnEyeLogin" id="btnEyeLogin" styleClass="lavender-eye-btn" StackPane.alignment="CENTER_RIGHT"
                                     accessibleText="Hiện mật khẩu" focusTraversable="true">
                                 <tooltip>
@@ -73,7 +73,7 @@
                                 </tooltip>
                             </Button>
                         </StackPane>
-                        <Label fx:id="errLoginPassword" id="errLoginPassword" styleClass="lavender-field-error" visible="false" managed="false" />
+
                     </VBox>
 
                     <!-- Submit Button: Centered pill shape wrapping text with comfortable padding, NOT full width -->
@@ -91,18 +91,13 @@
 
                 <!-- Panel 2: Register Form -->
                 <VBox fx:id="panelRegister" id="panelRegister" styleClass="auth-lavender-form-box" spacing="17" visible="false" managed="false" minWidth="340" prefWidth="380" maxWidth="400">
-                    <!-- General / Server Error Message -->
-                    <Label fx:id="msgRegister" id="msgRegister" styleClass="auth-error-msg" wrapText="true" visible="false" managed="false" />
-
                     <!-- Username Field -->
                     <VBox styleClass="lavender-field-group">
                         <StackPane styleClass="lavender-input-wrapper">
                             <TextField fx:id="regUsername" id="regUsername" promptText="Tên đăng nhập" styleClass="lavender-input-field"
                                        accessibleText="Tên đăng nhập mới" />
-                            <Label fx:id="lblRegUsername" id="lblRegUsername" text="Tên đăng nhập" styleClass="lavender-floating-label"
-                                   StackPane.alignment="TOP_LEFT" mouseTransparent="true" visible="false" managed="false" />
                         </StackPane>
-                        <Label fx:id="errRegUsername" id="errRegUsername" styleClass="lavender-field-error" visible="false" managed="false" />
+
                     </VBox>
 
                     <!-- Password Field with Eye Toggle -->
@@ -112,8 +107,6 @@
                                            accessibleText="Mật khẩu đăng ký mới" />
                             <TextField fx:id="regPasswordVisible" id="regPasswordVisible" promptText="Mật khẩu" styleClass="lavender-input-field, lavender-password-field"
                                        accessibleText="Mật khẩu đăng ký mới hiển thị" visible="false" managed="false" />
-                            <Label fx:id="lblRegPassword" id="lblRegPassword" text="Mật khẩu" styleClass="lavender-floating-label"
-                                   StackPane.alignment="TOP_LEFT" mouseTransparent="true" visible="false" managed="false" />
                             <Button fx:id="btnEyeRegister" id="btnEyeRegister" styleClass="lavender-eye-btn" StackPane.alignment="CENTER_RIGHT"
                                     accessibleText="Hiện mật khẩu" focusTraversable="true">
                                 <tooltip>
@@ -121,7 +114,7 @@
                                 </tooltip>
                             </Button>
                         </StackPane>
-                        <Label fx:id="errRegPassword" id="errRegPassword" styleClass="lavender-field-error" visible="false" managed="false" />
+
                     </VBox>
 
                     <!-- Full Name Field -->
@@ -129,10 +122,8 @@
                         <StackPane styleClass="lavender-input-wrapper">
                             <TextField fx:id="regFullName" id="regFullName" promptText="Họ và tên" styleClass="lavender-input-field"
                                        accessibleText="Họ và tên đầy đủ" />
-                            <Label fx:id="lblRegFullName" id="lblRegFullName" text="Họ và tên" styleClass="lavender-floating-label"
-                                   StackPane.alignment="TOP_LEFT" mouseTransparent="true" visible="false" managed="false" />
                         </StackPane>
-                        <Label fx:id="errRegFullName" id="errRegFullName" styleClass="lavender-field-error" visible="false" managed="false" />
+
                     </VBox>
 
                     <!-- Gender & Date of Birth Row -->
@@ -141,20 +132,16 @@
                             <StackPane styleClass="lavender-input-wrapper">
                                 <ComboBox fx:id="regGender" id="regGender" minWidth="0" maxWidth="Infinity" styleClass="lavender-combo-field"
                                           promptText="Giới tính" accessibleText="Lựa chọn giới tính" />
-                                <Label fx:id="lblRegGender" id="lblRegGender" text="Giới tính" styleClass="lavender-floating-label"
-                                       StackPane.alignment="TOP_LEFT" mouseTransparent="true" visible="false" managed="false" />
                             </StackPane>
-                            <Label fx:id="errRegGender" id="errRegGender" styleClass="lavender-field-error" visible="false" managed="false" />
+
                         </VBox>
 
                         <VBox styleClass="lavender-field-group" minWidth="0" prefWidth="0" maxWidth="195" HBox.hgrow="ALWAYS">
                             <StackPane styleClass="lavender-input-wrapper">
                                 <DatePicker fx:id="regDob" id="regDob" minWidth="0" maxWidth="Infinity" styleClass="lavender-date-picker"
                                             promptText="Ngày sinh" accessibleText="Lựa chọn ngày sinh" />
-                                <Label fx:id="lblRegDob" id="lblRegDob" text="Ngày sinh" styleClass="lavender-floating-label"
-                                       StackPane.alignment="TOP_LEFT" mouseTransparent="true" visible="false" managed="false" />
                             </StackPane>
-                            <Label fx:id="errRegDob" id="errRegDob" styleClass="lavender-field-error" visible="false" managed="false" />
+
                         </VBox>
                     </HBox>
 
@@ -168,3 +155,9 @@
         </VBox>
     </StackPane>
 </ScrollPane>
+    <Label fx:id="authToast" id="authToast" styleClass="auth-toast, auth-glass-card" wrapText="true"
+           visible="false" minWidth="0" prefWidth="480" maxHeight="-Infinity"
+           focusTraversable="false" StackPane.alignment="BOTTOM_CENTER">
+        <StackPane.margin><Insets top="0" right="16" bottom="24" left="16" /></StackPane.margin>
+    </Label>
+</StackPane>

@@ -39,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * 8. Date clearing and future date rejection.
  * 9. Gender prompt initial null state, no preselection, and fallback mapping.
  * 10. Submit guards against Enter while pending and disposed state.
- * 11. Generic authentication error banner without false specific claims.
+ * 11. Authentication toast without false specific claims.
  */
 public class LavenderAuthRegressionTest {
 
@@ -86,7 +86,7 @@ public class LavenderAuthRegressionTest {
 
             assertNotNull(root, "Root must not be null");
             assertNotNull(controller, "Controller must be instantiated");
-            assertTrue(root.getStyleClass().contains("auth-lavender-root"), "Must contain auth-lavender-root");
+            assertTrue(root.lookup("#authScrollPane").getStyleClass().contains("auth-lavender-root"), "Must contain auth-lavender-root");
 
             // Segmented tabs
             Button tabLogin = controller.getTabLogin();
@@ -116,19 +116,17 @@ public class LavenderAuthRegressionTest {
             ComboBox<String> regGender = controller.getRegGender();
             assertNotNull(regGender, "regGender exists");
             assertNull(regGender.getValue(), "Gender must initially have no preselected value");
-            assertEquals("", regGender.getPromptText(), "Fixed title supplies the gender field name");
+            assertEquals("Giới tính", regGender.getPromptText(), "Field name is the placeholder");
             for (String labelId : new String[] {
                     "lblLoginUsername", "lblLoginPassword", "lblRegUsername", "lblRegPassword",
                     "lblRegFullName", "lblRegGender", "lblRegDob"}) {
-                Label title = (Label) root.lookup("#" + labelId);
-                assertNotNull(title, "Fixed field title must exist");
-                assertTrue(title.isVisible(), "Fixed field title remains visible when empty");
+                assertNull(root.lookup("#" + labelId), "Field titles are replaced by placeholders");
             }
         });
     }
 
     @Test
-    @DisplayName("LAVENDER-02: 2. Rendered geometry assertions - Shell vertical centering, 56px logo, brand lockup, pill padding and label separation")
+    @DisplayName("LAVENDER-02: 2. Rendered geometry assertions - Shell centering, brand lockup and placeholder field geometry")
     void testRenderedGeometryCenteringAndLabelSeparation() throws Exception {
         runFx(() -> {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/login.fxml"));
@@ -170,52 +168,32 @@ public class LavenderAuthRegressionTest {
             assertTrue(submitBtn.getParent() instanceof javafx.scene.layout.HBox, "Submit button wrapped in centered HBox");
             assertTrue(submitBtn.getWidth() < 300.0 || submitBtn.getMaxWidth() < 350.0, "CTA button must not stretch full width");
 
-            // 4. Outlined floating label & centered value geometry verification (UI-FLOAT-COLLAPSE-20261028)
-            controller.getLoginUsername().setText("nguoidung_lavender");
+            // Placeholders remain configured through editing and password reveal.
+            TextField username = controller.getLoginUsername();
+            assertEquals("Tên đăng nhập", username.getPromptText());
+            assertEquals("Mật khẩu", controller.getLoginPassword().getPromptText());
+            assertEquals("Mật khẩu", controller.getLoginPasswordVisible().getPromptText());
+            username.setText("nguoidung_lavender");
             controller.getLoginPassword().setText("MatKhau@2026");
             root.applyCss();
             root.layout();
-
-            Label lblU = controller.getLblLoginUsername();
-            TextField txtU = controller.getLoginUsername();
-
-            assertTrue(lblU.isVisible(), "Username floating label must be visible when populated");
-            double lblMaxY = lblU.getBoundsInParent().getMaxY();
-            double txtPadTop = txtU.getPadding().getTop();
-            double txtPadLeft = txtU.getPadding().getLeft();
-
-            assertTrue(lblMaxY <= 20.0, "Floating label must be centered on top border region (<= 20px, was " + lblMaxY + ")");
-            assertEquals(Pos.CENTER_LEFT, txtU.getAlignment(), "Text field value must be vertically centered");
-            assertTrue(txtPadTop < 20.0, "Text field value must be vertically centered instead of pushed down (< 20px, was " + txtPadTop + ")");
-            assertTrue(txtPadLeft >= 18.0, "Text field left padding must be maintained (>= 18px, was " + txtPadLeft + ")");
-
-            StackPane uWrapper = (StackPane) txtU.getParent();
-            assertNotNull(uWrapper, "Username wrapper exists");
-            Node outline = uWrapper.getChildren().stream()
-                    .filter(n -> n.getStyleClass().contains("floating-field-outline"))
-                    .findFirst().orElse(null);
-            assertNotNull(outline, "Outline region exists in wrapper");
-            assertNotNull(outline.getClip(), "Outline region must have a notch cutout clip applied when floating");
-            assertFalse(outline.getClip().contains(lblU.getLayoutX() + lblU.getWidth() / 2.0, 0.5),
-                    "The border must leave a transparent gap under the title");
-            double titleY = lblU.getLayoutY();
-            txtU.clear();
-            root.applyCss();
-            root.layout();
-            assertTrue(lblU.isVisible(), "Fixed username title remains visible after clearing");
-            assertEquals(titleY, lblU.getLayoutY(), 0.5, "Fixed title stays on the border after clearing");
-
-            // 5. Compact mode (46px) geometry verification
+            assertEquals(Pos.CENTER_LEFT, username.getAlignment());
+            assertEquals(14, username.getFont().getSize(), 0.01);
+            assertEquals(14, controller.getLoginPassword().getFont().getSize(), 0.01);
+            assertEquals(14, controller.getLoginPasswordVisible().getFont().getSize(), 0.01);
+            assertTrue(username.getPadding().getLeft() >= 18);
+            var wrapper = (StackPane) username.getParent();
+            assertNull(wrapper.lookup(".floating-field-outline"), "No notched outline without a title");
+            assertEquals(16, wrapper.getBackground().getFills().get(0).getRadii().getTopLeftHorizontalRadius(), 0.1);
+            assertEquals(56, wrapper.getHeight(), 0.1);
+            username.clear();
+            assertEquals("Tên đăng nhập", username.getPromptText());
             root.getStyleClass().add("compact-height");
             root.applyCss();
             root.layout();
-
-            double compactPadTop = txtU.getPadding().getTop();
-            double compactLblMaxY = lblU.getBoundsInParent().getMaxY();
-            assertEquals(Pos.CENTER_LEFT, txtU.getAlignment(), "Compact mode value must be vertically centered");
-            assertTrue(compactPadTop < 20.0, "Compact top padding must maintain centered value (< 20px, was " + compactPadTop + ")");
-            assertTrue(compactLblMaxY <= 20.0, "Compact label bottom must be <= 20px (was " + compactLblMaxY + ")");
-            assertNotNull(outline.getClip(), "Compact mode must maintain notch cutout clip");
+            assertEquals(14, username.getFont().getSize(), 0.01);
+            assertEquals(48, wrapper.getHeight(), 0.1);
+            assertEquals(16, wrapper.getBackground().getFills().get(0).getRadii().getTopLeftHorizontalRadius(), 0.1);
             root.getStyleClass().remove("compact-height");
         });
     }
@@ -338,12 +316,10 @@ public class LavenderAuthRegressionTest {
 
             controller.setTab("register");
             DatePicker regDob = controller.getRegDob();
-            Label lblRegDob = controller.getLblRegDob();
 
             // Simulate incremental typing
             regDob.getEditor().setText("1");
             assertEquals("1", regDob.getEditor().getText(), "Incremental typing '1' must not be mutated midtyping");
-            assertTrue(lblRegDob.isVisible(), "Floating label appears once editor has text");
 
             regDob.getEditor().setText("15");
             assertEquals("15", regDob.getEditor().getText());
@@ -356,7 +332,6 @@ public class LavenderAuthRegressionTest {
 
             regDob.getEditor().setText("15/08/2002");
             assertEquals("15/08/2002", regDob.getEditor().getText());
-            assertTrue(lblRegDob.isVisible());
         });
     }
 
@@ -372,7 +347,7 @@ public class LavenderAuthRegressionTest {
 
             controller.setTab("register");
             DatePicker regDob = controller.getRegDob();
-            Label errRegDob = controller.getErrRegDob();
+            Label errRegDob = controller.getAuthToast();
 
             controller.getRegUsername().setText("lavender_student");
             controller.getRegPassword().setText("SecurePass2026!");
@@ -407,8 +382,7 @@ public class LavenderAuthRegressionTest {
 
             controller.setTab("register");
             DatePicker regDob = controller.getRegDob();
-            Label lblRegDob = controller.getLblRegDob();
-            Label errRegDob = controller.getErrRegDob();
+            Label errRegDob = controller.getAuthToast();
 
             controller.getRegUsername().setText("lavender_student");
             controller.getRegPassword().setText("SecurePass2026!");
@@ -423,7 +397,6 @@ public class LavenderAuthRegressionTest {
 
             // Clear date -> optional date accepted
             regDob.getEditor().setText("");
-            assertTrue(lblRegDob.isVisible(), "Fixed date title remains visible when editor cleared");
         });
     }
 
@@ -439,22 +412,18 @@ public class LavenderAuthRegressionTest {
 
             controller.setTab("register");
             ComboBox<String> regGender = controller.getRegGender();
-            Label lblGender = controller.getLblRegGender();
 
             // Initially unselected
             assertNull(regGender.getValue(), "Initial value must be null");
-            assertTrue(lblGender.isVisible(), "Fixed title is visible when unselected");
-            assertEquals("", regGender.getPromptText());
+            assertEquals("Giới tính", regGender.getPromptText());
 
             // Select gender "Nam"
             regGender.setValue("Nam");
-            assertTrue(lblGender.isVisible(), "Floating label appears when gender is selected");
-            assertTrue(regGender.getStyleClass().contains("has-floating-label"), "ComboBox gets has-floating-label class");
+            assertFalse(regGender.getStyleClass().contains("has-floating-label"));
 
             // Reset gender to null
             regGender.setValue(null);
-            assertTrue(lblGender.isVisible(), "Fixed title remains visible when gender reset to null");
-            assertTrue(regGender.getStyleClass().contains("has-floating-label"));
+            assertEquals("Giới tính", regGender.getPromptText());
         });
     }
 
@@ -479,7 +448,7 @@ public class LavenderAuthRegressionTest {
     }
 
     @Test
-    @DisplayName("LAVENDER-01: 11. Generic authentication error banner without false specific claims")
+    @DisplayName("LAVENDER-01: 11. Authentication toast without false specific claims")
     void testGenericAuthenticationErrorHandlingWithoutFalseClaims() throws Exception {
         runFx(() -> {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/login.fxml"));
@@ -489,14 +458,14 @@ public class LavenderAuthRegressionTest {
             LoginController controller = loader.getController();
 
             // Verify clean message initial state
-            assertFalse(controller.getMsgLogin().isVisible(), "msgLogin hidden initially");
-            assertFalse(controller.getMsgRegister().isVisible(), "msgRegister hidden initially");
+            assertFalse(controller.getAuthToast().isVisible(), "msgLogin hidden initially");
+            assertFalse(controller.getAuthToast().isVisible(), "msgRegister hidden initially");
 
-            // Blank input inline validation
+            // Blank input toast validation
             controller.getBtnSubmitLogin().fire();
-            assertTrue(controller.getErrLoginUsername().isVisible());
-            assertTrue(controller.getErrLoginPassword().isVisible());
-            assertFalse(controller.getMsgLogin().isVisible(), "General message not shown on pure client inline errors");
+            assertTrue(controller.getAuthToast().isVisible());
+            assertTrue(controller.getAuthToast().getText().contains("tên đăng nhập"));
+            assertNull(root.lookup("#errLoginUsername"), "Inline errors are replaced by the toast");
         });
     }
 
@@ -648,7 +617,7 @@ public class LavenderAuthRegressionTest {
             regGender.setValue(null);
             root.applyCss();
             root.layout();
-            assertEquals("", regGender.getPromptText(), "Fixed title supplies the gender field name");
+            assertEquals("Giới tính", regGender.getPromptText(), "Field name is the placeholder");
             assertNull(regGender.getValue(), "Value is null when unselected");
 
             // 4. Test DatePicker formatted text fits

@@ -1,6 +1,5 @@
 package com.algorithmstudio.controller;
 
-import com.algorithmstudio.component.FloatingLabelHelper;
 import com.algorithmstudio.util.AppSceneTransition;
 
 import com.algorithmstudio.App;
@@ -12,9 +11,12 @@ import com.algorithmstudio.util.IconHelper;
 import javafx.animation.*;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
+import javafx.beans.property.DoubleProperty;
+import javafx.beans.property.SimpleDoubleProperty;
+import javafx.beans.binding.Bindings;
+import javafx.scene.AccessibleAttribute;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.geometry.Pos;
 import javafx.css.PseudoClass;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -23,6 +25,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.*;
 import javafx.scene.shape.SVGPath;
+import javafx.scene.shape.Rectangle;
 import javafx.util.Duration;
 import javafx.util.StringConverter;
 
@@ -36,19 +39,27 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Controller for the minimal Lavender Login / Register screen (LAVENDER-01).
- * Features full-window lavender background, centered 380-400px form without card wrapping,
- * native 32px triangle logo, floating labels when populated, password visibility toggle,
- * inline validation errors, sane date parsing, and keyboard accessibility.
+ * Features full-window lavender background, a glass surface around a centered 380-400px form,
+ * native 32px triangle logo, placeholder fields, password visibility toggle,
+ * animated toast feedback, sane date parsing, and keyboard accessibility.
  */
 public class LoginController implements Initializable {
 
     @FXML private ScrollPane authScrollPane;
+    @FXML private StackPane authRoot;
+    @FXML private Label authToast;
+    private Timeline toastTransition;
+    private final DoubleProperty toastTravel = new SimpleDoubleProperty(-1);
     @FXML private StackPane authBackgroundPane;
     @FXML private HBox brandHeader;
     @FXML private ImageView logoView;
     @FXML private Label lblBrandTitle;
     @FXML private Node authShell;
+    @FXML private Region authGlassCard;
     @FXML private GridPane tabSwitcher;
+    @FXML private Region authTabIndicator;
+    private final DoubleProperty tabSelection = new SimpleDoubleProperty(0);
+    private Timeline tabTransition;
     @FXML private StackPane formViewport;
 
     @FXML private Button tabLogin;
@@ -59,45 +70,29 @@ public class LoginController implements Initializable {
 
     // Login Form Elements
     @FXML private TextField loginUsername;
-    @FXML private Label lblLoginUsername;
-    @FXML private Label errLoginUsername;
 
     @FXML private PasswordField loginPassword;
     @FXML private TextField loginPasswordVisible;
     @FXML private Button btnEyeLogin;
-    @FXML private Label lblLoginPassword;
-    @FXML private Label errLoginPassword;
 
     @FXML private Button btnSubmitLogin;
     @FXML private Button btnUseTrial;
-    @FXML private Label msgLogin;
 
     // Register Form Elements
     @FXML private TextField regUsername;
-    @FXML private Label lblRegUsername;
-    @FXML private Label errRegUsername;
 
     @FXML private PasswordField regPassword;
     @FXML private TextField regPasswordVisible;
     @FXML private Button btnEyeRegister;
-    @FXML private Label lblRegPassword;
-    @FXML private Label errRegPassword;
 
     @FXML private TextField regFullName;
-    @FXML private Label lblRegFullName;
-    @FXML private Label errRegFullName;
 
     @FXML private HBox regGenderDobBox;
     @FXML private ComboBox<String> regGender;
-    @FXML private Label lblRegGender;
-    @FXML private Label errRegGender;
 
     @FXML private DatePicker regDob;
-    @FXML private Label lblRegDob;
-    @FXML private Label errRegDob;
 
     @FXML private Button btnSubmitRegister;
-    @FXML private Label msgRegister;
 
     // Legacy / backward-compatibility fields (null-safe)
     @FXML private StackPane brandMark;
@@ -107,6 +102,7 @@ public class LoginController implements Initializable {
 
     private Timeline formTransition;
     private Timeline entranceTransition;
+    private final Rectangle formClip = new Rectangle();
     private Scene observedScene;
     private final ChangeListener<Number> widthListener = (obs, before, after) -> updateResponsiveLayout();
     private final AtomicLong loginAttemptCounter = new AtomicLong(0);
@@ -121,6 +117,8 @@ public class LoginController implements Initializable {
 
     private static Runnable onWorkspaceEnterAction = App::enterWorkspace;
 
+    public Label getAuthToast() { return authToast; }
+
     public HBox getBrandHeader() { return brandHeader; }
     public ImageView getLogoView() { return logoView; }
     public Label getLblBrandTitle() { return lblBrandTitle; }
@@ -132,33 +130,17 @@ public class LoginController implements Initializable {
     public PasswordField getLoginPassword() { return loginPassword; }
     public TextField getLoginPasswordVisible() { return loginPasswordVisible; }
     public Button getBtnEyeLogin() { return btnEyeLogin; }
-    public Label getLblLoginUsername() { return lblLoginUsername; }
-    public Label getErrLoginUsername() { return errLoginUsername; }
-    public Label getLblLoginPassword() { return lblLoginPassword; }
-    public Label getErrLoginPassword() { return errLoginPassword; }
     public Button getBtnSubmitLogin() { return btnSubmitLogin; }
     public Button getBtnUseTrial() { return btnUseTrial; }
-    public Label getMsgLogin() { return msgLogin; }
     public TextField getRegUsername() { return regUsername; }
     public PasswordField getRegPassword() { return regPassword; }
     public TextField getRegPasswordVisible() { return regPasswordVisible; }
     public Button getBtnEyeRegister() { return btnEyeRegister; }
-    public Label getLblRegUsername() { return lblRegUsername; }
-    public Label getErrRegUsername() { return errRegUsername; }
-    public Label getLblRegPassword() { return lblRegPassword; }
-    public Label getErrRegPassword() { return errRegPassword; }
     public TextField getRegFullName() { return regFullName; }
-    public Label getLblRegFullName() { return lblRegFullName; }
-    public Label getErrRegFullName() { return errRegFullName; }
     public ComboBox<String> getRegGender() { return regGender; }
-    public Label getLblRegGender() { return lblRegGender; }
-    public Label getErrRegGender() { return errRegGender; }
     public DatePicker getRegDob() { return regDob; }
-    public Label getLblRegDob() { return lblRegDob; }
-    public Label getErrRegDob() { return errRegDob; }
     public HBox getRegGenderDobBox() { return regGenderDobBox; }
     public Button getBtnSubmitRegister() { return btnSubmitRegister; }
-    public Label getMsgRegister() { return msgRegister; }
 
     public static void setOnWorkspaceEnterActionForTesting(Runnable r) {
         onWorkspaceEnterAction = r != null ? r : App::enterWorkspace;
@@ -172,11 +154,20 @@ public class LoginController implements Initializable {
             r.setMinWidth(340.0);
             r.setPrefWidth(380.0);
             r.setMaxWidth(400.0);
+            if (authGlassCard != null) {
+                authGlassCard.prefWidthProperty().bind(r.widthProperty().add(72).multiply(1.10));
+                authGlassCard.prefHeightProperty().bind(r.heightProperty().add(64));
+                authGlassCard.opacityProperty().bind(r.opacityProperty());
+            }
         }
         if (formViewport != null) {
             formViewport.setMinWidth(340.0);
             formViewport.setPrefWidth(380.0);
             formViewport.setMaxWidth(400.0);
+            formClip.setX(-12);
+            formClip.setY(-12);
+            formClip.widthProperty().bind(formViewport.widthProperty().add(24));
+            formClip.heightProperty().bind(formViewport.heightProperty().add(12));
         }
         if (panelLogin != null) {
             panelLogin.setMinWidth(340.0);
@@ -189,8 +180,8 @@ public class LoginController implements Initializable {
             panelRegister.setMaxWidth(400.0);
         }
 
+        setupToast();
         setupTabs();
-        setupFloatingLabelsAndErrors();
         setupPasswordToggles();
         setupWrapperFocus();
         setupDateParsing();
@@ -232,16 +223,12 @@ public class LoginController implements Initializable {
 
         if (regGender != null) {
             regGender.getItems().setAll("Nam", "Nữ", "Khác");
-            regGender.setPromptText("");
+            regGender.setPromptText("Giới tính");
             ListCell<String> buttonCell = new ListCell<>() {
                 @Override
                 protected void updateItem(String item, boolean empty) {
                     super.updateItem(item, empty);
-                    if (empty || item == null) {
-                        setText(null);
-                    } else {
-                        setText(item);
-                    }
+                    setText(empty || item == null ? regGender.getPromptText() : item);
                 }
             };
             buttonCell.getStyleClass().add("lavender-combo-button-cell");
@@ -256,6 +243,47 @@ public class LoginController implements Initializable {
         if (btnSubmitLogin != null) btnSubmitLogin.setOnAction(e -> handleLogin());
         if (btnUseTrial != null) btnUseTrial.setOnAction(e -> handleUseTrial());
         if (btnSubmitRegister != null) btnSubmitRegister.setOnAction(e -> handleRegister());
+        tabSelection.addListener((obs, before, after) -> {
+            if ((before.doubleValue() < 0.5) != (after.doubleValue() < 0.5)) {
+                updateTabStyles(after.doubleValue() < 0.5);
+            }
+        });
+        if (authTabIndicator != null && tabLogin != null && tabRegister != null) {
+            authTabIndicator.layoutXProperty().bind(tabLogin.layoutXProperty().add(
+                    tabRegister.layoutXProperty().subtract(tabLogin.layoutXProperty()).multiply(tabSelection)));
+            authTabIndicator.layoutYProperty().bind(tabLogin.layoutYProperty());
+            Runnable resize = () -> authTabIndicator.resize(tabLogin.getWidth(), tabLogin.getHeight());
+            tabLogin.widthProperty().addListener((obs, before, after) -> resize.run());
+            tabLogin.heightProperty().addListener((obs, before, after) -> resize.run());
+            resize.run();
+        }
+    }
+
+    private void updateTabStyles(boolean isLogin) {
+        if (tabLogin != null) {
+            tabLogin.getStyleClass().removeAll("auth-segment-btn-active", "btn-primary");
+            if (isLogin) tabLogin.getStyleClass().add("auth-segment-btn-active");
+        }
+        if (tabRegister != null) {
+            tabRegister.getStyleClass().removeAll("auth-segment-btn-active", "btn-primary");
+            if (!isLogin) tabRegister.getStyleClass().add("auth-segment-btn-active");
+        }
+    }
+
+    private void slideTabSelection(boolean isLogin, boolean changed) {
+        double target = isLogin ? 0 : 1;
+        if (!changed) return;
+        double current = tabSelection.get();
+        if (tabTransition != null) tabTransition.stop();
+        tabSelection.set(current);
+        if (tabSwitcher == null || tabSwitcher.getScene() == null || tabSwitcher.getWidth() <= 0) {
+            tabSelection.set(target);
+            return;
+        }
+        tabTransition = new Timeline(
+                new KeyFrame(Duration.ZERO, new KeyValue(tabSelection, current)),
+                new KeyFrame(Duration.millis(260), new KeyValue(tabSelection, target, Interpolator.EASE_BOTH)));
+        tabTransition.play();
     }
 
     private void handleUseTrial() {
@@ -271,58 +299,19 @@ public class LoginController implements Initializable {
             submitting = false;
             if (btnUseTrial != null) btnUseTrial.setDisable(false);
             if (btnSubmitLogin != null) btnSubmitLogin.setDisable(false);
-            if (msgLogin != null) {
-                msgLogin.setText("Không thể mở Chương trình Trải nghiệm. Vui lòng thử lại.");
-                msgLogin.setVisible(true);
-                msgLogin.setManaged(true);
-            }
-        }
-    }
-
-    private void setupFloatingLabelsAndErrors() {
-        // Login username
-        wireFloatingLabel(loginUsername, lblLoginUsername);
-        if (loginUsername != null) {
-            loginUsername.textProperty().addListener((obs, o, n) -> clearFieldError(errLoginUsername));
-        }
-
-        // Register username
-        wireFloatingLabel(regUsername, lblRegUsername);
-        if (regUsername != null) {
-            regUsername.textProperty().addListener((obs, o, n) -> clearFieldError(errRegUsername));
-        }
-
-        // Register full name
-        wireFloatingLabel(regFullName, lblRegFullName);
-        if (regFullName != null) {
-            regFullName.textProperty().addListener((obs, o, n) -> clearFieldError(errRegFullName));
-        }
-
-        // Register gender
-        if (regGender != null && lblRegGender != null) {
-            if (regGender.getParent() instanceof StackPane wrapper) {
-                FloatingLabelHelper.install(wrapper, regGender, lblRegGender);
-            }
-            regGender.valueProperty().addListener((obs, o, n) -> clearFieldError(errRegGender));
-        }
-    }
-
-    private void wireFloatingLabel(TextInputControl field, Label label) {
-        if (field == null || label == null) return;
-        if (field.getParent() instanceof StackPane wrapper) {
-            FloatingLabelHelper.install(wrapper, field, label);
+            showToast("Không thể mở Chương trình Trải nghiệm. Vui lòng thử lại.", "error");
         }
     }
 
     private void setupPasswordToggles() {
         // Login Password Pair
         if (loginPassword != null && loginPasswordVisible != null && btnEyeLogin != null) {
-            setupPasswordPair(loginPassword, loginPasswordVisible, btnEyeLogin, lblLoginPassword, errLoginPassword, true);
+            setupPasswordPair(loginPassword, loginPasswordVisible, btnEyeLogin, true);
         }
 
         // Register Password Pair
         if (regPassword != null && regPasswordVisible != null && btnEyeRegister != null) {
-            setupPasswordPair(regPassword, regPasswordVisible, btnEyeRegister, lblRegPassword, errRegPassword, false);
+            setupPasswordPair(regPassword, regPasswordVisible, btnEyeRegister, false);
         }
     }
 
@@ -396,16 +385,15 @@ public class LoginController implements Initializable {
     }
 
     private void setupPasswordPair(PasswordField masked, TextField visible, Button eyeBtn,
-                                   Label floatingLabel, Label errorLabel, boolean isLogin) {
+                                   boolean isLogin) {
         applyEyeIcon(eyeBtn, "eye");
         eyeBtn.setTooltip(new Tooltip("Hiện mật khẩu"));
         eyeBtn.setAccessibleText("Hiện mật khẩu");
         eyeBtn.setFocusTraversable(true);
 
-        if (floatingLabel != null) {
-            StackPane.setAlignment(floatingLabel, Pos.TOP_LEFT);
-            floatingLabel.setMouseTransparent(true);
-            floatingLabel.toFront();
+        if (!isLogin) {
+            masked.setTooltip(new Tooltip("Mật khẩu từ 8 đến 128 ký tự"));
+            visible.setTooltip(new Tooltip("Mật khẩu từ 8 đến 128 ký tự"));
         }
 
         // Text synchronization
@@ -416,7 +404,7 @@ public class LoginController implements Initializable {
                 visible.setText(newV != null ? newV : "");
                 setSyncing(isLogin, false);
             }
-            clearFieldError(errorLabel);
+
         });
 
         visible.textProperty().addListener((obs, oldV, newV) -> {
@@ -426,14 +414,8 @@ public class LoginController implements Initializable {
                 masked.setText(newV != null ? newV : "");
                 setSyncing(isLogin, false);
             }
-            clearFieldError(errorLabel);
-        });
 
-        // Floating label wiring for both masked and visible with outlined notch
-        if (masked.getParent() instanceof StackPane wrapper) {
-            String prompt = isLogin ? "" : "Mật khẩu từ 8 đến 128 ký tự";
-            FloatingLabelHelper.installPassword(wrapper, masked, visible, eyeBtn, floatingLabel, prompt);
-        }
+        });
 
         eyeBtn.setOnAction(e -> {
             boolean currentlyRevealed = isLogin ? loginPasswordRevealed : regPasswordRevealed;
@@ -555,23 +537,17 @@ public class LoginController implements Initializable {
         };
 
         regDob.setConverter(converter);
-        regDob.setPromptText("dd/MM/yyyy");
-
-        if (regDob.getParent() instanceof StackPane wrapper) {
-            FloatingLabelHelper.install(wrapper, regDob, lblRegDob, "dd/MM/yyyy");
-        }
+        regDob.setPromptText("Ngày sinh");
+        regDob.setTooltip(new Tooltip("Ngày sinh (dd/MM/yyyy)"));
+        regDob.setAccessibleHelp("Nhập ngày sinh theo định dạng dd/MM/yyyy.");
 
         // Listener for incremental typing in editor without midtyping mutation
         regDob.getEditor().textProperty().addListener((obs, oldV, newV) -> {
-            clearFieldError(errRegDob);
             if (newV == null || newV.trim().isEmpty()) {
                 regDob.setValue(null);
             }
         });
 
-        regDob.valueProperty().addListener((obs, oldV, newV) -> {
-            clearFieldError(errRegDob);
-        });
     }
 
     private void setupKeyboardNavigation() {
@@ -673,7 +649,10 @@ public class LoginController implements Initializable {
     }
 
     private void stopTransitions() {
+        if (tabTransition != null) tabTransition.stop();
+        tabSelection.set(panelRegister != null && panelRegister.isVisible() ? 1 : 0);
         if (formTransition != null) formTransition.stop();
+        releaseFormSize();
         if (entranceTransition != null) entranceTransition.stop();
         if (authShell != null) {
             authShell.setTranslateY(0);
@@ -682,6 +661,7 @@ public class LoginController implements Initializable {
         for (Node panel : new Node[]{panelLogin, panelRegister}) {
             if (panel != null) {
                 panel.setTranslateX(0);
+                panel.setTranslateY(0);
                 panel.setOpacity(1);
             }
         }
@@ -693,6 +673,7 @@ public class LoginController implements Initializable {
         loginAttemptCounter.incrementAndGet();
         registerAttemptCounter.incrementAndGet();
         stopTransitions();
+        hideToast();
         resetPasswordVisibility();
         if (loginPassword != null) loginPassword.clear();
         if (loginPasswordVisible != null) loginPasswordVisible.clear();
@@ -704,23 +685,20 @@ public class LoginController implements Initializable {
     }
 
     public void setTab(String tab) {
+        if (disposed) return;
         boolean isLogin = "login".equalsIgnoreCase(tab);
         boolean changed = (panelLogin != null && panelLogin.isVisible() != isLogin);
+        double previousHeight = formViewport != null ? formViewport.getHeight() : 0;
         if (formTransition != null) formTransition.stop();
+        releaseFormSize();
         for (Node panel : new Node[]{panelLogin, panelRegister}) {
             if (panel != null) {
                 panel.setTranslateX(0);
+                panel.setTranslateY(0);
                 panel.setOpacity(1);
             }
         }
-        if (tabLogin != null) {
-            tabLogin.getStyleClass().removeAll("auth-segment-btn-active", "btn-primary");
-            if (isLogin) tabLogin.getStyleClass().add("auth-segment-btn-active");
-        }
-        if (tabRegister != null) {
-            tabRegister.getStyleClass().removeAll("auth-segment-btn-active", "btn-primary");
-            if (!isLogin) tabRegister.getStyleClass().add("auth-segment-btn-active");
-        }
+        slideTabSelection(isLogin, changed);
 
         if (panelLogin != null) {
             panelLogin.setVisible(isLogin);
@@ -732,9 +710,9 @@ public class LoginController implements Initializable {
         }
 
         resetPasswordVisibility();
-        clearAllFieldErrors();
+        hideToast();
 
-        Node incoming = isLogin ? panelLogin : panelRegister;
+        VBox incoming = isLogin ? panelLogin : panelRegister;
         Runnable focus = () -> {
             if (isLogin) {
                 if (loginUsername != null) loginUsername.requestFocus();
@@ -743,11 +721,23 @@ public class LoginController implements Initializable {
             }
         };
 
-        if (changed && incoming != null && incoming.getScene() != null) {
+        if (changed && incoming != null && incoming.getScene() != null && formViewport != null && previousHeight > 0) {
+            incoming.applyCss();
+            double targetHeight = incoming.prefHeight(formViewport.getWidth());
+            formViewport.setMinHeight(0);
+            formViewport.setMaxHeight(Region.USE_PREF_SIZE);
+            formViewport.setPrefHeight(previousHeight);
+            formViewport.setClip(formClip);
             incoming.setOpacity(0);
-            formTransition = new Timeline(new KeyFrame(Duration.millis(160),
-                    new KeyValue(incoming.opacityProperty(), 1, Interpolator.EASE_OUT)));
-            formTransition.setOnFinished(e -> focus.run());
+            incoming.setTranslateY(10);
+            formTransition = new Timeline(new KeyFrame(Duration.millis(320),
+                    new KeyValue(formViewport.prefHeightProperty(), targetHeight, Interpolator.EASE_BOTH),
+                    new KeyValue(incoming.opacityProperty(), 1, Interpolator.EASE_OUT),
+                    new KeyValue(incoming.translateYProperty(), 0, Interpolator.EASE_OUT)));
+            formTransition.setOnFinished(e -> {
+                releaseFormSize();
+                focus.run();
+            });
             formTransition.play();
         } else {
             focus.run();
@@ -756,6 +746,14 @@ public class LoginController implements Initializable {
 
     public boolean isDisposed() {
         return disposed;
+    }
+
+    private void releaseFormSize() {
+        if (formViewport == null) return;
+        formViewport.setMinHeight(Region.USE_COMPUTED_SIZE);
+        formViewport.setPrefHeight(Region.USE_COMPUTED_SIZE);
+        formViewport.setMaxHeight(Double.MAX_VALUE);
+        formViewport.setClip(null);
     }
 
     public void triggerLoginForTesting(String username, String password) {
@@ -770,27 +768,20 @@ public class LoginController implements Initializable {
         }
 
         resetPasswordVisibility();
-        clearAllFieldErrors();
 
         String u = loginUsername != null ? loginUsername.getText().trim() : "";
         String p = loginPassword != null ? loginPassword.getText() : "";
 
-        boolean hasError = false;
         if (u.isBlank()) {
-            showFieldError(errLoginUsername, "Vui lòng nhập tên đăng nhập.");
-            hasError = true;
+            rejectInput(loginUsername, "Vui lòng nhập tên đăng nhập.");
+            return;
         }
         if (p.isBlank()) {
-            showFieldError(errLoginPassword, "Vui lòng nhập mật khẩu.");
-            hasError = true;
-        }
-
-        if (hasError) {
-            if (u.isBlank() && loginUsername != null) loginUsername.requestFocus();
-            else if (loginPassword != null) loginPassword.requestFocus();
+            rejectInput(loginPassword, "Vui lòng nhập mật khẩu.");
             return;
         }
 
+        hideToast();
         submitting = true;
         final long attempt = loginAttemptCounter.incrementAndGet();
 
@@ -825,16 +816,17 @@ public class LoginController implements Initializable {
                 }
 
                 if (ex != null) {
+                    if (panelLogin != null && !panelLogin.isVisible()) return;
                     String msg = ClientErrorMapper.toUserFriendlyMessage(ex);
-                    setMessage(msgLogin, msg, true);
+                    showToast(msg, "error");
                     if (loginPassword != null) loginPassword.requestFocus();
                 } else {
                     if (!ClientSessionCoordinator.getInstance().isAuthenticated()
                             || ClientSessionCoordinator.getInstance().getGeneration() != expectedGen) {
-                        setMessage(msgLogin, "Phiên đăng nhập đã bị hủy.", true);
+                        showToast("Phiên đăng nhập đã bị hủy.", "warning");
                         return;
                     }
-                    clearAllFieldErrors();
+                    hideToast();
                     onWorkspaceEnterAction.run();
                 }
             });
@@ -847,7 +839,6 @@ public class LoginController implements Initializable {
         }
 
         resetPasswordVisibility();
-        clearAllFieldErrors();
 
         String u = regUsername != null ? regUsername.getText().trim() : "";
         String p = regPassword != null ? regPassword.getText() : "";
@@ -855,30 +846,28 @@ public class LoginController implements Initializable {
         String gender = (regGender != null && regGender.getValue() != null && !regGender.getValue().isBlank() && !"Giới tính".equalsIgnoreCase(regGender.getValue().trim()))
                 ? regGender.getValue() : "Chưa cập nhật";
 
-        boolean hasError = false;
-
         if (u.isBlank()) {
-            showFieldError(errRegUsername, "Vui lòng nhập tên đăng nhập.");
-            hasError = true;
+            rejectInput(regUsername, "Vui lòng nhập tên đăng nhập.");
+            return;
         } else if (u.length() < 3 || u.length() > 32) {
-            showFieldError(errRegUsername, "Tên đăng nhập phải từ 3 đến 32 ký tự.");
-            hasError = true;
+            rejectInput(regUsername, "Tên đăng nhập phải từ 3 đến 32 ký tự.");
+            return;
         } else if (!u.matches("^[a-zA-Z0-9._-]+$")) {
-            showFieldError(errRegUsername, "Chỉ dùng chữ không dấu, số và các ký tự . _ -");
-            hasError = true;
+            rejectInput(regUsername, "Chỉ dùng chữ không dấu, số và các ký tự . _ -");
+            return;
         }
 
         if (p.isBlank()) {
-            showFieldError(errRegPassword, "Vui lòng nhập mật khẩu.");
-            hasError = true;
+            rejectInput(regPassword, "Vui lòng nhập mật khẩu.");
+            return;
         } else if (p.length() < 8 || p.length() > 128) {
-            showFieldError(errRegPassword, "Mật khẩu phải từ 8 đến 128 ký tự.");
-            hasError = true;
+            rejectInput(regPassword, "Mật khẩu phải từ 8 đến 128 ký tự.");
+            return;
         }
 
         if (name.isBlank()) {
-            showFieldError(errRegFullName, "Vui lòng nhập họ và tên.");
-            hasError = true;
+            rejectInput(regFullName, "Vui lòng nhập họ và tên.");
+            return;
         }
 
         LocalDate resolvedDob = null;
@@ -887,32 +876,23 @@ public class LoginController implements Initializable {
             if (!dobText.isEmpty()) {
                 resolvedDob = parseStrictDate(dobText);
                 if (resolvedDob == null) {
-                    showFieldError(errRegDob, "Ngày sinh không đúng định dạng (dd/MM/yyyy).");
-                    hasError = true;
-                } else if (resolvedDob.isAfter(LocalDate.now())) {
-                    showFieldError(errRegDob, "Ngày sinh không được ở tương lai.");
-                    hasError = true;
-                } else {
-                    regDob.setValue(resolvedDob);
+                    rejectInput(regDob.getEditor(), "Ngày sinh không đúng định dạng (dd/MM/yyyy).");
+                    return;
                 }
-            } else if (regDob.getValue() != null) {
+            } else {
                 resolvedDob = regDob.getValue();
+            }
+            if (resolvedDob != null) {
                 if (resolvedDob.isAfter(LocalDate.now())) {
-                    showFieldError(errRegDob, "Ngày sinh không được ở tương lai.");
-                    hasError = true;
+                    rejectInput(regDob.getEditor(), "Ngày sinh không được ở tương lai.");
+                    return;
                 }
+                regDob.setValue(resolvedDob);
             }
         }
         String dob = resolvedDob != null ? resolvedDob.toString() : "";
 
-        if (hasError) {
-            if (u.isBlank() && regUsername != null) regUsername.requestFocus();
-            else if (p.isBlank() && regPassword != null) regPassword.requestFocus();
-            else if (name.isBlank() && regFullName != null) regFullName.requestFocus();
-            else if (resolvedDob == null && regDob != null && regDob.getEditor() != null) regDob.getEditor().requestFocus();
-            return;
-        }
-
+        hideToast();
         submitting = true;
         final long attempt = registerAttemptCounter.incrementAndGet();
 
@@ -942,68 +922,90 @@ public class LoginController implements Initializable {
                         }
 
                         if (ex != null) {
+                            if (panelRegister != null && !panelRegister.isVisible()) return;
                             String msg = ClientErrorMapper.toUserFriendlyMessage(ex);
-                            setMessage(msgRegister, msg, true);
                             if (msg.contains("tồn tại")) {
-                                showFieldError(errRegUsername, "Tên đăng nhập đã tồn tại, vui lòng chọn tên khác.");
+                                msg = "Tên đăng nhập đã tồn tại, vui lòng chọn tên khác.";
                                 if (regUsername != null) regUsername.requestFocus();
                             }
+                            showToast(msg, "error");
                         } else {
                             setTab("login");
                             if (loginUsername != null) loginUsername.setText(u);
                             if (loginPassword != null) loginPassword.requestFocus();
-                            setMessage(msgLogin, "Đăng ký thành công! Vui lòng nhập mật khẩu để đăng nhập.", false);
+                            showToast("Đăng ký thành công! Vui lòng nhập mật khẩu để đăng nhập.", "success");
                         }
                     });
                 });
     }
 
-    private void showFieldError(Label label, String msg) {
-        if (label == null) return;
-        label.setText(msg);
-        label.setVisible(true);
-        label.setManaged(true);
+    private void rejectInput(Node field, String message) {
+        if (field != null) field.requestFocus();
+        showToast(message, "warning");
     }
 
-    private void clearFieldError(Label label) {
-        if (label == null) return;
-        label.setText("");
-        label.setVisible(false);
-        label.setManaged(false);
+    private void setupToast() {
+        if (authToast == null || authRoot == null) return;
+        authToast.maxWidthProperty().bind(Bindings.min(480, Bindings.max(0, authRoot.widthProperty().subtract(32))));
+        // Normalized travel keeps both ends outside the window even during resizing.
+        authToast.translateXProperty().bind(toastTravel.multiply(
+                authRoot.widthProperty().add(authToast.widthProperty()).divide(2).add(32)));
+        authToast.setOnMouseEntered(event -> {
+            if (toastTransition != null) toastTransition.pause();
+        });
+        authToast.setOnMouseExited(event -> {
+            if (toastTransition != null && toastTransition.getStatus() == Animation.Status.PAUSED) {
+                toastTransition.play();
+            }
+        });
     }
 
-    private void clearAllFieldErrors() {
-        clearFieldError(errLoginUsername);
-        clearFieldError(errLoginPassword);
-        clearFieldError(errRegUsername);
-        clearFieldError(errRegPassword);
-        clearFieldError(errRegFullName);
-        clearFieldError(errRegGender);
-        clearFieldError(errRegDob);
-        clearMessages();
+    private void showToast(String message, String kind) {
+        if (disposed || authToast == null || message == null || message.isBlank()) return;
+        boolean replacing = authToast.isVisible();
+        double currentTravel = toastTravel.get();
+        double currentOpacity = authToast.getOpacity();
+        if (toastTransition != null) toastTransition.stop();
+        toastTravel.set(replacing ? currentTravel : -1);
+        authToast.setOpacity(replacing ? currentOpacity : 0);
+        String heading = switch (kind) {
+            case "warning" -> "Cần kiểm tra: ";
+            case "success" -> "Thành công: ";
+            default -> "Lỗi: ";
+        };
+        authToast.setText(heading + message);
+        authToast.setAccessibleText(heading + message);
+        authToast.getStyleClass().removeAll("auth-toast-error", "auth-toast-warning", "auth-toast-success");
+        authToast.getStyleClass().add("auth-toast-" + kind);
+        authToast.setVisible(true);
+        authToast.notifyAccessibleAttributeChanged(AccessibleAttribute.TEXT);
+        toastTransition = new Timeline(
+                new KeyFrame(Duration.ZERO,
+                        new KeyValue(toastTravel, toastTravel.get()),
+                        new KeyValue(authToast.opacityProperty(), authToast.getOpacity())),
+                new KeyFrame(Duration.millis(400),
+                        new KeyValue(toastTravel, -0.02, Interpolator.EASE_OUT),
+                        new KeyValue(authToast.opacityProperty(), 1, Interpolator.EASE_OUT)),
+                new KeyFrame(Duration.millis(2400),
+                        new KeyValue(toastTravel, 0.02, Interpolator.LINEAR),
+                        new KeyValue(authToast.opacityProperty(), 1)),
+                new KeyFrame(Duration.millis(2700),
+                        new KeyValue(toastTravel, 1, Interpolator.EASE_IN),
+                        new KeyValue(authToast.opacityProperty(), 0, Interpolator.EASE_IN)));
+        toastTransition.setOnFinished(event -> hideToast());
+        toastTransition.play();
+        if (authToast.isHover()) toastTransition.pause();
     }
 
-    private void clearMessages() {
-        if (msgLogin != null) {
-            msgLogin.setText("");
-            msgLogin.setVisible(false);
-            msgLogin.setManaged(false);
-            msgLogin.getStyleClass().removeAll("auth-error-msg", "auth-success-msg");
+    private void hideToast() {
+        if (toastTransition != null) {
+            toastTransition.stop();
+            toastTransition = null;
         }
-        if (msgRegister != null) {
-            msgRegister.setText("");
-            msgRegister.setVisible(false);
-            msgRegister.setManaged(false);
-            msgRegister.getStyleClass().removeAll("auth-error-msg", "auth-success-msg");
+        if (authToast != null) {
+            authToast.setVisible(false);
+            authToast.setOpacity(0);
         }
-    }
-
-    private void setMessage(Label label, String msg, boolean isError) {
-        if (label == null) return;
-        label.setText(msg);
-        label.setVisible(!msg.isBlank());
-        label.setManaged(!msg.isBlank());
-        label.getStyleClass().removeAll("auth-error-msg", "auth-success-msg");
-        label.getStyleClass().add(isError ? "auth-error-msg" : "auth-success-msg");
+        toastTravel.set(-1);
     }
 }

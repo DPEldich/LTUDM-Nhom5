@@ -24,6 +24,33 @@
 }
 
 /* -----------------------------------------------------------------------------
+   1B. Local Scoped Theme Surface Tokens (One tone brighter for simulation modal)
+   ----------------------------------------------------------------------------- */
+.theme-light .simulation-modal-root,
+.root.theme-light .simulation-modal-root {
+    -color-bg-raised:          #FFFFFF;
+    -color-bg-surface:         #FAFAFB;
+    -color-bg-base:            #FFFFFF;
+    -color-bg-control:         #F1F1F3;
+    -color-bg-control-hover:   #E8E8EB;
+    -color-bg-control-pressed: #DCDEE2;
+    -color-border:             #E2E2E6;
+    -color-separator:          rgba(0, 0, 0, 0.08);
+}
+
+.theme-dark .simulation-modal-root,
+.root.theme-dark .simulation-modal-root {
+    -color-bg-raised:          #353538;
+    -color-bg-surface:         #2E2E31;
+    -color-bg-base:            #242427;
+    -color-bg-control:         #3C3C40;
+    -color-bg-control-hover:   #46464B;
+    -color-bg-control-pressed: #323235;
+    -color-border:             #444448;
+    -color-separator:          rgba(255, 255, 255, 0.10);
+}
+
+/* -----------------------------------------------------------------------------
    2. Main Modal Container
    ----------------------------------------------------------------------------- */
 .simulation-modal-root {
@@ -57,6 +84,12 @@
     -fx-background-radius: 8px;
     -fx-border-radius: 8px;
     -fx-alignment: CENTER;
+}
+
+.simulation-modal-root .simulation-header .simulation-overview-bar {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
 }
 
 .simulation-modal-root .simulation-header-icon-box .icon-svg,
@@ -571,6 +604,26 @@
     -fx-padding: 0;
 }
 
+.simulation-modal-root .btn-secondary.simulation-ctrl-btn,
+.simulation-modal-root .btn-secondary.simulation-close-btn {
+    -fx-background-color: -color-bg-control;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-text-fill: -color-fg-default;
+}
+
+.simulation-modal-root .btn-secondary.simulation-ctrl-btn:hover,
+.simulation-modal-root .btn-secondary.simulation-close-btn:hover {
+    -fx-background-color: -color-bg-control-hover;
+}
+
+.simulation-modal-root .btn-secondary.simulation-ctrl-btn:pressed,
+.simulation-modal-root .btn-secondary.simulation-close-btn:pressed {
+    -fx-background-color: -color-bg-control-pressed;
+}
+
 .simulation-play-btn {
     -fx-min-height: 36px;
     -fx-pref-height: 36px;
@@ -590,6 +643,15 @@
     -fx-min-width: 108px;
     -fx-pref-width: 108px;
     -fx-font-size: 12px;
+    -fx-background-color: -color-bg-control;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+}
+
+.simulation-modal-root .simulation-speed-combo:hover {
+    -fx-background-color: -color-bg-control-hover;
 }
 
 .simulation-close-btn {

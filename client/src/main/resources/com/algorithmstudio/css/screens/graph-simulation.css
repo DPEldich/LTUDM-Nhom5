@@ -46,6 +46,33 @@
 }
 
 /* -----------------------------------------------------------------------------
+   1B. Local Scoped Theme Surface Tokens (One tone brighter for simulation modal)
+   ----------------------------------------------------------------------------- */
+.theme-light .graph-sim-modal-root,
+.root.theme-light .graph-sim-modal-root {
+    -color-bg-raised:          #FFFFFF;
+    -color-bg-surface:         #FAFAFB;
+    -color-bg-base:            #FFFFFF;
+    -color-bg-control:         #F1F1F3;
+    -color-bg-control-hover:   #E8E8EB;
+    -color-bg-control-pressed: #DCDEE2;
+    -color-border:             #E2E2E6;
+    -color-separator:          rgba(0, 0, 0, 0.08);
+}
+
+.theme-dark .graph-sim-modal-root,
+.root.theme-dark .graph-sim-modal-root {
+    -color-bg-raised:          #353538;
+    -color-bg-surface:         #2E2E31;
+    -color-bg-base:            #242427;
+    -color-bg-control:         #3C3C40;
+    -color-bg-control-hover:   #46464B;
+    -color-bg-control-pressed: #323235;
+    -color-border:             #444448;
+    -color-separator:          rgba(255, 255, 255, 0.10);
+}
+
+/* -----------------------------------------------------------------------------
    2. Main Modal Container
    ----------------------------------------------------------------------------- */
 .graph-sim-modal-root {
@@ -68,28 +95,10 @@
     -fx-alignment: CENTER_LEFT;
 }
 
-.graph-sim-modal-root .simulation-header-icon-box {
-    -fx-pref-width: 34px;
-    -fx-pref-height: 34px;
-    -fx-min-width: 34px;
-    -fx-min-height: 34px;
-    -fx-background-color: -color-bg-control;
-    -fx-border-color: -color-separator;
-    -fx-border-width: 1px;
-    -fx-background-radius: 8px;
-    -fx-border-radius: 8px;
-    -fx-alignment: CENTER;
-}
-
-.graph-sim-modal-root .simulation-title {
-    -fx-font-size: 16px;
-    -fx-font-weight: bold;
-    -fx-text-fill: -color-fg-strong;
-}
-
-.graph-sim-modal-root .simulation-subtitle {
-    -fx-font-size: 12px;
-    -fx-text-fill: -color-fg-muted;
+.graph-sim-modal-root .simulation-header .simulation-overview-bar {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
 }
 
 .graph-sim-modal-root .modal-close-btn {
@@ -490,13 +499,13 @@
 }
 
 .graph-sim-modal-root .simulation-table .table-row-cell {
-    -fx-background-color: transparent;
+    -fx-background-color: -color-bg-surface;
     -fx-border-color: transparent;
     -fx-padding: 2px 0;
 }
 
 .graph-sim-modal-root .simulation-table .table-row-cell:odd {
-    -fx-background-color: rgba(148, 163, 184, 0.04);
+    -fx-background-color: derive(-color-bg-surface, 3%);
 }
 
 .graph-sim-modal-root .simulation-table .table-row-cell:hover {
@@ -513,11 +522,6 @@
     -fx-alignment: CENTER_LEFT;
 }
 
-.graph-sim-modal-root .simulation-footer-note {
-    -fx-font-size: 12px;
-    -fx-text-fill: -color-fg-muted;
-}
-
 .graph-sim-modal-root .simulation-ctrl-btn {
     -fx-min-height: 36px;
     -fx-pref-height: 36px;
@@ -528,6 +532,26 @@
     -fx-font-size: 12px;
     -fx-alignment: CENTER;
     -fx-padding: 0;
+}
+
+.graph-sim-modal-root .btn-secondary.simulation-ctrl-btn,
+.graph-sim-modal-root .btn-secondary.simulation-close-btn {
+    -fx-background-color: -color-bg-control;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-text-fill: -color-fg-default;
+}
+
+.graph-sim-modal-root .btn-secondary.simulation-ctrl-btn:hover,
+.graph-sim-modal-root .btn-secondary.simulation-close-btn:hover {
+    -fx-background-color: -color-bg-control-hover;
+}
+
+.graph-sim-modal-root .btn-secondary.simulation-ctrl-btn:pressed,
+.graph-sim-modal-root .btn-secondary.simulation-close-btn:pressed {
+    -fx-background-color: -color-bg-control-pressed;
 }
 
 .graph-sim-modal-root .simulation-play-btn {
@@ -546,10 +570,18 @@
     -fx-min-height: 36px;
     -fx-pref-height: 36px;
     -fx-max-height: 36px;
-    -fx-min-width: 84px;
-    -fx-pref-width: 84px;
-    -fx-max-width: 84px;
+    -fx-min-width: 108px;
+    -fx-pref-width: 108px;
     -fx-font-size: 12px;
+    -fx-background-color: -color-bg-control;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+}
+
+.graph-sim-modal-root .simulation-speed-combo:hover {
+    -fx-background-color: -color-bg-control-hover;
 }
 
 .graph-sim-modal-root .simulation-close-btn {
