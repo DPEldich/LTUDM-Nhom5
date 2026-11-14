@@ -104,15 +104,19 @@ public class App extends Application {
             primaryStage.setTitle("Đăng nhập — Thuật toán Studio");
             primaryStage.setMinWidth(effectiveMinWidth);
             primaryStage.setMinHeight(effectiveMinHeight);
-            primaryStage.setWidth(targetWidth);
-            primaryStage.setHeight(targetHeight);
+            if (!AppSceneTransition.isActive()) {
+                primaryStage.setWidth(targetWidth);
+                primaryStage.setHeight(targetHeight);
+            }
             primaryStage.setScene(scene);
 
             // True centering
             double x = visualBounds.getMinX() + (visualWidth - targetWidth) / 2.0;
             double y = visualBounds.getMinY() + (visualHeight - targetHeight) / 2.0;
-            primaryStage.setX(x);
-            primaryStage.setY(y);
+            if (!AppSceneTransition.isActive()) {
+                primaryStage.setX(x);
+                primaryStage.setY(y);
+            }
             AppSceneTransition.destinationReady(scene);
         } catch (Exception e) {
             e.printStackTrace();
@@ -140,10 +144,12 @@ public class App extends Application {
             primaryStage.setTitle("Thuật toán Studio — Trực quan thuật toán");
             primaryStage.setMinWidth(1000);
             primaryStage.setMinHeight(680);
-            primaryStage.setWidth(1380);
-            primaryStage.setHeight(880);
+            if (!AppSceneTransition.isActive()) {
+                primaryStage.setWidth(1380);
+                primaryStage.setHeight(880);
+            }
             primaryStage.setScene(scene);
-            primaryStage.centerOnScreen();
+            if (!AppSceneTransition.isActive()) primaryStage.centerOnScreen();
             AppSceneTransition.destinationReady(scene);
         } catch (Exception e) {
             e.printStackTrace();

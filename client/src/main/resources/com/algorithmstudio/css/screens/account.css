@@ -123,7 +123,7 @@
 .root.theme-dark .account-workspace .badge.neutral,
 .theme-dark .account-workspace .badge.neutral,
 .theme-dark.account-workspace .badge.neutral {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
     -fx-border-color: #2C3352;
 }
 
@@ -183,7 +183,7 @@
 .root.theme-dark .account-workspace .account-surface,
 .theme-dark .account-workspace .account-surface,
 .theme-dark.account-workspace .account-surface {
-    -fx-background-color: #0A0C21;
+    -fx-background-color: -workspace-panel-bg;
     -fx-border-color: #2C3352;
 }
 
@@ -225,7 +225,7 @@
 .root.theme-dark .account-workspace .account-large-avatar,
 .theme-dark .account-workspace .account-large-avatar,
 .theme-dark.account-workspace .account-large-avatar {
-    -fx-background-color: #202547;
+    -fx-background-color: #303557;
     -fx-border-color: #2C3352;
     -fx-border-radius: 12px;
     -fx-border-width: 1px;
@@ -311,7 +311,7 @@
 .root.theme-dark .account-workspace .btn-secondary,
 .theme-dark .account-workspace .btn-secondary,
 .theme-dark.account-workspace .btn-secondary {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
     -fx-border-color: #2C3352;
     -fx-text-fill: #B6BCD4;
 }
@@ -331,7 +331,7 @@
 .root.theme-dark .account-workspace .btn-secondary:hover,
 .theme-dark .account-workspace .btn-secondary:hover,
 .theme-dark.account-workspace .btn-secondary:hover {
-    -fx-background-color: #1E234A;
+    -fx-background-color: #2E335A;
     -fx-border-color: #444E7A;
     -fx-text-fill: #FFFFFF;
 }
@@ -658,7 +658,7 @@
 .root.theme-dark .account-workspace .account-note-box,
 .theme-dark .account-workspace .account-note-box,
 .theme-dark.account-workspace .account-note-box {
-    -fx-background-color: #0A0C21;
+    -fx-background-color: -workspace-panel-bg;
     -fx-border-color: #2C3352;
 }
 
@@ -706,7 +706,7 @@
 .root.theme-dark .account-workspace .account-usage-total-badge,
 .theme-dark .account-workspace .account-usage-total-badge,
 .theme-dark.account-workspace .account-usage-total-badge {
-    -fx-background-color: #172442;
+    -fx-background-color: #273452;
     -fx-border-color: #243D73;
 }
 

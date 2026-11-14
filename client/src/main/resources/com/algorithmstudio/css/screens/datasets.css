@@ -50,7 +50,7 @@
 
 .root.theme-dark .datasets-workspace .datasets-toolbar,
 .theme-dark .datasets-workspace .datasets-toolbar {
-    -fx-background-color: #0A0C21;
+    -fx-background-color: -workspace-panel-bg;
     -fx-border-color: #2C3352;
 }
 
@@ -130,7 +130,7 @@
 
 .root.theme-dark .datasets-workspace .search-field,
 .theme-dark .datasets-workspace .search-field {
-    -fx-background-color: #0A0C21;
+    -fx-background-color: -workspace-panel-bg;
     -fx-border-color: #2C3352;
     -fx-text-fill: #B6BCD4;
     -fx-prompt-text-fill: #676F96;
@@ -154,7 +154,7 @@
 
 .root.theme-dark .datasets-workspace .search-field:focused,
 .theme-dark .datasets-workspace .search-field:focused {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
     -fx-border-color: #7986CB;
     -fx-border-width: 2px;
     -fx-padding: 0 15px;
@@ -182,7 +182,7 @@
 
 .root.theme-dark .datasets-workspace .datasets-toolbar-actions .btn-secondary,
 .theme-dark .datasets-workspace .datasets-toolbar-actions .btn-secondary {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
     -fx-border-color: #2C3352;
     -fx-text-fill: #B6BCD4;
 }
@@ -194,7 +194,7 @@
 
 .root.theme-dark .datasets-workspace .datasets-toolbar-actions .btn-secondary:hover,
 .theme-dark .datasets-workspace .datasets-toolbar-actions .btn-secondary:hover {
-    -fx-background-color: #1E2442;
+    -fx-background-color: -workspace-hover-bg;
     -fx-border-color: #3B4468;
     -fx-text-fill: #FFFFFF;
 }
@@ -205,7 +205,7 @@
 
 .root.theme-dark .datasets-workspace .datasets-toolbar-actions .btn-secondary:pressed,
 .theme-dark .datasets-workspace .datasets-toolbar-actions .btn-secondary:pressed {
-    -fx-background-color: #0E1226;
+    -fx-background-color: -workspace-pressed-bg;
 }
 
 .datasets-workspace .datasets-toolbar-actions .btn-secondary:focused {
@@ -233,7 +233,7 @@
 
 .root.theme-dark .datasets-workspace .datasets-library,
 .theme-dark .datasets-workspace .datasets-library {
-    -fx-background-color: #0A0C21;
+    -fx-background-color: -workspace-panel-bg;
     -fx-border-color: #2C3352;
 }
 
@@ -278,7 +278,7 @@
 
 .root.theme-dark .datasets-workspace .dataset-section-icon,
 .theme-dark .datasets-workspace .dataset-section-icon {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
 }
 
 /* --- 6. Dataset Row Card --- */
@@ -295,7 +295,7 @@
 
 .root.theme-dark .datasets-workspace .dataset-row,
 .theme-dark .datasets-workspace .dataset-row {
-    -fx-background-color: #0A0C21;
+    -fx-background-color: -workspace-panel-bg;
     -fx-border-color: #2C3352;
 }
 
@@ -306,7 +306,7 @@
 
 .root.theme-dark .datasets-workspace .dataset-row:hover,
 .theme-dark .datasets-workspace .dataset-row:hover {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
     -fx-border-color: #3B4468;
 }
 
@@ -316,7 +316,7 @@
 
 .root.theme-dark .datasets-workspace .dataset-row:pressed,
 .theme-dark .datasets-workspace .dataset-row:pressed {
-    -fx-background-color: #0E1226;
+    -fx-background-color: -workspace-pressed-bg;
 }
 
 .datasets-workspace .dataset-row:focused {
@@ -347,7 +347,7 @@
 
 .root.theme-dark .datasets-workspace .dataset-row-icon-graph,
 .theme-dark .datasets-workspace .dataset-row-icon-graph {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
 }
 
 .datasets-workspace .dataset-row-icon-cpu {
@@ -356,7 +356,7 @@
 
 .root.theme-dark .datasets-workspace .dataset-row-icon-cpu,
 .theme-dark .datasets-workspace .dataset-row-icon-cpu {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
 }
 
 /* Typography of card items */
@@ -427,7 +427,7 @@
 .root.theme-dark .datasets-workspace .badge-system,
 .theme-dark .datasets-workspace .badge-neutral,
 .theme-dark .datasets-workspace .badge-system {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
     -fx-border-color: #2C3352;
     -fx-text-fill: #8E96B5;
 }
@@ -440,7 +440,7 @@
 
 .root.theme-dark .datasets-workspace .badge-success,
 .theme-dark .datasets-workspace .badge-success {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
     -fx-border-color: #2C3352;
     -fx-text-fill: #82B89A;
 }
@@ -453,7 +453,7 @@
 
 .root.theme-dark .datasets-workspace .badge-info,
 .theme-dark .datasets-workspace .badge-info {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
     -fx-border-color: #2C3352;
     -fx-text-fill: #B6BCD4;
 }
@@ -519,7 +519,7 @@
 
 .root.theme-dark .datasets-workspace .dataset-btn-load,
 .theme-dark .datasets-workspace .dataset-btn-load {
-    -fx-background-color: #1E2442;
+    -fx-background-color: -workspace-hover-bg;
     -fx-border-color: #363F69;
     -fx-text-fill: #FFFFFF;
 }
@@ -531,7 +531,7 @@
 
 .root.theme-dark .datasets-workspace .dataset-btn-load:hover,
 .theme-dark .datasets-workspace .dataset-btn-load:hover {
-    -fx-background-color: #2A335D;
+    -fx-background-color: #3A436D;
     -fx-border-color: #4A568C;
 }
 
@@ -541,7 +541,7 @@
 
 .root.theme-dark .datasets-workspace .dataset-btn-load:pressed,
 .theme-dark .datasets-workspace .dataset-btn-load:pressed {
-    -fx-background-color: #181D36;
+    -fx-background-color: #282D46;
 }
 
 .datasets-workspace .dataset-btn-load:focused {
@@ -569,7 +569,7 @@
 .root.theme-dark .datasets-workspace .dataset-btn-share,
 .theme-dark .datasets-workspace .dataset-btn-revoke,
 .theme-dark .datasets-workspace .dataset-btn-share {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
     -fx-border-color: #2C3352;
     -fx-text-fill: #B6BCD4;
 }
@@ -585,7 +585,7 @@
 .root.theme-dark .datasets-workspace .dataset-btn-share:hover,
 .theme-dark .datasets-workspace .dataset-btn-revoke:hover,
 .theme-dark .datasets-workspace .dataset-btn-share:hover {
-    -fx-background-color: #1E2442;
+    -fx-background-color: -workspace-hover-bg;
     -fx-border-color: #3B4468;
     -fx-text-fill: #FFFFFF;
 }
@@ -599,7 +599,7 @@
 .root.theme-dark .datasets-workspace .dataset-btn-share:pressed,
 .theme-dark .datasets-workspace .dataset-btn-revoke:pressed,
 .theme-dark .datasets-workspace .dataset-btn-share:pressed {
-    -fx-background-color: #0E1226;
+    -fx-background-color: -workspace-pressed-bg;
 }
 
 .datasets-workspace .dataset-btn-revoke:focused,
@@ -627,7 +627,7 @@
 
 .root.theme-dark .datasets-workspace .dataset-btn-edit,
 .theme-dark .datasets-workspace .dataset-btn-edit {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
     -fx-border-color: #2C3352;
     -fx-text-fill: #B6BCD4;
 }
@@ -640,7 +640,7 @@
 
 .root.theme-dark .datasets-workspace .dataset-btn-edit:hover,
 .theme-dark .datasets-workspace .dataset-btn-edit:hover {
-    -fx-background-color: #1E2442;
+    -fx-background-color: -workspace-hover-bg;
     -fx-border-color: #3B4468;
     -fx-text-fill: #FFFFFF;
 }
@@ -651,7 +651,7 @@
 
 .root.theme-dark .datasets-workspace .dataset-btn-edit:pressed,
 .theme-dark .datasets-workspace .dataset-btn-edit:pressed {
-    -fx-background-color: #0E1226;
+    -fx-background-color: -workspace-pressed-bg;
 }
 
 .datasets-workspace .dataset-btn-edit:focused {
@@ -733,7 +733,7 @@
 .root.theme-dark .datasets-workspace .dataset-empty,
 .theme-dark .datasets-workspace .state-container,
 .theme-dark .datasets-workspace .dataset-empty {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
     -fx-border-color: #2C3352;
 }
 
@@ -772,7 +772,7 @@
 
 .root.theme-dark .datasets-workspace .dataset-empty-icon,
 .theme-dark .datasets-workspace .dataset-empty-icon {
-    -fx-background-color: #0A0C21;
+    -fx-background-color: -workspace-panel-bg;
 }
 
 /* --- 9. Pagination Bar --- */
@@ -904,7 +904,7 @@
 
 .root.theme-dark .datasets-workspace .toolbar-sort-btn,
 .theme-dark .datasets-workspace .toolbar-sort-btn {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
     -fx-border-color: #2C3352;
     -fx-text-fill: #B6BCD4;
 }
@@ -916,7 +916,7 @@
 
 .root.theme-dark .datasets-workspace .toolbar-sort-btn:hover,
 .theme-dark .datasets-workspace .toolbar-sort-btn:hover {
-    -fx-background-color: #1E2442;
+    -fx-background-color: -workspace-hover-bg;
     -fx-border-color: #3B4468;
     -fx-text-fill: #FFFFFF;
 }
@@ -932,7 +932,7 @@
 
 .root.theme-dark .datasets-workspace .toolbar-sort-btn:selected,
 .theme-dark .datasets-workspace .toolbar-sort-btn:selected {
-    -fx-background-color: #1E2442;
+    -fx-background-color: -workspace-hover-bg;
     -fx-border-color: #7986CB;
     -fx-border-width: 2px;
     -fx-padding: 0 13px;
@@ -959,7 +959,7 @@
 
 .root.theme-dark .datasets-workspace .toolbar-sort-btn:pressed,
 .theme-dark .datasets-workspace .toolbar-sort-btn:pressed {
-    -fx-background-color: #0E1226;
+    -fx-background-color: -workspace-pressed-bg;
 }
 
 .datasets-workspace .toolbar-sort-btn:disabled {
@@ -1102,7 +1102,38 @@
     -fx-stroke-width: 1.5px;
 }
 
+/* Denser glass keeps background rows from showing through dataset dialog content. */
+.custom-dialog-pane.dataset-dialog.auth-glass-card {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(255, 255, 255, 0.97), rgba(246, 243, 252, 0.94)),
+        radial-gradient(center 0% 0%, radius 95%, rgba(255, 255, 255, 0.18), transparent);
+}
+
+/* The dialog window has no outer inset, so a drop shadow gets clipped at its rounded corners. */
+.custom-dialog-pane.dataset-dialog.auth-glass-card.theme-light {
+    -fx-effect: null;
+}
+
+.theme-dark .custom-dialog-pane.dataset-dialog.auth-glass-card,
+.custom-dialog-pane.dataset-dialog.auth-glass-card.theme-dark {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(35, 29, 69, 0.97), rgba(42, 32, 62, 0.95)),
+        radial-gradient(center 0% 0%, radius 95%, rgba(226, 220, 255, 0.06), transparent);
+}
+
 /* Dataset dialogs use the same single-line field height as account popups. */
+.custom-dialog-pane.dataset-form-dialog > .content {
+    -fx-padding: 0;
+}
+
+.custom-dialog-pane.dataset-form-dialog .button-bar {
+    -fx-padding: 20px 0 0;
+}
+
+.custom-dialog-pane.dataset-form-dialog .button-bar > .container {
+    -fx-padding: 0;
+}
+
 .dataset-dialog .floating-field-wrapper {
     -fx-min-height: 54px;
 }

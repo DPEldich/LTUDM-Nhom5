@@ -278,7 +278,7 @@ public class DialogHelper {
     }
 
     /**
-     * Creates a standard dialog header containing an icon, title, optional subtitle, and close ('X') button.
+     * Creates a standard dialog header with optional icon/subtitle and a close ('X') button.
      * Restricts window dragging solely to the non-interactive title area.
      */
     public static Node createDialogHeader(String title, String subtitle, Object iconTypeOrName, Runnable onClose) {
@@ -324,7 +324,10 @@ public class DialogHelper {
             iconName = s;
             iconClass = "icon";
         }
-        iconBox.getChildren().add(IconHelper.createIcon(iconName, 18, iconClass));
+        if (iconTypeOrName != null) {
+            iconBox.getChildren().add(IconHelper.createIcon(iconName, 18, iconClass));
+            header.getChildren().add(iconBox);
+        }
 
         // Title and description
         VBox titleBox = new VBox();
@@ -362,7 +365,7 @@ public class DialogHelper {
             btnClose.setOnAction(e -> onClose.run());
         }
 
-        header.getChildren().addAll(iconBox, titleBox, btnClose);
+        header.getChildren().addAll(titleBox, btnClose);
 
         // Enable dragging the window ONLY from the non-interactive header title area
         final double[] dragDelta = new double[2];

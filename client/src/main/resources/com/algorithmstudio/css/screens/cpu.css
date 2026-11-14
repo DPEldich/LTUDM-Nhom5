@@ -37,7 +37,7 @@
 }
 .root.theme-dark .cpu-workspace .subtitle,
 .theme-dark .cpu-workspace .subtitle {
-    -fx-text-fill: #7E85A6;
+    -fx-text-fill: #A4ACC8;
 }
 
 .cpu-workspace .section-title {
@@ -56,7 +56,7 @@
 }
 .root.theme-dark .cpu-workspace .caption,
 .theme-dark .cpu-workspace .caption {
-    -fx-text-fill: #7E85A6;
+    -fx-text-fill: #A4ACC8;
 }
 
 .cpu-workspace .caption-subtle {
@@ -65,7 +65,7 @@
 }
 .root.theme-dark .cpu-workspace .caption-subtle,
 .theme-dark .cpu-workspace .caption-subtle {
-    -fx-text-fill: #7E85A6;
+    -fx-text-fill: #A4ACC8;
 }
 
 .cpu-workspace .cpu-field-label {
@@ -110,7 +110,7 @@
 }
 .root.theme-dark .cpu-workspace .cpu-inspector,
 .theme-dark .cpu-workspace .cpu-inspector {
-    -fx-background-color: #0A0C21;
+    -fx-background-color: -workspace-panel-bg;
     -fx-border-color: #2C3352;
 }
 
@@ -189,7 +189,7 @@
 }
 .root.theme-dark .cpu-workspace .cpu-process-count-label,
 .theme-dark .cpu-workspace .cpu-process-count-label {
-    -fx-text-fill: #7E85A6;
+    -fx-text-fill: #A4ACC8;
 }
 
 .cpu-workspace .cpu-process-count-val {
@@ -268,17 +268,17 @@
 }
 .root.theme-dark .cpu-workspace .btn-secondary,
 .theme-dark .cpu-workspace .btn-secondary {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
     -fx-border-color: #2C3352;
     -fx-text-fill: #B6BCD4;
 }
 .root.theme-dark .cpu-workspace .btn-secondary:hover,
 .theme-dark .cpu-workspace .btn-secondary:hover {
-    -fx-background-color: #22284C;
+    -fx-background-color: #32385C;
 }
 .root.theme-dark .cpu-workspace .btn-secondary:pressed,
 .theme-dark .cpu-workspace .btn-secondary:pressed {
-    -fx-background-color: #151934;
+    -fx-background-color: #252944;
 }
 
 .cpu-workspace .btn-primary:focused {
@@ -375,7 +375,7 @@
 .theme-dark .cpu-workspace .combo-box,
 .root.theme-dark .cpu-workspace .combo-field,
 .theme-dark .cpu-workspace .combo-field {
-    -fx-background-color: #0A0C21;
+    -fx-background-color: -workspace-panel-bg;
     -fx-border-color: #2C3352;
     -fx-text-fill: #B6BCD4;
 }
@@ -405,7 +405,7 @@
 }
 .root.theme-dark .cpu-workspace .cpu-gantt-section,
 .theme-dark .cpu-workspace .cpu-gantt-section {
-    -fx-background-color: #0A0C21;
+    -fx-background-color: -workspace-panel-bg;
     -fx-border-color: #2C3352;
 }
 
@@ -430,7 +430,7 @@
 }
 .root.theme-dark .cpu-workspace .cpu-gantt-frame,
 .theme-dark .cpu-workspace .cpu-gantt-frame {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
     -fx-border-color: #2C3352;
 }
 
@@ -447,7 +447,7 @@
 }
 .root.theme-dark .cpu-workspace .cpu-metrics-strip,
 .theme-dark .cpu-workspace .cpu-metrics-strip {
-    -fx-background-color: #0A0C21;
+    -fx-background-color: -workspace-panel-bg;
     -fx-border-color: #2C3352;
 }
 
@@ -462,7 +462,7 @@
 }
 .root.theme-dark .cpu-workspace .cpu-metric-label,
 .theme-dark .cpu-workspace .cpu-metric-label {
-    -fx-text-fill: #7E85A6;
+    -fx-text-fill: #A4ACC8;
 }
 
 .cpu-workspace .cpu-metric-value {
@@ -501,7 +501,7 @@
 }
 .root.theme-dark .cpu-workspace .cpu-table-section,
 .theme-dark .cpu-workspace .cpu-table-section {
-    -fx-background-color: #0A0C21;
+    -fx-background-color: -workspace-panel-bg;
     -fx-border-color: #2C3352;
 }
 
@@ -521,7 +521,7 @@
 .theme-dark .cpu-workspace .data-table,
 .root.theme-dark .cpu-workspace .table-view,
 .theme-dark .cpu-workspace .table-view {
-    -fx-background-color: #0A0C21;
+    -fx-background-color: -workspace-panel-bg;
     -fx-border-color: #2C3352;
 }
 
@@ -533,7 +533,7 @@
 }
 .root.theme-dark .cpu-workspace .data-table .column-header-background,
 .theme-dark .cpu-workspace .data-table .column-header-background {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
     -fx-border-color: transparent transparent #2C3352 transparent;
 }
 
@@ -566,7 +566,7 @@
 }
 .root.theme-dark .cpu-workspace .data-table .table-row-cell,
 .theme-dark .cpu-workspace .data-table .table-row-cell {
-    -fx-background-color: #0A0C21;
+    -fx-background-color: -workspace-panel-bg;
     -fx-border-color: transparent transparent #1C223A transparent;
 }
 
@@ -586,7 +586,7 @@
     -fx-background-color: #F3F6FA;
 }
 .root.theme-dark .cpu-workspace .data-table .table-row-cell:odd {
-    -fx-background-color: #0F1229;
+    -fx-background-color: #1F2239;
 }
 
 .cpu-workspace .data-table .table-row-cell:hover,
@@ -595,7 +595,7 @@
 }
 .root.theme-dark .cpu-workspace .data-table .table-row-cell:hover,
 .theme-dark .cpu-workspace .data-table .table-row-cell:hover {
-    -fx-background-color: #171B36;
+    -fx-background-color: #272B46;
 }
 
 .cpu-workspace .cpu-table.table-view .table-row-cell:empty,
@@ -616,7 +616,7 @@
 }
 .root.theme-dark .cpu-workspace .data-table .table-row-cell:selected,
 .theme-dark .cpu-workspace .data-table .table-row-cell:selected {
-    -fx-background-color: #1F2548;
+    -fx-background-color: #2F3558;
     -fx-border-color: #7986CB;
 }
 
@@ -634,7 +634,7 @@
     -fx-background-color: #EEF2F8;
 }
 .root.theme-dark .cpu-workspace .data-table .corner {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
 }
 
 .cpu-workspace .data-table .filler,
@@ -648,7 +648,7 @@
 .theme-dark .cpu-workspace .data-table .filler,
 .root.theme-dark .cpu-workspace .data-table.table-view .filler,
 .theme-dark .cpu-workspace .data-table.table-view .filler {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
     -fx-background-insets: 0;
     -fx-border-color: transparent;
     -fx-border-width: 0;
@@ -758,7 +758,7 @@
 }
 .root.theme-dark .cpu-workspace .gantt-track,
 .theme-dark .cpu-workspace .gantt-track {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
     -fx-border-color: #2C3352;
 }
 
@@ -780,5 +780,5 @@
 }
 .root.theme-dark .cpu-workspace .gantt-time-tick,
 .theme-dark .cpu-workspace .gantt-time-tick {
-    -fx-text-fill: #7E85A6;
+    -fx-text-fill: #A4ACC8;
 }

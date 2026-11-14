@@ -273,25 +273,59 @@
     -fx-translate-x: 10px;
 }
 
-/* Looked-up Color Tokens (Light Theme) */
-.algo-node-dijkstra { -algo-ink: #375AB4; -algo-bg: rgba(243, 245, 252, 0.42); -algo-bg-hover: rgba(231, 237, 249, 0.60); -algo-bg-selected: rgba(223, 231, 248, 0.78); -algo-border-hover: #B0C2EB99; -algo-border-selected: #375AB4D9; }
-.algo-node-astar    { -algo-ink: #6645A4; -algo-bg: rgba(246, 243, 252, 0.42); -algo-bg-hover: rgba(238, 230, 249, 0.60); -algo-bg-selected: rgba(230, 218, 247, 0.78); -algo-border-hover: #CBBBEB99; -algo-border-selected: #6645A4D9; }
-.algo-node-fcfs     { -algo-ink: #0D726D; -algo-bg: rgba(240, 248, 247, 0.42); -algo-bg-hover: rgba(224, 242, 240, 0.60); -algo-bg-selected: rgba(210, 239, 235, 0.78); -algo-border-hover: #A3D8D499; -algo-border-selected: #0D726DD9; }
-.algo-node-sjf      { -algo-ink: #8B590B; -algo-bg: rgba(251, 247, 238, 0.42); -algo-bg-hover: rgba(247, 238, 216, 0.60); -algo-bg-selected: rgba(243, 229, 193, 0.78); -algo-border-hover: #E5CD9A99; -algo-border-selected: #8B590BD9; }
-.algo-node-priority { -algo-ink: #AC355B; -algo-bg: rgba(252, 242, 245, 0.42); -algo-bg-hover: rgba(248, 223, 231, 0.60); -algo-bg-selected: rgba(244, 204, 216, 0.78); -algo-border-hover: #EBA9BE99; -algo-border-selected: #AC355BD9; }
-.algo-node-rr       { -algo-ink: #347641; -algo-bg: rgba(242, 248, 243, 0.42); -algo-bg-hover: rgba(226, 242, 229, 0.60); -algo-bg-selected: rgba(212, 238, 216, 0.78); -algo-border-hover: #ACD9B499; -algo-border-selected: #347641D9; }
-.algo-node-srtf     { -algo-ink: #A24920; -algo-bg: rgba(251, 243, 238, 0.42); -algo-bg-hover: rgba(247, 228, 216, 0.60); -algo-bg-selected: rgba(244, 213, 194, 0.78); -algo-border-hover: #EBB89E99; -algo-border-selected: #A24920D9; }
-.algo-node-mlfq     { -algo-ink: #176F9B; -algo-bg: rgba(241, 247, 251, 0.42); -algo-bg-hover: rgba(222, 239, 248, 0.60); -algo-bg-selected: rgba(207, 230, 244, 0.78); -algo-border-hover: #A3D1EB99; -algo-border-selected: #176F9BD9; }
+/* Four related palettes keep the algorithm tiles in the blue, violet and green family. */
+.overview-page .algo-node-dijkstra,
+.overview-page .algo-node-mlfq {
+    -algo-tint: #dceaff;
+    -algo-accent: #315cb0;
+    -algo-deep: #182e57;
+    -algo-selected-glass: linear-gradient(to bottom right, rgba(31, 61, 120, 0.88), rgba(28, 51, 106, 0.80));
+    -algo-selected-dark-glass: linear-gradient(to bottom right, rgba(220, 234, 255, 0.86), rgba(184, 208, 244, 0.72));
+}
+.overview-page .algo-node-astar,
+.overview-page .algo-node-srtf {
+    -algo-tint: #eadfff;
+    -algo-accent: #7045ad;
+    -algo-deep: #34234f;
+    -algo-selected-glass: linear-gradient(to bottom right, rgba(79, 40, 126, 0.88), rgba(64, 35, 108, 0.80));
+    -algo-selected-dark-glass: linear-gradient(to bottom right, rgba(234, 223, 255, 0.86), rgba(207, 183, 239, 0.72));
+}
+.overview-page .algo-node-fcfs,
+.overview-page .algo-node-rr {
+    -algo-tint: #d9f2f0;
+    -algo-accent: #247b79;
+    -algo-deep: #153b40;
+    -algo-selected-glass: linear-gradient(to bottom right, rgba(16, 80, 81, 0.88), rgba(21, 69, 78, 0.80));
+    -algo-selected-dark-glass: linear-gradient(to bottom right, rgba(217, 242, 240, 0.86), rgba(171, 218, 216, 0.72));
+}
+.overview-page .algo-node-sjf,
+.overview-page .algo-node-priority {
+    -algo-tint: #e1f2df;
+    -algo-accent: #3d794b;
+    -algo-deep: #233e2a;
+    -algo-selected-glass: linear-gradient(to bottom right, rgba(34, 78, 45, 0.88), rgba(29, 66, 43, 0.80));
+    -algo-selected-dark-glass: linear-gradient(to bottom right, rgba(225, 242, 223, 0.86), rgba(183, 217, 182, 0.72));
+}
 
-/* Looked-up Color Tokens (Dark Theme) */
-.root.theme-dark .algo-node-dijkstra, .theme-dark .algo-node-dijkstra { -algo-ink: #9BB5FF; -algo-bg: rgba(36, 39, 62, 0.48); -algo-bg-hover: rgba(43, 49, 79, 0.62); -algo-bg-selected: rgba(48, 57, 96, 0.80); -algo-border-hover: #55648F99; -algo-border-selected: #9BB5FFD9; }
-.root.theme-dark .algo-node-astar,    .theme-dark .algo-node-astar    { -algo-ink: #C5A8FF; -algo-bg: rgba(42, 37, 62, 0.48); -algo-bg-hover: rgba(51, 43, 79, 0.62); -algo-bg-selected: rgba(60, 47, 96, 0.80); -algo-border-hover: #65548F99; -algo-border-selected: #C5A8FFD9; }
-.root.theme-dark .algo-node-fcfs,     .theme-dark .algo-node-fcfs     { -algo-ink: #71D9CE; -algo-bg: rgba(31, 46, 45, 0.48); -algo-bg-hover: rgba(36, 59, 57, 0.62); -algo-bg-selected: rgba(40, 71, 68, 0.80); -algo-border-hover: #436B6799; -algo-border-selected: #71D9CED9; }
-.root.theme-dark .algo-node-sjf,      .theme-dark .algo-node-sjf      { -algo-ink: #F4C777; -algo-bg: rgba(51, 43, 30, 0.48); -algo-bg-hover: rgba(63, 52, 34, 0.62); -algo-bg-selected: rgba(76, 62, 37, 0.80); -algo-border-hover: #78633E99; -algo-border-selected: #F4C777D9; }
-.root.theme-dark .algo-node-priority, .theme-dark .algo-node-priority { -algo-ink: #FA96B4; -algo-bg: rgba(54, 33, 41, 0.48); -algo-bg-hover: rgba(68, 39, 51, 0.62); -algo-bg-selected: rgba(81, 45, 60, 0.80); -algo-border-hover: #834A5F99; -algo-border-selected: #FA96B4D9; }
-.root.theme-dark .algo-node-rr,       .theme-dark .algo-node-rr       { -algo-ink: #9DDEAB; -algo-bg: rgba(34, 47, 37, 0.48); -algo-bg-hover: rgba(42, 60, 47, 0.62); -algo-bg-selected: rgba(49, 72, 56, 0.80); -algo-border-hover: #4D735699; -algo-border-selected: #9DDEABD9; }
-.root.theme-dark .algo-node-srtf,     .theme-dark .algo-node-srtf     { -algo-ink: #FFAB80; -algo-bg: rgba(53, 36, 28, 0.48); -algo-bg-hover: rgba(67, 44, 32, 0.62); -algo-bg-selected: rgba(80, 51, 36, 0.80); -algo-border-hover: #7E513A99; -algo-border-selected: #FFAB80D9; }
-.root.theme-dark .algo-node-mlfq,     .theme-dark .algo-node-mlfq     { -algo-ink: #89D3FA; -algo-bg: rgba(32, 45, 56, 0.48); -algo-bg-hover: rgba(38, 57, 72, 0.62); -algo-bg-selected: rgba(44, 69, 88, 0.80); -algo-border-hover: #456D8B99; -algo-border-selected: #89D3FAD9; }
+.overview-page .algorithm-node {
+    -algo-ink: -algo-accent;
+    -algo-bg: linear-gradient(to bottom right, derive(-algo-tint, 18%), -algo-tint);
+    -algo-bg-hover: linear-gradient(to bottom right, derive(-algo-tint, 30%), derive(-algo-tint, 6%));
+    -algo-bg-selected: -algo-selected-glass;
+    -algo-border-idle: linear-gradient(to bottom right, #ffffff, derive(-algo-tint, -18%));
+    -algo-border-hover: -algo-accent;
+    -node-glass-sheen: linear-gradient(to bottom right, rgba(255, 255, 255, 0.22), transparent);
+}
+
+.theme-dark .overview-page .algorithm-node {
+    -algo-ink: -algo-tint;
+    -algo-bg: linear-gradient(to bottom right, derive(-algo-deep, 16%), -algo-deep);
+    -algo-bg-hover: linear-gradient(to bottom right, derive(-algo-deep, 30%), derive(-algo-deep, 10%));
+    -algo-bg-selected: -algo-selected-dark-glass;
+    -algo-border-idle: linear-gradient(to bottom right, derive(-algo-accent, 15%), -algo-deep);
+    -algo-border-hover: -algo-tint;
+    -node-glass-sheen: linear-gradient(to bottom right, rgba(255, 255, 255, 0.08), transparent);
+}
 
 /* Shared Algorithm Node Rules */
 .overview-page .algorithm-node {
@@ -302,7 +336,7 @@
     -fx-max-width: 82px;
     -fx-max-height: 74px;
     -fx-alignment: CENTER;
-    -fx-content-display: TOP;
+    -fx-content-display: GRAPHIC_ONLY;
     -fx-graphic-text-gap: 4px;
     -fx-background-color: -algo-bg, -node-glass-sheen;
     -fx-background-insets: 0;
@@ -313,15 +347,30 @@
     -fx-font-family: "Segoe UI", sans-serif;
     -fx-font-size: 13px;
     -fx-font-weight: 600;
-    -fx-text-fill: #252943;
+    -fx-text-fill: -algo-ink;
     -fx-padding: 6px 2px;
     -fx-cursor: HAND;
-    -fx-effect: dropshadow(gaussian, rgba(54, 56, 100, 0.12), 8, 0.08, 0, 3);
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.16), 8, 0.08, 0, 3);
 }
 .root.theme-dark .overview-page .algorithm-node,
 .theme-dark .overview-page .algorithm-node {
-    -fx-text-fill: #F3F1FC;
-    -fx-effect: dropshadow(gaussian, rgba(5, 8, 24, 0.28), 8, 0.08, 0, 3);
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.32), 8, 0.08, 0, 3);
+}
+
+.overview-page .algo-node-content {
+    -fx-min-width: 60px;
+    -fx-pref-width: 60px;
+    -fx-max-width: 60px;
+    -fx-min-height: 46px;
+    -fx-pref-height: 46px;
+    -fx-max-height: 46px;
+}
+
+.overview-page .algo-node-name {
+    -fx-font-family: "Segoe UI", sans-serif;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -algo-ink;
 }
 
 .overview-page .algorithm-node .icon-svg {
@@ -334,22 +383,32 @@
 }
 
 .overview-page .algorithm-node:selected {
-    -fx-background-color: -algo-bg-selected, -node-glass-sheen;
-    -fx-border-color: transparent;
-    -fx-effect: dropshadow(gaussian, rgba(54, 56, 100, 0.22), 12, 0.10, 0, 4);
+    -algo-ink: #ffffff;
+    -fx-background-color: -algo-bg-selected,
+        radial-gradient(center 8% 0%, radius 90%, rgba(255, 255, 255, 0.12), transparent),
+        linear-gradient(to bottom right, rgba(255, 255, 255, 0.04), transparent 48%, rgba(0, 0, 0, 0.06));
+    -fx-background-insets: 0, 1px, 1px;
+    -fx-background-radius: 14px, 13px, 13px;
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.80), rgba(255, 255, 255, 0.30) 48%, rgba(255, 255, 255, 0.12));
+    -fx-effect: dropshadow(gaussian, rgba(35, 43, 78, 0.26), 14, 0.12, 0, 5);
+}
+
+.overview-page .algorithm-node:selected:hover {
+    -fx-border-color: linear-gradient(to bottom right, #ffffff, rgba(255, 255, 255, 0.48) 48%, rgba(255, 255, 255, 0.24));
 }
 .root.theme-dark .overview-page .algorithm-node:selected,
 .theme-dark .overview-page .algorithm-node:selected {
-    -fx-effect: dropshadow(gaussian, rgba(5, 8, 24, 0.42), 12, 0.10, 0, 4);
+    -algo-ink: -algo-deep;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.46), 12, 0.10, 0, 4);
 }
 
 /* Additive focus indicator/ring for all tile states (including focused+selected, focused+hover) */
 .overview-page .algorithm-node:focused {
-    -fx-effect: dropshadow(gaussian, #005FB8, 4, 0.75, 0, 0);
+    -fx-effect: dropshadow(gaussian, -algo-accent, 4, 0.75, 0, 0);
 }
 .root.theme-dark .overview-page .algorithm-node:focused,
 .theme-dark .overview-page .algorithm-node:focused {
-    -fx-effect: dropshadow(gaussian, #7E8FF8, 4, 0.75, 0, 0);
+    -fx-effect: dropshadow(gaussian, -algo-tint, 4, 0.75, 0, 0);
 }
 
 /* A neutral translucent pane keeps the summary legible. */

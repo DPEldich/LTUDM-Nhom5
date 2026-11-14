@@ -47,6 +47,7 @@ final class EmailOtpTcpTestSupport {
         assertFalse(CODE.matcher(message.subject()).find(), "Code belongs in the email body");
         Matcher matcher = CODE.matcher(message.body());
         assertTrue(matcher.find(), "The email body must contain a 6-digit OTP");
+        assertTrue(message.htmlBody().contains(matcher.group()), "Text and HTML versions must contain the same OTP");
         return matcher.group();
     }
 

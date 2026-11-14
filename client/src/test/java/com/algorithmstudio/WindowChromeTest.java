@@ -13,6 +13,7 @@ import javafx.embed.swing.SwingFXUtils;
 import javafx.event.EventType;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.control.Button;
@@ -236,7 +237,7 @@ class WindowChromeTest {
         } finally { fx(() -> { stage.close(); return null; }); }
     }
 
-    @Test void sceneChangesDirectlyWithoutAnIntermediateFrameAndStillSupportsRetry() throws Exception {
+    @Test void sceneCrossfadePreservesFramesAndSupportsRetryAndCancellation() throws Exception {
         Scene previousThemeScene = ThemeManager.getCurrentScene();
         Stage stage = fx(() -> {
             Stage window = new Stage();
@@ -262,14 +263,37 @@ class WindowChromeTest {
                     assertTrue(login.isDisposed(), "Old authentication controller is disposed");
                     assertTrue(login.getLoginPassword().getText().isEmpty());
                     AppSceneTransition.start(stage, "Duplicate", loads::incrementAndGet);
-                    Scene next = AppSceneTransition.createScene(new StackPane(new Label("Destination")), 640, 420);
-                    assertNull(next.lookup("#sceneTransitionCover"));
+                    Button navigation = new Button("Destination");
+                    navigation.setId("btnNavOverview");
+                    Scene next = AppSceneTransition.createScene(new StackPane(navigation), 640, 420);
+                    assertNotNull(next.lookup("#sceneTransitionCover"));
                     stage.setScene(next);
                     ThemeManager.setScene(next);
                     AppSceneTransition.destinationReady(next);
                 });
                 assertEquals(1, loads.get(), "Destination loads immediately, once");
                 assertEquals(1, sceneChanges.get(), "Only the destination replaces the source");
+                assertTrue(AppSceneTransition.isActive());
+                assertNotNull(stage.getScene().lookup("#sceneTransitionCover"));
+                return null;
+            });
+            settle(150);
+            fx(() -> {
+                Node cover = stage.getScene().lookup("#sceneTransitionCover");
+                assertNotNull(cover);
+                assertTrue(cover.getOpacity() > 0 && cover.getOpacity() < 1, "Crossfade must have intermediate frames");
+                StackPane shell = (StackPane) stage.getScene().getRoot();
+                Node content = shell.getChildren().get(0);
+                assertTrue(content.getTranslateY() > 0 && content.getTranslateY() < 12);
+                assertTrue(content.isMouseTransparent(), "Incoming controls must ignore clicks until settled");
+                File directory = new File("target/window-chrome");
+                assertTrue(directory.exists() || directory.mkdirs());
+                ImageIO.write(SwingFXUtils.fromFXImage(stage.getScene().snapshot(null), null), "png",
+                        new File(directory, "scene-crossfade-middle.png"));
+                return null;
+            });
+            settle(400);
+            fx(() -> {
                 assertFalse(AppSceneTransition.isActive());
                 assertNull(stage.getScene().lookup("#sceneTransitionCover"));
                 assertNotNull(stage.getScene().lookup("#windowCloseButton"));
@@ -277,6 +301,9 @@ class WindowChromeTest {
                 assertFalse(root.isDisabled());
                 assertEquals(1, root.getOpacity(), 0.001);
                 assertEquals(0, root.getTranslateY(), 0.001);
+                assertEquals(0, root.getChildren().get(0).getTranslateY(), 0.001);
+                assertFalse(root.getChildren().get(0).isMouseTransparent());
+                assertSame(stage.getScene().lookup("#btnNavOverview"), stage.getScene().getFocusOwner());
 
                 AtomicInteger attempts = new AtomicInteger();
                 AppSceneTransition.start(stage, "Retry", () -> {
@@ -294,11 +321,51 @@ class WindowChromeTest {
                         .map(node -> (Button) node).findFirst().orElseThrow();
                 retry.fire();
                 assertEquals(2, attempts.get());
+                assertTrue(AppSceneTransition.isActive());
+                return null;
+            });
+            settle(550);
+            fx(() -> {
                 assertFalse(AppSceneTransition.isActive());
                 assertNull(stage.getScene().lookup("#sceneTransitionCover"));
                 assertNotNull(stage.getScene().lookup("#windowCloseButton"));
+                AppSceneTransition.start(stage, "Return to login", () -> {
+                    try {
+                        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/login.fxml"));
+                        Scene next = AppSceneTransition.createScene(loader.load(), 640, 420);
+                        next.setUserData(loader.getController());
+                        ThemeManager.setScene(next);
+                        stage.setScene(next);
+                        AppSceneTransition.destinationReady(next);
+                    } catch (Exception error) { throw new RuntimeException(error); }
+                });
+                assertTrue(((StackPane) stage.getScene().getRoot()).getChildren().get(0).getTranslateY() < 0,
+                        "Returning to login must reverse the entrance direction");
+                return null;
+            });
+            settle(550);
+            fx(() -> {
+                assertFalse(AppSceneTransition.isActive());
+                assertSame(stage.getScene().lookup("#loginUsername"), stage.getScene().getFocusOwner());
+                AppSceneTransition.start(stage, "Cancel during motion", () -> {
+                    Scene next = AppSceneTransition.createScene(new StackPane(new Label("Cancelled")), 640, 420);
+                    stage.setScene(next);
+                    AppSceneTransition.destinationReady(next);
+                });
+                return null;
+            });
+            settle(100);
+            fx(() -> {
+                assertTrue(AppSceneTransition.isActive());
                 stage.hide();
                 assertFalse(AppSceneTransition.isActive());
+                assertNull(stage.getScene().lookup("#sceneTransitionCover"));
+                assertEquals(1, ((StackPane) stage.getScene().getRoot()).getChildren().get(0).getOpacity(), 0.001);
+                return null;
+            });
+            settle(500);
+            fx(() -> {
+                assertFalse(AppSceneTransition.isActive(), "Cancellation must stop queued animation callbacks");
                 return null;
             });
         } finally {

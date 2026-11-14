@@ -350,7 +350,7 @@ public class AccountUi01Test {
 
                 Region workspace = (Region) root.lookup(".account-workspace");
                 Region surface = (Region) root.lookup(".account-surface");
-                Region noteBox = (Region) root.lookup(".account-note-box");
+                Region noteBox = (Region) root.lookup("#accountNoteBox");
                 Region avatarBox = (Region) root.lookup(".account-large-avatar");
                 Labeled avatarText = (Labeled) root.lookup(".account-large-avatar-text");
                 Labeled header = (Labeled) root.lookup(".h1");
@@ -370,9 +370,9 @@ public class AccountUi01Test {
                 String beFg = getTextFillHex(btnEdit);
                 String blFg = getTextFillHex(btnLogout);
 
-                assertEquals("#f4f4f5", wsBg.toLowerCase(), "Light workspace background must be #F4F4F5");
-                assertEquals("#e6e9ee", sfBg.toLowerCase(), "Light surface background must be #E6E9EE");
-                assertEquals("#e6e9ee", nbBg.toLowerCase(), "Light note box background must be #E6E9EE");
+                assertEquals("#fafafb", wsBg.toLowerCase(), "Light workspace background stays #FAFAFB");
+                assertEquals("#f6f8fc", sfBg.toLowerCase(), "Light surface background stays #F6F8FC");
+                assertEquals("#f6f8fc", nbBg.toLowerCase(), "Light note box background stays #F6F8FC");
                 assertEquals("#5a6399", avBg.toLowerCase(), "Light avatar background must be #5A6399");
                 assertEquals("#ffffff", avFg.toLowerCase(), "Light avatar text must be #FFFFFF");
                 assertEquals("#5a6399", hdFg.toLowerCase(), "Light header foreground must be #5A6399");
@@ -404,7 +404,7 @@ public class AccountUi01Test {
 
                 Region workspace = (Region) root.lookup(".account-workspace");
                 Region surface = (Region) root.lookup(".account-surface");
-                Region noteBox = (Region) root.lookup(".account-note-box");
+                Region noteBox = (Region) root.lookup("#accountNoteBox");
                 Labeled avatarText = (Labeled) root.lookup(".account-large-avatar-text");
                 Labeled header = (Labeled) root.lookup(".h1");
                 Labeled name = (Labeled) root.lookup("#accountDisplayName");
@@ -422,9 +422,9 @@ public class AccountUi01Test {
                 String beFg = getTextFillHex(btnEdit);
                 String blFg = getTextFillHex(btnLogout);
 
-                assertEquals("#151831", wsBg.toLowerCase(), "Dark workspace background must be #151831");
-                assertEquals("#0a0c21", sfBg.toLowerCase(), "Dark surface background must be #0A0C21");
-                assertEquals("#0a0c21", nbBg.toLowerCase(), "Dark note box background must be #0A0C21");
+                assertEquals("#2b2e45", wsBg.toLowerCase(), "Dark workspace background must be two tones brighter");
+                assertEquals("#1a1c31", sfBg.toLowerCase(), "Dark surface background must be two tones brighter");
+                assertEquals("#1a1c31", nbBg.toLowerCase(), "Dark note box background must be two tones brighter");
                 assertEquals("#b6bcd4", avFg.toLowerCase(), "Dark avatar text must be #B6BCD4");
                 assertEquals("#b6bcd4", hdFg.toLowerCase(), "Dark header foreground must be #B6BCD4");
                 assertEquals("#b6bcd4", nmFg.toLowerCase(), "Dark name foreground must be #B6BCD4");

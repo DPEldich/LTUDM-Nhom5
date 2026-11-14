@@ -750,11 +750,10 @@ public final class AuthService {
         UUID userId = principal.getUserId();
         String code = emailOtpStore.createOtp(userId, context.getSessionId(), purpose, email);
         String action = purpose == EmailOtpStore.OtpPurpose.LINK_EMAIL ? "liên kết email" : "đổi mật khẩu";
-        String subject = "[AlgoVisual] Mã xác nhận " + action;
-        String body = "Mã xác nhận để " + action + " cho tài khoản AlgoVisual của bạn là " + code + ".\n\n"
-                + "Mã có hiệu lực trong 5 phút. Vui lòng giữ mã này riêng tư.";
+        var content = com.algorithmstudio.server.email.OtpEmail.create(action, code,
+                TimeUnit.MILLISECONDS.toMinutes(EmailOtpStore.OTP_TTL_MS));
         try {
-            emailSender.sendEmail(email, subject, body);
+            emailSender.sendEmail(email, content.subject(), content.textBody(), content.htmlBody());
         } catch (com.algorithmstudio.server.email.EmailException e) {
             emailOtpStore.rollbackOtpOnSendFailure(userId);
             throw new AuthException(ErrorCode.INTERNAL_ERROR, "Máy chủ không gửi được email. Vui lòng thử lại sau.");

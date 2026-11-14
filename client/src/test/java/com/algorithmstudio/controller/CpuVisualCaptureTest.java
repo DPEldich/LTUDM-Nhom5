@@ -288,7 +288,7 @@ public class CpuVisualCaptureTest {
         assertNotNull(bg, "Table filler background must not be null in " + theme + " theme");
         assertFalse(bg.getFills().isEmpty(), "Table filler must have background fills in " + theme + " theme");
         Paint fill = bg.getFills().get(0).getFill();
-        Color expectedColor = Color.web(theme.equalsIgnoreCase("dark") ? "#141832" : "#EEF2F8");
+        Color expectedColor = Color.web(theme.equalsIgnoreCase("dark") ? "#242842" : "#EEF2F8");
         assertEquals(expectedColor, fill, "Table filler fill must match header background color (" + expectedColor + ") in " + theme + " theme");
 
         if (filler.getBorder() != null) {

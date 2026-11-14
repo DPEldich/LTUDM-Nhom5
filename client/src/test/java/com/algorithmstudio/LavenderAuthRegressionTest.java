@@ -185,14 +185,14 @@ public class LavenderAuthRegressionTest {
             var wrapper = (StackPane) username.getParent();
             assertNull(wrapper.lookup(".floating-field-outline"), "No notched outline without a title");
             assertEquals(16, wrapper.getBackground().getFills().get(0).getRadii().getTopLeftHorizontalRadius(), 0.1);
-            assertEquals(56, wrapper.getHeight(), 0.1);
+            assertEquals(54, wrapper.getHeight(), 0.1);
             username.clear();
             assertEquals("Tên đăng nhập", username.getPromptText());
             root.getStyleClass().add("compact-height");
             root.applyCss();
             root.layout();
             assertEquals(14, username.getFont().getSize(), 0.01);
-            assertEquals(48, wrapper.getHeight(), 0.1);
+            assertEquals(46, wrapper.getHeight(), 0.1);
             assertEquals(16, wrapper.getBackground().getFills().get(0).getRadii().getTopLeftHorizontalRadius(), 0.1);
             root.getStyleClass().remove("compact-height");
         });
@@ -470,7 +470,7 @@ public class LavenderAuthRegressionTest {
     }
 
     @Test
-    @DisplayName("LAVENDER-01: 12. Input wrapper 'field-focused' state and dark lavender eye SVG high-contrast styling in both themes")
+    @DisplayName("LAVENDER-01: 12. Input wrapper focus state and eye SVG contrast adapt to both glass themes")
     void testInputWrapperFieldFocusAndEyeSvgContrast() throws Exception {
         runFx(() -> {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/login.fxml"));
@@ -490,13 +490,13 @@ public class LavenderAuthRegressionTest {
             StackPane sp = (StackPane) graphic;
             assertFalse(sp.getChildren().isEmpty(), "Graphic has children");
             SVGPath svg = (SVGPath) sp.getChildren().get(0);
-            assertTrue(svg.getStyle().contains("#452b69"), "Eye SVG must have dark lavender stroke style in light theme");
+            assertEquals(javafx.scene.paint.Color.web("#452b69"), svg.getStroke(), "Light glass uses a dark eye icon");
 
-            // 2. Switch to dark theme and verify eye SVG maintains dark lavender stroke
+            // 2. Switching to dark glass must also switch the eye icon to a light stroke.
             ThemeManager.applyTheme("dark");
             root.applyCss();
             root.layout();
-            assertTrue(svg.getStyle().contains("#452b69"), "Eye SVG maintains dark lavender stroke in dark theme");
+            assertEquals(javafx.scene.paint.Color.web("#dce6ff"), svg.getStroke(), "Dark glass uses a light eye icon");
 
             // 3. Test wrapper field-focused on username input
             ThemeManager.applyTheme("light");
@@ -523,7 +523,8 @@ public class LavenderAuthRegressionTest {
             assertNotNull(eyeOffGraphic, "Toggled eye graphic exists");
             assertTrue(eyeOffGraphic instanceof StackPane);
             SVGPath svgOff = (SVGPath) ((StackPane) eyeOffGraphic).getChildren().get(0);
-            assertTrue(svgOff.getStyle().contains("#452b69"), "Eye-off SVG must retain dark lavender stroke");
+            root.applyCss();
+            assertEquals(javafx.scene.paint.Color.web("#452b69"), svgOff.getStroke(), "Revealing the password keeps the themed eye icon");
 
             // 5. Test DatePicker and ComboBox wrappers
             controller.setTab("register");

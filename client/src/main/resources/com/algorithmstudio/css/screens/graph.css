@@ -37,7 +37,7 @@
 }
 .root.theme-dark .graph-workspace .subtitle,
 .theme-dark .graph-workspace .subtitle {
-    -fx-text-fill: #7E85A6;
+    -fx-text-fill: #A4ACC8;
 }
 
 /* -----------------------------------------------------------------------------
@@ -62,8 +62,8 @@
 }
 .root.theme-dark .graph-workspace .graph-inspector-scroll,
 .theme-dark .graph-workspace .graph-inspector-scroll {
-    -fx-background-color: #0A0C21;
-    -fx-background: #0A0C21;
+    -fx-background-color: -workspace-panel-bg;
+    -fx-background: -workspace-panel-bg;
     -fx-border-color: #2C3352;
 }
 .graph-inspector-scroll > .viewport {
@@ -117,7 +117,7 @@
 }
 .root.theme-dark .graph-workspace .graph-stat-card,
 .theme-dark .graph-workspace .graph-stat-card {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
     -fx-border-color: #2C3352;
 }
 
@@ -128,7 +128,7 @@
 }
 .root.theme-dark .graph-workspace .graph-stat-label,
 .theme-dark .graph-workspace .graph-stat-label {
-    -fx-text-fill: #7E85A6;
+    -fx-text-fill: #A4ACC8;
 }
 
 .graph-stat-val {
@@ -155,7 +155,7 @@
 }
 .root.theme-dark .graph-workspace .graph-visualization,
 .theme-dark .graph-workspace .graph-visualization {
-    -fx-background-color: #0A0C21;
+    -fx-background-color: -workspace-panel-bg;
     -fx-border-color: #2C3352;
 }
 
@@ -175,7 +175,7 @@
 }
 .root.theme-dark .graph-workspace .graph-canvas-frame,
 .theme-dark .graph-workspace .graph-canvas-frame {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
     -fx-border-color: #2C3352;
 }
 
@@ -193,7 +193,7 @@
 }
 .root.theme-dark .graph-workspace .graph-result-strip,
 .theme-dark .graph-workspace .graph-result-strip {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
     -fx-border-color: #2C3352;
 }
 
@@ -220,7 +220,7 @@
 }
 .root.theme-dark .graph-workspace .graph-path-chip,
 .theme-dark .graph-workspace .graph-path-chip {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
     -fx-border-color: #2C3352;
     -fx-text-fill: #B6BCD4;
 }
@@ -311,17 +311,17 @@
 }
 .root.theme-dark .graph-workspace .btn-secondary,
 .theme-dark .graph-workspace .btn-secondary {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
     -fx-border-color: #2C3352;
     -fx-text-fill: #B6BCD4;
 }
 .root.theme-dark .graph-workspace .btn-secondary:hover,
 .theme-dark .graph-workspace .btn-secondary:hover {
-    -fx-background-color: #22284C;
+    -fx-background-color: #32385C;
 }
 .root.theme-dark .graph-workspace .btn-secondary:pressed,
 .theme-dark .graph-workspace .btn-secondary:pressed {
-    -fx-background-color: #151934;
+    -fx-background-color: #252944;
 }
 
 .graph-workspace .text-field,
@@ -342,7 +342,7 @@
 .theme-dark .graph-workspace .text-field,
 .root.theme-dark .graph-workspace .combo-box,
 .theme-dark .graph-workspace .combo-box {
-    -fx-background-color: #0A0C21;
+    -fx-background-color: -workspace-panel-bg;
     -fx-border-color: #2C3352;
     -fx-text-fill: #B6BCD4;
 }
@@ -423,7 +423,7 @@
 }
 .root.theme-dark .graph-workspace .graph-weight-badge,
 .theme-dark .graph-workspace .graph-weight-badge {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
     -fx-border-color: #2C3352;
 }
 
@@ -447,7 +447,7 @@
 }
 .root.theme-dark .graph-workspace .graph-node,
 .theme-dark .graph-workspace .graph-node {
-    -fx-background-color: #141832;
+    -fx-background-color: -workspace-inset-bg;
     -fx-border-color: #2C3352;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.40), 6, 0, 0, 2);
 }

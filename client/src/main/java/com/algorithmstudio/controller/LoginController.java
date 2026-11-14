@@ -24,7 +24,6 @@ import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.*;
-import javafx.scene.shape.SVGPath;
 import javafx.scene.shape.Rectangle;
 import javafx.util.Duration;
 import javafx.util.StringConverter;
@@ -373,15 +372,7 @@ public class LoginController implements Initializable {
     }
 
     private void applyEyeIcon(Button eyeBtn, String iconName) {
-        Node iconNode = IconHelper.createIcon(iconName, 16, "lavender-eye-icon");
-        if (iconNode instanceof StackPane sp) {
-            for (Node child : sp.getChildren()) {
-                if (child instanceof SVGPath svg) {
-                    svg.setStyle("-fx-stroke: #452b69; -fx-fill: transparent; -fx-stroke-width: 2px;");
-                }
-            }
-        }
-        eyeBtn.setGraphic(iconNode);
+        eyeBtn.setGraphic(IconHelper.createIcon(iconName, 16, "lavender-eye-icon"));
     }
 
     private void setupPasswordPair(PasswordField masked, TextField visible, Button eyeBtn,

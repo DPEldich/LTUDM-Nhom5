@@ -218,6 +218,7 @@ class AuthGlassTransitionTest {
                 assertTabSelection(view, view.controller().getTabLogin());
                 assertNull(view.viewport().getClip());
                 assertEquals(Region.USE_COMPUTED_SIZE, view.viewport().getPrefHeight());
+                capture(view, "08-login-dark");
                 return null;
             });
         } finally {

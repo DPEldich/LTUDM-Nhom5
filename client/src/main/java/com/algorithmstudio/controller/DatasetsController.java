@@ -30,7 +30,6 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.FlowPane;
-import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -1397,6 +1396,7 @@ public class DatasetsController implements Initializable {
         this.activeDialog = dialog;
         String typeLabel = "GRAPH".equalsIgnoreCase(type) ? "Đồ thị" : "CPU";
         dialog.setTitle("Lưu bộ dữ liệu " + typeLabel);
+        dialog.getDialogPane().getStyleClass().add("dataset-form-dialog");
 
         ButtonType btnTypeSave = new ButtonType("Lưu thay đổi", ButtonBar.ButtonData.OK_DONE);
         ButtonType btnTypeCancel = new ButtonType("Hủy", ButtonBar.ButtonData.CANCEL_CLOSE);
@@ -1404,16 +1404,13 @@ public class DatasetsController implements Initializable {
 
         Node headerNode = DialogHelper.createDialogHeader(
                 "Lưu bộ dữ liệu " + typeLabel,
-                "Nhập thông tin cho bộ dữ liệu mới",
-                "database",
+                null,
+                null,
                 dialog::close
         );
         dialog.getDialogPane().setHeader(headerNode);
 
-        GridPane grid = new GridPane();
-        grid.setHgap(12);
-        grid.setVgap(12);
-        grid.setPadding(new Insets(16, 20, 10, 10));
+        VBox form = new VBox(14);
 
         TextField txtName = new TextField();
         txtName.setPromptText("Tên bộ dữ liệu (bắt buộc)");
@@ -1434,27 +1431,15 @@ public class DatasetsController implements Initializable {
         lblError.getStyleClass().add("dialog-error-label");
         lblError.setWrapText(true);
         lblError.setVisible(false);
+        lblError.managedProperty().bind(lblError.visibleProperty());
 
-        Label lblName = new Label("Tên bộ dữ liệu *");
-        lblName.getStyleClass().add("dialog-field-label");
-        Label lblDesc = new Label("Mô tả");
-        lblDesc.getStyleClass().add("dialog-field-label");
-        Label lblVis = new Label("Quyền hiển thị");
-        lblVis.getStyleClass().add("dialog-field-label");
+        form.getChildren().addAll(
+                FloatingLabelHelper.wrap(txtName, "Tên bộ dữ liệu *"),
+                FloatingLabelHelper.wrap(txtDesc, "Mô tả"),
+                FloatingLabelHelper.wrap(cmbVisibility, "Quyền hiển thị"),
+                lblError);
 
-        grid.add(lblName, 0, 0);
-        grid.add(txtName, 1, 0);
-        grid.add(lblDesc, 0, 1);
-        grid.add(txtDesc, 1, 1);
-        grid.add(lblVis, 0, 2);
-        grid.add(cmbVisibility, 1, 2);
-        grid.add(lblError, 0, 3, 2, 1);
-
-        FloatingLabelHelper.wrap(txtName, "Tên bộ dữ liệu *", lblName);
-        FloatingLabelHelper.wrap(txtDesc, "Mô tả", lblDesc);
-        FloatingLabelHelper.wrap(cmbVisibility, "Quyền hiển thị", lblVis);
-
-        ScrollPane scroll = new ScrollPane(grid);
+        ScrollPane scroll = new ScrollPane(form);
         scroll.getStyleClass().add("dialog-content-scroll");
         scroll.setFitToWidth(true);
         scroll.setMaxHeight(380);
@@ -1564,6 +1549,7 @@ public class DatasetsController implements Initializable {
         Dialog<ButtonType> dialog = new Dialog<>();
         this.activeDialog = dialog;
         dialog.setTitle("Chỉnh sửa bộ dữ liệu");
+        dialog.getDialogPane().getStyleClass().add("dataset-form-dialog");
 
         ButtonType btnTypeSave = new ButtonType("Lưu thay đổi", ButtonBar.ButtonData.OK_DONE);
         ButtonType btnTypeCancel = new ButtonType("Hủy", ButtonBar.ButtonData.CANCEL_CLOSE);
@@ -1571,16 +1557,13 @@ public class DatasetsController implements Initializable {
 
         Node headerNode = DialogHelper.createDialogHeader(
                 "Chỉnh sửa bộ dữ liệu",
-                "Cập nhật thông tin cho \"" + detail.getTitle() + "\"",
-                "pencil",
+                null,
+                null,
                 dialog::close
         );
         dialog.getDialogPane().setHeader(headerNode);
 
-        GridPane grid = new GridPane();
-        grid.setHgap(12);
-        grid.setVgap(12);
-        grid.setPadding(new Insets(16, 20, 10, 10));
+        VBox form = new VBox(14);
 
         TextField txtName = new TextField(detail.getTitle());
         txtName.setPrefWidth(320);
@@ -1594,22 +1577,14 @@ public class DatasetsController implements Initializable {
         lblError.getStyleClass().add("dialog-error-label");
         lblError.setWrapText(true);
         lblError.setVisible(false);
+        lblError.managedProperty().bind(lblError.visibleProperty());
 
-        Label lblName = new Label("Tên bộ dữ liệu *");
-        lblName.getStyleClass().add("dialog-field-label");
-        Label lblDesc = new Label("Mô tả");
-        lblDesc.getStyleClass().add("dialog-field-label");
+        form.getChildren().addAll(
+                FloatingLabelHelper.wrap(txtName, "Tên bộ dữ liệu *"),
+                FloatingLabelHelper.wrap(txtDesc, "Mô tả"),
+                lblError);
 
-        grid.add(lblName, 0, 0);
-        grid.add(txtName, 1, 0);
-        grid.add(lblDesc, 0, 1);
-        grid.add(txtDesc, 1, 1);
-        grid.add(lblError, 0, 2, 2, 1);
-
-        FloatingLabelHelper.wrap(txtName, "Tên bộ dữ liệu *", lblName);
-        FloatingLabelHelper.wrap(txtDesc, "Mô tả", lblDesc);
-
-        ScrollPane scroll = new ScrollPane(grid);
+        ScrollPane scroll = new ScrollPane(form);
         scroll.getStyleClass().add("dialog-content-scroll");
         scroll.setFitToWidth(true);
         scroll.setMaxHeight(380);

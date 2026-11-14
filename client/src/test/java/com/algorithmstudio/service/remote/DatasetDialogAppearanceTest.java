@@ -13,7 +13,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.effect.BoxBlur;
 import javafx.scene.effect.GaussianBlur;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
@@ -59,7 +58,7 @@ class DatasetDialogAppearanceTest {
         return (Dialog<?>) field.get(controller);
     }
 
-    @Test void datasetSaveEditAndConfirmationUseGlassWithComfortableFieldsInBothThemes() throws Exception {
+    @Test void datasetSaveEditAndConfirmationUseDenseGlassWithComfortableFieldsInBothThemes() throws Exception {
         Scene previousScene = ThemeManager.getCurrentScene();
         String previousTheme = AppState.getInstance().getCurrentTheme();
         try {
@@ -120,18 +119,10 @@ class DatasetDialogAppearanceTest {
                                 assertEquals(Color.TRANSPARENT, pane.getScene().getFill());
                                 assertTrue(owner.getScene().getRoot().getEffect() instanceof GaussianBlur);
 
-                                Region reference = new Region();
-                                reference.getStyleClass().add("auth-glass-card");
-                                StackPane referenceRoot = new StackPane(reference);
-                                referenceRoot.getStyleClass().add("theme-" + theme);
-                                Scene referenceScene = new Scene(referenceRoot, 200, 120);
-                                referenceScene.getStylesheets().setAll(ThemeManager.getThemeStylesheets(theme));
-                                referenceRoot.applyCss();
-                                referenceRoot.layout();
-                                assertEquals(reference.getBackground().getFills().size(), pane.getBackground().getFills().size());
-                                for (int i = 0; i < reference.getBackground().getFills().size(); i++) {
-                                    assertEquals(reference.getBackground().getFills().get(i).getFill(), pane.getBackground().getFills().get(i).getFill());
-                                }
+                                var surface = assertInstanceOf(javafx.scene.paint.LinearGradient.class,
+                                        pane.getBackground().getFills().get(0).getFill());
+                                assertTrue(surface.getStops().stream().allMatch(stop -> stop.getColor().getOpacity() >= 0.94 - 0.000001),
+                                        "Dataset popup backgrounds must be opaque enough to keep underlying rows from competing with the form: " + surface);
                                 for (var node : pane.lookupAll(".text-field")) {
                                     assertTrue(((TextField) node).getHeight() >= 46, "Single-line fields match account popup height");
                                 }
@@ -141,9 +132,29 @@ class DatasetDialogAppearanceTest {
                                 if (!kind.equals("confirmation")) {
                                     assertFalse(pane.lookupAll(".text-field").isEmpty());
                                     assertTrue(((TextArea) pane.lookup(".text-area")).getHeight() > 60, "Description stays multiline");
+                                    assertNull(pane.getHeader().lookup(".dialog-icon-container"), "Dataset form header has no icon");
+                                    assertNull(pane.getHeader().lookup(".dialog-header-desc"), "Dataset form header contains only the title");
+                                    var header = pane.getHeader().localToScene(pane.getHeader().getLayoutBounds());
+                                    for (var wrapper : pane.lookupAll(".floating-field-wrapper")) {
+                                        var bounds = wrapper.localToScene(wrapper.getLayoutBounds());
+                                        assertEquals(header.getMinX(), bounds.getMinX(), 1, "Fields align with the header's left edge");
+                                        assertEquals(header.getMaxX(), bounds.getMaxX(), 1, "Fields fill the available form width");
+                                    }
+                                    double actionsRight = pane.lookup(".button-bar").lookupAll(".button").stream()
+                                            .mapToDouble(button -> button.localToScene(button.getLayoutBounds()).getMaxX()).max().orElseThrow();
+                                    assertEquals(header.getMaxX(), actionsRight, 1, "Actions align with the form's right edge");
+                                    assertFalse(pane.lookup(".dialog-error-label").isManaged(), "Hidden errors must not reserve an empty row");
+                                }
+                                var popupImage = pane.getScene().snapshot(null);
+                                if (theme.equals("light")) {
+                                    int bottom = (int) popupImage.getHeight() - 2;
+                                    for (int x : new int[]{1, (int) popupImage.getWidth() - 2}) {
+                                        assertEquals(0, popupImage.getPixelReader().getColor(x, bottom).getOpacity(), 0.01,
+                                                "Rounded lower corners must remain transparent without clipped shadow patches");
+                                    }
                                 }
                                 var base = SwingFXUtils.fromFXImage(owner.getScene().snapshot(null), null);
-                                var popup = SwingFXUtils.fromFXImage(pane.getScene().snapshot(null), null);
+                                var popup = SwingFXUtils.fromFXImage(popupImage, null);
                                 var graphics = base.createGraphics();
                                 graphics.drawImage(popup,
                                         (int) Math.round(pane.getScene().getWindow().getX() + pane.getScene().getX() - owner.getX() - owner.getScene().getX()),

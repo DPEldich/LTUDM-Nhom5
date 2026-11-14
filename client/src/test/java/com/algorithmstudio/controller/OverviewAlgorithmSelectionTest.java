@@ -183,7 +183,7 @@ public class OverviewAlgorithmSelectionTest {
     }
 
     @Test
-    @DisplayName("Selection dims other tiles, enlarges the active tile and restores rotation after rapid or repeated clicks")
+    @DisplayName("Selection animates names in and out, enlarges the active tile and survives rapid or repeated clicks")
     void testSelectionEmphasisAndShake() throws Exception {
         CompletableFuture<Void> done = new CompletableFuture<>();
         Platform.runLater(() -> {
@@ -203,6 +203,14 @@ public class OverviewAlgorithmSelectionTest {
                 fcfs.rotateProperty().addListener((obs, oldValue, value) -> {
                     if (Math.abs(value.doubleValue() - fcfsAngle) > 0.1) shook.set(true);
                 });
+                AtomicBoolean nameAppeared = new AtomicBoolean();
+                AtomicBoolean nameDisappeared = new AtomicBoolean();
+                fcfs.getGraphic().lookup(".algo-node-name").opacityProperty().addListener((obs, before, value) -> {
+                    if (value.doubleValue() > 0 && value.doubleValue() < 1) nameAppeared.set(true);
+                });
+                tiles.get(0).getGraphic().lookup(".algo-node-name").opacityProperty().addListener((obs, before, value) -> {
+                    if (value.doubleValue() > 0 && value.doubleValue() < 1) nameDisappeared.set(true);
+                });
                 fcfs.fire();
                 Label title = (Label) root.lookup("#summaryTitle");
                 Label hook = (Label) root.lookup("#summaryHook");
@@ -214,6 +222,8 @@ public class OverviewAlgorithmSelectionTest {
                 firstSettle.setOnFinished(event -> {
                     try {
                         assertTrue(shook.get(), "Click must visibly shake the selected tile");
+                        assertTrue(nameAppeared.get(), "Selected name must fade through intermediate opacity");
+                        assertTrue(nameDisappeared.get(), "Previous name must fade out through intermediate opacity");
                         assertEquals(fcfsAngle, fcfs.getRotate(), 0.001, "Shake must restore the original tilt");
                         assertNodeEmphasis(tiles, fcfs);
                         assertSummaryMotionSettled(title, hook);
@@ -258,7 +268,15 @@ public class OverviewAlgorithmSelectionTest {
     private static void assertNodeEmphasis(List<ToggleButton> tiles, ToggleButton selected) {
         for (ToggleButton tile : tiles) {
             assertEquals(tile == selected, tile.isSelected());
-            assertEquals(tile == selected ? 1.0 : 0.60, tile.getOpacity(), 0.001, tile.getText() + " opacity");
+            assertEquals(1, tile.getOpacity(), 0.001, "Opaque tile surfaces must preserve their palette");
+            assertEquals(javafx.scene.control.ContentDisplay.GRAPHIC_ONLY, tile.getContentDisplay());
+            var name = tile.getGraphic().lookup(".algo-node-name");
+            assertEquals(tile == selected, name.isVisible(), tile.getText() + " name visibility");
+            assertEquals(tile == selected ? 1 : 0, name.getOpacity(), 0.001, tile.getText() + " name opacity");
+            assertEquals(tile == selected ? 14 : 22, name.getTranslateY(), 0.001);
+            assertEquals(tile == selected ? -9 : 0, tile.getGraphic().lookup(".algo-icon").getTranslateY(), 0.001);
+            assertFalse(tile.getAccessibleText().isBlank(), "Icon-only tiles must retain accessible names");
+            assertNotNull(tile.getTooltip(), "Icon-only tiles must provide the algorithm name on hover");
             assertEquals(tile == selected ? 1.15 : 1.0, tile.getScaleX(), 0.001, tile.getText() + " scale X");
             assertEquals(tile.getScaleX(), tile.getScaleY(), 0.001, "Scaling must preserve proportions");
         }

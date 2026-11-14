@@ -703,7 +703,7 @@
 .theme-dark.cpu-workspace,
 .theme-dark.datasets-workspace,
 .theme-dark.account-workspace {
-    -fx-background-color: #1B1E35;
+    -fx-background-color: -workspace-bg;
 }
 
 .graph-choice,

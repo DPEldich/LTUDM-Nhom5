@@ -285,6 +285,7 @@ class OwnerTrialAcceptanceTest {
     @Test void realTrialEntryExitAndDialogLoginReturnToLoginScene() throws Exception {
         AtomicReference<Stage> stageRef = new AtomicReference<>();
         AtomicReference<Stage> previousStage = new AtomicReference<>();
+        AtomicReference<double[]> geometry = new AtomicReference<>();
         var stageField = App.class.getDeclaredField("primaryStage");
         stageField.setAccessible(true);
         try {
@@ -297,21 +298,34 @@ class OwnerTrialAcceptanceTest {
                     AppState.getInstance().exitToLogin();
                     App.showLoginView();
                     stage.show();
+                    stage.setWidth(1200);
+                    stage.setHeight(800);
+                    stage.setX(40);
+                    stage.setY(40);
+                    geometry.set(new double[]{stage.getX(), stage.getY(), stage.getWidth(), stage.getHeight()});
                     ((LoginController) stage.getScene().getUserData()).getBtnUseTrial().fire();
                 } catch (Exception error) { throw new RuntimeException(error); }
             });
+            Thread.sleep(150);
+            fx(() -> capture(stageRef.get().getScene(), "enter-workspace-motion"));
             awaitTransition();
             fx(() -> {
                 assertTrue(AppState.getInstance().isTrial());
                 Stage stage = stageRef.get();
                 assertInstanceOf(MainController.class, stage.getScene().getUserData());
+                assertArrayEquals(geometry.get(), new double[]{stage.getX(), stage.getY(), stage.getWidth(), stage.getHeight()}, 1,
+                        "Entering the workspace must preserve window geometry");
                 ((MainController) stage.getScene().getUserData()).getBtnSidebarExitTrial().fire();
             });
+            Thread.sleep(150);
+            fx(() -> capture(stageRef.get().getScene(), "return-login-motion"));
             awaitTransition();
             fx(() -> {
                 Stage stage = stageRef.get();
                 assertFalse(AppState.getInstance().isTrial());
                 LoginController login = assertInstanceOf(LoginController.class, stage.getScene().getUserData());
+                assertArrayEquals(geometry.get(), new double[]{stage.getX(), stage.getY(), stage.getWidth(), stage.getHeight()}, 1,
+                        "Returning to login must preserve window geometry");
                 login.getBtnUseTrial().fire();
             });
             awaitTransition();

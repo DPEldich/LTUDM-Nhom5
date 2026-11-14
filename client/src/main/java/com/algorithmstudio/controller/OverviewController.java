@@ -13,9 +13,12 @@ import javafx.animation.TranslateTransition;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
+import javafx.scene.Node;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
@@ -120,7 +123,15 @@ public class OverviewController implements Initializable {
             ToggleButton btn = buttons.get(i);
             AlgorithmMeta meta = METAS.get(i);
             btn.setUserData(meta);
-            btn.setGraphic(IconHelper.createIcon(meta.icon(), 20, "algo-icon"));
+            Node icon = IconHelper.createIcon(meta.icon(), 20, "algo-icon");
+            Label name = new Label(btn.getText());
+            name.getStyleClass().add("algo-node-name");
+            StackPane content = new StackPane(icon, name);
+            content.getStyleClass().add("algo-node-content");
+            content.setMouseTransparent(true);
+            btn.setGraphic(content);
+            btn.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+            btn.setTooltip(new Tooltip(meta.title()));
 
             btn.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
                 if (btn.isSelected()) {
@@ -208,22 +219,40 @@ public class OverviewController implements Initializable {
         if (nodeSelectionTransition != null) nodeSelectionTransition.stop();
         nodeSelectionTransition = new ParallelTransition();
         for (ToggleButton button : buttons) {
-            double opacity = button.isSelected() ? 1.0 : 0.60;
+            Node icon = button.getGraphic().lookup(".algo-icon");
+            Label name = (Label) button.getGraphic().lookup(".algo-node-name");
+            boolean selected = button.isSelected();
+            double opacity = selected ? 1.0 : 0.0;
             double scale = button.isSelected() ? 1.15 : 1.0;
+            name.setVisible(selected || name.getOpacity() > 0);
             if (animate) {
-                FadeTransition fade = new FadeTransition(Duration.millis(180), button);
+                FadeTransition fade = new FadeTransition(Duration.millis(180), name);
                 fade.setToValue(opacity);
+                fade.setInterpolator(Interpolator.EASE_BOTH);
+                TranslateTransition nameSlide = new TranslateTransition(Duration.millis(180), name);
+                nameSlide.setToY(selected ? 14 : 22);
+                nameSlide.setInterpolator(Interpolator.EASE_BOTH);
+                TranslateTransition iconSlide = new TranslateTransition(Duration.millis(180), icon);
+                iconSlide.setToY(selected ? -9 : 0);
+                iconSlide.setInterpolator(Interpolator.EASE_BOTH);
                 ScaleTransition resize = new ScaleTransition(Duration.millis(180), button);
                 resize.setToX(scale);
                 resize.setToY(scale);
-                nodeSelectionTransition.getChildren().addAll(fade, resize);
+                nodeSelectionTransition.getChildren().addAll(fade, nameSlide, iconSlide, resize);
             } else {
-                button.setOpacity(opacity);
+                name.setOpacity(opacity);
+                name.setVisible(selected);
+                name.setTranslateY(selected ? 14 : 22);
+                icon.setTranslateY(selected ? -9 : 0);
                 button.setScaleX(scale);
                 button.setScaleY(scale);
             }
         }
-        if (animate) nodeSelectionTransition.play();
+        if (animate) {
+            nodeSelectionTransition.setOnFinished(event -> buttons.forEach(button ->
+                    button.getGraphic().lookup(".algo-node-name").setVisible(button.isSelected())));
+            nodeSelectionTransition.play();
+        }
     }
 
     private void shakeNode(ToggleButton button) {

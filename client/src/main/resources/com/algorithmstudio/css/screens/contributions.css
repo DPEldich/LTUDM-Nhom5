@@ -44,31 +44,31 @@
 
 .root.theme-dark .contributions-scroll,
 .theme-dark .contributions-scroll {
-    -fx-background-color: #1B1E35;
-    -fx-background: #1B1E35;
+    -fx-background-color: -workspace-bg;
+    -fx-background: -workspace-bg;
 }
 
 .root.theme-dark .contributions-scroll > .viewport,
 .theme-dark .contributions-scroll > .viewport {
-    -fx-background-color: #1B1E35;
-    -fx-background: #1B1E35;
+    -fx-background-color: -workspace-bg;
+    -fx-background: -workspace-bg;
 }
 
 .root.theme-dark .contributions-workspace,
 .theme-dark .contributions-workspace {
     -ranking-text: #EDF0FA;
-    -ranking-muted: #B0B9D1;
+    -ranking-muted: #C4CCE2;
     -ranking-accent: #C1CBFF;
-    -ranking-card: #242940;
-    -ranking-row: #2B314B;
-    -ranking-header: #323A56;
-    -ranking-hover: #384364;
+    -ranking-card: #343950;
+    -ranking-row: #3B415B;
+    -ranking-header: #424A66;
+    -ranking-hover: #485374;
     -ranking-gold: #FFF0B8;
     -ranking-silver: #E8EDF5;
     -ranking-bronze: #FBE5D7;
     -ranking-border: #46516F;
-    -fx-background-color: #1B1E35;
-    -fx-background: #1B1E35;
+    -fx-background-color: -workspace-bg;
+    -fx-background: -workspace-bg;
 
     -choice-glass-sheen: linear-gradient(to bottom, rgba(180, 194, 246, 0.11), transparent);
     -choice-glass-hover: linear-gradient(to bottom, rgba(180, 194, 246, 0.20), rgba(139, 152, 219, 0.04));

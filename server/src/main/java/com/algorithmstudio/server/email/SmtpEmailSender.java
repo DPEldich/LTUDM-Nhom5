@@ -3,6 +3,8 @@ package com.algorithmstudio.server.email;
 import jakarta.mail.*;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeBodyPart;
+import jakarta.mail.internet.MimeMultipart;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -28,7 +30,7 @@ public class SmtpEmailSender implements EmailSender {
     }
 
     @Override
-    public void sendEmail(String to, String subject, String body) throws EmailException {
+    public void sendEmail(String to, String subject, String body, String htmlBody) throws EmailException {
         if (!isConfigured()) {
             throw new EmailException("Dịch vụ gửi email chưa được cấu hình trên máy chủ. Vui lòng liên hệ quản trị viên.");
         }
@@ -54,11 +56,7 @@ public class SmtpEmailSender implements EmailSender {
 
         try {
             Session session = Session.getInstance(props, auth);
-            MimeMessage msg = new MimeMessage(session);
-            msg.setFrom(new InternetAddress(config.getFrom()));
-            msg.setRecipients(Message.RecipientType.TO, InternetAddress.parse(to));
-            msg.setSubject(subject, "UTF-8");
-            msg.setText(body, "UTF-8");
+            MimeMessage msg = createMessage(session, to, subject, body, htmlBody);
 
             Transport.send(msg);
             log.info("Email sent successfully via SMTP.");
@@ -66,5 +64,26 @@ public class SmtpEmailSender implements EmailSender {
             log.error("Failed to send email via SMTP, error type: {}", e.getClass().getSimpleName());
             throw new EmailException("Không thể gửi email xác thực qua máy chủ SMTP. Vui lòng thử lại sau.", e);
         }
+    }
+
+    MimeMessage createMessage(Session session, String to, String subject, String body, String htmlBody)
+            throws MessagingException, java.io.UnsupportedEncodingException {
+        MimeMessage message = new MimeMessage(session);
+        InternetAddress from = new InternetAddress(config.getFrom());
+        if (from.getPersonal() == null) from.setPersonal("AlgoVisual", "UTF-8");
+        message.setFrom(from);
+        message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(to));
+        message.setSubject(subject, "UTF-8");
+        message.setSentDate(new java.util.Date());
+
+        MimeBodyPart text = new MimeBodyPart();
+        text.setText(body, "UTF-8");
+        MimeBodyPart html = new MimeBodyPart();
+        html.setText(htmlBody, "UTF-8", "html");
+        MimeMultipart alternatives = new MimeMultipart("alternative");
+        alternatives.addBodyPart(text);
+        alternatives.addBodyPart(html);
+        message.setContent(alternatives);
+        return message;
     }
 }

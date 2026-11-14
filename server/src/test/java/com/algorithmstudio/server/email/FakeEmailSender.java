@@ -8,7 +8,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  */
 public class FakeEmailSender implements EmailSender {
 
-    public record SentMessage(String to, String subject, String body) {}
+    public record SentMessage(String to, String subject, String body, String htmlBody) {}
 
     private final List<SentMessage> sentMessages = new CopyOnWriteArrayList<>();
     private volatile boolean configured = true;
@@ -28,7 +28,7 @@ public class FakeEmailSender implements EmailSender {
     }
 
     @Override
-    public void sendEmail(String to, String subject, String body) throws EmailException {
+    public void sendEmail(String to, String subject, String body, String htmlBody) throws EmailException {
         if (!configured) {
             throw new EmailException("Dịch vụ gửi email chưa được cấu hình trên máy chủ.");
         }
@@ -37,7 +37,7 @@ public class FakeEmailSender implements EmailSender {
             nextFailure = null;
             throw ex;
         }
-        sentMessages.add(new SentMessage(to, subject, body));
+        sentMessages.add(new SentMessage(to, subject, body, htmlBody));
     }
 
     public List<SentMessage> getSentMessages() {
