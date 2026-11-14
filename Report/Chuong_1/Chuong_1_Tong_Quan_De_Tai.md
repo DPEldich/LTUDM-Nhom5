@@ -2,17 +2,56 @@
 
 ## 1.1. Giới thiệu bài toán
 
-Trong chương trình đào tạo kỹ sư và cử nhân ngành Công nghệ Thông tin, các học phần nền tảng như *Cấu trúc dữ liệu & Giải thuật*, *Lý thuyết đồ thị* và *Hệ điều hành* đóng vai trò xương sống trong việc xây dựng tư duy thuật toán và hiểu biết về cơ chế vận hành của máy tính. Tuy nhiên, việc nắm bắt sâu sắc nguyên lý hoạt động của các thuật toán phức tạp luôn là một thách thức lớn đối với sinh viên:
-- **Nhóm thuật toán tìm đường đi ngắn nhất trên đồ thị (Dijkstra, A\*)**: Quá trình duyệt tập đỉnh, cập nhật nhãn khoảng cách (relaxation), tối ưu hóa hàng đợi ưu tiên (Priority Queue) và đánh giá hàm ước lượng chi phí (Heuristic) chứa đựng nhiều biến trạng thái nội tại biến thiên liên tục. Người học rất khó hình dung diễn tiến động nếu chỉ tiếp cận qua mã giả trừu tượng, hình vẽ tĩnh trên tài liệu giáo trình hay các dòng xuất kết quả thô trên màn hình console.
-- **Nhóm thuật toán điều độ / lập lịch tiến trình CPU (FCFS, SJF, Priority, Round Robin, SRTF, MLFQ)**: Cơ chế phân chia lát cắt thời gian (Time Quantum), quy tắc chiếm quyền (Preemption), điều phối hàng đợi đa cấp có phản hồi (Multi-Level Feedback Queue) cùng các công thức tính toán chỉ số hiệu năng hệ thống (Thời gian chờ trung bình, Thời gian lưu lại hệ thống, Thời gian đáp ứng, Thông lượng) đòi hỏi việc theo dõi tỉ mỉ từng xung nhịp đồng hồ, rất dễ phát sinh nhầm lẫn khi sinh viên thực hành tính toán thủ công.
+Khi học các môn Cấu trúc dữ liệu & Giải thuật, Lý thuyết đồ thị và Hệ điều hành, sinh viên thường gặp nhiều khó khăn trong việc nắm bắt diễn biến của các thuật toán phức tạp nếu chỉ dựa vào mã giả trên giáo trình hoặc các dòng in kết quả dạng văn bản trên màn hình console:
+- **Thuật toán tìm đường đi ngắn nhất trên đồ thị (Dijkstra, A\*)**: Trạng thái của tập đỉnh đã xét, nhãn khoảng cách tạm thời và hàng đợi ưu tiên thay đổi liên tục qua từng vòng lặp. Nếu chỉ nhìn vào kết quả cuối cùng, người học khó thấy được quy trình duyệt đỉnh, giãn cạnh (relaxation) và ảnh hưởng của hàm ước lượng khoảng cách (Heuristic) diễn ra như thế nào.
+- **Thuật toán lập lịch tiến trình CPU (FCFS, SJF, Priority, Round Robin, SRTF, MLFQ)**: Việc phân chia lát cắt thời gian (Time Quantum), quy tắc cướp quyền (Preemption) và cơ chế nâng hạ hàng đợi đa cấp (MLFQ) đòi hỏi phải bám sát từng nhịp xung clock. Tự tính toán các chỉ số như thời gian chờ hay thời gian lưu lại hệ thống trên giấy rất tốn thời gian và dễ nhầm lẫn.
 
-Mặt khác, khi xem xét các phần mềm hoặc công cụ hỗ trợ trực quan hóa giải thuật hiện có, phần lớn bộc lộ các hạn chế kỹ thuật đáng kể:
-1. **Tính chất cô lập (Standalone/Offline)**: Phần lớn các ứng dụng chỉ chạy cục bộ trên một máy tính cá nhân, không có hệ thống quản lý danh tính người dùng, thiếu kho lưu trữ tập trung và không hỗ trợ cơ chế chia sẻ, phân quyền bộ dữ liệu giữa các cá nhân trong môi trường mạng.
-2. **Thiếu tính xác thực về kiến trúc mạng phân tán**: Một số giải pháp trên nền web thường nhúng sẵn thư viện thuật toán ở phía trình duyệt (Client-side execution) hoặc gọi qua các API trung gian đơn giản. Cách làm này không phản ánh đúng tinh thần của một hệ thống ứng dụng mạng phân tán thực thụ — nơi mà máy chủ phải đóng vai trò là "bộ não" tính toán tập trung, kiểm soát an toàn dữ liệu, điều phối tải đồng thời và chịu trách nhiệm xử lý các tình huống rủi ro của môi trường truyền thông không tin cậy.
+Khảo sát các phần mềm mô phỏng thuật toán hiện có cho thấy hai điểm hạn chế chính:
+1. **Phần lớn là ứng dụng chạy cục bộ (Standalone)**: Dữ liệu chỉ nằm trên máy cá nhân, thiếu hệ thống tài khoản, không có kho lưu trữ tập trung và không thể chia sẻ dữ liệu với người khác.
+2. **Thiếu tính chất của một hệ thống mạng phân tán**: Nhiều ứng dụng web nhúng thẳng mã giải thuật vào phía trình duyệt (chạy hoàn toàn ở client) hoặc chỉ gọi qua các API đơn giản. Cách làm này bỏ qua các yêu cầu cốt lõi của bài toán mạng phân tán: máy chủ phải là trung tâm xử lý dữ liệu, kiểm soát tải đồng thời, quản lý phiên và đảm bảo an toàn trên kênh truyền không tin cậy.
 
-Xuất phát từ yêu cầu thực tiễn của môn học *Lập trình ứng dụng mạng*, đề tài **AlgoVisual — Hệ thống trực quan hóa thuật toán tìm đường đi ngắn nhất và lập lịch CPU qua mạng phân tán** được nghiên cứu và hiện thực nhằm giải quyết trọn vẹn bài toán trên. Hệ thống được tổ chức theo kiến trúc **Client – Server chuẩn mực hoạt động trên nền tảng Socket TCP tùy biến**:
-- **Phía Server**: Giữ vai trò quyết định tính hợp lệ của nghiệp vụ, tập trung hóa toàn bộ quá trình tính toán giải thuật, trích xuất vết thực thi (trace generation), bảo vệ dữ liệu trên hệ quản trị cơ sở dữ liệu PostgreSQL và quản lý phiên làm việc đa người dùng.
-- **Phía Client**: Hoạt động như một thiết bị đầu cuối thông minh với giao diện đồ họa JavaFX hiện đại, chịu trách nhiệm thu nhận dữ liệu nhập từ người dùng, gửi yêu cầu mạng bất đồng bộ, tiếp nhận kết quả và trực quan hóa sinh động toàn bộ tiến trình giải thuật thông qua đồ họa tương tác và biểu đồ Gantt.
+Xuất phát từ thực tế đó, nhóm chúng tôi chọn và hiện thực đề tài **AlgoVisual — Hệ thống trực quan hóa thuật toán tìm đường đi ngắn nhất và lập lịch CPU qua mạng phân tán**. Hệ thống được thiết kế theo mô hình Client – Server trên nền giao thức Socket TCP tùy biến:
+- **Phía Server**: Đóng vai trò máy chủ tính toán tập trung. Toàn bộ logic chạy thuật toán, kiểm tra dữ liệu đầu vào, trích xuất từng khung hình mô phỏng (trace frames) và lưu trữ dữ liệu vào PostgreSQL đều do Server đảm nhiệm.
+- **Phía Client**: Đóng vai trò máy trạm giao diện người dùng bằng JavaFX. Client tiếp nhận dữ liệu nhập, gửi yêu cầu qua mạng, nhận kết quả giải mã và hiển thị trực quan thông qua canvas đồ thị tương tác và biểu đồ Gantt.
+
+![Hình 1.1: Sơ đồ kiến trúc tổng thể Client – Server](../../scripts/report/images/so_do_kien_truc_he_thong.png)
+*Hình 1.1: Sơ đồ kiến trúc tổng thể Client – Server qua mạng phân tán của hệ thống AlgoVisual*
+
+```mermaid
+flowchart LR
+    subgraph Client ["PHÂN HỆ MÁY TRẠM (CLIENT - JAVAFX)"]
+        direction TB
+        C1["<b>Giao diện Liquid Glass</b><br>• Thanh WindowChrome không viền<br>• Nhúng bộ font Google Sans"]
+        C2["<b>Không gian làm việc & Đồ họa</b><br>• Canvas Đồ thị tương tác 2D<br>• Biểu đồ Gantt trực quan 60 FPS<br>• Trình chiếu mô phỏng từng bước<br>• Thư viện Dataset & Đánh dấu Star"]
+        C3["<b>Điều phối mạng bất đồng bộ</b><br>• Remote Client Transport<br>• Luồng nền CompletableFuture<br>• Generation Token chống rò luồng<br>• Public Key Pinning (SHA-256 SPKI)"]
+        C1 --- C2 --- C3
+    end
+
+    subgraph Network ["KÊNH TRUYỀN BẢO MẬT (TCP PORT 5050)"]
+        direction TB
+        N1["<b>Giao thức tùy biến Custom TCP</b><br>• Bắt tay lai RSA-3072 OAEP SHA-256<br>• Mã hóa khối AES-256-GCM AEAD<br>• 2 khóa phiên riêng cho 2 chiều gửi/nhận<br>• Thẻ xác thực Tag 128-bit chống giả mạo<br>• Monotonic Sequence chống Replay<br>• Đóng khung tiền tố độ dài 4-byte<br>• JSON Envelope (Strict Schema DTO)<br>• Cổng kiểm soát ngân sách bộ nhớ"]
+    end
+
+    subgraph Server ["PHÂN HỆ MÁY CHỦ (SERVER DAEMON)"]
+        direction TB
+        S1["<b>Quản lý kết nối & Điều phối</b><br>• Accept Loop & ConnectionContext<br>• OperationDispatcher (Kiểm tra quyền)"]
+        S2["<b>ServerComputePool</b><br>• ThreadPoolExecutor + Bounded Queue<br>• Áp lực ngược (Backpressure) kiểm soát tải<br>• Monotonic Timeout Watchdog"]
+        S3["<b>Động cơ giải thuật (Algorithm Core)</b><br>• Dijkstra, A* Heuristic khoảng cách Euclid<br>• FCFS, SJF, Priority, RR, SRTF, MLFQ<br>• Sinh vết mô phỏng theo từng khung hình"]
+        S4["<b>Lưu trữ & Dịch vụ ngoại vi</b><br>• PostgreSQL qua HikariCP Connection Pool<br>• Flyway Migration tự động (V1 -> V4)<br>• PBKDF2 600.000 vòng + Salt 16-byte<br>• Dịch vụ gửi thư điện tử SMTP OTP"]
+        S1 --- S2 --- S3 --- S4
+    end
+
+    Client <===>|"Socket TCP nhị phân (Mã hóa AES-256-GCM)"| Network
+    Network <===>|"Giao thức khung truyền tiền tố độ dài"| Server
+
+    classDef clientBox fill:#EFF6FF,stroke:#3B82F6,stroke-width:2px,color:#1E3A8A;
+    classDef netBox fill:#FEF3C7,stroke:#F59E0B,stroke-width:2px,color:#78350F;
+    classDef serverBox fill:#ECFDF5,stroke:#10B981,stroke-width:2px,color:#064E3B;
+
+    class Client,C1,C2,C3 clientBox;
+    class Network,N1 netBox;
+    class Server,S1,S2,S3,S4 serverBox;
+```
 
 ---
 
@@ -20,56 +59,56 @@ Xuất phát từ yêu cầu thực tiễn của môn học *Lập trình ứng 
 
 ### 1.2.1. Mục tiêu của hệ thống
 
-- **Mục tiêu giáo dục và chuyên môn giải thuật**:
-  - Cung cấp một môi trường thực nghiệm trực quan, sinh động và chính xác cho hai chủ đề giải thuật kinh điển: Tìm đường đi ngắn nhất trên đồ thị (Dijkstra, A\*) và Lập lịch tiến trình CPU (FCFS, SJF, Priority, Round Robin, SRTF, MLFQ).
-  - Tự hiện thực 100% mã nguồn thuật toán lõi trong nội bộ hệ thống mà không sử dụng các thư viện giải thuật có sẵn từ bên thứ ba. Nhờ đó, máy chủ có toàn quyền kiểm soát quá trình trích xuất vết trạng thái chi tiết theo từng khung hình (Simulation Trace Frames), tạo nền tảng vững chắc cho tính năng phát lại từng bước (Play/Pause, Step Next, Step Back) phía máy trạm.
-  - Xây dựng chức năng so sánh đối chuẩn (Compare Benchmark) đa thuật toán trên cùng một tập dữ liệu đầu vào, giúp sinh viên và giảng viên dễ dàng phân tích ưu/nhược điểm và sự đánh đổi hiệu năng giữa các giải thuật.
-- **Mục tiêu kỹ thuật lập trình ứng dụng mạng**:
-  - Thiết kế và cài đặt một **giao thức truyền thông nhị phân tùy biến (Custom TCP Wire Protocol v1)** trên nền Java Socket thuần; định nghĩa rõ ràng ranh giới gói tin thông qua kỹ thuật đóng khung tiền tố độ dài 4-byte (Length-prefixed framing), kết hợp định dạng dữ liệu JSON nghiêm ngặt (Strict Schema DTO).
-  - Triển khai giải pháp bảo mật kênh truyền toàn diện bằng **mã hóa lai (Hybrid Cryptography)**: thiết lập phiên an toàn bằng thuật toán phi đối xứng RSA-3072 OAEP SHA-256 kết hợp kỹ thuật ghim khóa công khai (Public Key Pinning); bảo vệ toàn vẹn và bí mật dữ liệu bằng thuật toán mã hóa khối đối xứng có xác thực AES-256-GCM AEAD, ngăn chặn hoàn toàn nguy cơ nghe lén, giả mạo dữ liệu hay tấn công phát lại (Replay Attack).
-  - Hiện thực máy chủ đa luồng có kiểm soát tải: kết hợp kiến trúc ThreadPoolExecutor với hàng đợi tác vụ có giới hạn (Bounded Queue), cơ chế áp lực ngược (Backpressure) và bộ giám sát thời gian xử lý đơn điệu (Monotonic Timeout Watchdog), bảo đảm máy chủ vận hành ổn định trước áp lực truy cập đồng thời của nhiều máy trạm.
-  - Lưu trữ dữ liệu an toàn, bền vững trên hệ quản trị PostgreSQL thông qua Connection Pool HikariCP; áp dụng cơ chế khóa lạc quan (Optimistic Locking) và khóa an toàn thực thi lặp (Idempotency Key) nhằm triệt tiêu hiện tượng ghi đè âm thầm hoặc trùng lặp bản ghi khi xảy ra sự cố chập chờn đường truyền mạng.
+Nhóm đặt ra 4 mục tiêu kỹ thuật rõ ràng cần hoàn thành:
+
+1. **Về giải thuật và mô phỏng**:
+   - Cung cấp công cụ trực quan hóa chính xác cho hai chủ đề: Tìm đường đi ngắn nhất (Dijkstra, A\*) và Lập lịch tiến trình CPU (FCFS, SJF, Priority, Round Robin, SRTF, MLFQ).
+   - Tự viết 100% mã nguồn thuật toán lõi, không phụ thuộc vào các thư viện giải thuật có sẵn. Điều này giúp nhóm chủ động can thiệp vào từng bước chạy để trích xuất các khung hình trạng thái (Simulation Trace Frames), phục vụ các thao tác phát lại từng bước (Play, Pause, Step Next, Step Back) ở Client.
+   - Hỗ trợ chức năng so sánh đối chuẩn (Compare Benchmark), chạy đồng thời 6 giải thuật điều độ trên cùng một bộ dữ liệu để đối chiếu thời gian chờ và biểu đồ Gantt.
+
+2. **Về giao thức mạng tầng ứng dụng**:
+   - Tự thiết kế một giao thức truyền thông nhị phân trên Socket TCP thuần của Java. Sử dụng kỹ thuật đóng khung tiền tố độ dài 4-byte (Length-prefixed framing) để phân định ranh giới gói tin dứt khoát, kết hợp định dạng JSON DTO chặt chẽ.
+
+3. **Về an toàn và bảo mật thông tin**:
+   - Triển khai mô hình mã hóa lai hoàn chỉnh: trao đổi khóa phiên bằng RSA-3072 OAEP kết hợp ghim mã khóa công khai (Public Key Pinning); mã hóa dữ liệu đường truyền bằng AES-256-GCM có xác thực (AEAD).
+   - Kiểm soát tính toàn vẹn và chống tấn công phát lại (Replay Attack) bằng bộ đếm tuần tự tăng dần. Lưu trữ mật khẩu an toàn bằng PBKDF2 600.000 vòng lặp.
+
+4. **Về khả năng chịu tải và độ bền vững**:
+   - Xây dựng máy chủ đa luồng có kiểm soát tài nguyên: kết hợp `ThreadPoolExecutor` với hàng đợi có giới hạn (`ArrayBlockingQueue`) và cơ chế áp lực ngược (Backpressure). Máy chủ chủ động từ chối yêu cầu bằng mã lỗi khi quá tải thay vì sập vì hết bộ nhớ.
+   - Lưu trữ dữ liệu trên PostgreSQL qua Connection Pool HikariCP. Sử dụng cơ chế khóa lạc quan (Optimistic Locking) và mã an toàn lặp (Idempotency Key) để tránh ghi đè hoặc trùng lặp dữ liệu khi mạng chập chờn.
 
 ### 1.2.2. Phạm vi của hệ thống
 
-#### a. Các nội dung thuộc phạm vi giải quyết (In-Scope)
-- **Kiến trúc phân tầng và phân vùng trách nhiệm (Multi-Module Architecture)**:
-  - Dự án được phân chia thành 4 module Maven độc lập: `protocol` (hợp đồng dữ liệu, mã hóa và truyền thông), `algorithm-core` (động cơ thuật toán và sinh vết mô phỏng), `server` (máy chủ dịch vụ, bảo mật và lưu trữ), và `client` (giao diện người dùng JavaFX).
-  - Ranh giới trách nhiệm được phân định tuyệt đối: Server là nơi duy nhất quyết định tính hợp lệ nghiệp vụ và tính toán kết quả. Client hoàn toàn không chuyển sang tính toán cục bộ khi gặp sự cố mạng, bảo đảm tính nhất quán của một ứng dụng mạng phân tán.
-- **Quản lý tài khoản, danh tính và phân quyền**:
-  - Hỗ trợ đầy đủ các chức năng: Đăng ký tài khoản, Đăng nhập và liên kết danh tính người dùng (`UserPrincipal`) trực tiếp vào ngữ cảnh của phiên kết nối TCP (`ConnectionContext`).
-  - Quản lý hồ sơ cá nhân và đổi mật khẩu an toàn: tích hợp cơ chế xác thực hai bước thông qua mã OTP ngẫu nhiên 6 chữ số gửi qua dịch vụ thư điện tử SMTP (tương thích tài khoản Gmail); áp dụng vé ủy quyền ngắn hạn (Grant Token) dùng một lần để thực hiện đổi mật khẩu.
-  - Lưu trữ thông tin nhạy cảm đúng chuẩn công nghiệp: mật khẩu được băm bằng thuật toán `PBKDF2WithHmacSHA256` với 600.000 vòng lặp kết hợp chuỗi muối ngẫu nhiên 16-byte cho từng người dùng; áp dụng so sánh thời gian không đổi (`MessageDigest.isEqual()`) và băm giả định đối với tài khoản không tồn tại để triệt tiêu tấn công định thời (Timing Attack).
-- **Chế độ dùng thử không cần đăng nhập (Use Trial)**:
-  - Cho phép người dùng vãng lai trải nghiệm ngay các tính năng giải thuật cơ bản trên đồ thị và CPU, đồng thời xem danh sách các bộ dữ liệu công khai.
-  - Máy chủ kiểm soát phân quyền chặt chẽ thông qua cờ `requiresPrincipal` tại bộ điều phối (`OperationDispatcher`); Client tự động nhận diện và hiển thị hộp thoại hướng dẫn đăng nhập khi người dùng thao tác vào các tính năng nâng cao hoặc dữ liệu riêng tư.
-- **Xử lý và trực quan hóa thuật toán Đồ thị (Graph Visualization)**:
-  - Hỗ trợ đồ thị có hướng (Directed) và vô hướng (Undirected) với quy mô từ 10 đỉnh trở lên; kiểm soát nghiêm ngặt các điều kiện biên: không cho phép đỉnh cô lập, trọng số cạnh không âm.
-  - Thực thi thuật toán tìm đường đi ngắn nhất: Dijkstra và A\* (sử dụng hàm Heuristic khoảng cách Euclid trên tọa độ 2D).
-  - Không gian làm việc đồ họa tương tác (Graph Canvas): kéo thả bố cục đỉnh, hiển thị nhãn trọng số, làm nổi bật đường đi tối ưu và hỗ trợ xuất ảnh đồ họa độ phân giải cao PNG.
-  - Trình chiếu mô phỏng từng bước (Step-by-step trace): hỗ trợ Play, Pause, Step Next, Step Back và tùy chỉnh tốc độ diễn hoạt.
-- **Xử lý và trực quan hóa thuật toán Lập lịch CPU (CPU Scheduling Visualization)**:
-  - Hỗ trợ 6 thuật toán điều độ: FCFS, SJF, Priority, Round Robin (RR), SRTF, và Hàng đợi đa cấp có phản hồi (MLFQ với 3 hàng đợi Q0, Q1, Q2 và chu kỳ Priority Boost).
-  - Kiểm tra hợp lệ dữ liệu tiến trình (tối thiểu 4 tiến trình, thời điểm đến $Arrival \ge 0$, thời gian thực thi $Burst > 0$).
-  - Trực quan hóa tiến trình qua biểu đồ Gantt tương tác; tính toán chính xác bảng chỉ số thống kê hiệu năng hệ thống.
-  - So sánh đối chuẩn (Compare Benchmark): chạy đồng thời cả 6 giải thuật trên cùng tập tiến trình đầu vào và thiết lập bảng xếp hạng tối ưu dựa trên thời gian chờ trung bình.
-  - Trình diễn mô phỏng diễn biến CPU từng xung nhịp đồng hồ và trực quan hóa hàng đợi Ready Queue.
-- **Quản lý, đồng bộ và tương tác bộ dữ liệu (Datasets & Community)**:
-  - Quản lý danh mục bộ dữ liệu cá nhân (Private) và bộ dữ liệu công khai (Public); hỗ trợ nạp dữ liệu nâng cao từ các định dạng tệp tin thông dụng: JSON, XML, CSV, TXT.
-  - Cơ chế tự động đồng bộ (Auto-sync) gắn liền số hiệu phiên bản (`version`), theo dõi trạng thái chỉnh sửa (dirty tracking) và cảnh báo bảo vệ dữ liệu khi đóng cửa sổ làm việc.
-  - Tính năng đánh dấu sao yêu thích (Dataset Star/Unstar), lọc danh sách theo mức độ yêu thích (`TOP_STAR`, `STARED`).
-- **Thống kê hoạt động và bảng xếp hạng (Analytics & Contributions)**:
-  - Màn hình bảng xếp hạng Contributions: tôn vinh các bộ dữ liệu được cộng đồng đánh giá cao nhất (Top Star) và được tải sử dụng nhiều nhất (Top Usage).
-  - Màn hình tài khoản: tích hợp biểu đồ cột trực quan hóa tần suất thực nghiệm thuật toán thành công trong 7 ngày gần nhất theo múi giờ địa phương (`Asia/Ho_Chi_Minh`).
-- **Giao diện người dùng hiện đại và ổn định luồng**:
-  - Giao diện JavaFX 17+ thiết kế theo phong cách kính mờ Liquid Glass / Glassmorphism, tích hợp thanh tiêu đề cửa sổ không viền tùy biến (Custom Window Chrome) và bộ font Google Sans.
-  - Luồng giao diện bất đồng bộ hoàn toàn: các yêu cầu mạng được xử lý dưới nền; áp dụng định danh thế hệ phản hồi (Generation Token) nhằm triệt tiêu hiện tượng cập nhật nhầm màn hình khi người dùng chuyển tab nhanh, bảo đảm ứng dụng không bao giờ bị văng (crash) hay đóng băng.
+#### a. Các nội dung trong phạm vi (In-Scope)
+- **Kiến trúc đa module Maven**: Dự án được chia thành 4 module độc lập: `protocol` (hợp đồng dữ liệu, mã hóa và truyền thông), `algorithm-core` (thuật toán và sinh trace mô phỏng), `server` (máy chủ dịch vụ, bảo mật và lưu trữ), và `client` (giao diện JavaFX).
+- **Phân định rõ trách nhiệm**: Server là nơi duy nhất kiểm tra tính hợp lệ nghiệp vụ và tính toán kết quả. Client không tự ý tính toán ngoại tuyến khi mất mạng, đảm bảo đúng nguyên tắc hệ thống mạng phân tán.
+- **Quản lý tài khoản và phiên**:
+  - Đầy đủ tính năng Đăng ký, Đăng nhập và liên kết danh tính người dùng vào phiên kết nối TCP.
+  - Hỗ trợ đổi mật khẩu an toàn với xác thực hai bước qua mã OTP gửi về email (chuẩn SMTP Gmail).
+  - Có chế độ Dùng thử (Use Trial) cho phép trải nghiệm ngay các giải thuật mà không bắt buộc đăng nhập.
+- **Trực quan hóa Đồ thị**:
+  - Hỗ trợ đồ thị có hướng và vô hướng từ 10 đỉnh trở lên.
+  - Tìm đường đi ngắn nhất với Dijkstra và A\* (Heuristic khoảng cách Euclid trên tọa độ 2D).
+  - Thao tác kéo thả đỉnh trực tiếp trên Canvas, tô màu đường đi tìm được và cho phép xuất ảnh PNG.
+  - Trình phát mô phỏng từng bước: Play, Pause, Step Next, Step Back.
+- **Trực quan hóa Lập lịch CPU**:
+  - Hỗ trợ 6 giải thuật: FCFS, SJF, Priority, Round Robin, SRTF và MLFQ (3 hàng đợi có Priority Boost).
+  - Hiển thị biểu đồ Gantt tương tác và bảng thống kê chỉ số hiệu năng (thời gian chờ, thời gian hoàn thành).
+  - Tính năng Compare Benchmark: chạy cùng lúc 6 giải thuật trên cùng tập tiến trình đầu vào.
+- **Quản lý bộ dữ liệu và cộng đồng**:
+  - Quản lý dataset cá nhân và dataset công khai; nạp dữ liệu từ tệp JSON, XML, CSV, TXT.
+  - Cơ chế tự động đồng bộ (Auto-sync) gắn liền số hiệu phiên bản và cảnh báo dữ liệu chưa lưu.
+  - Tính năng đánh dấu sao yêu thích (Star/Unstar) và bảng xếp hạng Top Star / Top Usage.
+  - Biểu đồ thống kê tần suất chạy thuật toán trong 7 ngày gần nhất trên màn hình tài khoản.
+- **Giao diện người dùng JavaFX 17+**:
+  - Thiết kế theo phong cách kính mờ Liquid Glass, dùng font Google Sans và thanh tiêu đề không viền tùy biến WindowChrome.
+  - Xử lý bất đồng bộ qua CompletableFuture và cơ chế Generation Token chống xung đột luồng khi chuyển tab nhanh.
 
-#### b. Các nội dung nằm ngoài phạm vi giải quyết (Out-of-Scope)
-- Hệ thống không hỗ trợ đồ thị có cạnh mang trọng số âm hoặc chu trình âm (các thuật toán như Bellman-Ford, Floyd-Warshall không thuộc phạm vi nghiên cứu).
-- Hệ thống không hỗ trợ các thuật toán lập lịch thời gian thực cứng (như Rate Monotonic, Earliest Deadline First).
-- Client không chứa logic tính toán dự phòng ngoại tuyến: khi mất kết nối mạng, Client sẽ thông báo lỗi truyền thông chứ không tự ý tính toán kết quả cục bộ.
-- Hệ thống chưa triển khai kiến trúc cụm máy chủ phân tán (Clustering) hoặc cân bằng tải (Load Balancer); phiên bản hiện hành tập trung tối ưu hóa mô hình Client – Single Server kết nối cơ sở dữ liệu PostgreSQL.
+#### b. Các nội dung ngoài phạm vi (Out-of-Scope)
+- Không hỗ trợ đồ thị có trọng số âm hoặc chu trình âm (các giải thuật Bellman-Ford, Floyd-Warshall không nằm trong đề tài).
+- Không hỗ trợ các thuật toán lập lịch thời gian thực cứng (như Rate Monotonic hay Earliest Deadline First).
+- Client không chứa logic tính toán dự phòng khi mất kết nối mạng.
+- Chưa triển khai cụm máy chủ phân tán (Clustering) hay cân bằng tải (Load Balancer); hệ thống hiện tập trung tối ưu mô hình Client – Single Server kết nối cơ sở dữ liệu PostgreSQL.
 
 ---
 
@@ -77,92 +116,91 @@ Xuất phát từ yêu cầu thực tiễn của môn học *Lập trình ứng 
 
 ### 1.3.1. Phân hệ máy trạm (Client)
 
-1. **Quản lý danh tính và bảo mật phiên**:
-   - **Xác thực**: Giao diện Đăng ký tài khoản mới, Đăng nhập hệ thống hoặc kích hoạt chế độ Dùng thử (Use Trial).
-   - **Bảo mật tài khoản**: Xem và chỉnh sửa thông tin hồ sơ; giao diện liên kết hòm thư điện tử; modal xác nhận đổi mật khẩu bảo mật qua mã OTP 6 chữ số.
-   - **Giám sát kết nối**: Theo dõi trạng thái kết nối mạng thời gian thực, hiển thị trạng thái đồng bộ dữ liệu và hiển thị hộp thoại đăng nhập lại giữ nguyên bản nháp khi xảy ra ngắt kết nối.
+1. **Quản lý phiên và tài khoản**:
+   - Đăng ký, Đăng nhập và chế độ Dùng thử (Use Trial).
+   - Xem thông tin tài khoản, liên kết email và đổi mật khẩu qua mã OTP gửi về hộp thư.
+   - Tự động hiển thị hộp thoại đăng nhập lại giữ nguyên bản nháp khi đường truyền gặp sự cố ngắt kết nối.
 2. **Không gian làm việc Đồ thị (Graph Workspace)**:
-   - **Nhập liệu**: Thêm đỉnh, thêm cạnh thủ công trên bảng dữ liệu, nạp tệp nâng cao hoặc chọn nhanh dữ liệu mẫu.
-   - **Thiết lập tham số**: Lựa chọn giải thuật (Dijkstra, A\*), chế độ đồ thị (Có hướng / Vô hướng), chỉ định đỉnh nguồn và đỉnh đích.
-   - **Canvas trực quan**: Hiển thị mạng đỉnh - cạnh sinh động; hỗ trợ chuột kéo thả đỉnh di chuyển tự do; tô sáng đường đi ngắn nhất tìm được; hỗ trợ xuất sơ đồ ra tệp ảnh PNG.
-   - **Trình chiếu diễn tiến giải thuật**: Mở modal mô phỏng từng bước hiển thị quá trình mở rộng tập đỉnh, nhãn khoảng cách tạm thời và hàng đợi ưu tiên với bộ nút điều khiển phát lại trực quan.
+   - Nhập đỉnh và cạnh thủ công trên bảng, nạp nhanh dữ liệu mẫu hoặc tải từ tệp ngoài.
+   - Chọn giải thuật (Dijkstra, A\*), chọn chế độ đồ thị (có hướng/vô hướng), chọn đỉnh xuất phát và đích đến.
+   - Kéo thả đỉnh trực tiếp trên Canvas, xem đường đi ngắn nhất được tô màu nổi bật, xuất ảnh sơ đồ ra tệp PNG.
+   - Mở cửa sổ mô phỏng từng bước để quan sát quá trình mở rộng tập đỉnh và trạng thái hàng đợi ưu tiên.
 3. **Không gian làm việc Lập lịch CPU (CPU Workspace)**:
-   - **Quản lý tiến trình**: Bảng dữ liệu trực quan cho phép thêm, sửa, xóa tiến trình (Name, Arrival Time, Burst Time, Priority); hỗ trợ tải tệp cấu hình XML, JSON, CSV.
-   - **Thiết lập điều độ**: Lựa chọn 1 trong 6 thuật toán; tùy chỉnh Time Quantum cho Round Robin; thiết lập quy tắc ưu tiên; cấu hình 3 hàng đợi và chu kỳ Boost cho MLFQ.
-   - **Hiển thị kết quả**: Biểu đồ Gantt trực quan; bảng tổng hợp chi tiết các chỉ số hiệu năng từng tiến trình và giá trị trung bình toàn hệ thống.
-   - **So sánh đối chuẩn (Compare Benchmark)**: Kích hoạt chạy đồng thời cả 6 giải thuật trên cùng tập dữ liệu, xuất bảng đối chiếu xếp hạng thời gian chờ trung bình và trực quan hóa toàn bộ các biểu đồ Gantt tương ứng.
-   - **Mô phỏng xung nhịp**: Trình chiếu chi tiết trạng thái bộ xử lý CPU và hàng đợi Ready Queue tại từng thời điểm nhịp clock.
+   - Thêm, sửa, xóa tiến trình (Name, Arrival Time, Burst Time, Priority); hỗ trợ nhập từ tệp XML, JSON, CSV.
+   - Cấu hình tham số: Time Quantum cho Round Robin; quy tắc chiếm quyền; 3 hàng đợi và chu kỳ Boost cho MLFQ.
+   - Xem biểu đồ Gantt và bảng tổng hợp các chỉ số trung bình (thời gian chờ, thời gian lưu lại).
+   - Chạy tính năng Compare Benchmark để so sánh nhanh cả 6 giải thuật trên cùng tập tiến trình.
+   - Quan sát diễn biến trạng thái của CPU và hàng đợi Ready Queue tại từng thời điểm xung nhịp clock.
 4. **Thư viện bộ dữ liệu (Dataset Library)**:
-   - Duyệt danh mục dữ liệu cá nhân, dữ liệu hệ thống và dữ liệu công khai từ cộng đồng.
-   - Tìm kiếm nhanh, lọc theo loại giải thuật, lọc theo phạm vi hiển thị; nạp nhanh vào workspace hoặc lưu bản sao độc lập.
-   - Thực hiện thao tác đánh dấu sao yêu thích (Star / Unstar) cho các bộ dữ liệu.
-5. **Đóng góp và Thống kê (Contributions & Account Analytics)**:
-   - Màn hình Contributions tổng hợp bảng xếp hạng Top 10 bộ dữ liệu được Star nhiều nhất và Top 10 bộ dữ liệu có lượt dùng cao nhất.
-   - Màn hình Account tích hợp biểu đồ cột thể hiện mật độ chạy thuật toán trong 7 ngày gần nhất của tài khoản.
+   - Duyệt danh mục bộ dữ liệu cá nhân, dữ liệu hệ thống và dữ liệu công khai do người dùng khác chia sẻ.
+   - Tìm kiếm, lọc theo loại giải thuật, nạp nhanh vào không gian làm việc hoặc tạo bản sao độc lập.
+   - Đánh dấu sao yêu thích (Star / Unstar) cho các bộ dữ liệu chất lượng.
+5. **Bảng xếp hạng và Thống kê**:
+   - Màn hình Contributions tổng hợp Top 10 bộ dữ liệu nhiều sao nhất và Top 10 bộ dữ liệu có lượt dùng cao nhất.
+   - Màn hình cá nhân có biểu đồ cột hiển thị tần suất chạy thực nghiệm thành công trong 7 ngày gần nhất.
 
 ### 1.3.2. Phân hệ máy chủ (Server)
 
-1. **Giao tiếp mạng và bảo mật tầng truyền dẫn**:
-   - Lắng nghe kết nối TCP trên cổng mặc định `5050`; quản lý vòng đời socket và cách ly ngữ cảnh phiên làm việc (`ConnectionContext`) cho từng client.
-   - Thực thi quy trình bắt tay an toàn (Handshake): tiếp nhận và giải mã khóa phiên bằng RSA-3072 OAEP SHA-256; thiết lập cặp khóa mã hóa đối xứng AES-256-GCM riêng biệt cho hai chiều gửi/nhận.
-   - Phân tích và đóng gói khung truyền dữ liệu theo cơ chế tiền tố độ dài (Length-prefixed Frame), kiểm tra tính toàn vẹn bằng thẻ xác thực GCM Tag và bộ đếm tuần tự (Sequence Number).
-2. **Điều phối yêu cầu và quản lý tài nguyên (Dispatcher & Concurrency)**:
-   - Bộ điều phối yêu cầu (`OperationDispatcher`) rà soát mã phép toán (`operation`), kiểm tra quyền truy cập tương ứng với danh tính phiên.
-   - Quản lý luồng xử lý bằng `ThreadPoolExecutor` kết hợp hàng đợi tác vụ có giới hạn (`ArrayBlockingQueue`), chủ động từ chối yêu cầu bằng mã lỗi `SERVER_BUSY` khi máy chủ chạm ngưỡng quá tải.
-   - Bộ giám sát thời gian thực thi (Watchdog): kiểm soát thời hạn tính toán tối đa theo đồng hồ đơn điệu (`System.nanoTime()`); tự động hủy luồng nếu tác vụ vượt quá ngưỡng thời gian hoặc phát hiện kết nối máy trạm đã ngắt đột ngột.
-3. **Động cơ giải thuật lõi (Algorithm Core Engine)**:
-   - Kiểm tra tính hợp lệ nghiệp vụ sâu (Deep Validation): rà soát ràng buộc đồ thị (tính liên thông yếu, trọng số, số lượng đỉnh) và tiến trình CPU (thời gian đến, thời gian chạy, số lượng tiến trình).
-   - Thực thi tính toán đường đi ngắn nhất (Dijkstra, A\*) và điều độ tiến trình (FCFS, SJF, Priority, RR, SRTF, MLFQ); sinh ma trận dữ liệu diễn biến mô phỏng (Trace Generation) đóng gói thành các khung hình tuần tự phục vụ phát lại.
-4. **Dịch vụ xác thực và thư điện tử (Auth & SMTP Email Service)**:
-   - Băm mật khẩu người dùng với giải thuật `PBKDF2WithHmacSHA256` 600.000 vòng lặp kết hợp muối ngẫu nhiên 16-byte; bảo vệ an toàn trước các hình thức tấn công dò mật khẩu.
-   - Tích hợp dịch vụ máy chủ thư điện tử chuẩn SMTP thông qua thư viện Jakarta Mail; định dạng nội dung thư HTML thẩm mỹ chứa mã OTP xác thực đổi mật khẩu.
-   - Quản lý bộ nhớ đệm OTP (`EmailOtpStore`): sinh mã ngẫu nhiên 6 chữ số, thiết lập thời gian sống (TTL) 5 phút và áp dụng khoảng thời gian chờ (cooldown) ngăn chặn hành vi gửi thư rác liên tục.
-5. **Tầng lưu trữ cơ sở dữ liệu (Persistence Layer)**:
-   - Kết nối cơ sở dữ liệu PostgreSQL thông qua Connection Pool HikariCP hiệu năng cao.
-   - Quản lý các bảng dữ liệu cốt lõi: người dùng (`users`), bộ dữ liệu (`datasets`), lịch sử nạp (`dataset_load_events`), bản ghi kiểm soát trùng lặp (`idempotency_records`), đánh dấu sao (`dataset_stars`), và nhật ký sử dụng thuật toán (`account_usages`).
-   - Tự động di trú và đồng bộ cấu trúc bảng cơ sở dữ liệu bằng công cụ Flyway Migration (từ phiên bản cơ sở V1 đến các bản nâng cấp mở rộng V2, V3, V4).
+1. **Xử lý mạng và bảo mật**:
+   - Lắng nghe cổng TCP mặc định `5050`, quản lý vòng đời socket và cách ly ngữ cảnh phiên làm việc của từng client.
+   - Thực thi quy trình bắt tay an toàn (Handshake 4 bước): giải mã khóa phiên bằng RSA-3072 OAEP SHA-256; thiết lập cặp khóa đối xứng AES-256-GCM riêng biệt cho 2 chiều gửi và nhận.
+   - Đóng gói và phân tích khung truyền tiền tố độ dài, kiểm tra tính toàn vẹn bằng GCM Tag và bộ đếm tuần tự.
+2. **Điều phối và kiểm soát tài nguyên**:
+   - `OperationDispatcher` rà soát mã yêu cầu (`operation`) và kiểm tra quyền tương ứng với trạng thái đăng nhập.
+   - Sử dụng `ThreadPoolExecutor` kết hợp `ArrayBlockingQueue`. Khi hàng đợi đầy, máy chủ trả về mã lỗi `SERVER_BUSY` để bảo vệ hệ thống không bị cạn bộ nhớ.
+   - Giám sát thời hạn thực thi (Timeout Watchdog) bằng `System.nanoTime()`. Tác vụ chạy quá thời gian hoặc client ngắt kết nối đột ngột sẽ bị hủy luồng xử lý ngay lập tức.
+3. **Bộ giải thuật lõi (Algorithm Core)**:
+   - Rà soát tính hợp lệ nghiệp vụ sâu: kiểm tra tính liên thông, trọng số cạnh, số lượng đỉnh đồ thị và các tham số tiến trình CPU.
+   - Chạy thuật toán tìm đường đi ngắn nhất (Dijkstra, A\*) và điều độ CPU (FCFS, SJF, Priority, RR, SRTF, MLFQ).
+   - Tự động sinh chuỗi khung hình mô phỏng (Trace Frames) đóng gói gửi về Client phục vụ phát lại.
+4. **Dịch vụ thư điện tử và xác thực OTP**:
+   - Băm mật khẩu người dùng bằng `PBKDF2WithHmacSHA256` 600.000 vòng lặp kết hợp chuỗi muối ngẫu nhiên 16 byte.
+   - Tích hợp dịch vụ gửi mail qua chuẩn SMTP Gmail bằng thư viện Jakarta Mail, gửi thư HTML chứa mã xác thực.
+   - Quản lý mã OTP trong bộ nhớ đệm: mã số 6 chữ số ngẫu nhiên, hạn dùng 5 phút và có thời gian chờ giữa các lần gửi.
+5. **Lưu trữ dữ liệu**:
+   - Kết nối cơ sở dữ liệu PostgreSQL thông qua Connection Pool HikariCP.
+   - Quản lý các bảng: người dùng (`users`), bộ dữ liệu (`datasets`), sự kiện nạp (`dataset_load_events`), mã chống trùng lặp (`idempotency_records`), đánh dấu sao (`dataset_stars`), và nhật ký sử dụng (`account_usages`).
+   - Tự động di trú và đồng bộ cấu trúc bảng bằng công cụ Flyway Migration (từ bản V1 đến V4).
 
 ---
 
-## 1.4. Tính năng nâng cao
+## 1.4. Các điểm mở rộng nổi bật của đề tài
 
-Bên cạnh việc đáp ứng đầy đủ và chặt chẽ các yêu cầu nghiệp vụ bắt buộc của đề tài, nhóm phát triển đã chủ động nghiên cứu, thiết kế và hiện thực thêm nhiều tính năng kỹ thuật nâng cao mang tính thực tiễn cao:
+Ngoài các yêu cầu cơ bản của bài tập lớn, nhóm đã chủ động hiện thực thêm các tính năng nâng cao để tăng tính hoàn thiện và độ an toàn của hệ thống:
 
-### 1. Kênh truyền thông bảo mật lai cấp doanh nghiệp (Custom Hybrid Encryption Protocol)
-- Thay vì sử dụng socket TCP truyền văn bản thô (Plaintext) như đa phần các đồ án thông thường, nhóm đã tự thiết kế một giao thức bảo mật tầng ứng dụng toàn diện:
-  - **Bắt tay mật mã phi đối xứng**: Sử dụng thuật toán RSA với kích thước khóa 3072-bit, cơ chế đệm tối ưu hóa an toàn RSA-OAEP kết hợp hàm băm SHA-256 để trao đổi bí mật phiên (Session Secret).
-  - **Chống tấn công trung gian (Man-In-The-Middle - MITM)**: Phía Client áp dụng kỹ thuật ghim khóa công khai máy chủ (Public Key Pinning) dựa trên mã băm SHA-256 SPKI fingerprint, bảo đảm Client chỉ kết nối với đúng Server tin cậy đã được cấu hình từ trước.
-  - **Mã hóa đối xứng có xác thực (AEAD)**: Toàn bộ tải tin (payload) được bảo vệ bằng giải thuật mã hóa khối AES-256-GCM. Mỗi gói tin gửi đi đều đi kèm tiêu đề xác thực AAD 29-byte, thẻ xác thực dữ liệu (Authentication Tag) 16-byte và bộ đếm tuần tự (Monotonic Sequence Counter) biến thiên cho từng khung truyền, triệt tiêu hoàn toàn nguy cơ nghe lén, sửa đổi gói tin hoặc tấn công phát lại (Replay Attack).
+### 1. Kênh truyền mã hóa lai tùy biến (Custom Hybrid Cryptography)
+- Thay vì truyền dữ liệu dạng văn bản rõ (plaintext) qua socket thông thường, nhóm xây dựng một tầng bảo mật riêng:
+  - **Bắt tay mật mã**: Dùng RSA-3072 bit với cơ chế đệm an toàn RSA-OAEP SHA-256 để trao đổi bí mật phiên.
+  - **Chống tấn công trung gian (Anti-MITM)**: Phía Client áp dụng kỹ thuật ghim khóa công khai (Public Key Pinning) dựa trên mã băm SHA-256 SPKI fingerprint, bảo đảm Client chỉ kết nối với đúng Server định sẵn.
+  - **Mã hóa dữ liệu AEAD**: Toàn bộ nội dung truyền đi được mã hóa bằng AES-256-GCM. Mỗi gói tin đều có tiêu đề xác thực AAD 29-byte, thẻ xác thực 16-byte và số thứ tự tăng dần để chống nghe lén và chống tấn công phát lại (Replay Attack).
 
-### 2. Xác thực đổi mật khẩu hai bước qua Email OTP chuẩn SMTP
-- Hiện thực hoàn chỉnh dịch vụ gửi thư điện tử tương thích hoàn toàn với chuẩn gửi mail của Google (Gmail SMTP) và hỗ trợ kiểm thử tự động độc lập qua GreenMail.
-- Quy trình thay đổi mật khẩu được thiết kế chặt chẽ theo tiêu chuẩn bảo mật hiện đại:
-  1. Người dùng thực hiện liên kết hòm thư điện tử chính chủ với tài khoản.
-  2. Khi có yêu cầu đổi mật khẩu, máy chủ sinh mã số ngẫu nhiên 6 chữ số có hiệu lực trong 5 phút và tự động gửi thư xác nhận; giao diện hiển thị địa chỉ email dưới dạng che giấu một phần (Masked Email, ví dụ: `nh***@gmail.com`) nhằm bảo vệ quyền riêng tư.
-  3. Sau khi xác minh mã OTP chính xác, máy chủ cấp phát một vé ủy quyền ngắn hạn (Grant Token) dùng một lần để Client gửi kèm yêu cầu đổi mật khẩu mới, ngăn chặn hoàn toàn việc kẻ xấu giả mạo yêu cầu trực tiếp qua API.
+### 2. Xác thực đổi mật khẩu qua Email OTP chuẩn SMTP
+- Tích hợp dịch vụ gửi email chuẩn SMTP qua Gmail, có máy chủ ảo GreenMail phục vụ kiểm thử tự động độc lập.
+- Quy trình đổi mật khẩu 3 bước an toàn:
+  1. Người dùng liên kết hòm thư chính chủ với tài khoản.
+  2. Khi yêu cầu đổi mật khẩu, hệ thống sinh mã OTP 6 chữ số gửi qua email; giao diện chỉ hiển thị email dạng che một phần (như `nh***@gmail.com`) để bảo vệ thông tin riêng tư.
+  3. Sau khi xác thực đúng mã OTP, Server cấp một vé ủy quyền ngắn hạn (Grant Token) dùng một lần để Client gửi kèm mật khẩu mới. Kẻ gian không thể gửi lệnh đổi mật khẩu trực tiếp qua API nếu không có token này.
 
-### 3. Cơ chế kiểm soát phiên bản và lưu trữ bền vững (Enterprise Data Persistence)
-- **Khóa lạc quan (Optimistic Locking)**: Mỗi bộ dữ liệu được quản lý bằng số hiệu phiên bản tăng dần (`version`). Khi người dùng lưu chỉnh sửa, Server kiểm tra số hiệu phiên bản kỳ vọng; nếu phát hiện dữ liệu đã bị sửa đổi từ một phiên làm việc khác, yêu cầu sẽ bị từ chối với mã lỗi `CONFLICT`, tránh việc ghi đè âm thầm làm mất mát dữ liệu.
-- **Thực thi an toàn chống trùng lặp (Idempotency Control)**: Mọi thao tác ghi dữ liệu đều được gắn kèm một khóa định danh duy nhất (`idempotencyKey`). Nếu xảy ra sự cố chập chờn đường truyền khiến Client phải gửi lại yêu cầu (retry), Server sẽ nhận biết yêu cầu đã được xử lý thành công trước đó và trả lại kết quả tức thì mà không thực hiện ghi trùng lặp bản ghi trong cơ sở dữ liệu.
-- **Cơ chế tự động đồng bộ (Auto-Sync & Dirty Tracking)**: Hệ thống tự động phát hiện mọi thay đổi trên giao diện nhập liệu hoặc tham số thuật toán, đánh dấu trạng thái chờ lưu và tự động cập nhật ngầm lên máy chủ ngay khi thao tác phân tích giải thuật hoàn tất thành công.
+### 3. Kiểm soát phiên bản và an toàn ghi dữ liệu
+- **Khóa lạc quan (Optimistic Locking)**: Mỗi bộ dữ liệu có số hiệu phiên bản (`version`). Nếu người dùng lưu dữ liệu mà phiên bản trên Server đã bị thay đổi bởi một phiên khác, Server từ chối bằng lỗi `CONFLICT`, tránh hiện tượng ghi đè làm mất dữ liệu.
+- **Khóa an toàn lặp (Idempotency Key)**: Mọi thao tác ghi đều đi kèm một khóa định danh duy nhất. Nếu gặp sự cố mạng khiến Client phải gửi lại yêu cầu, Server nhận biết yêu cầu đã được xử lý xong trước đó và trả lại kết quả ngay, không tạo bản ghi trùng lặp trong cơ sở dữ liệu.
+- **Tự động đồng bộ (Auto-Sync)**: Nhận diện thay đổi dữ liệu nhập trên giao diện, đánh dấu trạng thái chờ lưu và tự động cập nhật lên máy chủ ngay sau khi thuật toán chạy thành công.
 
-### 4. Mạng xã hội tương tác dữ liệu giải thuật (Dataset Star & Public Rankings)
-- Bổ sung bảng liên kết `dataset_stars` trong cơ sở dữ liệu (Flyway migration `V3__add_dataset_stars.sql`), cho phép cộng đồng người dùng đánh giá và đánh dấu sao yêu thích các bộ dữ liệu chất lượng cao.
-- Xây dựng màn hình **Contributions** cung cấp hai bảng xếp hạng thời gian thực:
-  - **Top Star**: Tôn vinh các bộ dữ liệu nhận được nhiều lượt yêu thích nhất.
-  - **Top Usage**: Thống kê các bộ dữ liệu có tần suất nạp và chạy thực nghiệm cao nhất hệ thống.
+### 4. Mạng xã hội thu nhỏ cho bộ dữ liệu thuật toán
+- Thêm bảng liên kết `dataset_stars` trong cơ sở dữ liệu (Flyway `V3`), cho phép người dùng đánh giá và gắn sao yêu thích cho các bộ dữ liệu hay.
+- Xây dựng màn hình Contributions với hai bảng xếp hạng thời gian thực: Top Star (được gắn sao nhiều nhất) và Top Usage (được nạp và sử dụng nhiều nhất).
 
-### 5. Hệ thống thống kê phân tích hoạt động người dùng (Account Usage Analytics)
-- Bổ sung bảng ghi nhận vết thực thi `account_usages` (Flyway migration `V4__add_account_usages.sql`) có nhiệm vụ tự động lưu lại định danh mỗi lượt chạy thuật toán thành công của tài khoản.
-- Tích hợp biểu đồ thống kê chuyên dụng ngay trong tab thông tin cá nhân của Client, trực quan hóa cường độ thực nghiệm thuật toán của người dùng trong khoảng thời gian 7 ngày gần nhất theo múi giờ địa phương (`Asia/Ho_Chi_Minh`).
+### 5. Thống kê hoạt động cá nhân theo múi giờ địa phương
+- Bảng nhật ký `account_usages` (Flyway `V4`) tự động ghi lại mỗi lượt chạy thuật toán thành công của từng tài khoản.
+- Tích hợp biểu đồ cột trực quan trong tab thông tin cá nhân, thống kê số lượt thực nghiệm trong 7 ngày gần nhất theo múi giờ Việt Nam (`Asia/Ho_Chi_Minh`).
 
-### 6. Mở rộng giải thuật chuyên sâu & Trình mô phỏng chi tiết
-- **Thuật toán Đồ thị A\***: Triển khai thuật toán tìm kiếm thông minh A\* kết hợp hàm Heuristic đánh giá khoảng cách hình học thực tế giữa các đỉnh trên không gian tọa độ 2D, cho phép người học so sánh sự khác biệt về số lượng đỉnh cần duyệt giữa Dijkstra và A\*.
-- **Thuật toán lập lịch nâng cao MLFQ (Multi-Level Feedback Queue)**: Cài đặt thuật toán lập lịch phức tạp nhất trong lý thuyết hệ điều hành với mô hình 3 hàng đợi ưu tiên giảm dần, thời gian lượng tử hóa (quantum) linh hoạt tại từng mức và cơ chế tự động nâng mức ưu tiên định kỳ (Priority Boost) nhằm giải quyết triệt để tình trạng đói tiến trình (starvation).
-- **Bộ máy sinh vết thực thi (Trace Generator)**: Tự động ghi lại toàn bộ trạng thái biến thiên tại từng bước chạy của thuật toán, cho phép người dùng điều khiển luồng mô phỏng tiến/lùi mượt mà mà không làm tiêu tốn tài nguyên tính toán lặp lại tại máy chủ.
+### 6. Mở rộng giải thuật A\* và MLFQ chuyên sâu
+- **Thuật toán A\***: Tích hợp hàm Heuristic đánh giá khoảng cách hình học thực tế trên tọa độ 2D của đỉnh, giúp người học dễ dàng so sánh số lượng đỉnh duyệt giữa Dijkstra và A\*.
+- **Thuật toán MLFQ**: Cài đặt mô hình 3 hàng đợi ưu tiên giảm dần, thời gian lát cắt (quantum) tăng dần ở các mức thấp và cơ chế Priority Boost định kỳ để chống đói tiến trình (starvation).
+- **Bộ sinh vết thực thi (Trace Generator)**: Tự động ghi lại toàn bộ trạng thái biến thiên tại từng bước chạy, giúp Client điều khiển mô phỏng mượt mà mà không phải gửi yêu cầu tính toán lại lên Server.
 
-### 7. Trải nghiệm giao diện người dùng cao cấp (Modern Liquid Glass & Window Chrome)
-- **Thiết kế giao diện hiện đại Liquid Glass**: Toàn bộ các màn hình đăng nhập, trang chủ, không gian làm việc đồ họa và modal hội thoại đều được áp dụng ngôn ngữ thiết kế kính mờ (Glassmorphism), hệ màu sắc Dreamy Lavender sang trọng và các hiệu ứng chuyển động mượt mà (Scene Transitions).
-- **Thanh tiêu đề cửa sổ không viền tùy biến (Custom Window Chrome)**: Hiện thực lớp `WindowChrome` thay thế hoàn toàn thanh tiêu đề thô sơ mặc định của hệ điều hành, hỗ trợ đầy đủ các thao tác kéo thả di chuyển cửa sổ, thu nhỏ (minimize), phóng to toàn màn hình (maximize) và đóng ứng dụng.
-- **Tích hợp bộ nhận diện hình ảnh chất lượng cao**: Bổ sung bộ font chữ hiện đại Google Sans (`GoogleSans-Bold.ttf`, `GoogleSans-Regular.ttf`) và hình nền độ phân giải cao `Wallpaper.png`.
-- **An toàn luồng giao diện với thế hệ phản hồi (Generation Token)**: Cơ chế lọc thông minh trên Client giúp loại bỏ hoàn toàn hiện tượng phản hồi mạng cũ cập nhật đè lên không gian làm việc mới khi người dùng thao tác chuyển đổi qua lại nhanh giữa các màn hình, giải quyết triệt để tình trạng văng hoặc xung đột giao diện trên JavaFX.
+### 7. Tối ưu trải nghiệm giao diện người dùng JavaFX
+- **Phong cách kính mờ Liquid Glass**: Giao diện thiết kế theo phong cách Glassmorphism với màu chủ đạo Dreamy Lavender và hiệu ứng chuyển cảnh mượt.
+- **Thanh tiêu đề WindowChrome không viền**: Tự viết lớp `WindowChrome` thay thế thanh tiêu đề mặc định của hệ điều hành, hỗ trợ kéo thả cửa sổ và các nút thu nhỏ, phóng to toàn màn hình.
+- **Nhúng font chữ Google Sans**: Tích hợp trực tiếp file font `GoogleSans-Regular.ttf` và `GoogleSans-Bold.ttf`, đảm bảo chữ hiển thị đồng nhất và sắc nét trên mọi hệ điều hành.
+- **Cơ chế thế hệ phản hồi (Generation Token)**: Client sinh mã token thế hệ mới mỗi khi đổi tab hoặc đổi không gian làm việc. Các gói tin mạng cũ quay về trễ sẽ bị hủy bỏ, ngăn ngừa tình trạng dữ liệu cũ cập nhật đè lên giao diện mới.

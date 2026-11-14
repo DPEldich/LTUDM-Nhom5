@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 480" width="850" height="480">
+  <defs>
+    <style>
+      .arch-title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14.5px; font-weight: bold; }
+      .arch-desc { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #374151; }
+      .code-sm { font-family: 'Consolas', monospace; font-size: 11.5px; font-weight: bold; fill: #4F46E5; }
+    </style>
+    <filter id="shadow3" x="-3%" y="-4%" width="106%" height="112%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="1" dy="2" stdDeviation="2" flood-color="#000" flood-opacity="0.08" />
+    </filter>
+  </defs>
+
+  <rect width="850" height="480" fill="#FFFFFF" rx="12" />
+  <text x="425" y="30" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="bold" fill="#1E1B4B">KIẾN TRÚC TỔNG THỂ HỆ THỐNG MẠNG PHÂN TÁN ALGOVISUAL</text>
+
+  <!-- Cột 1: Client JavaFX -->
+  <rect x="35" y="55" width="245" height="375" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2" filter="url(#shadow3)" />
+  <rect x="35" y="55" width="245" height="40" rx="8" fill="#DBEAFE" />
+  <text x="157" y="80" text-anchor="middle" class="arch-title" fill="#1E40AF">CLIENT (JAVAFX 17+)</text>
+  
+  <rect x="48" y="105" width="219" height="70" rx="6" fill="#FFFFFF" stroke="#BFDBFE" />
+  <text x="157" y="125" text-anchor="middle" font-weight="bold" font-size="12" fill="#1E3A8A">Giao diện hiện đại Liquid Glass</text>
+  <text x="58" y="145" class="arch-desc">• Thanh WindowChrome không viền</text>
+  <text x="58" y="162" class="arch-desc">• Nhúng font chữ Google Sans</text>
+
+  <rect x="48" y="185" width="219" height="110" rx="6" fill="#FFFFFF" stroke="#BFDBFE" />
+  <text x="157" y="205" text-anchor="middle" font-weight="bold" font-size="12" fill="#1E3A8A">Không gian làm việc &amp; Đồ họa</text>
+  <text x="58" y="225" class="arch-desc">• Graph Canvas (kéo thả đỉnh 2D)</text>
+  <text x="58" y="242" class="arch-desc">• Biểu đồ đoạn Gantt Chart 60 FPS</text>
+  <text x="58" y="259" class="arch-desc">• Trình phát mô phỏng từng bước</text>
+  <text x="58" y="276" class="arch-desc">• Thư viện Dataset &amp; Đánh dấu Star</text>
+
+  <rect x="48" y="305" width="219" height="105" rx="6" fill="#FFFFFF" stroke="#BFDBFE" />
+  <text x="157" y="325" text-anchor="middle" font-weight="bold" font-size="12" fill="#1E3A8A">Điều phối mạng bất đồng bộ</text>
+  <text x="58" y="345" class="arch-desc">• Remote Client Transport</text>
+  <text x="58" y="362" class="arch-desc">• Luồng nền CompletableFuture</text>
+  <text x="58" y="379" class="arch-desc">• Generation Token chống rò luồng</text>
+  <text x="58" y="396" class="arch-desc">• Public Key Pinning (SHA-256 SPKI)</text>
+
+  <!-- Cột 2: Kênh truyền TCP -->
+  <rect x="315" y="115" width="220" height="255" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2" filter="url(#shadow3)" />
+  <text x="425" y="145" text-anchor="middle" class="arch-title" fill="#92400E">KÊNH MẠNG BẢO MẬT</text>
+  <text x="425" y="165" text-anchor="middle" font-family="'Consolas', monospace" font-size="12" font-weight="bold" fill="#B45309">Socket TCP Port 5050</text>
+  
+  <line x1="330" y1="180" x2="520" y2="180" stroke="#FDE68A" stroke-width="1.5" />
+  
+  <text x="330" y="202" class="arch-desc">• Bắt tay lai <tspan font-weight="bold">RSA-3072 OAEP</tspan></text>
+  <text x="330" y="222" class="arch-desc">• Mã hóa đối xứng <tspan font-weight="bold">AES-256-GCM</tspan></text>
+  <text x="330" y="242" class="arch-desc">• 2 khóa phiên riêng biệt cho 2 chiều</text>
+  <text x="330" y="262" class="arch-desc">• Thẻ xác thực GCM Tag 128-bit</text>
+  <text x="330" y="282" class="arch-desc">• Monotonic Sequence chống Replay</text>
+  <text x="330" y="302" class="arch-desc">• Đóng khung tiền tố độ dài 4-byte</text>
+  <text x="330" y="322" class="arch-desc">• Gói tin JSON Envelope chuẩn hóa</text>
+  <text x="330" y="342" class="arch-desc">• Cổng kiểm soát ngân sách bộ đệm</text>
+
+  <!-- Mũi tên 2 chiều Client <-> Network <-> Server -->
+  <path d="M 280 242 L 315 242" stroke="#3B82F6" stroke-width="3" fill="none" />
+  <path d="M 535 242 L 570 242" stroke="#10B981" stroke-width="3" fill="none" />
+
+  <!-- Cột 3: Server -->
+  <rect x="570" y="55" width="245" height="375" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="2" filter="url(#shadow3)" />
+  <rect x="570" y="55" width="245" height="40" rx="8" fill="#D1FAE5" />
+  <text x="692" y="80" text-anchor="middle" class="arch-title" fill="#065F46">SERVER DAEMON</text>
+
+  <rect x="583" y="105" width="219" height="70" rx="6" fill="#FFFFFF" stroke="#A7F3D0" />
+  <text x="692" y="125" text-anchor="middle" font-weight="bold" font-size="12" fill="#047857">Quản lý kết nối &amp; Điều phối</text>
+  <text x="593" y="145" class="arch-desc">• Accept Loop &amp; Connection Context</text>
+  <text x="593" y="162" class="arch-desc">• OperationDispatcher (Auth check)</text>
+
+  <rect x="583" y="185" width="219" height="75" rx="6" fill="#FFFFFF" stroke="#A7F3D0" />
+  <text x="692" y="205" text-anchor="middle" font-weight="bold" font-size="12" fill="#047857">ServerComputePool</text>
+  <text x="593" y="225" class="arch-desc">• ThreadPoolExecutor + Bounded Queue</text>
+  <text x="593" y="242" class="arch-desc">• Áp lực ngược (Backpressure) kiểm soát tải</text>
+
+  <rect x="583" y="270" width="219" height="75" rx="6" fill="#FFFFFF" stroke="#A7F3D0" />
+  <text x="692" y="290" text-anchor="middle" font-weight="bold" font-size="12" fill="#047857">Động cơ giải thuật (Algorithm Core)</text>
+  <text x="593" y="310" class="arch-desc">• Dijkstra, A* Euclid Heuristic</text>
+  <text x="593" y="327" class="arch-desc">• FCFS, SJF, Priority, RR, SRTF, MLFQ</text>
+
+  <rect x="583" y="355" width="219" height="65" rx="6" fill="#FFFFFF" stroke="#A7F3D0" />
+  <text x="692" y="375" text-anchor="middle" font-weight="bold" font-size="12" fill="#047857">Bảo mật &amp; PostgreSQL DB</text>
+  <text x="593" y="393" class="arch-desc">• PBKDF2 600K vòng + Salt 16B</text>
+  <text x="593" y="408" class="arch-desc">• HikariCP + Flyway Migrations (V1..V4)</text>
+
+  <text x="425" y="455" text-anchor="middle" font-family="'Segoe UI', Arial" font-size="12" font-style="italic" fill="#4B5563">Hình 1.1: Sơ đồ kiến trúc tổng thể Client – Server qua mạng phân tán của hệ thống AlgoVisual</text>
+</svg>
