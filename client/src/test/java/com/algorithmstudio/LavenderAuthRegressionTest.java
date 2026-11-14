@@ -160,8 +160,10 @@ public class LavenderAuthRegressionTest {
             assertEquals(56.0, logo.getFitHeight(), "Logo height must be 56px");
             assertEquals("Algorithms Studio", brandTitle.getText(), "Brand title must be EXACTLY 'Algorithms Studio'");
             assertNotNull(brandTitle.getFont(), "Brand title font must not be null");
-            assertTrue(brandTitle.getFont().getFamily().toLowerCase().contains("cormorant"),
-                    "Rendered brand label font family after CSS must be Cormorant Garamond, got: " + brandTitle.getFont().getFamily());
+            assertEquals("Google Sans", brandTitle.getFont().getFamily(),
+                    "Rendered brand label must use the bundled Google Sans font");
+            assertEquals("Bold", brandTitle.getFont().getStyle());
+            assertEquals(28.0, brandTitle.getFont().getSize(), 0.01);
 
             // 3. CTA button is not full width and is centered
             Button submitBtn = controller.getBtnSubmitLogin();

@@ -188,12 +188,13 @@ public class LoginController implements Initializable {
         setupEntranceAndLifecycle();
         if (lblBrandTitle != null) {
             try {
-                javafx.scene.text.Font brandFont = com.algorithmstudio.util.FontHelper.loadBrandFont(30.0);
+                javafx.scene.text.Font brandFont = javafx.scene.text.Font.loadFont(
+                        getClass().getResource("/com/algorithmstudio/fonts/google-sans/GoogleSans-Bold.ttf").toExternalForm(), 28.0);
                 if (brandFont != null) {
                     lblBrandTitle.setFont(brandFont);
                 }
             } catch (Exception e) {
-                System.err.println("Warning: Could not load Cormorant Garamond brand font: " + e.getMessage());
+                System.err.println("Warning: Could not load Google Sans brand font: " + e.getMessage());
             }
         }
 

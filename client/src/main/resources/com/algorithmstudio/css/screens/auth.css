@@ -296,7 +296,7 @@
 
 /* =============================================================================
    10. Standalone Lavender Auth Design (LAVENDER-02)
-   Minimal, full-window background, Cormorant Garamond lockup, pill inputs,
+   Minimal, full-window background, Google Sans lockup, pill inputs,
    translucent pastel-blue hover tabs, centered fixed-geometry pill CTA
    ============================================================================= */
 .auth-view .auth-toast {
@@ -318,7 +318,7 @@
 
 .auth-root.auth-lavender-root {
     -fx-background-color: #2b1f42;
-    -fx-background-image: url("/com/algorithmstudio/images/Wallpaper.png");
+    -fx-background-image: url("/com/algorithmstudio/images/final.png");
     -fx-background-position: center center;
     -fx-background-repeat: no-repeat;
     -fx-background-size: cover;
@@ -385,7 +385,7 @@
     -fx-max-width: 400px;
 }
 
-/* Brand Lockup: 56px logo beside EXACT text 'Algorithms Studio' with Cormorant Garamond */
+/* Brand Lockup: 56px logo beside 'Algorithms Studio' in Google Sans Bold. */
 .auth-lavender-brand-box {
     -fx-alignment: CENTER;
     -fx-spacing: 14px;
@@ -393,7 +393,7 @@
 }
 
 .auth-lavender-brand-title {
-    -fx-font-family: "Cormorant Garamond SemiBold";
+    -fx-font-family: "Google Sans";
     -fx-font-size: 28px;
     -fx-font-weight: bold;
     -fx-text-fill: #341c55;
@@ -501,11 +501,11 @@
     -lavender-glass-sheen: radial-gradient(center 10% 0%, radius 92%,
         rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0));
     -lavender-glass-fill: linear-gradient(to bottom right,
-        rgba(244, 248, 255, 0.68), rgba(232, 227, 251, 0.54));
+        rgba(255, 255, 255, 0.64), rgba(250, 247, 255, 0.50));
     -lavender-glass-hover-fill: linear-gradient(to bottom right,
-        rgba(248, 251, 255, 0.76), rgba(239, 233, 255, 0.64));
+        rgba(255, 255, 255, 0.72), rgba(253, 250, 255, 0.60));
     -lavender-glass-focus-fill: linear-gradient(to bottom right,
-        rgba(250, 252, 255, 0.82), rgba(242, 236, 255, 0.72));
+        rgba(255, 255, 255, 0.78), rgba(255, 253, 255, 0.68));
     -fx-background-color: -lavender-glass-fill, -lavender-glass-sheen;
     -fx-background-insets: 0, 1px;
     -fx-background-radius: 16px, 15px;
@@ -532,11 +532,11 @@
     -lavender-glass-sheen: radial-gradient(center 10% 0%, radius 92%,
         rgba(211, 226, 255, 0.18), rgba(211, 226, 255, 0));
     -lavender-glass-fill: linear-gradient(to bottom right,
-        rgba(28, 39, 73, 0.64), rgba(44, 34, 78, 0.60));
+        rgba(48, 59, 93, 0.60), rgba(64, 54, 98, 0.56));
     -lavender-glass-hover-fill: linear-gradient(to bottom right,
-        rgba(41, 56, 94, 0.72), rgba(60, 45, 98, 0.68));
+        rgba(61, 76, 114, 0.68), rgba(80, 65, 118, 0.64));
     -lavender-glass-focus-fill: linear-gradient(to bottom right,
-        rgba(46, 63, 104, 0.80), rgba(66, 49, 108, 0.76));
+        rgba(66, 83, 124, 0.76), rgba(86, 69, 128, 0.72));
     -fx-effect: dropshadow(gaussian, rgba(12, 16, 44, 0.24), 10, 0.10, 0, 3);
 }
 

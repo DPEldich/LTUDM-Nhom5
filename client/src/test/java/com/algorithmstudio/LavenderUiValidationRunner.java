@@ -1,7 +1,6 @@
 package com.algorithmstudio;
 
 import com.algorithmstudio.controller.LoginController;
-import com.algorithmstudio.util.FontHelper;
 import com.algorithmstudio.util.ThemeManager;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -29,7 +28,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * Validation runner and visual test harness for LAVENDER-02.
  * Captures actual high-fidelity rendered screenshots of:
- * 1. 56px logo beside EXACT text 'Algorithms Studio' with Cormorant Garamond.
+ * 1. 56px logo beside EXACT text 'Algorithms Studio' with Google Sans Bold.
  * 2. Fully rounded pill-like textfields with +4px padding and +2px font size.
  * 3. Segmented tabs with rounded enclosure, 60-70% transparent background, and pastel blue hover.
  * 4. Centered pill CTA button wrapping text, transparent hover with dark lavender text, and fixed geometry.
@@ -169,14 +168,15 @@ public class LavenderUiValidationRunner extends Application {
             check(logo.getFitWidth() == 56.0, "Logo width is 56px (was " + logo.getFitWidth() + ")");
             check(logo.getFitHeight() == 56.0, "Logo height is 56px (was " + logo.getFitHeight() + ")");
             check("Algorithms Studio".equals(brandTitle.getText()), "Brand title text is EXACTLY 'Algorithms Studio'");
-            check(FontHelper.isBrandFontLoaded(), "Cormorant Garamond brand font is verified loaded");
 
             // Verify actual rendered brand label font family after applyCss
             scene.getRoot().applyCss();
             scene.getRoot().layout();
             String renderedFamily = brandTitle.getFont().getFamily();
-            check(renderedFamily.toLowerCase().contains("cormorant"),
-                    "Actual rendered brand label getFont().getFamily() after applyCss must be Cormorant Garamond (was " + renderedFamily + ")");
+            check("Google Sans".equals(renderedFamily),
+                    "Rendered brand label must use Google Sans (was " + renderedFamily + ")");
+            check("Bold".equals(brandTitle.getFont().getStyle()), "Brand title uses the bundled bold weight");
+            check(brandTitle.getFont().getSize() == 28.0, "Brand title font size is 28px");
 
             // Centered CTA button (wrapped in HBox, not full width)
             Button btnSubmit = controller.getBtnSubmitLogin();

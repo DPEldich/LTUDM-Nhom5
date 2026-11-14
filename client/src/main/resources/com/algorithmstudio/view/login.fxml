@@ -21,7 +21,7 @@
         <VBox fx:id="authShell" id="authShell" alignment="TOP_CENTER" styleClass="auth-lavender-panel"
               minWidth="340" prefWidth="380" maxWidth="400" minHeight="-Infinity" maxHeight="-Infinity" StackPane.alignment="CENTER">
 
-            <!-- Brand Lockup: 56px logo beside EXACT text 'Algorithms Studio' with Cormorant Garamond -->
+            <!-- Brand Lockup: 56px logo beside 'Algorithms Studio' in Google Sans Bold -->
             <HBox fx:id="brandHeader" id="brandHeader" alignment="CENTER" spacing="14" styleClass="auth-lavender-brand-box">
                 <ImageView fx:id="logoView" id="logoView" fitWidth="56" fitHeight="56" preserveRatio="true" smooth="true">
                     <image>
