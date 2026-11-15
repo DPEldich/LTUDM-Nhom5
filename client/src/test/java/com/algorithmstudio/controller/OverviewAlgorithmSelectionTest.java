@@ -37,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * - Responsive layout stacking (< 820px)
  * - Navigation via "+ Add" button transmits selection to Graph & CPU workspaces
  *   WITHOUT submitting calculation or leaving an active background task
- * - Section 2 ("Run IT, NOW!") sample exploration navigation preserving target algorithm
+ * - Section 2 ("CHECK IT OUT") sample exploration navigation preserving target algorithm
  */
 public class OverviewAlgorithmSelectionTest {
 
@@ -492,7 +492,7 @@ public class OverviewAlgorithmSelectionTest {
             cachedNavFuture.get(5, TimeUnit.SECONDS);
 
             // -------------------------------------------------------------------------
-            // 4. Section 2 ("Run IT, NOW!") buttons navigate without altering existing selection
+            // 4. Section 2 ("CHECK IT OUT") buttons navigate without altering existing selection
             // -------------------------------------------------------------------------
             CompletableFuture<Void> section2NavFuture = new CompletableFuture<>();
             Platform.runLater(() -> {
@@ -517,7 +517,7 @@ public class OverviewAlgorithmSelectionTest {
                     btnRunItGraph.fire();
                     assertEquals("graph", AppState.getInstance().getCurrentView());
                     assertEquals("A*", gc.getSelectedAlgorithm(),
-                            "Section 2 'Run IT, NOW!' button must not overwrite Graph screen's current algorithm");
+                            "Section 2 'CHECK IT OUT' button must not overwrite Graph screen's current algorithm");
                     assertNull(gc.getActiveTask(),
                             "Section 2 navigation must not submit calculation");
 
@@ -529,7 +529,7 @@ public class OverviewAlgorithmSelectionTest {
                     btnRunItCpu.fire();
                     assertEquals("cpu", AppState.getInstance().getCurrentView());
                     assertEquals("MLFQ", cc.getSelectedAlgorithm(),
-                            "Section 2 'Run IT, NOW!' button must not overwrite CPU screen's current algorithm");
+                            "Section 2 'CHECK IT OUT' button must not overwrite CPU screen's current algorithm");
                     assertNull(cc.getActiveTask(),
                             "Section 2 navigation must not submit scheduling");
 

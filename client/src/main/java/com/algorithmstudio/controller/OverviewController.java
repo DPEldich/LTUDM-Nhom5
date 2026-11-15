@@ -38,7 +38,7 @@ import java.util.ResourceBundle;
  * Controller for the Overview workspace featuring:
  * - Section 1: Unified algorithm exploration feature card with 8 staggered, tilted algorithm
  *   node tiles (Dijkstra, A*, FCFS, SJF, Priority, RR, SRTF, MLFQ) and an interactive detail panel.
- * - Section 2: "Run IT, NOW!" quick exploration cards with sample data.
+ * - Section 2: "CHECK IT OUT" quick exploration cards with sample data.
  * - Responsive stacking: automatically stacks cards in a single column when available width < 820px.
  */
 public class OverviewController implements Initializable {
@@ -65,7 +65,7 @@ public class OverviewController implements Initializable {
     @FXML private ToggleButton btnNodeSrtf;
     @FXML private ToggleButton btnNodeMlfq;
 
-    // Section 2: Run IT, NOW!
+    // Section 2: CHECK IT OUT
     @FXML private GridPane gridSection2;
     @FXML private VBox cardGraphSample;
     @FXML private StackPane iconGraphSampleCard;

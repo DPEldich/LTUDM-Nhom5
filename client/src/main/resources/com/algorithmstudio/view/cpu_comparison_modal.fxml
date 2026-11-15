@@ -61,7 +61,7 @@
                         <Label text="Xếp hạng theo thời gian chờ" styleClass="comparison-section-title" />
                         <Label text="(Xếp theo Thời gian chờ tăng dần • Chuẩn xếp hạng 1, 1, 3)" styleClass="comparison-section-subtitle" />
                     </HBox>
-                    <TableView fx:id="tableComparison" styleClass="comparison-table" prefHeight="258" minHeight="258" maxHeight="260"
+                    <TableView fx:id="tableComparison" styleClass="comparison-table" prefHeight="297" minHeight="297" maxHeight="299"
                                accessibleText="Bảng xếp hạng 6 thuật toán lập lịch CPU">
                         <columns>
                             <TableColumn fx:id="colAlg" text="Thuật toán" minWidth="130" prefWidth="150" />

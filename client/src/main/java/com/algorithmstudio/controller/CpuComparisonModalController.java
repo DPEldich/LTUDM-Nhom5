@@ -8,6 +8,7 @@ import com.algorithmstudio.util.IconHelper;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
+import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
@@ -168,7 +169,7 @@ public class CpuComparisonModalController implements Initializable {
                         setText(null);
                     } else {
                         setText(item);
-                        getStyleClass().add("table-cell-right");
+                        setAlignment(Pos.CENTER);
                     }
                 }
             });
@@ -185,7 +186,7 @@ public class CpuComparisonModalController implements Initializable {
                         setText(null);
                     } else {
                         setText(item);
-                        getStyleClass().add("table-cell-right");
+                        setAlignment(Pos.CENTER);
                     }
                 }
             });
@@ -202,7 +203,7 @@ public class CpuComparisonModalController implements Initializable {
                         setText(null);
                     } else {
                         setText(item);
-                        getStyleClass().add("table-cell-right");
+                        setAlignment(Pos.CENTER);
                     }
                 }
             });
@@ -219,7 +220,7 @@ public class CpuComparisonModalController implements Initializable {
                         setText(null);
                         setGraphic(null);
                     } else {
-                        Label badge = new Label("Hạng #" + item);
+                        Label badge = new Label("#" + item);
                         badge.getStyleClass().add("1".equals(item) ? "badge-rank-1" : "badge-rank-other");
                         HBox box = new HBox(badge);
                         box.setAlignment(Pos.CENTER);
@@ -232,11 +233,19 @@ public class CpuComparisonModalController implements Initializable {
         }
 
         if (tableComparison != null) {
+            tableComparison.setRowFactory(table -> new TableRow<>() {
+                @Override
+                protected void updateItem(CpuAlgorithmMetricEntry item, boolean empty) {
+                    super.updateItem(item, empty);
+                    pseudoClassStateChanged(PseudoClass.getPseudoClass("best-algorithm"),
+                            !empty && item != null && item.getRank() == 1);
+                }
+            });
             tableComparison.setSelectionModel(null);
-            tableComparison.setFixedCellSize(36.0);
-            tableComparison.setMinHeight(258.0);
-            tableComparison.setPrefHeight(258.0);
-            tableComparison.setMaxHeight(260.0);
+            tableComparison.setFixedCellSize(42.0);
+            tableComparison.setMinHeight(297.0);
+            tableComparison.setPrefHeight(297.0);
+            tableComparison.setMaxHeight(299.0);
             tableComparison.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         }
     }
@@ -456,6 +465,7 @@ public class CpuComparisonModalController implements Initializable {
     private HBox createChartRow(CpuAlgorithmMetricEntry entry, double value, double maxValue, boolean isBest) {
         HBox row = new HBox(10);
         row.getStyleClass().add("comparison-chart-row");
+        if (isBest) row.getStyleClass().add("best-algorithm");
         row.setAlignment(Pos.CENTER_LEFT);
         row.setMinHeight(32.0);
         row.setPrefHeight(32.0);
@@ -508,16 +518,11 @@ public class CpuComparisonModalController implements Initializable {
         lblValue.setMaxWidth(104.0);
         lblValue.setAlignment(Pos.CENTER_RIGHT);
 
-        // 4. Best Badge Container (Fixed width placeholder ensures alignment)
-        StackPane badgeContainer = new StackPane();
-        badgeContainer.getStyleClass().add("badge-container");
         if (isBest) {
-            Label badge = new Label("Tốt nhất");
-            badge.getStyleClass().add("comparison-best-badge");
-            badgeContainer.getChildren().add(badge);
+            row.setAccessibleText(String.format(Locale.US, "%s: %.2f, tốt nhất", alg, value));
         }
 
-        row.getChildren().addAll(labelBox, track, lblValue, badgeContainer);
+        row.getChildren().addAll(labelBox, track, lblValue);
         return row;
     }
 

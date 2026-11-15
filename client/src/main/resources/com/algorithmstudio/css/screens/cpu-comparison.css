@@ -43,6 +43,7 @@
    2. Main Modal Card Container (Matches Advanced Input Architecture)
    ----------------------------------------------------------------------------- */
 .comparison-modal-root {
+    -fx-font-size: 14px;
     -fx-border-width: 1px;
     -fx-border-radius: 16px;
     -fx-background-radius: 16px;
@@ -82,13 +83,13 @@
 }
 
 .comparison-modal-root .comparison-title {
-    -fx-font-size: 16px;
+    -fx-font-size: 17px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-fg-strong;
 }
 
 .comparison-modal-root .comparison-subtitle {
-    -fx-font-size: 12px;
+    -fx-font-size: 13px;
     -fx-text-fill: -color-fg-muted;
 }
 
@@ -119,13 +120,13 @@
 }
 
 .comparison-modal-root .comparison-loading-text {
-    -fx-font-size: 14px;
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-fg-strong;
 }
 
 .comparison-modal-root .comparison-loading-subtext {
-    -fx-font-size: 12px;
+    -fx-font-size: 13px;
     -fx-text-fill: -color-fg-muted;
 }
 
@@ -143,19 +144,19 @@
 }
 
 .comparison-modal-root .comparison-error-title {
-    -fx-font-size: 15px;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-danger;
 }
 
 .comparison-modal-root .comparison-error-message {
-    -fx-font-size: 13px;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-fg-strong;
 }
 
 .comparison-modal-root .comparison-error-guidance {
-    -fx-font-size: 12px;
+    -fx-font-size: 13px;
     -fx-text-fill: -color-fg-muted;
 }
 
@@ -199,13 +200,13 @@
     -fx-border-radius: 6px;
     -fx-background-radius: 6px;
     -fx-padding: 4px 10px;
-    -fx-font-size: 12px;
+    -fx-font-size: 13px;
     -fx-text-fill: -color-fg-default;
     -fx-font-weight: bold;
 }
 
 .comparison-modal-root .comparison-config-note {
-    -fx-font-size: 11px;
+    -fx-font-size: 12px;
     -fx-text-fill: -color-fg-muted;
 }
 
@@ -223,13 +224,13 @@
 }
 
 .comparison-modal-root .chart-card-title {
-    -fx-font-size: 14px;
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-fg-strong;
 }
 
 .comparison-modal-root .chart-card-scale {
-    -fx-font-size: 11px;
+    -fx-font-size: 12px;
     -fx-text-fill: -color-fg-muted;
 }
 
@@ -244,13 +245,13 @@
 .comparison-modal-root .alg-label-box {
     -fx-alignment: CENTER_LEFT;
     -fx-spacing: 6px;
-    -fx-pref-width: 72px;
-    -fx-min-width: 72px;
-    -fx-max-width: 72px;
+    -fx-pref-width: 90px;
+    -fx-min-width: 90px;
+    -fx-max-width: 90px;
 }
 
 .comparison-modal-root .alg-name-label {
-    -fx-font-size: 12px;
+    -fx-font-size: 13px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-fg-default;
 }
@@ -282,7 +283,7 @@
 }
 
 .comparison-modal-root .chart-row-value {
-    -fx-font-size: 12px;
+    -fx-font-size: 13px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-fg-strong;
     -fx-pref-width: 104px;
@@ -291,22 +292,14 @@
     -fx-alignment: CENTER_RIGHT;
 }
 
-.comparison-modal-root .badge-container {
-    -fx-pref-width: 74px;
-    -fx-min-width: 74px;
-    -fx-max-width: 74px;
-    -fx-alignment: CENTER;
-}
-
-.comparison-modal-root .comparison-best-badge {
-    -fx-background-color: -color-success-bg;
-    -fx-border-color: -color-success;
-    -fx-border-width: 1px;
-    -fx-border-radius: 4px;
-    -fx-background-radius: 4px;
-    -fx-padding: 2px 6px;
-    -fx-font-size: 11px;
+/* Winners keep their metric color dot and use distinct typography. */
+.comparison-modal-root .best-algorithm .alg-name-label,
+.comparison-modal-root .best-algorithm .chart-row-value,
+.comparison-modal-root .table-row-cell:best-algorithm .alg-name-label {
+    -fx-font-family: "Consolas";
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
+    -fx-font-style: italic;
     -fx-text-fill: -color-success;
 }
 
@@ -335,17 +328,18 @@
 }
 
 .comparison-modal-root .comparison-section-title {
-    -fx-font-size: 14px;
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-fg-strong;
 }
 
 .comparison-modal-root .comparison-section-subtitle {
-    -fx-font-size: 12px;
+    -fx-font-size: 13px;
     -fx-text-fill: -color-fg-muted;
 }
 
 .comparison-modal-root .comparison-table {
+    -fx-table-cell-border-color: transparent;
     -fx-background-color: -color-bg-surface;
     -fx-border-color: -color-separator;
     -fx-border-width: 1px;
@@ -380,13 +374,27 @@
 }
 
 .comparison-modal-root .comparison-table .column-header .label {
-    -fx-font-size: 12px;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-fg-muted;
 }
 
-.comparison-modal-root .comparison-table .table-cell-right {
-    -fx-alignment: CENTER-RIGHT;
+.comparison-modal-root .comparison-table .table-cell {
+    -fx-font-size: 17px;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+.comparison-modal-root .comparison-table .alg-name-label {
+    -fx-font-size: 16px;
+}
+
+.comparison-modal-root .comparison-table .table-row-cell:best-algorithm .alg-name-label {
+    -fx-font-size: 19px;
+}
+
+.comparison-modal-root .comparison-table .table-row-cell:best-algorithm .table-cell {
+    -fx-font-weight: bold;
 }
 
 .comparison-modal-root .comparison-table .table-cell-center {
@@ -397,7 +405,7 @@
     -fx-background-color: -color-bg-surface;
     -fx-border-color: transparent transparent -color-separator transparent;
     -fx-border-width: 1px;
-    -fx-cell-size: 36px;
+    -fx-cell-size: 42px;
 }
 
 .comparison-modal-root .comparison-table .table-row-cell:odd {
@@ -415,7 +423,7 @@
     -fx-border-radius: 4px;
     -fx-background-radius: 4px;
     -fx-padding: 2px 8px;
-    -fx-font-size: 11px;
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
     -fx-text-fill: #F59E0B;
 }
@@ -427,7 +435,11 @@
     -fx-border-radius: 4px;
     -fx-background-radius: 4px;
     -fx-padding: 2px 8px;
-    -fx-font-size: 11px;
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-fg-default;
+}
+
+.comparison-modal-root .btn {
+    -fx-font-size: 14px;
 }

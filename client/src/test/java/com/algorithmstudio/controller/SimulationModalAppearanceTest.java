@@ -765,6 +765,44 @@ public class SimulationModalAppearanceTest {
                         assertNotNull(modal.getBtnCloseHeader().getGraphic());
                         var scroll = modal.getReadyScrollPane();
                         var table = modal.getTableComparison();
+                        assertEquals(42, table.getFixedCellSize(), 0.01);
+                        for (Node node : table.lookupAll(".badge-rank-1, .badge-rank-other")) {
+                            Labeled badge = (Labeled) node;
+                            assertTrue(badge.getText().matches("#[1-6]"));
+                            assertEquals(15, badge.getFont().getSize(), 0.01);
+                        }
+                        assertTrue(modal.getModalRoot().lookupAll(".comparison-best-badge").isEmpty());
+                        assertTrue(modal.getModalRoot().lookupAll(".badge-container").isEmpty());
+                        for (var rows : List.of(modal.getRowsWaitContainer(), modal.getRowsTurnaroundContainer())) {
+                            boolean waitMetric = rows == modal.getRowsWaitContainer();
+                            for (int i = 0; i < result.getChartEntries().size(); i++) {
+                                var entry = result.getChartEntries().get(i);
+                                Node row = rows.getChildren().get(i);
+                                boolean best = waitMetric ? entry.isBestWait() : entry.isBestTurnaround();
+                                assertEquals(best, row.getStyleClass().contains("best-algorithm"));
+                                Labeled name = (Labeled) row.lookup(".alg-name-label");
+                                assertEquals(best ? 16 : 13, name.getFont().getSize(), 0.01);
+                                if (best) {
+                                    assertEquals("Consolas", name.getFont().getFamily());
+                                    assertTrue(name.getFont().getStyle().contains("Bold"));
+                                    assertTrue(name.getFont().getStyle().contains("Italic"));
+                                }
+                            }
+                        }
+                        for (Node node : table.lookupAll(".table-cell")) {
+                            var cell = (javafx.scene.control.TableCell<?, ?>) node;
+                            if (cell.isEmpty()) continue;
+                            assertTrue(cell.getBorder() == null || cell.getBorder().getStrokes().stream()
+                                    .allMatch(stroke -> stroke.getWidths().getRight() == 0),
+                                    "Ranking cells must have no vertical dividers");
+                            if (cell.getTableColumn().getText().startsWith("Avg")) {
+                                assertEquals(javafx.geometry.Pos.CENTER, cell.getAlignment());
+                                assertEquals(17, cell.getFont().getSize(), 0.01);
+                                var entry = (CpuAlgorithmMetricEntry) cell.getTableRow().getItem();
+                                assertEquals(entry.getRank() == 1, cell.getFont().getStyle().contains("Bold"),
+                                        "Only the best-ranked algorithms have bold numeric values");
+                            }
+                        }
                         var viewport = scroll.lookup(".viewport");
                         if (width == 1360) {
                             assertTrue(table.localToScene(table.getBoundsInLocal()).getMaxY()
