@@ -350,3 +350,9 @@ if __name__ == '__main__':
         os.path.join(report_dir, "Chuong_2", "Chuong_2_Cong_Nghe_Su_Dung.md"),
         os.path.join(report_dir, "Chuong_2", "Chuong_2_Cong_Nghe_Su_Dung.docx")
     )
+
+    # 3. Convert Chapter 3
+    create_report_docx(
+        os.path.join(report_dir, "Chuong_3", "Chuong_3_Thiet_Ke_He_Thong.md"),
+        os.path.join(report_dir, "Chuong_3", "Chuong_3_Thiet_Ke_He_Thong.docx")
+    )
