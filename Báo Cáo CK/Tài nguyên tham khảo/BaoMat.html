@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bảo mật — Vấn đáp đồ án AlgoVisual</title>
+  <style>
+    :root { color-scheme: light; --line: #d9c995; --accent: #654718; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fff8dc; color: #302b20; font: 14px/1.6 Arial, sans-serif; }
+    main { width: min(760px, calc(100% - 32px)); margin: 32px auto; }
+    h1, h2 { color: var(--accent); font-size: inherit; }
+    h1 { margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.08em; }
+    h2, p { margin: 0 0 6px; }
+    section { border-top: 1px solid var(--line); margin-top: 15px; padding-top: 12px; }
+    a { color: var(--accent); text-underline-offset: 2px; }
+    .sources { margin-top: 12px; }
+    .code-references details { margin: 8px 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; }
+    .code-references summary { color: var(--accent); font-weight: bold; cursor: pointer; }
+    .code-references summary + p { margin-top: 8px; }
+    .code-references code { font: 13px/1.5 "JetBrains Mono", Consolas, monospace; }
+    .code-path { overflow-wrap: anywhere; }
+    .code-references pre { margin: 0 0 12px; padding: 10px 12px; overflow-x: auto; background: #fffcef; border: 1px solid var(--line); border-radius: 4px; }
+    .code-references pre:last-child { margin-bottom: 4px; }
+    figure { margin: 8px 0 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fffcef; }
+    .participants { display: flex; justify-content: space-between; gap: 12px; }
+    .participants strong { padding: 2px 12px; border: 1px solid var(--line); border-radius: 4px; background: #f5e7b5; }
+    .sequence { margin: 0 18px; padding: 8px 12px; border-inline: 1px dashed #ab925b; list-style: none; }
+    .sequence li { padding: 4px 0; text-align: center; }
+    .sequence .phase { color: var(--accent); font-weight: bold; padding: 6px 0 2px; }
+    .arrow { display: block; position: relative; margin: 4px 0 5px; color: #78551b; border-top: 2px solid; }
+    .arrow::after { content: ""; position: absolute; top: -5px; right: 0; border-block: 4px solid transparent; border-left: 8px solid; }
+    .back .arrow::after { right: auto; left: 0; transform: rotate(180deg); }
+    .encrypted .arrow { color: #356148; }
+    .direction { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    @media print {
+      main { width: 100%; margin: 0; }
+      figure { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Bảo mật trong ứng dụng mạng</h1>
+      <h2>I. Nội dung vấn đáp</h2>
+      <p>Thưa thầy/cô, trong AlgoVisual, nhóm em dùng mã hóa lai khi truyền dữ liệu, băm mật khẩu khi lưu và kiểm tra dữ liệu trước khi xử lý.</p>
+    </header>
+
+    <section>
+      <h2>Mã hóa lai</h2>
+      <p>Client kiểm tra dấu vân tay khóa công khai của server, rồi dùng <strong>RSA-OAEP</strong> để mã hóa và gửi bộ khóa phiên. Server dùng khóa riêng RSA để giải mã. Mỗi kết nối của client có bộ khóa phiên riêng, với một khóa cho mỗi chiều truyền.</p>
+      <p>Sau bước trao khóa, hai bên dùng <strong>AES-GCM</strong> để mã hóa và kiểm tra tính toàn vẹn của mọi thông điệp ứng dụng, kể cả tên đăng nhập, mật khẩu và phản hồi của server.</p>
+    </section>
+
+    <section>
+      <h2>1. Lưu mật khẩu trong cơ sở dữ liệu</h2>
+      <p>Server tạo <strong>salt ngẫu nhiên</strong> cho từng mật khẩu và dùng <strong>PBKDF2</strong> để băm. Cơ sở dữ liệu lưu giá trị băm, salt và tham số băm. Khi đăng nhập, server băm lại mật khẩu được gửi bằng salt và tham số đã lưu rồi so sánh kết quả. Nhóm em không lưu mật khẩu dạng rõ.</p>
+    </section>
+
+    <section>
+      <h2>2. Kiểm tra dữ liệu đầu vào</h2>
+      <p>Client kiểm tra để báo lỗi sớm. Server coi dữ liệu từ client là không đáng tin cậy và tự kiểm tra giới hạn kích thước, định dạng và các trường bắt buộc. Server từ chối dữ liệu vượt giới hạn, sai định dạng hoặc thiếu trường, đồng thời tiếp tục phục vụ các client khác.</p>
+    </section>
+
+    <p class="sources">Tham khảo <a href="https://datatracker.ietf.org/doc/html/rfc8017#section-7.1">RSA-OAEP</a> · <a href="https://datatracker.ietf.org/doc/html/rfc7518#section-5.3">AES-GCM</a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">Lưu mật khẩu</a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html">Kiểm tra đầu vào</a></p>
+
+    <section aria-labelledby="code-title" class="code-references">
+      <h2 id="code-title">II. Tham chiếu mã nguồn</h2>
+      <details>
+        <summary>Trao khóa phiên RSA-OAEP và mã hóa AES-GCM</summary>
+        <p>Client xác minh khóa công khai theo dấu vân tay đã cấu hình, tạo bộ khóa phiên mới và gửi bộ khóa đã mã hóa.</p>
+        <p class="code-path"><a href="protocol/src/main/java/com/algorithmstudio/protocol/crypto/ClientHandshakeHandler.java"><code>protocol/src/main/java/com/algorithmstudio/protocol/crypto/ClientHandshakeHandler.java</code></a> <span>(dòng 144–145, 165–173)</span></p>
+        <pre><code>// 3. Cryptographic pinning verification: verify server public key against pin
+PinValidator.verifyPin(serverPubKeyDer, normalizedPin);
+// …
+ClientKeyExchangeMaterial material = ClientKeyExchangeMaterial.generateFresh(random, transcriptHashSoFar);
+byte[] material138 = material.pack();
+
+// 5. Encrypt material with RSA-3072 OAEP -&gt; K (384 bytes)
+byte[] kBytes = RsaOaepCipher.encrypt(serverPublicKey, material138);
+
+// 6. Emit Frame 2: CLIENT_KEY_EXCHANGE
+guard.checkDeadline("Client:PreWriteKeyExchange");
+FrameWriter.writeHandshakeFrame(out, kBytes);</code></pre>
+        <p>Mỗi kết nối sinh hai khóa AES ngẫu nhiên, một khóa cho mỗi chiều truyền.</p>
+        <p class="code-path"><a href="protocol/src/main/java/com/algorithmstudio/protocol/crypto/ClientKeyExchangeMaterial.java"><code>protocol/src/main/java/com/algorithmstudio/protocol/crypto/ClientKeyExchangeMaterial.java</code></a> <span>(dòng 69–82)</span></p>
+        <pre><code>byte[] clientNonce = new byte[32];
+byte[] aesKeyC2S = new byte[32];
+byte[] aesKeyS2C = new byte[32];
+byte[] clientNoncePrefix = new byte[4];
+byte[] serverNoncePrefix = new byte[4];
+
+random.nextBytes(clientNonce);
+random.nextBytes(aesKeyC2S);
+random.nextBytes(aesKeyS2C);
+random.nextBytes(clientNoncePrefix);
+random.nextBytes(serverNoncePrefix);
+
+return new ClientKeyExchangeMaterial(clientNonce, aesKeyC2S, aesKeyS2C,
+        clientNoncePrefix, serverNoncePrefix, transcriptHashSoFar.clone());</code></pre>
+        <p>Server dùng khóa riêng RSA để mở bộ khóa phiên.</p>
+        <p class="code-path"><a href="protocol/src/main/java/com/algorithmstudio/protocol/crypto/ServerHandshakeHandler.java"><code>protocol/src/main/java/com/algorithmstudio/protocol/crypto/ServerHandshakeHandler.java</code></a> <span>(dòng 98–100)</span></p>
+        <pre><code>// 4. Decrypt K and verify material
+byte[] material138 = RsaOaepCipher.decrypt(serverPrivateKey, kBytes);
+ClientKeyExchangeMaterial material = ClientKeyExchangeMaterial.unpack(material138);</code></pre>
+        <p>Kênh mã hóa yêu cầu và phản hồi bằng khóa gửi, rồi giải mã bằng khóa nhận. Nếu xác thực GCM thất bại, kênh đóng kết nối.</p>
+        <p class="code-path"><a href="protocol/src/main/java/com/algorithmstudio/protocol/crypto/EncryptedChannel.java"><code>protocol/src/main/java/com/algorithmstudio/protocol/crypto/EncryptedChannel.java</code></a> <span>(dòng 235–239, 329–338)</span></p>
+        <pre><code>AadHeader header = new AadHeader(sendDirection, currentSeq, sessionId);
+byte[] aadBytes = header.pack();
+byte[] nonce = AadHeader.constructNonce(sendNoncePrefix, currentSeq);
+
+byte[] cipherWithTag = AesGcmCipher.encrypt(sendKey, nonce, aadBytes, plaintext);
+// …
+byte[] nonce = AadHeader.constructNonce(recvNoncePrefix, header.getSequence());
+
+byte[] plaintext;
+try {
+    plaintext = AesGcmCipher.decrypt(recvKey, nonce, aadBytes, cipherWithTag);
+} catch (CryptoException e) {
+    // Tag failure: Close immediately and NEVER deliver plaintext!
+    closeQuietly();
+    throw e;
+}</code></pre>
+      </details>
+      <details>
+        <summary>Băm, lưu và xác thực mật khẩu</summary>
+        <p>Server sinh salt mới khi băm bằng PBKDF2-HMAC-SHA256. Khi xác thực, server tính lại giá trị băm và so sánh bằng MessageDigest.isEqual.</p>
+        <p class="code-path"><a href="server/src/main/java/com/algorithmstudio/server/auth/PasswordHashService.java"><code>server/src/main/java/com/algorithmstudio/server/auth/PasswordHashService.java</code></a> <span>(dòng 31–32, 65–74, 130–131, 175–177)</span></p>
+        <pre><code>public static final String ALGORITHM = "PBKDF2WithHmacSHA256";
+public static final int ITERATIONS = 600_000;
+// …
+byte[] salt = new byte[SALT_BYTES];
+byte[] derivedHash = null;
+try {
+    secureRandom.nextBytes(salt);
+    derivedHash = deriveKey(password, salt, ITERATIONS);
+
+    String saltB64 = Base64.getEncoder().encodeToString(salt);
+    String hashB64 = Base64.getEncoder().encodeToString(derivedHash);
+
+    return new PasswordHashResult(ALGORITHM, ITERATIONS, saltB64, hashB64);
+// …
+computedHash = deriveKey(password, salt, ITERATIONS);
+return MessageDigest.isEqual(expectedHash, computedHash);
+// …
+spec = new PBEKeySpec(passwordChars, salt, iterations, DERIVED_KEY_BITS);
+SecretKeyFactory skf = SecretKeyFactory.getInstance(ALGORITHM);
+return skf.generateSecret(spec).getEncoded();</code></pre>
+        <p>Câu lệnh ghi tài khoản nhận thuật toán, số vòng lặp, salt và giá trị băm.</p>
+        <p class="code-path"><a href="server/src/main/java/com/algorithmstudio/server/persistence/repository/UserRepository.java"><code>server/src/main/java/com/algorithmstudio/server/persistence/repository/UserRepository.java</code></a> <span>(dòng 33–38)</span></p>
+        <pre><code>try (PreparedStatement ps = conn.prepareStatement(sql)) {
+    ps.setString(1, user.getUsername());
+    ps.setString(2, user.getPasswordAlgo());
+    ps.setInt(3, user.getPasswordIterations());
+    ps.setString(4, user.getPasswordSalt());
+    ps.setString(5, user.getPasswordHash());</code></pre>
+      </details>
+      <details>
+        <summary>Kiểm tra đầu vào và xử lý lỗi kết nối</summary>
+        <p>Client báo lỗi khi thiếu tên đăng nhập hoặc mật khẩu và dừng trước khi gửi.</p>
+        <p class="code-path"><a href="client/src/main/java/com/algorithmstudio/controller/LoginController.java"><code>client/src/main/java/com/algorithmstudio/controller/LoginController.java</code></a> <span>(dòng 752–766)</span></p>
+        <pre><code>boolean hasError = false;
+if (u.isBlank()) {
+    showFieldError(errLoginUsername, "Vui lòng nhập tên đăng nhập.");
+    hasError = true;
+}
+if (p.isBlank()) {
+    showFieldError(errLoginPassword, "Vui lòng nhập mật khẩu.");
+    hasError = true;
+}
+
+if (hasError) {
+    if (u.isBlank() &amp;&amp; loginUsername != null) loginUsername.requestFocus();
+    else if (loginPassword != null) loginPassword.requestFocus();
+    return;
+}</code></pre>
+        <p>Bộ giải mã của server yêu cầu đúng trường và đúng kiểu chuỗi cho yêu cầu đăng nhập.</p>
+        <p class="code-path"><a href="protocol/src/main/java/com/algorithmstudio/protocol/codec/SchemaBinder.java"><code>protocol/src/main/java/com/algorithmstudio/protocol/codec/SchemaBinder.java</code></a> <span>(dòng 233–238)</span></p>
+        <pre><code>public static LoginRequestDto bindLoginRequest(StrictObject obj) throws ProtocolSyntaxException {
+    obj.validateWhitelist(LOGIN_REQ_FIELDS, "AUTH_LOGIN");
+    String username = obj.getRequired("username", "AUTH_LOGIN").asPrimitive("username").asString("username");
+    String password = obj.getRequired("password", "AUTH_LOGIN").asPrimitive("password").asString("password");
+    return new LoginRequestDto(username, password);
+}</code></pre>
+        <p>Kiểm tra giới hạn kích thước khung trước khi cấp phát bộ nhớ.</p>
+        <p class="code-path"><a href="protocol/src/main/java/com/algorithmstudio/protocol/frame/FrameReader.java"><code>protocol/src/main/java/com/algorithmstudio/protocol/frame/FrameReader.java</code></a> <span>(dòng 49–59)</span></p>
+        <pre><code>int length = (b1 &lt;&lt; 24) | (b2 &lt;&lt; 16) | (b3 &lt;&lt; 8) | b4;
+
+// CRITICAL SECURITY INVARIANT: Validate BEFORE allocating buffer to prevent OutOfMemory/DoS attacks!
+if (length &lt;= 0) {
+    throw FramingException.invalidLength(length);
+}
+if (length &gt; maxLimit) {
+    throw FramingException.frameTooLarge(length, maxLimit);
+}
+
+byte[] body = new byte[length];</code></pre>
+        <p>Lỗi khung làm dừng vòng đọc của kết nối đó. Server thu hồi tài nguyên của phiên trong khối finally.</p>
+        <p class="code-path"><a href="server/src/main/java/com/algorithmstudio/server/connection/ServerConnectionHandler.java"><code>server/src/main/java/com/algorithmstudio/server/connection/ServerConnectionHandler.java</code></a> <span>(dòng 99–107, 171–177)</span></p>
+        <pre><code>while (running.get() &amp;&amp; channel.isOpen() &amp;&amp; !context.isCloseAfterResponse()) {
+    byte[] frameBytes;
+    try {
+        frameBytes = channel.read();
+    } catch (FramingException | CryptoException | SocketTimeoutException | SocketException e) {
+        // Framing/crypto tamper, idle timeout, or connection dropped: close channel
+        break;
+    } catch (IOException e) {
+        break;
+// …
+} finally {
+    // Clean up: cancel in-flight compute promptly on disconnect or loop termination
+    running.set(false);
+    context.cancelActiveCompute();
+    context.closeQuietly();
+    registry.release(context.getSessionId());
+}</code></pre>
+      </details>
+    </section>
+
+    <section aria-labelledby="diagram-title">
+      <h2 id="diagram-title">Sơ đồ bảo mật Client ↔ Server</h2>
+      <figure aria-labelledby="diagram-title">
+        <div class="participants" aria-hidden="true"><strong>Client</strong><strong>Server</strong></div>
+        <ol class="sequence" role="list">
+          <li class="phase">Trao khóa phiên</li>
+          <li class="back"><span class="direction">Server gửi cho Client.</span>Khóa công khai RSA của server<span class="arrow" aria-hidden="true"></span></li>
+          <li><span class="direction">Client gửi cho Server.</span>Bộ khóa phiên được mã hóa bằng RSA-OAEP<span class="arrow" aria-hidden="true"></span></li>
+          <li class="phase">Sau khi thiết lập phiên</li>
+          <li class="encrypted"><span class="direction">Client gửi cho Server.</span>Yêu cầu đăng nhập được mã hóa bằng AES-GCM<span class="arrow" aria-hidden="true"></span></li>
+          <li>Server giải mã, kiểm tra đầu vào và xác thực mật khẩu nếu dữ liệu hợp lệ.</li>
+          <li class="encrypted back"><span class="direction">Server gửi cho Client.</span>Kết quả hoặc thông báo lỗi được mã hóa bằng AES-GCM<span class="arrow" aria-hidden="true"></span></li>
+          <li>Client kiểm tra tính toàn vẹn, giải mã và hiển thị phản hồi.</li>
+        </ol>
+      </figure>
+    </section>
+  </main>
+</body>
+</html>

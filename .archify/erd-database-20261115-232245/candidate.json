@@ -1,0 +1,505 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "AlgoVisual · Quan hệ dữ liệu PostgreSQL",
+    "locale": "vi",
+    "quality_profile": "standard",
+    "output": ".archify/erd-database-20261115-232245/database-diagram.html",
+    "repository": {
+      "url": "https://github.com/DPEldich/LapTrinhUngDungMang.git",
+      "revision": "00a469bc8653580f969184056f0388f1d31c5e2d",
+      "link_mode": "local-only"
+    }
+  },
+  "layout": {
+    "mode": "grid",
+    "entityW": 380,
+    "headerH": 50,
+    "rowH": 26,
+    "gapX": 94,
+    "gapY": 90
+  },
+  "entities": [
+    {
+      "id": "users",
+      "label": "users",
+      "row": 0,
+      "col": 1,
+      "tag": "Tài khoản",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "username",
+          "type": "character varying(32)",
+          "key": "uk"
+        },
+        {
+          "name": "password_algo",
+          "type": "character varying(32)"
+        },
+        {
+          "name": "password_iterations",
+          "type": "integer"
+        },
+        {
+          "name": "password_salt",
+          "type": "character varying(64)"
+        },
+        {
+          "name": "password_hash",
+          "type": "character varying(128)"
+        },
+        {
+          "name": "full_name",
+          "type": "character varying(100)"
+        },
+        {
+          "name": "gender",
+          "type": "character varying(20)"
+        },
+        {
+          "name": "dob",
+          "type": "date NULL"
+        },
+        {
+          "name": "password_changed_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "email",
+          "type": "character varying(255) NULL"
+        }
+      ],
+      "sources": [
+        {
+          "path": "server/src/main/resources/db/migration/V1__initial_schema.sql",
+          "line": 7,
+          "end_line": 20
+        },
+        {
+          "path": "server/src/main/resources/db/migration/V2__add_user_email.sql",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "datasets",
+      "label": "datasets",
+      "row": 0,
+      "col": 3,
+      "tag": "Bộ dữ liệu",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "owner_id",
+          "type": "uuid NULL",
+          "key": "fk",
+          "references": "users.id"
+        },
+        {
+          "name": "type",
+          "type": "character varying(10)"
+        },
+        {
+          "name": "title",
+          "type": "character varying(100)"
+        },
+        {
+          "name": "description",
+          "type": "character varying(1000)"
+        },
+        {
+          "name": "visibility",
+          "type": "character varying(10)"
+        },
+        {
+          "name": "canonical_data",
+          "type": "jsonb"
+        },
+        {
+          "name": "config_metadata",
+          "type": "jsonb"
+        },
+        {
+          "name": "version",
+          "type": "integer"
+        },
+        {
+          "name": "usage_count",
+          "type": "bigint"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        }
+      ],
+      "sources": [
+        {
+          "path": "server/src/main/resources/db/migration/V1__initial_schema.sql",
+          "line": 25,
+          "end_line": 38
+        }
+      ]
+    },
+    {
+      "id": "dataset_load_events",
+      "label": "dataset_load_events",
+      "row": 0,
+      "col": 2,
+      "tag": "Tương tác dataset",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "dataset_id",
+          "type": "uuid",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "datasets.id"
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "users.id"
+        },
+        {
+          "name": "idempotency_key",
+          "type": "character varying(64)",
+          "key": "uk"
+        },
+        {
+          "name": "loaded_at",
+          "type": "timestamp with time zone"
+        }
+      ],
+      "sources": [
+        {
+          "path": "server/src/main/resources/db/migration/V1__initial_schema.sql",
+          "line": 44,
+          "end_line": 51
+        }
+      ]
+    },
+    {
+      "id": "dataset_stars",
+      "label": "dataset_stars",
+      "row": 1,
+      "col": 2,
+      "tag": "Tương tác dataset",
+      "attributes": [
+        {
+          "name": "dataset_id",
+          "type": "uuid",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "datasets.id"
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "users.id"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ],
+      "sources": [
+        {
+          "path": "server/src/main/resources/db/migration/V3__add_dataset_stars.sql",
+          "line": 7,
+          "end_line": 12
+        }
+      ]
+    },
+    {
+      "id": "idempotency_records",
+      "label": "idempotency_records",
+      "row": 0,
+      "col": 0,
+      "tag": "Hạ tầng dữ liệu",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "users.id"
+        },
+        {
+          "name": "operation",
+          "type": "character varying(32)",
+          "key": "uk"
+        },
+        {
+          "name": "idempotency_key",
+          "type": "character varying(64)",
+          "key": "uk"
+        },
+        {
+          "name": "payload_digest",
+          "type": "character varying(64)"
+        },
+        {
+          "name": "response_payload",
+          "type": "jsonb"
+        },
+        {
+          "name": "status_code",
+          "type": "character varying(32)"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone"
+        }
+      ],
+      "sources": [
+        {
+          "path": "server/src/main/resources/db/migration/V1__initial_schema.sql",
+          "line": 54,
+          "end_line": 65
+        }
+      ]
+    },
+    {
+      "id": "account_usages",
+      "label": "account_usages",
+      "row": 1,
+      "col": 1,
+      "tag": "Tài khoản",
+      "attributes": [
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "users.id"
+        },
+        {
+          "name": "run_id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "algorithm_type",
+          "type": "character varying(20)"
+        },
+        {
+          "name": "completed_at",
+          "type": "timestamp with time zone"
+        }
+      ],
+      "sources": [
+        {
+          "path": "server/src/main/resources/db/migration/V4__add_account_usages.sql",
+          "line": 7,
+          "end_line": 13
+        }
+      ]
+    },
+    {
+      "id": "migration_history",
+      "label": "migration_history",
+      "row": 1,
+      "col": 0,
+      "tag": "Hạ tầng dữ liệu",
+      "attributes": [
+        {
+          "name": "installed_rank",
+          "type": "integer"
+        },
+        {
+          "name": "version",
+          "type": "character varying(50)",
+          "key": "pk"
+        },
+        {
+          "name": "description",
+          "type": "character varying(200)"
+        },
+        {
+          "name": "type",
+          "type": "character varying(20)"
+        },
+        {
+          "name": "script",
+          "type": "character varying(1000)"
+        },
+        {
+          "name": "checksum",
+          "type": "character varying(64)"
+        },
+        {
+          "name": "installed_by",
+          "type": "character varying(100)"
+        },
+        {
+          "name": "installed_on",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "execution_time_ms",
+          "type": "integer"
+        },
+        {
+          "name": "success",
+          "type": "boolean"
+        }
+      ],
+      "sources": [
+        {
+          "path": "server/src/main/java/com/algorithmstudio/server/persistence/migration/DatabaseMigrator.java",
+          "line": 274,
+          "end_line": 285
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "account_usages_user_id",
+      "from": "users",
+      "to": "account_usages",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "fromOptional": false,
+      "toOptional": true,
+      "identifying": true
+    },
+    {
+      "id": "dataset_load_events_dataset_id",
+      "from": "datasets",
+      "to": "dataset_load_events",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "fromOptional": false,
+      "toOptional": true,
+      "identifying": false
+    },
+    {
+      "id": "dataset_load_events_user_id",
+      "from": "users",
+      "to": "dataset_load_events",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "fromOptional": false,
+      "toOptional": true,
+      "identifying": false
+    },
+    {
+      "id": "dataset_stars_dataset_id",
+      "from": "datasets",
+      "to": "dataset_stars",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "fromOptional": false,
+      "toOptional": true,
+      "identifying": true
+    },
+    {
+      "id": "dataset_stars_user_id",
+      "from": "users",
+      "to": "dataset_stars",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "fromOptional": false,
+      "toOptional": true,
+      "identifying": true
+    },
+    {
+      "id": "datasets_owner_id",
+      "from": "users",
+      "to": "datasets",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "fromOptional": true,
+      "toOptional": true,
+      "identifying": false
+    },
+    {
+      "id": "idempotency_records_user_id",
+      "from": "users",
+      "to": "idempotency_records",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "fromOptional": false,
+      "toOptional": true,
+      "identifying": false
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Khóa và bội số",
+      "items": [
+        "PK: khóa chính. FK: khóa ngoại. UK: thành phần ràng buộc duy nhất.",
+        "Mọi quan hệ có phía con 0..n; riêng datasets.owner_id cho phép không có người sở hữu."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Khóa ghép",
+      "items": [
+        "dataset_stars: PK(dataset_id, user_id). account_usages: PK(user_id, run_id).",
+        "load_events: UK(dataset_id,user_id,idempotency_key); idempotency: UK(user_id,operation,idempotency_key)."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Phạm vi",
+      "items": [
+        "7 bảng, 56 trường, 7 FK trong schema public. Tất cả FK ON DELETE CASCADE.",
+        "NULL được ghi trên trường nullable. migration_history không có FK. run_id và idempotency_key không phải FK."
+      ]
+    }
+  ]
+}
