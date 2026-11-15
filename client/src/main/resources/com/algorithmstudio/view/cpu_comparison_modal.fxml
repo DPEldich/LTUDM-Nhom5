@@ -12,10 +12,8 @@
         <Button fx:id="btnCloseHeader" styleClass="modal-close-btn" accessibleText="Đóng so sánh thuật toán" />
     </HBox>
 
-    <Separator styleClass="comparison-separator" />
-
     <!-- 2. CONTENT AREA (STACKPANE: LOADING / ERROR / READY) -->
-    <StackPane fx:id="contentStack" VBox.vgrow="ALWAYS">
+    <StackPane fx:id="contentStack" minHeight="0" VBox.vgrow="ALWAYS">
         <!-- 2A. Loading View -->
         <VBox fx:id="loadingView" styleClass="comparison-state-view" alignment="CENTER" spacing="16">
             <ProgressIndicator fx:id="progressIndicator" prefWidth="48" prefHeight="48" />
@@ -34,7 +32,7 @@
         </VBox>
 
         <!-- 2C. Ready Scrollable View -->
-        <ScrollPane fx:id="readyScrollPane" styleClass="comparison-scroll-pane" fitToWidth="true" visible="false" managed="false">
+        <ScrollPane fx:id="readyScrollPane" styleClass="comparison-scroll-pane" fitToWidth="true" fitToHeight="true" minHeight="0" visible="false" managed="false">
             <VBox fx:id="readyContent" styleClass="comparison-body" spacing="16">
                 <!-- Cards Container (Switches between HBox when >= 900 and VBox when < 900) -->
                 <VBox fx:id="cardsContainer" spacing="16" styleClass="comparison-cards-container">
@@ -77,14 +75,5 @@
             </VBox>
         </ScrollPane>
     </StackPane>
-
-    <Separator styleClass="comparison-separator" />
-
-    <!-- 3. FIXED FOOTER -->
-    <HBox fx:id="modalFooter" styleClass="comparison-footer" spacing="12" alignment="CENTER_LEFT">
-        <Label text="Xếp hạng theo thời gian chờ trung bình; kết quả phụ thuộc bộ dữ liệu và cấu hình." styleClass="comparison-footer-note" />
-        <Region HBox.hgrow="ALWAYS" />
-        <Button fx:id="btnModalClose" text="Đóng" styleClass="btn, btn-secondary" accessibleText="Đóng cửa sổ so sánh thuật toán" />
-    </HBox>
 
 </VBox>

@@ -3,6 +3,7 @@ package com.algorithmstudio.controller;
 import com.algorithmstudio.component.AccountUsageChart;
 import com.algorithmstudio.model.User;
 import com.algorithmstudio.protocol.dto.usage.AccountUsageStatsResponseDto;
+import com.algorithmstudio.protocol.dto.usage.UsageDayDto;
 import com.algorithmstudio.service.remote.ClientSessionCoordinator;
 import com.algorithmstudio.service.remote.RemoteAccountUsageClient;
 import com.algorithmstudio.util.AppState;
@@ -15,22 +16,25 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
+import javafx.scene.control.Tooltip;
+import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.net.URL;
+import java.text.NumberFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Comparator;
+import java.util.Locale;
 import java.util.ResourceBundle;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
 public class AccountController implements Initializable {
-
-    // Header & State Badge
-    @FXML private HBox badgeAccountState;
-    @FXML private Label lblAccountBadge;
 
     // Profile Identity
     @FXML private GridPane accountIdentity;
@@ -60,9 +64,6 @@ public class AccountController implements Initializable {
     @FXML private VBox profileColumn;
     @FXML private VBox securityColumn;
 
-    // Callout / Note
-    @FXML private HBox accountNoteBox;
-
     // Usage Statistics (ACCOUNT-USAGE-01)
     @FXML private HBox usageTotalBadge;
     @FXML private Label lblUsageTotal;
@@ -75,7 +76,12 @@ public class AccountController implements Initializable {
     @FXML private VBox usageGuestBox;
     @FXML private VBox usageContentBox;
     @FXML private StackPane chartContainer;
-    @FXML private HBox usageNoteBox;
+    @FXML private GridPane usageStatsGrid;
+    @FXML private GridPane usageSummary;
+    @FXML private Label lblUsageAverage;
+    @FXML private Label lblUsageActiveDays;
+    @FXML private Label lblUsagePeakDay;
+    @FXML private Label lblUsagePeakCount;
 
     private final AccountUsageChart usageChart = new AccountUsageChart();
     private final AtomicLong fetchGeneration = new AtomicLong(0);
@@ -84,6 +90,7 @@ public class AccountController implements Initializable {
     private boolean disposed = false;
     private Boolean wideComposition;
     private Boolean stackedIdentity;
+    private Boolean wideUsageLayout;
     private final Consumer<User> userStateListener = this::syncUserData;
     private final Consumer<ClientSessionCoordinator.SessionState> sessionListener = this::onSessionStateChanged;
 
@@ -96,10 +103,6 @@ public class AccountController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         // 1. Setup Icons for active controls
-        if (badgeAccountState != null && badgeAccountState.getChildren().size() <= 1) {
-            badgeAccountState.getChildren().add(0, IconHelper.createIcon("check-circle-2", 12, "icon-success"));
-        }
-
         if (btnChangePassword != null) {
             btnChangePassword.setGraphic(IconHelper.createIcon("key", 14, "icon-mint"));
             btnChangePassword.setOnAction(e -> {
@@ -132,10 +135,6 @@ public class AccountController implements Initializable {
             });
         }
 
-        if (accountNoteBox != null && accountNoteBox.getChildren().size() <= 1) {
-            accountNoteBox.getChildren().add(0, IconHelper.createIcon("info", 16, "icon-info"));
-        }
-
         // 2. Setup Usage Chart & Retry Handler (ACCOUNT-USAGE-01)
         if (chartContainer != null) {
             chartContainer.getChildren().setAll(usageChart);
@@ -161,6 +160,9 @@ public class AccountController implements Initializable {
                 }
             });
         }
+        usageStatsGrid.widthProperty().addListener((obs, before, width) -> {
+            if (width.doubleValue() > 0) updateUsageLayout(width.doubleValue());
+        });
 
         // 4. Sync with AppState active user & coordinator session state
         ClientSessionCoordinator.getInstance().addSessionStateListener(sessionListener);
@@ -218,7 +220,7 @@ public class AccountController implements Initializable {
             if (!accountContainer.getChildren().contains(accountColumns)) {
                 accountContainer.getChildren().remove(profileColumn);
                 accountContainer.getChildren().remove(securityColumn);
-                accountContainer.getChildren().add(accountColumns);
+                accountContainer.getChildren().add(1, accountColumns);
             }
             HBox.setHgrow(profileColumn, javafx.scene.layout.Priority.ALWAYS);
             profileColumn.setMaxWidth(Double.MAX_VALUE);
@@ -229,12 +231,43 @@ public class AccountController implements Initializable {
             // Stacked vertically on compact
             if (accountContainer.getChildren().contains(accountColumns)) {
                 accountContainer.getChildren().remove(accountColumns);
-                accountContainer.getChildren().addAll(profileColumn, securityColumn);
+                accountContainer.getChildren().addAll(1, java.util.List.of(profileColumn, securityColumn));
             }
             profileColumn.setMaxWidth(Double.MAX_VALUE);
             securityColumn.setPrefWidth(Double.MAX_VALUE);
             securityColumn.setMinWidth(0);
             securityColumn.setMaxWidth(Double.MAX_VALUE);
+        }
+        requestAccountLayout();
+    }
+
+    private void updateUsageLayout(double width) {
+        boolean wide = width >= 720;
+        if (wideUsageLayout != null && wideUsageLayout == wide) return;
+        wideUsageLayout = wide;
+        ColumnConstraints chartColumn = new ColumnConstraints();
+        chartColumn.setPercentWidth(wide ? 75 : 100);
+        chartColumn.setMinWidth(0);
+        usageStatsGrid.getColumnConstraints().setAll(chartColumn);
+        if (wide) {
+            ColumnConstraints summaryColumn = new ColumnConstraints();
+            summaryColumn.setPercentWidth(25);
+            summaryColumn.setMinWidth(0);
+            usageStatsGrid.getColumnConstraints().add(summaryColumn);
+        }
+        GridPane.setColumnIndex(usageSummary, wide ? 1 : 0);
+        GridPane.setRowIndex(usageSummary, wide ? 0 : 1);
+        usageSummary.getColumnConstraints().clear();
+        for (int i = 0; i < (wide ? 1 : 3); i++) {
+            ColumnConstraints column = new ColumnConstraints();
+            column.setPercentWidth(wide ? 100 : 100.0 / 3);
+            column.setMinWidth(0);
+            usageSummary.getColumnConstraints().add(column);
+        }
+        for (int i = 0; i < usageSummary.getChildren().size(); i++) {
+            Node metric = usageSummary.getChildren().get(i);
+            GridPane.setColumnIndex(metric, wide ? 0 : i);
+            GridPane.setRowIndex(metric, wide ? i : 0);
         }
         requestAccountLayout();
     }
@@ -248,14 +281,6 @@ public class AccountController implements Initializable {
 
     public void syncUserData(User user) {
         if (user != null) {
-            if (lblAccountBadge != null) lblAccountBadge.setText("Đang hoạt động");
-            if (badgeAccountState != null) {
-                badgeAccountState.getStyleClass().removeAll("warning", "danger", "neutral");
-                if (!badgeAccountState.getStyleClass().contains("success")) {
-                    badgeAccountState.getStyleClass().add("success");
-                }
-            }
-
             if (accountLargeAvatar != null) accountLargeAvatar.setText(user.getInitials());
             if (accountDisplayName != null) {
                 String name = user.getFullName() != null && !user.getFullName().isBlank() ? user.getFullName() : user.getUsername();
@@ -280,14 +305,6 @@ public class AccountController implements Initializable {
                 accountSessionState.setText(coord.isAuthenticated() ? "Đã xác thực máy chủ" : "Chưa xác thực");
             }
         } else {
-            if (lblAccountBadge != null) lblAccountBadge.setText("Khách (Guest)");
-            if (badgeAccountState != null) {
-                badgeAccountState.getStyleClass().removeAll("success", "danger");
-                if (!badgeAccountState.getStyleClass().contains("neutral")) {
-                    badgeAccountState.getStyleClass().add("neutral");
-                }
-            }
-
             if (accountLargeAvatar != null) accountLargeAvatar.setText("?");
             if (accountDisplayName != null) accountDisplayName.setText("Chưa đăng nhập");
             if (accountDisplayHandle != null) accountDisplayHandle.setText("@guest");
@@ -312,6 +329,7 @@ public class AccountController implements Initializable {
 
         fetchGeneration.incrementAndGet();
         usageChart.clear();
+        clearUsageSummary();
         if (lblUsageTotal != null) {
             lblUsageTotal.setText("0 lượt");
         }
@@ -350,6 +368,7 @@ public class AccountController implements Initializable {
         AppState.getInstance().removeUserListener(userStateListener);
         ClientSessionCoordinator.getInstance().removeSessionStateListener(sessionListener);
         usageChart.clear();
+        clearUsageSummary();
     }
 
     public void fetchUsageStatsAsync() {
@@ -403,6 +422,7 @@ public class AccountController implements Initializable {
     }
 
     private void showLoadingState() {
+        clearUsageSummary();
         setBoxVisible(usageLoadingBox, true);
         setBoxVisible(usageErrorBox, false);
         setBoxVisible(usageGuestBox, false);
@@ -411,6 +431,7 @@ public class AccountController implements Initializable {
     }
 
     private void showErrorState(String message) {
+        clearUsageSummary();
         setBoxVisible(usageLoadingBox, false);
         setBoxVisible(usageErrorBox, true);
         setBoxVisible(usageGuestBox, false);
@@ -422,6 +443,7 @@ public class AccountController implements Initializable {
     }
 
     private void showGuestState() {
+        clearUsageSummary();
         setBoxVisible(usageLoadingBox, false);
         setBoxVisible(usageErrorBox, false);
         setBoxVisible(usageGuestBox, true);
@@ -436,10 +458,46 @@ public class AccountController implements Initializable {
         setBoxVisible(usageGuestBox, false);
         setBoxVisible(usageContentBox, true);
         usageChart.setData(stats);
+        updateUsageSummary(stats);
         if (lblUsageTotal != null) {
             lblUsageTotal.setText(stats.getTotalCount() + " lượt");
         }
         setBoxVisible(usageTotalBadge, true);
+    }
+
+    private void updateUsageSummary(AccountUsageStatsResponseDto stats) {
+        var days = stats.getDailyUsages();
+        if (days.isEmpty()) {
+            clearUsageSummary();
+            return;
+        }
+        NumberFormat number = NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN"));
+        number.setMaximumFractionDigits(1);
+        lblUsageAverage.setText(number.format((double) stats.getTotalCount() / days.size()) + " lượt");
+        long activeDays = days.stream().filter(day -> day.getCount() > 0).count();
+        lblUsageActiveDays.setText(activeDays + " / " + days.size() + " ngày");
+        var peak = days.stream().max(Comparator.comparingLong(UsageDayDto::getCount)
+                .thenComparing(UsageDayDto::getDate)).orElseThrow();
+        if (peak.getCount() == 0) {
+            lblUsagePeakDay.setText("—");
+            lblUsagePeakCount.setText("Chưa có lượt sử dụng");
+            lblUsagePeakDay.setTooltip(null);
+            return;
+        }
+        LocalDate date = LocalDate.parse(peak.getDate());
+        boolean tied = days.stream().filter(day -> day.getCount() == peak.getCount()).count() > 1;
+        lblUsagePeakDay.setText(date.format(DateTimeFormatter.ofPattern("dd/MM")));
+        lblUsagePeakCount.setText(peak.getCount() + " lượt" + (tied ? " · gần nhất" : ""));
+        lblUsagePeakDay.setTooltip(new Tooltip(date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                + (tied ? " · Ngày gần nhất trong các ngày cùng đạt mức cao nhất" : "")));
+    }
+
+    private void clearUsageSummary() {
+        lblUsageAverage.setText("—");
+        lblUsageActiveDays.setText("—");
+        lblUsagePeakDay.setText("—");
+        lblUsagePeakCount.setText("Chưa có lượt sử dụng");
+        lblUsagePeakDay.setTooltip(null);
     }
 
     private void setBoxVisible(Node node, boolean visible) {

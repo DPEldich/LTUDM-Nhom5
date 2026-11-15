@@ -217,7 +217,6 @@
 .overview-page .overview-feature-card {
     -algo-border-idle: linear-gradient(to bottom right, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.34) 48%, rgba(119, 132, 176, 0.24));
     -node-glass-sheen: linear-gradient(to bottom right, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.12) 46%, rgba(255, 255, 255, 0.04));
-    -overview-feature-divider: rgba(115, 124, 172, 0.18);
     -fx-border-radius: 19px;
     -fx-background-radius: 19px;
 }
@@ -225,16 +224,17 @@
 .theme-dark .overview-page .overview-feature-card {
     -algo-border-idle: linear-gradient(to bottom right, rgba(211, 224, 255, 0.45), rgba(211, 224, 255, 0.12) 48%, rgba(177, 189, 245, 0.10));
     -node-glass-sheen: linear-gradient(to bottom right, rgba(219, 230, 255, 0.18), rgba(219, 230, 255, 0.04) 46%, rgba(219, 230, 255, 0.01));
-    -overview-feature-divider: rgba(194, 204, 249, 0.17);
 }
 
-/* The node field tints the glass surface beneath it. */
+/* Both panes fade into the shared glass surface at their adjoining edges. */
 .overview-page .overview-node-field {
+    -node-field-start: rgba(214, 232, 255, 0.48);
+    -node-field-end: rgba(228, 216, 247, 0.40);
+    -node-field-sheen: rgba(255, 255, 255, 0.76);
     -fx-background-color:
-        radial-gradient(center 8% 8%, radius 85%, rgba(255, 255, 255, 0.76), transparent),
-        radial-gradient(center 95% 90%, radius 75%, rgba(168, 146, 232, 0.28), transparent),
-        linear-gradient(to bottom right, rgba(214, 232, 255, 0.48), rgba(228, 216, 247, 0.40));
-    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.18));
+        radial-gradient(center 8% 8%, radius 65%, -node-field-sheen, transparent),
+        linear-gradient(to right, -node-field-start, -node-field-end 90%, transparent);
+    -fx-border-color: transparent;
     -fx-border-width: 1px;
     -fx-background-radius: 18px 0 0 18px;
     -fx-border-radius: 18px 0 0 18px;
@@ -244,14 +244,15 @@
 }
 .root.theme-dark .overview-page .overview-node-field,
 .theme-dark .overview-page .overview-node-field {
-    -fx-background-color:
-        radial-gradient(center 8% 8%, radius 85%, rgba(168, 195, 255, 0.23), transparent),
-        radial-gradient(center 95% 90%, radius 75%, rgba(165, 120, 230, 0.20), transparent),
-        linear-gradient(to bottom right, rgba(75, 99, 157, 0.32), rgba(85, 61, 128, 0.28));
-    -fx-border-color: linear-gradient(to bottom right, rgba(211, 224, 255, 0.32), rgba(211, 224, 255, 0.06));
+    -node-field-start: rgba(75, 99, 157, 0.32);
+    -node-field-end: rgba(85, 61, 128, 0.28);
+    -node-field-sheen: rgba(168, 195, 255, 0.23);
 }
 
 .overview-page .overview-feature-card.stacked .overview-node-field {
+    -fx-background-color:
+        radial-gradient(center 8% 8%, radius 65%, -node-field-sheen, transparent),
+        linear-gradient(to bottom, -node-field-start, -node-field-end 82%, transparent);
     -fx-background-radius: 18px 18px 0 0;
     -fx-border-radius: 18px 18px 0 0;
     -fx-padding: 18px 24px 18px 18px;
@@ -273,58 +274,45 @@
     -fx-translate-x: 10px;
 }
 
-/* Four related palettes keep the algorithm tiles in the blue, violet and green family. */
+/* Muted periwinkle, lavender, blue slate and mauve echo the surrounding glass frame. */
 .overview-page .algo-node-dijkstra,
 .overview-page .algo-node-mlfq {
-    -algo-tint: #dceaff;
-    -algo-accent: #315cb0;
-    -algo-deep: #182e57;
-    -algo-selected-glass: linear-gradient(to bottom right, rgba(31, 61, 120, 0.88), rgba(28, 51, 106, 0.80));
-    -algo-selected-dark-glass: linear-gradient(to bottom right, rgba(220, 234, 255, 0.86), rgba(184, 208, 244, 0.72));
+    -algo-tint: #737CAE;
+    -algo-accent: #4D568A;
+    -algo-deep: #3B426E;
 }
 .overview-page .algo-node-astar,
 .overview-page .algo-node-srtf {
-    -algo-tint: #eadfff;
-    -algo-accent: #7045ad;
-    -algo-deep: #34234f;
-    -algo-selected-glass: linear-gradient(to bottom right, rgba(79, 40, 126, 0.88), rgba(64, 35, 108, 0.80));
-    -algo-selected-dark-glass: linear-gradient(to bottom right, rgba(234, 223, 255, 0.86), rgba(207, 183, 239, 0.72));
+    -algo-tint: #9180AC;
+    -algo-accent: #66568A;
+    -algo-deep: #4F416E;
 }
 .overview-page .algo-node-fcfs,
 .overview-page .algo-node-rr {
-    -algo-tint: #d9f2f0;
-    -algo-accent: #247b79;
-    -algo-deep: #153b40;
-    -algo-selected-glass: linear-gradient(to bottom right, rgba(16, 80, 81, 0.88), rgba(21, 69, 78, 0.80));
-    -algo-selected-dark-glass: linear-gradient(to bottom right, rgba(217, 242, 240, 0.86), rgba(171, 218, 216, 0.72));
+    -algo-tint: #7C8EA8;
+    -algo-accent: #536580;
+    -algo-deep: #3F4F69;
 }
 .overview-page .algo-node-sjf,
 .overview-page .algo-node-priority {
-    -algo-tint: #e1f2df;
-    -algo-accent: #3d794b;
-    -algo-deep: #233e2a;
-    -algo-selected-glass: linear-gradient(to bottom right, rgba(34, 78, 45, 0.88), rgba(29, 66, 43, 0.80));
-    -algo-selected-dark-glass: linear-gradient(to bottom right, rgba(225, 242, 223, 0.86), rgba(183, 217, 182, 0.72));
+    -algo-tint: #9887A2;
+    -algo-accent: #6F5D7E;
+    -algo-deep: #584764;
 }
 
 .overview-page .algorithm-node {
-    -algo-ink: -algo-accent;
-    -algo-bg: linear-gradient(to bottom right, derive(-algo-tint, 18%), -algo-tint);
-    -algo-bg-hover: linear-gradient(to bottom right, derive(-algo-tint, 30%), derive(-algo-tint, 6%));
-    -algo-bg-selected: -algo-selected-glass;
-    -algo-border-idle: linear-gradient(to bottom right, #ffffff, derive(-algo-tint, -18%));
-    -algo-border-hover: -algo-accent;
-    -node-glass-sheen: linear-gradient(to bottom right, rgba(255, 255, 255, 0.22), transparent);
+    -algo-ink: #FFFFFF;
+    -algo-bg: linear-gradient(to bottom, -algo-accent, -algo-tint);
+    -algo-bg-hover: linear-gradient(to bottom, derive(-algo-accent, 8%), derive(-algo-tint, 4%));
+    -algo-bg-selected: linear-gradient(to bottom, -algo-deep, derive(-algo-tint, -12%));
+    -algo-border-idle: linear-gradient(to bottom right, rgba(237, 237, 255, 0.70), rgba(222, 221, 245, 0.24) 52%, rgba(240, 230, 249, 0.48));
+    -algo-border-hover: #DCDFFF;
+    -node-glass-sheen: linear-gradient(to bottom right, rgba(244, 242, 255, 0.10), transparent 60%);
 }
 
 .theme-dark .overview-page .algorithm-node {
-    -algo-ink: -algo-tint;
-    -algo-bg: linear-gradient(to bottom right, derive(-algo-deep, 16%), -algo-deep);
-    -algo-bg-hover: linear-gradient(to bottom right, derive(-algo-deep, 30%), derive(-algo-deep, 10%));
-    -algo-bg-selected: -algo-selected-dark-glass;
-    -algo-border-idle: linear-gradient(to bottom right, derive(-algo-accent, 15%), -algo-deep);
-    -algo-border-hover: -algo-tint;
-    -node-glass-sheen: linear-gradient(to bottom right, rgba(255, 255, 255, 0.08), transparent);
+    -algo-border-idle: linear-gradient(to bottom right, rgba(237, 237, 255, 0.52), rgba(222, 221, 245, 0.18) 52%, rgba(240, 230, 249, 0.34));
+    -node-glass-sheen: linear-gradient(to bottom right, rgba(244, 242, 255, 0.06), transparent 60%);
 }
 
 /* Shared Algorithm Node Rules */
@@ -384,13 +372,20 @@
 
 .overview-page .algorithm-node:selected {
     -algo-ink: #ffffff;
-    -fx-background-color: -algo-bg-selected,
+    -algo-selection-shadow: rgba(55, 49, 92, 0.24);
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(245, 245, 255, 0.24), rgba(220, 220, 250, 0.10)),
+        -algo-bg-selected,
         radial-gradient(center 8% 0%, radius 90%, rgba(255, 255, 255, 0.12), transparent),
         linear-gradient(to bottom right, rgba(255, 255, 255, 0.04), transparent 48%, rgba(0, 0, 0, 0.06));
-    -fx-background-insets: 0, 1px, 1px;
-    -fx-background-radius: 14px, 13px, 13px;
+    -fx-background-insets: -2px, 0, 1px, 1px;
+    -fx-background-radius: 16px, 14px, 13px, 13px;
     -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.80), rgba(255, 255, 255, 0.30) 48%, rgba(255, 255, 255, 0.12));
-    -fx-effect: dropshadow(gaussian, rgba(35, 43, 78, 0.26), 14, 0.12, 0, 5);
+    -fx-border-width: 2px;
+    -fx-border-insets: -2px;
+    -fx-border-radius: 16px;
+    -fx-padding: 7px 3px;
+    -fx-effect: dropshadow(gaussian, -algo-selection-shadow, 12, 0.10, 0, 4);
 }
 
 .overview-page .algorithm-node:selected:hover {
@@ -398,8 +393,9 @@
 }
 .root.theme-dark .overview-page .algorithm-node:selected,
 .theme-dark .overview-page .algorithm-node:selected {
-    -algo-ink: -algo-deep;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.46), 12, 0.10, 0, 4);
+    -algo-ink: #FFFFFF;
+    -algo-selection-shadow: rgba(0, 0, 0, 0.34);
+    -fx-effect: dropshadow(gaussian, -algo-selection-shadow, 12, 0.10, 0, 4);
 }
 
 /* Additive focus indicator/ring for all tile states (including focused+selected, focused+hover) */
@@ -408,15 +404,35 @@
 }
 .root.theme-dark .overview-page .algorithm-node:focused,
 .theme-dark .overview-page .algorithm-node:focused {
-    -fx-effect: dropshadow(gaussian, -algo-tint, 4, 0.75, 0, 0);
+    -fx-effect: dropshadow(gaussian, #DCDFFF, 4, 0.75, 0, 0);
+}
+
+.overview-page .algorithm-node:selected:focused,
+.root.theme-dark .overview-page .algorithm-node:selected:focused,
+.theme-dark .overview-page .algorithm-node:selected:focused {
+    -fx-border-color: linear-gradient(to bottom right, #FFFFFF, rgba(231, 229, 255, 0.64) 48%, rgba(255, 255, 255, 0.40));
+    -fx-effect: dropshadow(gaussian, -algo-selection-shadow, 12, 0.10, 0, 4);
+}
+
+.theme-light .overview-page .algorithm-node:selected,
+.theme-light.overview-page .algorithm-node:selected {
+    -fx-border-color: linear-gradient(to bottom right, rgba(147, 159, 210, 0.96), rgba(102, 112, 174, 0.90) 48%, rgba(144, 126, 182, 0.90));
+}
+
+.theme-light .overview-page .algorithm-node:selected:hover,
+.theme-light.overview-page .algorithm-node:selected:hover,
+.theme-light .overview-page .algorithm-node:selected:focused,
+.theme-light.overview-page .algorithm-node:selected:focused {
+    -fx-border-color: linear-gradient(to bottom right, #DCE2FF, rgba(106, 116, 178, 0.98) 48%, rgba(148, 127, 190, 0.98));
 }
 
 /* A neutral translucent pane keeps the summary legible. */
 .overview-page .overview-detail-panel {
-    -fx-background-color: rgba(252, 250, 255, 0.76);
+    -overview-detail-tint: rgba(252, 250, 255, 0.76);
+    -fx-background-color: linear-gradient(to right, transparent, -overview-detail-tint 12%, -overview-detail-tint);
     -fx-background-radius: 0 18px 18px 0;
     -fx-border-radius: 0 18px 18px 0;
-    -fx-border-color: transparent transparent transparent -overview-feature-divider;
+    -fx-border-color: transparent;
     -fx-border-width: 0 0 0 1px;
     -fx-padding: 24px 28px;
     -fx-alignment: CENTER_LEFT;
@@ -424,13 +440,14 @@
 }
 .root.theme-dark .overview-page .overview-detail-panel,
 .theme-dark .overview-page .overview-detail-panel {
-    -fx-background-color: rgba(19, 21, 43, 0.14);
+    -overview-detail-tint: rgba(19, 21, 43, 0.14);
 }
 
 .overview-page .overview-feature-card.stacked .overview-detail-panel {
+    -fx-background-color: linear-gradient(to bottom, transparent, -overview-detail-tint 12%, -overview-detail-tint);
     -fx-background-radius: 0 0 18px 18px;
     -fx-border-radius: 0 0 18px 18px;
-    -fx-border-color: -overview-feature-divider transparent transparent transparent;
+    -fx-border-color: transparent;
     -fx-border-width: 1px 0 0 0;
     -fx-padding: 20px 24px;
 }

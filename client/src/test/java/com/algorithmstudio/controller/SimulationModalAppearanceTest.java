@@ -242,7 +242,7 @@ public class SimulationModalAppearanceTest {
                 surface.getBorder().getStrokes().get(0).getTopStroke(), "Reflective glass edge matches authentication");
         assertEquals(1, surface.getOpacity(), 0.001, "Only the background is translucent, keeping text crisp");
         List<String> sections = surface.getStyleClass().contains("comparison-modal-root")
-                ? List.of(".comparison-header", ".comparison-footer")
+                ? List.of(".comparison-header")
                 : List.of(".simulation-header", ".simulation-footer");
         for (String section : sections) {
             Region region = (Region) surface.lookup(section);
@@ -721,7 +721,7 @@ public class SimulationModalAppearanceTest {
     }
 
     @Test
-    @DisplayName("Comparison popup uses glass, removes the header and configuration strip, and preserves six results")
+    @DisplayName("Comparison popup has no footer or dividers and keeps all six result rows reachable")
     void testComparisonGlassAndResultsAtDesktopAndCompactSizes() throws Exception {
         for (String theme : List.of("light", "dark")) {
             for (int width : List.of(1360, 960)) {
@@ -732,6 +732,7 @@ public class SimulationModalAppearanceTest {
                         main.showView("cpu");
                         CpuComparisonModalController modal = main.openCpuComparisonModal(new Button());
                         assertNotNull(modal);
+                        assertEquals(List.of(modal.getBtnCloseHeader()), modal.getFocusableControls());
                         var snapshot = com.algorithmstudio.service.cpu.CpuComparisonSnapshot.captureFromCanonicalJson("""
                                 [
                                   {"name":"P1","arrival":0,"burst":5,"priority":2},
@@ -753,15 +754,39 @@ public class SimulationModalAppearanceTest {
                         assertNull(modal.getModalRoot().lookup("#lblModalSubtitle"));
                         assertNull(modal.getModalRoot().lookup(".comparison-title"));
                         assertNull(modal.getModalRoot().lookup(".comparison-config-strip"));
+                        assertNull(modal.getModalRoot().lookup(".comparison-footer"));
+                        assertTrue(modal.getModalRoot().lookupAll(".comparison-separator").isEmpty());
                         assertEquals(6, modal.getTableComparison().getItems().size());
                         assertEquals(6, modal.getRowsWaitContainer().getChildren().size());
                         assertEquals(6, modal.getRowsTurnaroundContainer().getChildren().size());
+                        assertEquals(List.of(modal.getBtnCloseHeader(), modal.getTableComparison()), modal.getFocusableControls());
                         Region header = (Region) modal.getModalRoot().lookup("#modalHeader");
                         assertTrue(header.getHeight() <= 48, "Results get a compact header containing only close");
                         assertNotNull(modal.getBtnCloseHeader().getGraphic());
+                        var scroll = modal.getReadyScrollPane();
+                        var table = modal.getTableComparison();
+                        var viewport = scroll.lookup(".viewport");
+                        if (width == 1360) {
+                            assertTrue(table.localToScene(table.getBoundsInLocal()).getMaxY()
+                                            <= viewport.localToScene(viewport.getBoundsInLocal()).getMaxY() + 1,
+                                    "All six ranking rows fit without a footer covering the desktop results");
+                        }
+                        scroll.setVvalue(1);
+                        scene.getRoot().layout();
+                        assertTrue(table.localToScene(table.getBoundsInLocal()).getMaxY()
+                                        <= viewport.localToScene(viewport.getBoundsInLocal()).getMaxY() + 1,
+                                "The last ranking row remains reachable at every window size");
+                        scroll.setVvalue(0);
+                        scene.getRoot().layout();
                         File file = new File(getTargetOutputDir(), "comparison-glass-" + theme + "-" + width + ".png");
                         ImageIO.write(SwingFXUtils.fromFXImage(scene.snapshot(null), null), "png", file);
-                        main.closeModal();
+                        if (width == 1360) {
+                            modal.getBtnCloseHeader().fire();
+                        } else {
+                            modal.getModalRoot().fireEvent(new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.ESCAPE,
+                                    false, false, false, false));
+                        }
+                        assertFalse(main.isCpuComparisonModalActive());
                         assertFalse(main.getModalOverlay().getStyleClass().contains("glass-modal-backdrop"));
                         assertNull(main.getPrimaryShell().getEffect());
                     });

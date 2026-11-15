@@ -12,13 +12,7 @@
     <VBox fx:id="accountContainer" styleClass="account-container" maxWidth="1120" spacing="20">
         <!-- Header -->
         <VBox styleClass="account-header" spacing="6" maxWidth="Infinity">
-            <HBox styleClass="account-header-row" alignment="CENTER_LEFT" spacing="12">
-                <Label text="Tài khoản" styleClass="h1" />
-                <Region HBox.hgrow="ALWAYS" />
-                <HBox fx:id="badgeAccountState" styleClass="badge, success" spacing="6" alignment="CENTER">
-                    <Label fx:id="lblAccountBadge" text="Đang hoạt động" />
-                </HBox>
-            </HBox>
+            <Label text="Tài khoản" styleClass="h1" />
             <Label text="Quản lý hồ sơ và phiên làm việc."
                    styleClass="subtitle" wrapText="true" />
         </VBox>
@@ -47,7 +41,7 @@
                             <Label fx:id="accountDisplayHandle" text="@demo" styleClass="account-display-handle, mono-font" wrapText="true" maxWidth="Infinity" minHeight="-Infinity" />
                         </VBox>
                         <HBox fx:id="identityActionsBox" styleClass="identity-actions-box" spacing="8" alignment="CENTER_RIGHT" GridPane.columnIndex="2" GridPane.rowIndex="0">
-                            <Button fx:id="btnChangePassword" text="Chỉnh sửa mật khẩu" styleClass="btn-mint-action" accessibleText="Chỉnh sửa mật khẩu tài khoản">
+                            <Button fx:id="btnChangePassword" text="" styleClass="btn-mint-action, btn-icon-only" minWidth="36" prefWidth="36" maxWidth="36" accessibleText="Chỉnh sửa mật khẩu tài khoản">
                                 <tooltip>
                                     <Tooltip text="Mở cửa sổ thay đổi mật khẩu tài khoản" />
                                 </tooltip>
@@ -97,44 +91,6 @@
                     </VBox>
                 </VBox>
 
-                <!-- Usage Card Section Header & Surface -->
-                <VBox styleClass="account-section-header, usage-section-header" spacing="2">
-                    <HBox alignment="CENTER_LEFT" spacing="10">
-                        <Label text="Số lượng sử dụng" styleClass="account-section-title" />
-                        <Region HBox.hgrow="ALWAYS" />
-                        <HBox fx:id="usageTotalBadge" styleClass="badge, account-usage-total-badge" alignment="CENTER" visible="false" managed="false">
-                            <Label fx:id="lblUsageTotal" text="0 lượt" styleClass="account-usage-total-text" />
-                        </HBox>
-                    </HBox>
-                </VBox>
-
-                <VBox fx:id="usageCard" styleClass="account-surface, usage-card" spacing="12">
-                    <!-- Loading state -->
-                    <VBox fx:id="usageLoadingBox" alignment="CENTER" spacing="10" minHeight="160" visible="false" managed="false">
-                        <ProgressIndicator fx:id="usageLoadingSpinner" maxWidth="28" maxHeight="28" />
-                        <Label text="Đang tải dữ liệu sử dụng..." styleClass="account-usage-status-text" />
-                    </VBox>
-
-                    <!-- Error state -->
-                    <VBox fx:id="usageErrorBox" alignment="CENTER" spacing="10" minHeight="160" visible="false" managed="false">
-                        <Label fx:id="lblUsageError" text="Không thể tải dữ liệu sử dụng." styleClass="account-usage-error-text" wrapText="true" textAlignment="CENTER" />
-                        <Button fx:id="btnRetryUsage" text="Thử lại" styleClass="btn-mint-action" />
-                    </VBox>
-
-                    <!-- Guest / unauthenticated state -->
-                    <VBox fx:id="usageGuestBox" alignment="CENTER" spacing="10" minHeight="160" visible="false" managed="false">
-                        <Label text="Vui lòng đăng nhập để xem thống kê sử dụng." styleClass="account-usage-status-text" wrapText="true" textAlignment="CENTER" />
-                    </VBox>
-
-                    <!-- Content box (Chart + Note) -->
-                    <VBox fx:id="usageContentBox" spacing="10">
-                        <StackPane fx:id="chartContainer" minHeight="180" VBox.vgrow="ALWAYS" />
-                        <HBox fx:id="usageNoteBox" styleClass="account-note-box, usage-note-box" alignment="CENTER_LEFT" spacing="8">
-                            <Label text="* Dữ liệu thống kê bắt đầu được ghi nhận từ khi tính năng ra mắt."
-                                   styleClass="account-note-text, usage-note-text" wrapText="true" HBox.hgrow="ALWAYS" />
-                        </HBox>
-                    </VBox>
-                </VBox>
             </VBox>
 
             <!-- Right Column: Session & Security (~40%) -->
@@ -153,7 +109,7 @@
                     <HBox styleClass="account-session-row" alignment="CENTER_LEFT" spacing="12">
                         <Label text="Trạng thái xác thực" styleClass="account-session-title" minWidth="130" prefWidth="140" />
                         <Region HBox.hgrow="ALWAYS" />
-                        <Label fx:id="accountSessionState" text="Đang hoạt động" styleClass="account-field-value" wrapText="true" textAlignment="RIGHT" alignment="CENTER_RIGHT" />
+                        <Label fx:id="accountSessionState" text="Chưa xác thực" styleClass="account-field-value" wrapText="true" textAlignment="RIGHT" alignment="CENTER_RIGHT" />
                     </HBox>
 
                     <HBox styleClass="account-session-row" alignment="CENTER_LEFT" spacing="12">
@@ -171,12 +127,67 @@
                     </HBox>
                 </VBox>
 
-                <!-- System Notice / Note Box -->
-                <HBox fx:id="accountNoteBox" styleClass="account-note-box" alignment="CENTER_LEFT" spacing="12">
-                    <Label text="Dữ liệu tài khoản được duy trì và đồng bộ trong suốt phiên làm việc."
-                           styleClass="account-note-text" wrapText="true" HBox.hgrow="ALWAYS" />
-                </HBox>
             </VBox>
         </HBox>
+        <VBox fx:id="usageSection" styleClass="account-section" spacing="10" maxWidth="Infinity">
+            <!-- Weekly usage across the full account width -->
+            <VBox styleClass="account-section-header, usage-section-header" spacing="2">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label text="Số lượng sử dụng" styleClass="account-section-title" />
+                    <Region HBox.hgrow="ALWAYS" />
+                    <HBox fx:id="usageTotalBadge" styleClass="badge, account-usage-total-badge" alignment="CENTER" visible="false" managed="false">
+                        <Label fx:id="lblUsageTotal" text="0 lượt" styleClass="account-usage-total-text" />
+                    </HBox>
+                </HBox>
+            </VBox>
+
+            <VBox fx:id="usageCard" styleClass="account-surface, usage-card" spacing="12">
+                <!-- Loading state -->
+                <VBox fx:id="usageLoadingBox" alignment="CENTER" spacing="10" minHeight="160" visible="false" managed="false">
+                    <ProgressIndicator fx:id="usageLoadingSpinner" maxWidth="28" maxHeight="28" />
+                    <Label text="Đang tải dữ liệu sử dụng..." styleClass="account-usage-status-text" />
+                </VBox>
+
+                <!-- Error state -->
+                <VBox fx:id="usageErrorBox" alignment="CENTER" spacing="10" minHeight="160" visible="false" managed="false">
+                    <Label fx:id="lblUsageError" text="Không thể tải dữ liệu sử dụng." styleClass="account-usage-error-text" wrapText="true" textAlignment="CENTER" />
+                    <Button fx:id="btnRetryUsage" text="Thử lại" styleClass="btn-mint-action" />
+                </VBox>
+
+                <!-- Guest / unauthenticated state -->
+                <VBox fx:id="usageGuestBox" alignment="CENTER" spacing="10" minHeight="160" visible="false" managed="false">
+                    <Label text="Vui lòng đăng nhập để xem thống kê sử dụng." styleClass="account-usage-status-text" wrapText="true" textAlignment="CENTER" />
+                </VBox>
+
+                <!-- Chart and summary share the same loaded-data state -->
+                <VBox fx:id="usageContentBox" spacing="10">
+                    <GridPane fx:id="usageStatsGrid" hgap="24" vgap="20" minWidth="0">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="75" minWidth="0" hgrow="ALWAYS" />
+                            <ColumnConstraints percentWidth="25" minWidth="0" hgrow="ALWAYS" />
+                        </columnConstraints>
+                        <StackPane fx:id="chartContainer" minWidth="0" minHeight="220" prefHeight="220" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                        <GridPane fx:id="usageSummary" styleClass="usage-summary" vgap="14" hgap="16" minWidth="0" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="100" minWidth="0" hgrow="ALWAYS" />
+                            </columnConstraints>
+                            <VBox styleClass="usage-summary-item" spacing="4" minWidth="0" GridPane.rowIndex="0">
+                                <Label text="Trung bình/ngày" styleClass="usage-summary-label" wrapText="true" minHeight="-Infinity" />
+                                <Label fx:id="lblUsageAverage" text="—" styleClass="usage-summary-value" wrapText="true" minHeight="-Infinity" />
+                            </VBox>
+                            <VBox styleClass="usage-summary-item" spacing="4" minWidth="0" GridPane.rowIndex="1">
+                                <Label text="Số ngày có hoạt động" styleClass="usage-summary-label" wrapText="true" minHeight="-Infinity" />
+                                <Label fx:id="lblUsageActiveDays" text="—" styleClass="usage-summary-value" wrapText="true" minHeight="-Infinity" />
+                            </VBox>
+                            <VBox styleClass="usage-summary-item" spacing="4" minWidth="0" GridPane.rowIndex="2">
+                                <Label text="Ngày sử dụng nhiều nhất" styleClass="usage-summary-label" wrapText="true" minHeight="-Infinity" />
+                                <Label fx:id="lblUsagePeakDay" text="—" styleClass="usage-summary-value" wrapText="true" minHeight="-Infinity" />
+                                <Label fx:id="lblUsagePeakCount" text="Chưa có lượt sử dụng" styleClass="usage-summary-label" wrapText="true" minHeight="-Infinity" />
+                            </VBox>
+                        </GridPane>
+                    </GridPane>
+                </VBox>
+            </VBox>
+        </VBox>
     </VBox>
 </VBox>

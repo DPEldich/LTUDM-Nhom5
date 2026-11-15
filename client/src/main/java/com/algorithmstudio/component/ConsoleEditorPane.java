@@ -68,6 +68,14 @@ public class ConsoleEditorPane extends VBox {
     private boolean consoleModeActive = false;
     private boolean userCollapsedErrorList = false;
     private Consumer<String> sidebarFieldFocusHandler;
+    private boolean repaintPending;
+    private final Runnable postLayoutRepaint = () -> {
+        if (consoleModeActive && repaintPending) {
+            repaintPending = false;
+            repaintGutter();
+            repaintHighlights();
+        }
+    };
 
     private static class ResizableCanvas extends Canvas {
         ResizableCanvas(double width, double height) {
@@ -215,7 +223,7 @@ public class ConsoleEditorPane extends VBox {
         // Synchronize gutter and highlight overlay with TextArea events
         gutterCanvas.heightProperty().bind(editor.heightProperty());
         editor.scrollTopProperty().addListener((obs, oldVal, newVal) -> repaintAll());
-        editor.scrollLeftProperty().addListener((obs, oldVal, newVal) -> repaintHighlights());
+        editor.scrollLeftProperty().addListener((obs, oldVal, newVal) -> repaintAll());
         editor.textProperty().addListener((obs, oldVal, newVal) -> repaintAll());
         editor.widthProperty().addListener((obs, oldVal, newVal) -> repaintAll());
         editor.heightProperty().addListener((obs, oldVal, newVal) -> repaintAll());
@@ -223,7 +231,9 @@ public class ConsoleEditorPane extends VBox {
 
         // Repaint when scene is set or layout pulses
         this.sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (oldScene != null) oldScene.removePostLayoutPulseListener(postLayoutRepaint);
             if (newScene != null) {
+                newScene.addPostLayoutPulseListener(postLayoutRepaint);
                 Platform.runLater(this::repaintAll);
             }
         });
@@ -623,6 +633,8 @@ public class ConsoleEditorPane extends VBox {
 
     public void repaintAll() {
         if (!consoleModeActive) return;
+        // CSS, floating-label padding and scroll offsets may settle after the triggering property change.
+        repaintPending = true;
         repaintGutter();
         repaintHighlights();
     }
@@ -745,6 +757,8 @@ public class ConsoleEditorPane extends VBox {
             PathElement[] elements = textNode.rangeShape(startChar, endChar);
             if (elements != null && elements.length > 0) {
                 Path p = new Path(elements);
+                p.setFill(Color.BLACK);
+                p.setStroke(null);
                 Bounds localBounds = p.getLayoutBounds();
                 Bounds sceneBounds = textNode.localToScene(localBounds);
                 Bounds canvasBounds = highlightCanvas.sceneToLocal(sceneBounds);
@@ -780,13 +794,10 @@ public class ConsoleEditorPane extends VBox {
         if (lineNumber < 1 || lineNumber > lineStarts.size()) return null;
 
         int lineStart = lineStarts.get(lineNumber - 1);
-        int lineEnd = (lineNumber < lineStarts.size()) ? lineStarts.get(lineNumber) : text.length();
-
-        // 1. Range shape of first char(s) on line mapped to gutter coordinates
+        // 1. A caret also has correct row geometry for blank and trailing empty lines.
         Text textNode = getTextNode();
-        if (textNode != null && lineStart < text.length()) {
-            int probeEnd = Math.max(lineStart + 1, Math.min(lineEnd, lineStart + 2));
-            PathElement[] elements = textNode.rangeShape(lineStart, probeEnd);
+        if (textNode != null) {
+            PathElement[] elements = textNode.caretShape(lineStart, true);
             if (elements != null && elements.length > 0) {
                 Path p = new Path(elements);
                 Bounds sc = textNode.localToScene(p.getLayoutBounds());
@@ -908,7 +919,13 @@ public class ConsoleEditorPane extends VBox {
     }
 
     private Text getTextNode() {
-        return (Text) editor.lookup(".text");
+        // The skin also contains a hidden prompt Text; its geometry is not the editor's text layout.
+        for (Node node : editor.lookupAll(".text")) {
+            if (node instanceof Text text && text.isVisible() && Objects.equals(text.getText(), editor.getText())) {
+                return text;
+            }
+        }
+        return null;
     }
 
     private boolean isDarkTheme() {

@@ -693,15 +693,10 @@ public class DialogUi01Test {
                     // Check bounds & width
                     assertTrue(card.getWidth() >= 240 && card.getWidth() <= 320, "Popup card width must be 240-320px, was: " + card.getWidth());
 
-                    // Check background color
-                    if (card.getBackground() != null && !card.getBackground().getFills().isEmpty()) {
-                        String hex = getHexColor(card.getBackground().getFills().get(0).getFill());
-                        if ("light".equals(theme)) {
-                            assertEquals("#e6e9ee", hex.toLowerCase());
-                        } else {
-                            assertEquals("#0a0c21", hex.toLowerCase());
-                        }
-                    }
+                    // The glass tint replaces the old opaque surface in both themes.
+                    var tint = assertInstanceOf(javafx.scene.paint.LinearGradient.class,
+                            card.getBackground().getFills().get(0).getFill());
+                    assertTrue(tint.getStops().stream().allMatch(stop -> stop.getColor().getOpacity() >= 0.86));
 
                     // Keyboard nav: ESCAPE hides
                     card.fireEvent(new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.ESCAPE, false, false, false, false));

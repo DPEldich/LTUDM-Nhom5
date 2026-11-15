@@ -35,7 +35,7 @@ public final class CpuComparisonLifecycleReviewRunner extends Application {
     private void review() throws Exception {
         fx(() -> {
             try {
-                AppState.getInstance().setCurrentUser(AppState.getInstance().findUser("demo"));
+                AppState.getInstance().setCurrentUser(new User("demo", "", "Demo User", "other", null));
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/main.fxml"));
                 scene = new Scene(loader.load(),1366,768); main=loader.getController();
                 ThemeManager.setScene(scene); window.setScene(scene); window.show(); main.showView("cpu");
@@ -44,7 +44,7 @@ public final class CpuComparisonLifecycleReviewRunner extends Application {
         });
         await(() -> !cpu.isBusy());
         CpuResponse[] mainResult={null}; fx(() -> mainResult[0]=cpu.getCurrentResponse());
-        for (String route : new String[]{"header","footer","escape","main","navigation","hide"}) {
+        for (String route : new String[]{"header","escape","main","navigation","hide"}) {
             CountDownLatch started=new CountDownLatch(1), interrupted=new CountDownLatch(1);
             fx(() -> {
                 cpu.setComparisonServiceForTesting(new DefaultCpuComparisonService(request -> {
@@ -63,7 +63,7 @@ public final class CpuComparisonLifecycleReviewRunner extends Application {
                 var modal=main.getCpuComparisonModalController();
                 require(scene.getFocusOwner()==modal.getBtnCloseHeader(),route+": initial loading focus is X");
                 Event.fireEvent(scene.getFocusOwner(),new KeyEvent(KeyEvent.KEY_PRESSED,"","",KeyCode.TAB,false,false,false,false));
-                require(scene.getFocusOwner()==modal.getBtnModalClose(),route+": loading Tab reaches footer close");
+                require(scene.getFocusOwner()==modal.getBtnCloseHeader(),route+": loading Tab stays on header close");
                 Event.fireEvent(scene.getFocusOwner(),new KeyEvent(KeyEvent.KEY_PRESSED,"","",KeyCode.TAB,true,false,false,false));
                 require(scene.getFocusOwner()==modal.getBtnCloseHeader(),route+": ShiftTab returns to X");
                 long before=cpu.getExecutionVersion();
@@ -76,7 +76,6 @@ public final class CpuComparisonLifecycleReviewRunner extends Application {
                 var modal=main.getCpuComparisonModalController();
                 switch(route) {
                     case "header" -> modal.getBtnCloseHeader().fire();
-                    case "footer" -> modal.getBtnModalClose().fire();
                     case "escape" -> Event.fireEvent(scene.getFocusOwner(),new KeyEvent(KeyEvent.KEY_PRESSED,"","",KeyCode.ESCAPE,false,false,false,false));
                     case "navigation" -> main.showView("graph");
                     case "hide" -> window.hide();

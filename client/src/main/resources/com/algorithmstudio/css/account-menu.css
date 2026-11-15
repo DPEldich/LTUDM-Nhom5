@@ -1,11 +1,14 @@
 /* =============================================================================
    ALGORITHM STUDIO — ACCOUNT MENU POPUP STYLESHEET (ACCOUNT-MENU.CSS)
    Architecture: Dialog UI Phase DIALOG-UI-01
-   Design Language: Soft Profile Floating Card, Rounded 20px, Subtle Shadow
-   Palette Contract:
-     - Light: Surface #E6E9EE, Foreground #5A6399
-     - Dark:  Surface #0A0C21, Foreground #B6BCD4
+   Design Language: Frosted Liquid Glass, Rounded 20px, Reflective Rim
+   A blurred owner snapshot sits beneath the readable, high-opacity glass tint.
    ============================================================================= */
+
+/* The themed Popup Scene must not paint a rectangular surface behind the rounded card. */
+.account-menu-popup-root {
+    -fx-background-color: transparent;
+}
 
 /* -----------------------------------------------------------------------------
    1. Popup Card Container (Supports self-root and descendant classes)
@@ -15,25 +18,31 @@
 .theme-light .account-menu-card {
     -color-fg-default: #5A6399;
     -color-danger: #C72E0F;
-    -fx-background-color: #E6E9EE;
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(241, 247, 255, 0.92), rgba(231, 234, 246, 0.86) 58%, rgba(244, 235, 245, 0.90)),
+        radial-gradient(center 4% 0%, radius 90%, rgba(255, 255, 255, 0.42), transparent),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.24), transparent 38%, rgba(255, 255, 255, 0.10));
     -fx-background-radius: 20px;
     -fx-border-radius: 20px;
-    -fx-border-color: #CBD2DE;
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.98), rgba(156, 173, 209, 0.60) 55%, rgba(255, 255, 255, 0.84));
     -fx-border-width: 1px;
     -fx-padding: 12px;
     -fx-min-width: 240px;
     -fx-pref-width: 260px;
     -fx-max-width: 320px;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 24, 0, 0, 6);
+    -fx-effect: dropshadow(gaussian, rgba(49, 58, 91, 0.22), 24, 0, 0, 6);
 }
 
 .account-menu-card.theme-dark,
 .theme-dark .account-menu-card {
     -color-fg-default: #B6BCD4;
     -color-danger: #E05252;
-    -fx-background-color: #0A0C21;
-    -fx-border-color: #2C3352;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.65), 28, 0, 0, 8);
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(30, 39, 65, 0.92), rgba(17, 22, 42, 0.88) 58%, rgba(35, 28, 49, 0.90)),
+        radial-gradient(center 4% 0%, radius 90%, rgba(196, 216, 255, 0.14), transparent),
+        linear-gradient(to bottom, rgba(220, 232, 255, 0.07), transparent 38%, rgba(210, 197, 235, 0.04));
+    -fx-border-color: linear-gradient(to bottom right, rgba(220, 232, 255, 0.54), rgba(118, 135, 181, 0.26) 55%, rgba(203, 190, 227, 0.38));
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.42), 28, 0, 0, 8);
 }
 
 /* -----------------------------------------------------------------------------
@@ -87,7 +96,7 @@
     -fx-font-family: "Segoe UI", -apple-system, system-ui, sans-serif;
     -fx-font-size: 14px;
     -fx-font-weight: bold;
-    -fx-text-fill: #5A6399;
+    -fx-text-fill: #4D5886;
     -fx-wrap-text: true;
     -fx-min-width: 0;
 }
@@ -100,13 +109,13 @@
 .account-menu-subtitle {
     -fx-font-family: "Segoe UI", -apple-system, system-ui, sans-serif;
     -fx-font-size: 12px;
-    -fx-text-fill: #69719D;
+    -fx-text-fill: #5F678F;
     -fx-min-width: 0;
 }
 
 .account-menu-card.theme-dark .account-menu-subtitle,
 .theme-dark .account-menu-subtitle {
-    -fx-text-fill: #8E96B5;
+    -fx-text-fill: #A9B3CF;
 }
 
 /* -----------------------------------------------------------------------------
@@ -116,13 +125,12 @@
     -fx-min-height: 1px;
     -fx-pref-height: 1px;
     -fx-max-height: 1px;
-    -fx-background-color: #CBD2DE;
-    -fx-opacity: 0.8;
+    -fx-background-color: rgba(111, 129, 171, 0.26);
 }
 
 .account-menu-card.theme-dark .account-menu-separator,
 .theme-dark .account-menu-separator {
-    -fx-background-color: #2C3352;
+    -fx-background-color: rgba(190, 207, 244, 0.18);
 }
 
 /* -----------------------------------------------------------------------------
@@ -146,13 +154,14 @@
     -fx-font-family: "Segoe UI", -apple-system, system-ui, sans-serif;
     -fx-font-size: 13px;
     -fx-font-weight: 500;
-    -fx-text-fill: #5A6399;
+    -fx-text-fill: #4D5886;
     -fx-graphic-text-gap: 12px;
     -fx-cursor: hand;
 }
 
 .account-menu-item:hover {
-    -fx-background-color: rgba(90, 99, 153, 0.12);
+    -fx-background-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.60), rgba(168, 185, 224, 0.24));
+    -fx-border-color: rgba(126, 146, 191, 0.35);
 }
 
 .account-menu-item:pressed {
@@ -171,7 +180,8 @@
 
 .account-menu-card.theme-dark .account-menu-item:hover,
 .theme-dark .account-menu-item:hover {
-    -fx-background-color: rgba(182, 188, 212, 0.12);
+    -fx-background-color: linear-gradient(to bottom right, rgba(216, 231, 255, 0.16), rgba(142, 166, 218, 0.08));
+    -fx-border-color: rgba(203, 220, 255, 0.26);
 }
 
 .account-menu-card.theme-dark .account-menu-item:pressed,
@@ -219,7 +229,7 @@
 
 .account-menu-card.theme-dark .account-menu-item-danger,
 .theme-dark .account-menu-item-danger {
-    -fx-text-fill: #E05252;
+    -fx-text-fill: #F48782;
 }
 
 .account-menu-card.theme-dark .account-menu-item-danger:hover,
@@ -234,6 +244,6 @@
 
 .account-menu-card.theme-dark .account-menu-item-danger:focused,
 .theme-dark .account-menu-item-danger:focused {
-    -fx-border-color: #E05252;
+    -fx-border-color: #F48782;
     -fx-background-color: rgba(224, 82, 82, 0.08);
 }

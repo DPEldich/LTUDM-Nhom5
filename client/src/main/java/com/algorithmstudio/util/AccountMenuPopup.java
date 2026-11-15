@@ -7,11 +7,16 @@ import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
+import javafx.scene.SnapshotParameters;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.effect.GaussianBlur;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
 import javafx.stage.Popup;
 import javafx.stage.Screen;
 import javafx.stage.Window;
@@ -33,6 +38,8 @@ public class AccountMenuPopup {
 
     private final Popup popup;
     private final VBox rootCard;
+    private final ImageView backdrop = new ImageView();
+    private final StackPane glassLayer = new StackPane(backdrop);
     private final javafx.scene.Parent popupRoot;
     private final List<Button> actionButtons = new ArrayList<>();
     private Node anchorNode;
@@ -45,11 +52,29 @@ public class AccountMenuPopup {
 
         this.rootCard = new VBox();
         this.rootCard.getStyleClass().add("account-menu-card");
-        this.popup.getContent().add(this.rootCard);
+        backdrop.getStyleClass().add("account-menu-backdrop");
+        backdrop.setEffect(new GaussianBlur(18));
+        backdrop.fitWidthProperty().bind(glassLayer.widthProperty().add(36));
+        backdrop.fitHeightProperty().bind(glassLayer.heightProperty().add(36));
+        glassLayer.setManaged(false);
+        glassLayer.setMouseTransparent(true);
+        Rectangle glassClip = new Rectangle();
+        glassClip.widthProperty().bind(glassLayer.widthProperty());
+        glassClip.heightProperty().bind(glassLayer.heightProperty());
+        glassClip.setArcWidth(40);
+        glassClip.setArcHeight(40);
+        glassLayer.setClip(glassClip);
+        this.popup.getContent().add(new StackPane(glassLayer, rootCard));
         // Button skins may calculate icon CSS before the card's own CSS pass.
         // Theme the Popup Scene root so lookups are already available above them.
         this.popupRoot = this.popup.getScene().getRoot();
+        this.popupRoot.getStyleClass().add("account-menu-popup-root");
         ThemeManager.registerSurface(this.popupRoot);
+        this.popupRoot.getStyleClass().addListener((javafx.collections.ListChangeListener<String>) change -> {
+            if (popup.isShowing()) Platform.runLater(() -> {
+                if (popup.isShowing()) updateBackdrop();
+            });
+        });
 
         // Escape key handling and focus restoration
         this.rootCard.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
@@ -66,6 +91,7 @@ public class AccountMenuPopup {
         });
 
         this.popup.setOnHidden(event -> {
+            backdrop.setImage(null);
             // Restore focus to anchor ONLY if the popup was dismissed by Escape or clicking outside
             // (i.e., not when an item action was selected, which might have opened a dialog or navigated)
             if (!itemActionTriggered && anchorNode != null) {
@@ -236,13 +262,32 @@ public class AccountMenuPopup {
 
         popup.setX(targetX);
         popup.setY(targetY);
+        updateBackdrop();
 
         // Focus first action item
         Platform.runLater(() -> {
-            if (!actionButtons.isEmpty()) {
+            if (popup.isShowing() && !actionButtons.isEmpty()) {
                 actionButtons.get(0).requestFocus();
             }
         });
+    }
+
+    private void updateBackdrop() {
+        if (anchorNode == null || anchorNode.getScene() == null) return;
+        popupRoot.applyCss();
+        popupRoot.layout();
+        javafx.scene.Parent ownerRoot = anchorNode.getScene().getRoot();
+        Point2D origin = rootCard.localToScreen(0, 0);
+        if (origin == null) return;
+        Point2D local = ownerRoot.screenToLocal(origin);
+        if (local == null) return;
+        glassLayer.resizeRelocate(rootCard.getLayoutX(), rootCard.getLayoutY(), rootCard.getWidth(), rootCard.getHeight());
+        SnapshotParameters parameters = new SnapshotParameters();
+        parameters.setFill(Color.TRANSPARENT);
+        parameters.setViewport(new Rectangle2D(local.getX() - 18, local.getY() - 18,
+                rootCard.getWidth() + 36, rootCard.getHeight() + 36));
+        // Blur a padded owner snapshot beneath the tint, keeping menu text and icons sharp.
+        backdrop.setImage(ownerRoot.snapshot(parameters, null));
     }
 
     private Button createItem(String text, String iconName, boolean isDanger, Runnable action) {

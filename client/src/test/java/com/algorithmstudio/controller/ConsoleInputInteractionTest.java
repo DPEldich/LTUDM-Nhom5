@@ -668,10 +668,14 @@ public class ConsoleInputInteractionTest {
                 assertTrue(bounds.getWidth() > 0, "Token highlight width must be positive");
                 assertTrue(bounds.getHeight() > 0, "Token highlight height must be positive");
 
-                javafx.scene.text.Text renderedText = (javafx.scene.text.Text) fix.shell.getEditorControl().lookup(".text");
+                javafx.scene.text.Text renderedText = fix.shell.getEditorControl().lookupAll(".text").stream()
+                        .filter(node -> node instanceof javafx.scene.text.Text text && text.getText().equals(fix.shell.getEditorText()))
+                        .map(node -> (javafx.scene.text.Text) node).findFirst().orElseThrow();
                 assertNotNull(renderedText);
                 javafx.scene.shape.Path expectedShape = new javafx.scene.shape.Path(
                         renderedText.rangeShape(endpointDiag.startChar(), endpointDiag.endChar()));
+                expectedShape.setFill(javafx.scene.paint.Color.BLACK);
+                expectedShape.setStroke(null);
                 javafx.scene.canvas.Canvas highlight = (javafx.scene.canvas.Canvas) pane.lookup(".console-highlight-canvas");
                 javafx.geometry.Bounds expected = highlight.sceneToLocal(
                         renderedText.localToScene(expectedShape.getLayoutBounds()));

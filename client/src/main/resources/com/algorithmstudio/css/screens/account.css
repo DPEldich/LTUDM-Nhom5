@@ -382,6 +382,7 @@
 }
 
 .account-workspace .btn-mint-action.btn-icon-only,
+.account-workspace #btnChangePassword.btn-icon-only,
 .account-workspace .identity-actions-box #btnEditProfile.btn-icon-only {
     -fx-min-width: 36px;
     -fx-pref-width: 36px;
@@ -686,6 +687,36 @@
 .account-workspace .usage-card {
     -fx-padding: 16px 20px;
     -fx-spacing: 12px;
+}
+
+.account-workspace .usage-summary {
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 4px 0;
+}
+
+.account-workspace .usage-summary-item {
+    -fx-alignment: CENTER_LEFT;
+}
+
+.account-workspace .usage-summary-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: #646D8E;
+}
+
+.account-workspace .usage-summary-value {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #4F598B;
+}
+
+.theme-dark .account-workspace .usage-summary-label,
+.theme-dark.account-workspace .usage-summary-label {
+    -fx-text-fill: #9EA8C5;
+}
+
+.theme-dark .account-workspace .usage-summary-value,
+.theme-dark.account-workspace .usage-summary-value {
+    -fx-text-fill: #D2D8EE;
 }
 
 .account-workspace .account-usage-total-badge {

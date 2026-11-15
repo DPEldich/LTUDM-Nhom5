@@ -164,6 +164,49 @@ class SurfaceThemeLookupTest {
                         SVGPath danger = (SVGPath) card.lookup(".icon-danger .icon-svg");
                         assertNotNull(danger);
                         assertEquals(Color.web(theme.equals("light") ? "#C72E0F" : "#E05252"), danger.getStroke());
+                        Region material = (Region) card.getParent();
+                        javafx.scene.image.ImageView backing = (javafx.scene.image.ImageView) material.lookup(".account-menu-backdrop");
+                        assertNotNull(backing.getImage(), "Opening the menu captures its owner backdrop");
+                        assertInstanceOf(javafx.scene.effect.GaussianBlur.class, backing.getEffect());
+                        assertInstanceOf(javafx.scene.effect.DropShadow.class, card.getEffect(), "Only the backing image is blurred");
+                        assertEquals(1, card.getOpacity());
+                        var tint = assertInstanceOf(javafx.scene.paint.LinearGradient.class,
+                                ((Region) card).getBackground().getFills().get(0).getFill());
+                        assertTrue(tint.getStops().stream().allMatch(stop -> stop.getColor().getOpacity() >= 0.86),
+                                "The frosted tint stays opaque enough for readable text");
+                        var snapshotParameters = new javafx.scene.SnapshotParameters();
+                        snapshotParameters.setFill(Color.TRANSPARENT);
+                        snapshotParameters.setViewport(new javafx.geometry.Rectangle2D(0, 0, material.getWidth(), material.getHeight()));
+                        var rendered = material.snapshot(snapshotParameters, null);
+                        var popupParameters = new javafx.scene.SnapshotParameters();
+                        popupParameters.setFill(Color.TRANSPARENT);
+                        var popupImage = card.getScene().getRoot().snapshot(popupParameters, null);
+                        for (int x : new int[]{0, (int) popupImage.getWidth() - 1}) {
+                            for (int y : new int[]{0, (int) popupImage.getHeight() - 1}) {
+                                assertTrue(popupImage.getPixelReader().getColor(x, y).getOpacity() < 0.1,
+                                        "The full popup window must have transparent corners in " + theme);
+                            }
+                        }
+                        for (String selector : List.of(".account-menu-name", ".account-menu-subtitle", ".account-menu-item", ".account-menu-item-danger")) {
+                            for (var node : card.lookupAll(selector)) {
+                                Labeled label = (Labeled) node;
+                                var point = material.sceneToLocal(label.localToScene(0, label.getLayoutBounds().getHeight() / 2));
+                                Color background = rendered.getPixelReader().getColor((int) material.getWidth() - 20, (int) point.getY());
+                                double fg = luminance((Color) label.getTextFill());
+                                double bg = luminance(background);
+                                double contrast = (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+                                assertTrue(contrast >= 4.5,
+                                        theme + " " + label.getText() + " glass contrast: " + contrast + " on " + background);
+                            }
+                        }
+                        java.io.File directory = new java.io.File("target/account-glass");
+                        assertTrue(directory.exists() || directory.mkdirs());
+                        try {
+                            assertTrue(javax.imageio.ImageIO.write(javafx.embed.swing.SwingFXUtils.fromFXImage(rendered, null), "png",
+                                    new java.io.File(directory, theme + "-menu.png")));
+                            assertTrue(javax.imageio.ImageIO.write(javafx.embed.swing.SwingFXUtils.fromFXImage(popupImage, null), "png",
+                                    new java.io.File(directory, theme + "-menu-window.png")));
+                        } catch (java.io.IOException e) { throw new RuntimeException(e); }
                     });
                     fx(() -> stage[0].getScene().getRoot().applyCss());
                     fx(() -> trigger[0].fire());

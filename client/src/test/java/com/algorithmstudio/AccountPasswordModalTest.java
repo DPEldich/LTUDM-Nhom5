@@ -871,7 +871,10 @@ public class AccountPasswordModalTest {
             assertNotNull(btnEdit);
             assertNotNull(actionsBox);
 
-            assertEquals("Chỉnh sửa mật khẩu", btnChangePass.getText());
+            assertEquals("", btnChangePass.getText(), "Change password button is icon-only");
+            assertNotNull(btnChangePass.getGraphic());
+            assertNotNull(btnChangePass.getTooltip());
+            assertFalse(btnChangePass.getAccessibleText().isBlank());
             assertEquals("", btnEdit.getText(), "Edit profile button is icon-only");
             assertEquals(btnChangePass, actionsBox.getChildren().get(0), "Change password button must be LEFT of Edit profile button");
             assertEquals(btnEdit, actionsBox.getChildren().get(1));

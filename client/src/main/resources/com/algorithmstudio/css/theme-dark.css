@@ -20,12 +20,12 @@
     -color-bg-control-pressed: #28282B;
     -color-bg-selection:       #0E639C;
 
-    /* Workspace surfaces: two tonal steps (+16 RGB) above the original blue-black palette. */
-    -workspace-bg:            #2B2E45;
-    -workspace-panel-bg:      #1A1C31;
-    -workspace-inset-bg:      #242842;
-    -workspace-hover-bg:      #2E3452;
-    -workspace-pressed-bg:    #1E2236;
+    /* Workspace surfaces: four tonal steps (-32 RGB, clamped at zero) in the blue-black palette. */
+    -workspace-bg:            #0B0E25;
+    -workspace-panel-bg:      #000011;
+    -workspace-inset-bg:      #040822;
+    -workspace-hover-bg:      #0E1432;
+    -workspace-pressed-bg:    #000216;
 
     /* -------------------------------------------------------------------------
        2. Dark Borders & Separators

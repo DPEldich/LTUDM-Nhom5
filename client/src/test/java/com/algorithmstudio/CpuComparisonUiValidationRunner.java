@@ -95,7 +95,7 @@ public final class CpuComparisonUiValidationRunner extends Application {
         // 1. Initialize Application Shell and navigate to CPU Workspace
         fx(() -> {
             try {
-                AppState.getInstance().setCurrentUser(AppState.getInstance().findUser("demo"));
+                AppState.getInstance().setCurrentUser(new com.algorithmstudio.model.User("demo", "", "Demo User", "other", null));
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/main.fxml"));
                 scene = new Scene(loader.load(), 1366, 768);
                 main = loader.getController();
@@ -347,7 +347,7 @@ public final class CpuComparisonUiValidationRunner extends Application {
             require(!modal.getLoadingView().isVisible(), "Loading view is hidden after completion");
 
             // Close modal
-            modal.getBtnModalClose().fire();
+            modal.getBtnCloseHeader().fire();
             require(!main.isCpuComparisonModalActive(), "Modal closed");
         });
 
@@ -412,7 +412,7 @@ public final class CpuComparisonUiValidationRunner extends Application {
         fx(() -> {
             CpuComparisonModalController modal = main.getCpuComparisonModalController();
             require(modal.getReadyScrollPane().isVisible(), "Reopening completes cleanly in READY state with new snapshot");
-            modal.getBtnModalClose().fire();
+            modal.getBtnCloseHeader().fire();
         });
 
         // 3D: Main screen state invariant check
@@ -506,7 +506,7 @@ public final class CpuComparisonUiValidationRunner extends Application {
             require("MLFQ".equals(ranked.get(5).getAlgorithm()) && ranked.get(5).getRank() == 6, "Rank 6 is MLFQ");
 
             // Close modal
-            modal.getBtnModalClose().fire();
+            modal.getBtnCloseHeader().fire();
         });
     }
 
@@ -603,7 +603,7 @@ public final class CpuComparisonUiValidationRunner extends Application {
                 throw new RuntimeException(e);
             }
 
-            modal.getBtnModalClose().fire();
+            modal.getBtnCloseHeader().fire();
         });
         awaitCondition(() -> !main.isCpuComparisonModalActive());
 
@@ -643,7 +643,7 @@ public final class CpuComparisonUiValidationRunner extends Application {
                 throw new RuntimeException(e);
             }
 
-            m.getBtnModalClose().fire();
+            m.getBtnCloseHeader().fire();
             cpu.triggerReset();
         });
         awaitCondition(() -> !main.isCpuComparisonModalActive());
@@ -681,42 +681,38 @@ public final class CpuComparisonUiValidationRunner extends Application {
             Node initialFocus = scene.getFocusOwner();
             require(initialFocus != null && isDescendant(initialFocus, root), "Initial focus is inside modal popup");
 
-            // 6B: Focus cycling in LOADING state (Header Close + Footer Close)
+            // 6B: Focus cycling in LOADING state (Header Close)
             modal.setLoadingState();
             List<Node> loadingFocusable = modal.getFocusableControls();
-            require(loadingFocusable.size() == 2, "Loading state has exactly 2 focusable controls (Header X and Footer Đóng)");
-            require(loadingFocusable.contains(modal.getBtnCloseHeader()) && loadingFocusable.contains(modal.getBtnModalClose()),
-                    "Loading focus list contains both Header X and Footer Đóng");
+            require(loadingFocusable.size() == 1, "Loading state has only the header close control");
+            require(loadingFocusable.contains(modal.getBtnCloseHeader()), "Loading focus list contains Header X");
 
             modal.getBtnCloseHeader().requestFocus();
             KeyEvent tabEvent = new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.TAB, false, false, false, false);
             modal.getModalRoot().fireEvent(tabEvent);
-            require(scene.getFocusOwner() == modal.getBtnModalClose(), "Tab in loading state moved focus to Footer Đóng");
+            require(scene.getFocusOwner() == modal.getBtnCloseHeader(), "Tab stays on Header X while loading");
 
             modal.getModalRoot().fireEvent(tabEvent);
             require(scene.getFocusOwner() == modal.getBtnCloseHeader(), "Tab wrapped around back to Header X");
 
             KeyEvent shiftTabEvent = new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.TAB, true, false, false, false);
             modal.getModalRoot().fireEvent(shiftTabEvent);
-            require(scene.getFocusOwner() == modal.getBtnModalClose(), "Shift+Tab wrapped backward to Footer Đóng");
+            require(scene.getFocusOwner() == modal.getBtnCloseHeader(), "Shift+Tab stays on Header X while loading");
 
-            // 6C: Focus cycling in ERROR state (Header Close, Error Close, Footer Close)
+            // 6C: Focus cycling in ERROR state (Header Close, Error Close)
             modal.setErrorState(new CpuComparisonException("Lỗi tham số thử nghiệm", "quantum"));
             List<Node> errorFocusable = modal.getFocusableControls();
-            require(errorFocusable.size() == 3, "Error state has 3 focusable controls");
+            require(errorFocusable.size() == 2, "Error state has 2 focusable controls");
             require(errorFocusable.contains(modal.getBtnCloseHeader()) &&
-                    errorFocusable.contains(modal.getBtnErrorClose()) &&
-                    errorFocusable.contains(modal.getBtnModalClose()), "Error focus list contains all 3 controls");
+                    errorFocusable.contains(modal.getBtnErrorClose()), "Error focus list contains both close controls");
 
             modal.getBtnCloseHeader().requestFocus();
             modal.getModalRoot().fireEvent(tabEvent);
             require(scene.getFocusOwner() == modal.getBtnErrorClose(), "Tab moved to Error Close");
             modal.getModalRoot().fireEvent(tabEvent);
-            require(scene.getFocusOwner() == modal.getBtnModalClose(), "Tab moved to Footer Đóng");
-            modal.getModalRoot().fireEvent(tabEvent);
             require(scene.getFocusOwner() == modal.getBtnCloseHeader(), "Tab wrapped back to Header X");
 
-            // 6D: Focus cycling in READY state (Header Close, TableView, Footer Close)
+            // 6D: Focus cycling in READY state (Header Close, TableView)
             modal.getReadyScrollPane().setVisible(true);
             modal.getReadyScrollPane().setManaged(true);
             modal.getErrorView().setVisible(false);
@@ -724,14 +720,11 @@ public final class CpuComparisonUiValidationRunner extends Application {
 
             List<Node> readyFocusable = modal.getFocusableControls();
             require(readyFocusable.contains(modal.getBtnCloseHeader()) &&
-                    readyFocusable.contains(modal.getTableComparison()) &&
-                    readyFocusable.contains(modal.getBtnModalClose()), "Ready focus list contains Header X, Table, and Footer Đóng");
+                    readyFocusable.contains(modal.getTableComparison()), "Ready focus list contains Header X and Table");
 
             modal.getBtnCloseHeader().requestFocus();
             modal.getModalRoot().fireEvent(tabEvent);
             require(scene.getFocusOwner() == modal.getTableComparison(), "Tab moved to TableComparison");
-            modal.getModalRoot().fireEvent(tabEvent);
-            require(scene.getFocusOwner() == modal.getBtnModalClose(), "Tab moved to Footer Đóng");
             modal.getModalRoot().fireEvent(tabEvent);
             require(scene.getFocusOwner() == modal.getBtnCloseHeader(), "Tab wrapped to Header X");
 
@@ -786,7 +779,7 @@ public final class CpuComparisonUiValidationRunner extends Application {
             require(available < 900.0, "Real 1100x720 window exercises inner body width < 900: " + available);
             require(cardTAT.getLayoutY() > cardWT.getLayoutY(), "Real 1100x720 window stacks cards vertically: y1=" + cardWT.getLayoutY() + ", y2=" + cardTAT.getLayoutY());
 
-            m.getBtnModalClose().fire();
+            m.getBtnCloseHeader().fire();
         });
         awaitCondition(() -> !main.isCpuComparisonModalActive());
 
@@ -842,7 +835,7 @@ public final class CpuComparisonUiValidationRunner extends Application {
             try { ImageIO.write(SwingFXUtils.fromFXImage(snap, null), "png", out); } catch (Exception e) { throw new RuntimeException(e); }
             require(out.exists() && out.length() > 0, "Boundary above 900 screenshot saved");
 
-            m.getBtnModalClose().fire();
+            m.getBtnCloseHeader().fire();
         });
         awaitCondition(() -> !main.isCpuComparisonModalActive());
 
@@ -950,7 +943,7 @@ public final class CpuComparisonUiValidationRunner extends Application {
                 // Close modal
                 fx(() -> {
                     CpuComparisonModalController modal = main.getCpuComparisonModalController();
-                    if (modal != null) modal.getBtnModalClose().fire();
+                    if (modal != null) modal.getBtnCloseHeader().fire();
                 });
                 awaitCondition(() -> !main.isCpuComparisonModalActive());
             }

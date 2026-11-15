@@ -141,6 +141,8 @@ public class MainController implements Initializable {
     private boolean userManualSidebarToggle = false;
     private final DoubleProperty sidebarAnimatedWidth = new SimpleDoubleProperty(248);
     private Timeline sidebarTransition;
+    private Timeline viewTransition;
+    private Node activeView;
     private final java.util.function.Consumer<String> appNavigationListener = this::showView;
     private final java.util.function.Consumer<User> appUserListener = this::syncAccountTrigger;
     private final java.util.function.Consumer<ClientSessionCoordinator.SessionState> sessionStateListener = this::onSessionStateChanged;
@@ -358,15 +360,15 @@ public class MainController implements Initializable {
 
     private void initSidebarNav() {
         if (btnNavOverview != null) {
-            btnNavOverview.setGraphic(IconHelper.createIcon("layout-dashboard", 23, "icon"));
+            btnNavOverview.setGraphic(IconHelper.createIcon("blocks", 23, "icon"));
             btnNavOverview.setOnAction(e -> AppState.getInstance().navigateTo("overview"));
         }
         if (btnNavGraph != null) {
-            btnNavGraph.setGraphic(IconHelper.createIcon("route", 23, "icon"));
+            btnNavGraph.setGraphic(IconHelper.createIcon("graph-star", 23, "icon"));
             btnNavGraph.setOnAction(e -> AppState.getInstance().navigateTo("graph"));
         }
         if (btnNavCpu != null) {
-            btnNavCpu.setGraphic(IconHelper.createIcon("cpu", 23, "icon"));
+            btnNavCpu.setGraphic(IconHelper.createIcon("cog", 23, "icon"));
             btnNavCpu.setOnAction(e -> AppState.getInstance().navigateTo("cpu"));
         }
         if (btnNavDatasets != null) {
@@ -374,7 +376,7 @@ public class MainController implements Initializable {
             btnNavDatasets.setOnAction(e -> AppState.getInstance().navigateTo("datasets"));
         }
         if (btnNavContributions != null) {
-            btnNavContributions.setGraphic(IconHelper.createIcon("trophy", 23, "icon"));
+            btnNavContributions.setGraphic(IconHelper.createIcon("chart-no-axes-combined", 23, "icon"));
             btnNavContributions.setOnAction(e -> AppState.getInstance().navigateTo("contributions"));
         }
         if (btnNavAccount != null) {
@@ -501,6 +503,7 @@ public class MainController implements Initializable {
         if (window != null) {
             window.setOnHidden(we -> {
                 finishSidebarTransition();
+                finishViewTransition();
                 cancelLogoSpin();
                 if (isGraphSimulationModalActive || isCpuSimulationModalActive || isCpuComparisonModalActive) {
                     closeModal();
@@ -533,6 +536,8 @@ public class MainController implements Initializable {
         }
         permanentlyDisposed = true;
         finishSidebarTransition();
+        finishViewTransition();
+        activeView = null;
         cancelLogoSpin();
         com.algorithmstudio.util.TrialLockHelper.closeActiveDialog();
 
@@ -729,6 +734,12 @@ public class MainController implements Initializable {
 
         Node viewNode = viewCache.computeIfAbsent(viewId.toLowerCase(), this::loadView);
         if (viewNode != null) {
+            boolean changedView = activeView != viewNode;
+            boolean animate = changedView && activeView != null;
+            if (changedView) {
+                finishViewTransition();
+                activeView = viewNode;
+            }
             // Keep visited views attached: detaching/reparenting invalidates CSS,
             // skins and scene listeners on every navigation. Hidden views do not
             // participate in layout or receive mouse/keyboard input.
@@ -807,6 +818,41 @@ public class MainController implements Initializable {
                     ac.onNavigatedFrom();
                 }
             }
+            if (animate) animateViewChange();
+        }
+    }
+
+    private void animateViewChange() {
+        if (contentArea.getScene() == null || contentArea.getScene().getWindow() == null
+                || !contentArea.getScene().getWindow().isShowing()
+                || Boolean.FALSE.equals(java.awt.Toolkit.getDefaultToolkit().getDesktopProperty("win.clientAreaAnimation"))) {
+            return;
+        }
+        // Animate the shared container so cached workspaces stay attached and interactive.
+        contentArea.setOpacity(0.55);
+        contentArea.setTranslateY(10);
+        Timeline motion = new Timeline(new KeyFrame(Duration.millis(200),
+                new KeyValue(contentArea.opacityProperty(), 1, Interpolator.EASE_OUT),
+                new KeyValue(contentArea.translateYProperty(), 0, Interpolator.EASE_OUT)));
+        viewTransition = motion;
+        motion.setOnFinished(event -> finishViewTransition());
+        Platform.runLater(() -> {
+            if (viewTransition != motion || permanentlyDisposed) return;
+            // Finish first-visit CSS/layout before starting the clock; rapid clicks only animate the latest view.
+            contentArea.getScene().getRoot().applyCss();
+            contentArea.getScene().getRoot().layout();
+            motion.play();
+        });
+    }
+
+    private void finishViewTransition() {
+        if (viewTransition != null) {
+            viewTransition.stop();
+            viewTransition = null;
+        }
+        if (contentArea != null) {
+            contentArea.setOpacity(1);
+            contentArea.setTranslateY(0);
         }
     }
 

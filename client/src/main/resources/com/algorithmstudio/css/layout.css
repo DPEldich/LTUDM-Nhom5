@@ -77,9 +77,9 @@
     -shell-glass-edge: rgba(134, 146, 188, 0.22);
     -shell-glass-glint: rgba(255, 255, 255, 0.68);
     -fx-background-color:
-        radial-gradient(center 4% 0%, radius 88%, rgba(255, 255, 255, 0.60), rgba(255, 255, 255, 0)),
+        radial-gradient(center 4% 0%, radius 88%, rgba(255, 255, 255, 0.40), rgba(255, 255, 255, 0)),
         linear-gradient(to bottom right,
-            rgba(216, 233, 253, 0.82), rgba(231, 225, 249, 0.72) 65%, rgba(248, 222, 235, 0.65));
+            rgba(216, 233, 253, 0.60), rgba(231, 225, 249, 0.50) 65%, rgba(248, 222, 235, 0.43));
 }
 
 .theme-dark .topbar,
@@ -90,9 +90,9 @@
     -shell-glass-edge: rgba(195, 208, 250, 0.20);
     -shell-glass-glint: rgba(211, 224, 255, 0.17);
     -fx-background-color:
-        radial-gradient(center 4% 0%, radius 88%, rgba(183, 202, 255, 0.16), rgba(183, 202, 255, 0)),
+        radial-gradient(center 4% 0%, radius 88%, rgba(183, 202, 255, 0.10), rgba(183, 202, 255, 0)),
         linear-gradient(to bottom right,
-            rgba(34, 49, 87, 0.85), rgba(41, 36, 76, 0.78) 65%, rgba(54, 31, 67, 0.73));
+            rgba(34, 49, 87, 0.63), rgba(41, 36, 76, 0.56) 65%, rgba(54, 31, 67, 0.51));
 }
 
 /* -----------------------------------------------------------------------------
@@ -115,7 +115,7 @@
     -sidebar-control-bg: rgba(255, 255, 255, 0.46);
     -sidebar-control-border: rgba(125, 142, 179, 0.22);
     -fx-background-color:
-        linear-gradient(to bottom, #EDF3FC, #F1EEF7 55%, #F7EDF2),
+        linear-gradient(to bottom, #F5FBFF, #F9F6FF 55%, #FFF5FA),
         radial-gradient(center 0% 12%, radius 85%, rgba(163, 201, 244, 0.22), transparent),
         radial-gradient(center 35% 96%, radius 90%, rgba(230, 188, 214, 0.22), transparent),
         linear-gradient(to bottom right, rgba(255, 255, 255, 0.52), transparent 60%);
@@ -142,9 +142,9 @@
     -sidebar-control-bg: rgba(232, 239, 255, 0.06);
     -sidebar-control-border: rgba(232, 239, 255, 0.10);
     -fx-background-color:
-        linear-gradient(to bottom, #1D2544, #29253E 55%, #351D33),
+        linear-gradient(to bottom, #2D3554, #39354E 55%, #3D3545),
         radial-gradient(center 0% 12%, radius 85%, rgba(20, 134, 184, 0.44), transparent),
-        radial-gradient(center 35% 96%, radius 90%, rgba(151, 30, 75, 0.46), transparent),
+        radial-gradient(center 35% 96%, radius 90%, rgba(128, 72, 104, 0.24), transparent),
         linear-gradient(to bottom right, rgba(226, 240, 255, 0.09), transparent 60%);
     -fx-border-color: rgba(232, 239, 255, 0.12) rgba(232, 239, 255, 0.18) transparent transparent;
 }

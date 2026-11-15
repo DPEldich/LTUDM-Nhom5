@@ -109,10 +109,6 @@
     -fx-background-color: -color-bg-control-pressed;
 }
 
-.comparison-modal-root .comparison-separator {
-    -fx-background-color: -color-separator;
-}
-
 /* -----------------------------------------------------------------------------
    4. State Views (Loading & Error)
    ----------------------------------------------------------------------------- */
@@ -434,19 +430,4 @@
     -fx-font-size: 11px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-fg-default;
-}
-
-/* -----------------------------------------------------------------------------
-   10. Modal Footer
-   ----------------------------------------------------------------------------- */
-.comparison-modal-root .comparison-footer {
-    -fx-padding: 12px 20px;
-    -fx-background-color: transparent;
-    -fx-background-radius: 0 0 16px 16px;
-    -fx-alignment: CENTER_LEFT;
-}
-
-.comparison-modal-root .comparison-footer-note {
-    -fx-font-size: 12px;
-    -fx-text-fill: -color-fg-muted;
 }

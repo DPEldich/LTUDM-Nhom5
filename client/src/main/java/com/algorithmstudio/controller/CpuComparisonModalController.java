@@ -67,10 +67,6 @@ public class CpuComparisonModalController implements Initializable {
     @FXML private TableColumn<CpuAlgorithmMetricEntry, String> colResponse;
     @FXML private TableColumn<CpuAlgorithmMetricEntry, String> colRank;
 
-    // Footer
-    @FXML private HBox modalFooter;
-    @FXML private Button btnModalClose;
-
     // State Tracking
     private volatile boolean cancelled = false;
     private Object owner;
@@ -101,10 +97,6 @@ public class CpuComparisonModalController implements Initializable {
         if (btnErrorClose != null) {
             btnErrorClose.setOnAction(e -> handleClose());
             btnErrorClose.setDefaultButton(false);
-        }
-        if (btnModalClose != null) {
-            btnModalClose.setOnAction(e -> handleClose());
-            btnModalClose.setDefaultButton(false);
         }
         if (iconErrorBox != null) {
             iconErrorBox.getChildren().setAll(IconHelper.createIcon("info", 20, "icon-danger"));
@@ -304,9 +296,6 @@ public class CpuComparisonModalController implements Initializable {
             if (tableComparison != null && tableComparison.isVisible() && !tableComparison.isDisabled()) {
                 list.add(tableComparison);
             }
-        }
-        if (btnModalClose != null && btnModalClose.isVisible() && !btnModalClose.isDisabled()) {
-            list.add(btnModalClose);
         }
         return list;
     }
@@ -619,7 +608,7 @@ public class CpuComparisonModalController implements Initializable {
         if (windowHeight <= 720) {
             targetHeight = windowHeight * 0.92;
         } else {
-            targetHeight = Math.max(640, Math.min(820, windowHeight * 0.80));
+            targetHeight = Math.max(640, Math.min(820, windowHeight * 0.90));
         }
         targetHeight = Math.min(targetHeight, windowHeight * 0.96);
 
@@ -640,8 +629,6 @@ public class CpuComparisonModalController implements Initializable {
     public void requestFocusInitial() {
         if (btnCloseHeader != null) {
             btnCloseHeader.requestFocus();
-        } else if (btnModalClose != null) {
-            btnModalClose.requestFocus();
         }
     }
 
@@ -707,7 +694,6 @@ public class CpuComparisonModalController implements Initializable {
     public VBox getRowsWaitContainer() { return rowsWaitContainer; }
     public VBox getRowsTurnaroundContainer() { return rowsTurnaroundContainer; }
     public Button getBtnCloseHeader() { return btnCloseHeader; }
-    public Button getBtnModalClose() { return btnModalClose; }
     public Button getBtnErrorClose() { return btnErrorClose; }
     public Label getLblErrorTitle() { return lblErrorTitle; }
     public Label getLblErrorMessage() { return lblErrorMessage; }

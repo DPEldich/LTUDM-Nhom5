@@ -257,11 +257,6 @@ public class AccountUi01Test {
             assertEquals(14.0, fontSubtitle, 0.01, "Subtitle font must be 14px (baseline 13px + 1px)");
             measurements.put("font_subtitle_after", fontSubtitle);
 
-            // 3. Badge (baseline: 12.0 -> after: 13.0)
-            double fontBadge = getComputedFontSize(accountRoot.lookup("#lblAccountBadge"));
-            assertEquals(13.0, fontBadge, 0.01, "Badge font must be 13px (baseline 12px + 1px)");
-            measurements.put("font_badge_after", fontBadge);
-
             // 4. Buttons (baseline: 13.0 -> after: 14.0)
             double fontBtnEdit = getComputedFontSize(accountRoot.lookup("#btnEditProfile"));
             assertEquals(14.0, fontBtnEdit, 0.01, "Edit profile button font must be 14px (baseline 13px + 1px)");
@@ -308,11 +303,6 @@ public class AccountUi01Test {
             assertEquals(14.0, fontSessionValue, 0.01, "Session value font must be 14px (baseline 13px + 1px)");
             measurements.put("font_session_value_after", fontSessionValue);
 
-            // 10. Notes (baseline: 12.0 -> after: 13.0)
-            double fontNotes = getComputedFontSize(accountRoot.lookup(".account-note-text"));
-            assertEquals(13.0, fontNotes, 0.01, "Note text font must be 13px (baseline 12px + 1px)");
-            measurements.put("font_notes_after", fontNotes);
-
             // Regression check: update modal .account-section-desc MUST REMAIN 12.0px
             FXMLLoader modalLoader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/update_modal.fxml"));
             Parent modalRoot = modalLoader.load();
@@ -350,7 +340,6 @@ public class AccountUi01Test {
 
                 Region workspace = (Region) root.lookup(".account-workspace");
                 Region surface = (Region) root.lookup(".account-surface");
-                Region noteBox = (Region) root.lookup("#accountNoteBox");
                 Region avatarBox = (Region) root.lookup(".account-large-avatar");
                 Labeled avatarText = (Labeled) root.lookup(".account-large-avatar-text");
                 Labeled header = (Labeled) root.lookup(".h1");
@@ -361,7 +350,6 @@ public class AccountUi01Test {
 
                 String wsBg = getBackgroundHex(workspace);
                 String sfBg = getBackgroundHex(surface);
-                String nbBg = getBackgroundHex(noteBox);
                 String avBg = getBackgroundHex(avatarBox);
                 String avFg = getTextFillHex(avatarText);
                 String hdFg = getTextFillHex(header);
@@ -372,7 +360,6 @@ public class AccountUi01Test {
 
                 assertEquals("#fafafb", wsBg.toLowerCase(), "Light workspace background stays #FAFAFB");
                 assertEquals("#f6f8fc", sfBg.toLowerCase(), "Light surface background stays #F6F8FC");
-                assertEquals("#f6f8fc", nbBg.toLowerCase(), "Light note box background stays #F6F8FC");
                 assertEquals("#5a6399", avBg.toLowerCase(), "Light avatar background must be #5A6399");
                 assertEquals("#ffffff", avFg.toLowerCase(), "Light avatar text must be #FFFFFF");
                 assertEquals("#5a6399", hdFg.toLowerCase(), "Light header foreground must be #5A6399");
@@ -404,7 +391,6 @@ public class AccountUi01Test {
 
                 Region workspace = (Region) root.lookup(".account-workspace");
                 Region surface = (Region) root.lookup(".account-surface");
-                Region noteBox = (Region) root.lookup("#accountNoteBox");
                 Labeled avatarText = (Labeled) root.lookup(".account-large-avatar-text");
                 Labeled header = (Labeled) root.lookup(".h1");
                 Labeled name = (Labeled) root.lookup("#accountDisplayName");
@@ -414,7 +400,6 @@ public class AccountUi01Test {
 
                 String wsBg = getBackgroundHex(workspace);
                 String sfBg = getBackgroundHex(surface);
-                String nbBg = getBackgroundHex(noteBox);
                 String avFg = getTextFillHex(avatarText);
                 String hdFg = getTextFillHex(header);
                 String nmFg = getTextFillHex(name);
@@ -422,9 +407,8 @@ public class AccountUi01Test {
                 String beFg = getTextFillHex(btnEdit);
                 String blFg = getTextFillHex(btnLogout);
 
-                assertEquals("#2b2e45", wsBg.toLowerCase(), "Dark workspace background must be two tones brighter");
-                assertEquals("#1a1c31", sfBg.toLowerCase(), "Dark surface background must be two tones brighter");
-                assertEquals("#1a1c31", nbBg.toLowerCase(), "Dark note box background must be two tones brighter");
+                assertEquals("#0b0e25", wsBg.toLowerCase(), "Dark workspace background must be four tones darker");
+                assertEquals("#000011", sfBg.toLowerCase(), "Dark surface background must be four tones darker");
                 assertEquals("#b6bcd4", avFg.toLowerCase(), "Dark avatar text must be #B6BCD4");
                 assertEquals("#b6bcd4", hdFg.toLowerCase(), "Dark header foreground must be #B6BCD4");
                 assertEquals("#b6bcd4", nmFg.toLowerCase(), "Dark name foreground must be #B6BCD4");
@@ -785,14 +769,12 @@ public class AccountUi01Test {
                     root.layout();
                 }
 
-                Label badge = (Label) root.lookup("#lblAccountBadge");
                 Label avatar = (Label) root.lookup("#accountLargeAvatar");
                 Label name = (Label) root.lookup("#accountDisplayName");
                 Label handle = (Label) root.lookup("#accountDisplayHandle");
                 Label sessionType = (Label) root.lookup("#accountSessionType");
                 Label sessionState = (Label) root.lookup("#accountSessionState");
 
-                assertEquals("Khách (Guest)", badge.getText());
                 assertEquals("?", avatar.getText());
                 assertEquals("Chưa đăng nhập", name.getText());
                 assertEquals("@guest", handle.getText());
@@ -800,7 +782,6 @@ public class AccountUi01Test {
                 assertEquals("Chưa xác thực", sessionState.getText());
 
                 saveSnapshot(root, "account-guest-" + theme + ".png");
-                measurements.put("guest_badge_text_" + theme, badge.getText());
                 measurements.put("guest_avatar_text_" + theme, avatar.getText());
                 measurements.put("guest_session_type_" + theme, sessionType.getText());
             }
@@ -848,7 +829,6 @@ public class AccountUi01Test {
         sb.append("--------------------------------------------------------------------------------\n");
         sb.append(String.format("%-25s | %-12s | %-12s | %-10s\n", "header (.h1)", "24.0 px", measurements.getOrDefault("font_header_after", "25.0") + " px", "PASS (+1px)"));
         sb.append(String.format("%-25s | %-12s | %-12s | %-10s\n", "subtitle (.subtitle)", "13.0 px", measurements.getOrDefault("font_subtitle_after", "14.0") + " px", "PASS (+1px)"));
-        sb.append(String.format("%-25s | %-12s | %-12s | %-10s\n", "badge (#lblAccountBadge)", "12.0 px", measurements.getOrDefault("font_badge_after", "13.0") + " px", "PASS (+1px)"));
         sb.append(String.format("%-25s | %-12s | %-12s | %-10s\n", "button_edit (#btnEditProfile)", "13.0 px", measurements.getOrDefault("font_button_edit_after", "14.0") + " px", "PASS (+1px)"));
         sb.append(String.format("%-25s | %-12s | %-12s | %-10s\n", "button_logout (#btnLogout)", "13.0 px", measurements.getOrDefault("font_button_logout_after", "14.0") + " px", "PASS (+1px)"));
         sb.append(String.format("%-25s | %-12s | %-12s | %-10s\n", "avatar (#accountLargeAvatar)", "20.0 px", measurements.getOrDefault("font_avatar_after", "21.0") + " px", "PASS (+1px)"));
@@ -859,7 +839,6 @@ public class AccountUi01Test {
         sb.append(String.format("%-25s | %-12s | %-12s | %-10s\n", "field_value (.account-field-value)", "13.0 px", measurements.getOrDefault("font_field_value_after", "14.0") + " px", "PASS (+1px)"));
         sb.append(String.format("%-25s | %-12s | %-12s | %-10s\n", "session_title (.account-session-title)", "13.0 px", measurements.getOrDefault("font_session_title_after", "14.0") + " px", "PASS (+1px)"));
         sb.append(String.format("%-25s | %-12s | %-12s | %-10s\n", "session_value (#accountSessionType)", "13.0 px", measurements.getOrDefault("font_session_value_after", "14.0") + " px", "PASS (+1px)"));
-        sb.append(String.format("%-25s | %-12s | %-12s | %-10s\n", "notes (.account-note-text)", "12.0 px", measurements.getOrDefault("font_notes_after", "13.0") + " px", "PASS (+1px)"));
         sb.append(String.format("%-25s | %-12s | %-12s | %-10s\n", "regression_update_modal_desc", "12.0 px", measurements.getOrDefault("regression_update_modal_desc_font", "12.0") + " px", "PASS (UNCHANGED)"));
         sb.append("\n");
 
@@ -870,7 +849,7 @@ public class AccountUi01Test {
         sb.append("  main_foreground:      ").append(measurements.get("color_light_main_fg")).append(" (Target #5A6399)\n");
         sb.append("Dark Mode:\n");
         sb.append("  page_background:      ").append(measurements.get("color_dark_workspace_bg")).append(" (Target #151831)\n");
-        sb.append("  component_background: ").append(measurements.get("color_dark_surface_bg")).append(" (Target #0A0C21)\n");
+        sb.append("  component_background: ").append(measurements.get("color_dark_surface_bg")).append(" (Target #000011)\n");
         sb.append("  main_foreground:      ").append(measurements.get("color_dark_main_fg")).append(" (Target #B6BCD4)\n\n");
 
         sb.append("--- 3. BUTTONS & BOUNDS MEASUREMENTS (VIETNAMESE LONG NAME) ---\n");

@@ -17,6 +17,7 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
+import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.image.WritableImage;
 import javafx.scene.layout.Pane;
@@ -39,6 +40,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -253,6 +255,10 @@ public class AccountUsageClientFeatureTest {
             assertTrue(ctrl.getUsageTotalBadge().isVisible());
 
             assertEquals("35 lượt", ctrl.getLblUsageTotal().getText());
+            assertEquals("5 lượt", ((Label) view.root.lookup("#lblUsageAverage")).getText());
+            assertEquals("5 / 7 ngày", ((Label) view.root.lookup("#lblUsageActiveDays")).getText());
+            assertEquals("07/11", ((Label) view.root.lookup("#lblUsagePeakDay")).getText());
+            assertEquals("12 lượt", ((Label) view.root.lookup("#lblUsagePeakCount")).getText());
 
             AccountUsageChart chart = ctrl.getUsageChart();
             assertEquals(7, chart.getCurrentDays().size());
@@ -311,6 +317,7 @@ public class AccountUsageClientFeatureTest {
             AccountController ctrl = view.controller;
             assertEquals("35 lượt", ctrl.getLblUsageTotal().getText(), "Late response must not overwrite newer data");
             assertEquals("2026-11-10", ctrl.getUsageChart().getCurrentDays().get(6).getDate());
+            assertEquals("07/11", ((Label) view.root.lookup("#lblUsagePeakDay")).getText());
         });
     }
 
@@ -621,6 +628,22 @@ public class AccountUsageClientFeatureTest {
                     for (String id : List.of("profileColumn", "securityColumn", "accountContainer", "accountWorkspace")) {
                         assertVerticalLayout((VBox) view.root.lookup("#" + id));
                     }
+                    VBox container = (VBox) view.root.lookup("#accountContainer");
+                    Region section = (Region) view.root.lookup("#usageSection");
+                    assertSame(section, container.getChildren().get(container.getChildren().size() - 1),
+                            "Usage statistics must stay below both account cards after resizing");
+                    assertEquals(container.getWidth(), section.getWidth(), 1,
+                            "Usage statistics must span the full account content width");
+                    Region grid = (Region) view.root.lookup("#usageStatsGrid");
+                    Bounds chart = view.root.lookup("#chartContainer").getBoundsInParent();
+                    Bounds summary = view.root.lookup("#usageSummary").getBoundsInParent();
+                    if (grid.getWidth() >= 720) {
+                        assertTrue(summary.getMinX() > chart.getMaxX(), "Summary must sit beside the wide chart");
+                        assertEquals(3, chart.getWidth() / summary.getWidth(), 0.05);
+                    } else {
+                        assertTrue(summary.getMinY() > chart.getMaxY(), "Summary must move below a narrow chart");
+                        assertEquals(chart.getWidth(), summary.getWidth(), 1);
+                    }
                     Region identity = (Region) view.root.lookup("#accountIdentity");
                     for (Node child : ((Pane) identity).getChildren()) {
                         Bounds bounds = child.getBoundsInParent();
@@ -644,6 +667,56 @@ public class AccountUsageClientFeatureTest {
                 runFx(() -> ((StackPane) scroll[0].getContent()).getChildren().clear());
             }
         }
+    }
+
+    @Test
+    @Order(8)
+    void usageSummaryHandlesZeroDaysTiedPeaksAndReset() throws Exception {
+        LoadedAccountView view = loadView();
+        AtomicReference<AccountUsageStatsResponseDto> response = new AtomicReference<>(
+                createAllZeroStats(LocalDate.of(2026, 11, 11)));
+        runFx(() -> {
+            setupAuthenticatedUser("alice", "Alice");
+            view.controller.setUsageClientForTesting(new RemoteAccountUsageClient() {
+                @Override
+                public CompletableFuture<AccountUsageStatsResponseDto> getWeeklyStatsAsync() {
+                    return CompletableFuture.completedFuture(response.get());
+                }
+            });
+            view.controller.onNavigatedTo();
+        });
+        drainFxEvents();
+        runFx(() -> {
+            assertEquals("0 lượt", ((Label) view.root.lookup("#lblUsageAverage")).getText());
+            assertEquals("0 / 7 ngày", ((Label) view.root.lookup("#lblUsageActiveDays")).getText());
+            assertEquals("—", ((Label) view.root.lookup("#lblUsagePeakDay")).getText());
+            assertEquals("Chưa có lượt sử dụng", ((Label) view.root.lookup("#lblUsagePeakCount")).getText());
+        });
+
+        List<UsageDayDto> days = new ArrayList<>(response.get().getDailyUsages());
+        days.set(4, new UsageDayDto("2026-11-08", 6));
+        days.set(6, new UsageDayDto("2026-11-10", 6));
+        response.set(new AccountUsageStatsResponseDto("2026-11-04", "2026-11-10", 12, days));
+        runFx(view.controller::fetchUsageStatsAsync);
+        drainFxEvents();
+        runFx(() -> {
+            assertEquals("1,7 lượt", ((Label) view.root.lookup("#lblUsageAverage")).getText());
+            assertEquals("2 / 7 ngày", ((Label) view.root.lookup("#lblUsageActiveDays")).getText());
+            Label peak = (Label) view.root.lookup("#lblUsagePeakDay");
+            assertEquals("10/11", peak.getText(), "Use the latest day when peaks are tied");
+            assertTrue(peak.getTooltip().getText().contains("10/11/2026"));
+            assertEquals("6 lượt · gần nhất", ((Label) view.root.lookup("#lblUsagePeakCount")).getText());
+            DatasetSessionTestSupport.authenticate(null);
+            AppState.getInstance().setCurrentUser(null);
+        });
+        drainFxEvents();
+        runFx(() -> {
+            assertEquals("—", ((Label) view.root.lookup("#lblUsageAverage")).getText());
+            assertEquals("—", ((Label) view.root.lookup("#lblUsageActiveDays")).getText());
+            Label peak = (Label) view.root.lookup("#lblUsagePeakDay");
+            assertEquals("—", peak.getText());
+            assertNull(peak.getTooltip());
+        });
     }
 
     private static void assertVerticalLayout(VBox box) {
