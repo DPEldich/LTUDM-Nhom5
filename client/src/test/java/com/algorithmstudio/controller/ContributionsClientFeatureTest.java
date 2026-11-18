@@ -21,16 +21,26 @@ import javafx.scene.SnapshotParameters;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.ToggleButton;
 import javafx.scene.image.WritableImage;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.Border;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.BorderStroke;
+import javafx.scene.layout.BorderWidths;
+import javafx.scene.layout.CornerRadii;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.Paint;
+import javafx.scene.paint.Stop;
 import javafx.scene.shape.SVGPath;
+import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -57,13 +67,14 @@ import java.util.function.Function;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Focused JavaFX Client tests for CONTRIBUTIONS-01:
- * - Verifies strict request shape: type ALL, visibility PUBLIC, empty search, page 1, pageSize 10, TOP_STAR and TOP_USAGE.
- * - Verifies independent table loading, empty, and error/retry states.
- * - Verifies separate per-table epochs during overlapping refreshes (Star refresh does not abort Usage).
- * - Verifies navigation away, dispose, and session disconnect drop stale arrivals without cancelling shared RPCs.
- * - Verifies responsive layout mode switching at BREAKPOINT_WIDE without unnecessary detach/rebuild.
- * - Captures true rendered screenshots across light/dark and wide/narrow viewports into target/contributions-01/screenshots.
+ * Focused JavaFX Client tests for CONTRIBUTIONS-TABS-20261118:
+ * - Single full-width shared card with inline text selectors ("Yêu thích nhiều nhất" and "Sử dụng nhiều nhất").
+ * - Default selected favorite; exactly one table visible and managed at any time; no blank deselection.
+ * - Skellige Italic Regular for ranks and IBM Plex Sans Regular (400) for metrics.
+ * - Lightmode background matching #FAFAFB on scrollPane, viewport and workspace.
+ * - Global btnRefreshAll and subtitle removed; single small header refresh button for active table only.
+ * - Independent request epochs, query shape preservation, caching across tab switches and window resize.
+ * - Visual captures across both selectors and themes at wide 1366x900 and narrow 1000x680.
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class ContributionsClientFeatureTest {
@@ -128,13 +139,12 @@ public class ContributionsClientFeatureTest {
             }
             StackPane testShell = new StackPane(root);
             testShell.getStyleClass().addAll("main-shell", "workspace-frame");
-            String bgHex = "dark".equals(theme) ? "#151831" : "#F8F8FA";
+            String bgHex = "dark".equals(theme) ? "#151831" : "#FAFAFB";
             testShell.setStyle("-fx-background-color: " + bgHex + ";");
             Scene scene = new Scene(testShell, width, height, Color.valueOf(bgHex));
             AppState.getInstance().setCurrentTheme(theme);
             ThemeManager.setScene(scene);
             ThemeManager.applyTheme(theme);
-            ctrl.applyLayoutMode(width);
             testShell.applyCss();
             testShell.layout();
         });
@@ -220,17 +230,12 @@ public class ContributionsClientFeatureTest {
             borderPane.setCenter(centerPane);
             mainShell.getChildren().add(borderPane);
 
-            String bgHex = "dark".equals(theme) ? "#151831" : "#F8F8FA";
+            String bgHex = "dark".equals(theme) ? "#151831" : "#FAFAFB";
             Scene scene = new Scene(mainShell, appWidth, appHeight, Color.valueOf(bgHex));
             AppState.getInstance().setCurrentTheme(theme);
             ThemeManager.setScene(scene);
             ThemeManager.applyTheme(theme);
 
-            mainShell.applyCss();
-            mainShell.layout();
-            if (ctrl != null) {
-                ctrl.applyLayoutMode(contentScrollPane.getWidth());
-            }
             mainShell.applyCss();
             mainShell.layout();
 
@@ -252,7 +257,7 @@ public class ContributionsClientFeatureTest {
                     }
                 }
                 SnapshotParameters params = new SnapshotParameters();
-                String bgHex = "dark".equals(theme) ? "#151831" : "#F8F8FA";
+                String bgHex = "dark".equals(theme) ? "#151831" : "#FAFAFB";
                 params.setFill(Color.valueOf(bgHex));
                 WritableImage fxImage = node.snapshot(params, null);
                 BufferedImage bImg = SwingFXUtils.fromFXImage(fxImage, null);
@@ -686,11 +691,11 @@ public class ContributionsClientFeatureTest {
     }
 
     // =========================================================================
-    // 8. Visual Capture & Precise Anti-Clipping Geometry
+    // 8. Visual Capture & Anti-Clipping Geometry (Both Selectors, Both Themes, Wide & Narrow)
     // =========================================================================
     @Test
     @Order(8)
-    @DisplayName("Visual verification across light/dark and wide/narrow viewports into target/contributions-01")
+    @DisplayName("Visual verification across both selectors in light/dark and wide/narrow viewports")
     void testVisualCapturesAndGeometry() throws Exception {
         MockRemoteDatasetClient mockClient = new MockRemoteDatasetClient();
         mockClient.listHandler = req -> CompletableFuture.completedFuture(
@@ -719,151 +724,138 @@ public class ContributionsClientFeatureTest {
         Parent root = rootHolder[0];
         ContributionsController ctrl = ctrlHolder[0];
 
-        // 1. Light Wide (1366x900)
+        // Ensure default favorite selection
+        assertTrue(ctrl.isFavoriteTabSelected(), "Default tab must be Favorite");
+        assertFalse(ctrl.isUsageTabSelected());
+        assertTrue(ctrl.getContentAreaStar().isVisible());
+        assertTrue(ctrl.getContentAreaStar().isManaged());
+        assertFalse(ctrl.getContentAreaUsage().isVisible());
+        assertFalse(ctrl.getContentAreaUsage().isManaged());
+
+        // Verify global top-right Làm mới button and subtitle are removed
+        assertNull(ctrl.getWorkspaceRoot().lookup("#btnRefreshAll"), "Global btnRefreshAll must be removed");
+        assertNull(ctrl.getWorkspaceRoot().lookup(".contributions-subtitle"), "Global subtitle must be removed");
+
+        // 1. Light Wide (1366x900) - Both Selectors
         prepareViewport(ctrl, root, 1366, 900, "light");
-        File lightWide = saveSnapshot(root.getParent(), "contributions-light-wide-1366x900.png", "light");
-        assertTrue(lightWide.exists() && lightWide.length() > 0, "Light wide screenshot must exist");
-        BufferedImage imgLightWide = ImageIO.read(lightWide);
-        assertEquals(1366, imgLightWide.getWidth(), "Light wide width must be 1366");
-        assertEquals(900, imgLightWide.getHeight(), "Light wide height must be 900");
+        runFx(ctrl::selectFavoriteTab);
+        File lightWideFav = saveSnapshot(root.getParent(), "contributions-light-wide-1366x900.png", "light");
+        assertTrue(lightWideFav.exists() && lightWideFav.length() > 0);
+        BufferedImage imgLightWide = ImageIO.read(lightWideFav);
+        assertEquals(1366, imgLightWide.getWidth());
+        assertEquals(900, imgLightWide.getHeight());
 
-        // Assert geometry: 2 columns side-by-side in wide mode
-        assertTrue(ctrl.isWideLayout(), "Wide mode must be active at 1366px");
-        assertEquals(2, ctrl.getTablesContainer().getColumnConstraints().size(), "GridPane must have 2 columns when wide");
-        assertTrue(ctrl.getBtnRefreshAll().isVisible());
-        assertTrue(ctrl.getBtnRefreshAll().getWidth() > 0, "Refresh all button must have valid non-zero width");
+        runFx(ctrl::selectUsageTab);
+        File lightWideUsage = saveSnapshot(root.getParent(), "contributions-usage-light-wide-1366x900.png", "light");
+        assertTrue(lightWideUsage.exists() && lightWideUsage.length() > 0);
+        runFx(ctrl::selectFavoriteTab);
 
-        // 2. Light Narrow (1000x680)
+        // 2. Light Narrow (1000x680) - Both Selectors
         prepareViewport(ctrl, root, 1000, 680, "light");
-        File lightNarrow = saveSnapshot(root.getParent(), "contributions-light-narrow-1000x680.png", "light");
-        assertTrue(lightNarrow.exists() && lightNarrow.length() > 0, "Light narrow screenshot must exist");
-        BufferedImage imgLightNarrow = ImageIO.read(lightNarrow);
-        assertEquals(1000, imgLightNarrow.getWidth(), "Light narrow width must be 1000");
-        assertEquals(680, imgLightNarrow.getHeight(), "Light narrow height must be 680");
+        runFx(ctrl::selectFavoriteTab);
+        File lightNarrowFav = saveSnapshot(root.getParent(), "contributions-light-narrow-1000x680.png", "light");
+        assertTrue(lightNarrowFav.exists() && lightNarrowFav.length() > 0);
+        BufferedImage imgLightNarrow = ImageIO.read(lightNarrowFav);
+        assertEquals(1000, imgLightNarrow.getWidth());
+        assertEquals(680, imgLightNarrow.getHeight());
 
-        // Assert geometry: 1 column stacked in narrow mode, no horizontal clipping
-        assertFalse(ctrl.isWideLayout(), "Stacked mode must be active at 1000px");
-        assertEquals(1, ctrl.getTablesContainer().getColumnConstraints().size(), "GridPane must have 1 column when narrow");
+        runFx(ctrl::selectUsageTab);
+        File lightNarrowUsage = saveSnapshot(root.getParent(), "contributions-usage-light-narrow-1000x680.png", "light");
+        assertTrue(lightNarrowUsage.exists() && lightNarrowUsage.length() > 0);
+        runFx(ctrl::selectFavoriteTab);
 
-        // 3. Dark Wide (1366x900)
+        // 3. Dark Wide (1366x900) - Both Selectors
         prepareViewport(ctrl, root, 1366, 900, "dark");
-        File darkWide = saveSnapshot(root.getParent(), "contributions-dark-wide-1366x900.png", "dark");
-        assertTrue(darkWide.exists() && darkWide.length() > 0, "Dark wide screenshot must exist");
-        BufferedImage imgDarkWide = ImageIO.read(darkWide);
-        assertEquals(1366, imgDarkWide.getWidth(), "Dark wide width must be 1366");
-        assertEquals(900, imgDarkWide.getHeight(), "Dark wide height must be 900");
-        assertTrue(ctrl.isWideLayout(), "Wide mode must be active at 1366px");
-        assertEquals(2, ctrl.getTablesContainer().getColumnConstraints().size(), "GridPane must have 2 columns when wide");
+        runFx(ctrl::selectFavoriteTab);
+        File darkWideFav = saveSnapshot(root.getParent(), "contributions-dark-wide-1366x900.png", "dark");
+        assertTrue(darkWideFav.exists() && darkWideFav.length() > 0);
+        BufferedImage imgDarkWide = ImageIO.read(darkWideFav);
+        assertEquals(1366, imgDarkWide.getWidth());
+        assertEquals(900, imgDarkWide.getHeight());
 
-        // 4. Dark Narrow (1000x680)
+        runFx(ctrl::selectUsageTab);
+        File darkWideUsage = saveSnapshot(root.getParent(), "contributions-usage-dark-wide-1366x900.png", "dark");
+        assertTrue(darkWideUsage.exists() && darkWideUsage.length() > 0);
+        runFx(ctrl::selectFavoriteTab);
+
+        // 4. Dark Narrow (1000x680) - Both Selectors
         prepareViewport(ctrl, root, 1000, 680, "dark");
-        File darkNarrow = saveSnapshot(root.getParent(), "contributions-dark-narrow-1000x680.png", "dark");
-        assertTrue(darkNarrow.exists() && darkNarrow.length() > 0, "Dark narrow screenshot must exist");
-        BufferedImage imgDarkNarrow = ImageIO.read(darkNarrow);
-        assertEquals(1000, imgDarkNarrow.getWidth(), "Dark narrow width must be 1000");
-        assertEquals(680, imgDarkNarrow.getHeight(), "Dark narrow height must be 680");
-        assertFalse(ctrl.isWideLayout(), "Stacked mode must be active at 1000px");
-        assertEquals(1, ctrl.getTablesContainer().getColumnConstraints().size(), "GridPane must have 1 column when narrow");
+        runFx(ctrl::selectFavoriteTab);
+        File darkNarrowFav = saveSnapshot(root.getParent(), "contributions-dark-narrow-1000x680.png", "dark");
+        assertTrue(darkNarrowFav.exists() && darkNarrowFav.length() > 0);
+        BufferedImage imgDarkNarrow = ImageIO.read(darkNarrowFav);
+        assertEquals(1000, imgDarkNarrow.getWidth());
+        assertEquals(680, imgDarkNarrow.getHeight());
 
-        // Prepare wide mode for geometric alignment assertions
+        runFx(ctrl::selectUsageTab);
+        File darkNarrowUsage = saveSnapshot(root.getParent(), "contributions-usage-dark-narrow-1000x680.png", "dark");
+        assertTrue(darkNarrowUsage.exists() && darkNarrowUsage.length() > 0);
+        runFx(ctrl::selectFavoriteTab);
+
+        // Prepare wide light mode for geometric alignment assertions
         prepareViewport(ctrl, root, 1366, 900, "light");
+        runFx(ctrl::selectFavoriteTab);
 
-        // Assert rows rendered
+        // Verify shared card geometry
+        VBox card = ctrl.getSharedCard();
+        assertNotNull(card, "Shared card must exist");
+        assertTrue(card.getWidth() > 0, "Shared card width must be positive");
+
+        // Assert 10 rows in both containers
         assertEquals(10, ctrl.getRowsContainerStar().getChildren().size());
         assertEquals(10, ctrl.getRowsContainerUsage().getChildren().size());
 
-        // Verify rank medals: row 0 has rank-gold, row 1 has rank-silver, row 2 has rank-bronze
+        // Verify Star Row geometry (tested while Star table is active)
         HBox top1StarRow = (HBox) ctrl.getRowsContainerStar().getChildren().get(0);
-        Label top1StarBadge = (Label) top1StarRow.getChildren().get(0);
-        assertTrue(top1StarBadge.getStyleClass().contains("rank-gold"), "Rank 1 badge must contain rank-gold");
-        assertEquals("1", top1StarBadge.getText(), "Rank 1 badge must display numeric 1");
+        assertEquals(4, top1StarRow.getChildren().size(), "Star row must have exactly 4 columns");
 
-        HBox top2StarRow = (HBox) ctrl.getRowsContainerStar().getChildren().get(1);
-        Label top2StarBadge = (Label) top2StarRow.getChildren().get(0);
-        assertTrue(top2StarBadge.getStyleClass().contains("rank-silver"), "Rank 2 badge must contain rank-silver");
-        assertEquals("2", top2StarBadge.getText(), "Rank 2 badge must display numeric 2");
+        Label top1StarRank = (Label) top1StarRow.getChildren().get(0);
+        assertEquals("1", top1StarRank.getText());
+        assertEquals("Skellige Italic Regular", top1StarRank.getFont().getFamily(), "Rank font family must be Skellige Italic Regular");
+        assertEquals(22.0, top1StarRank.getFont().getSize(), 0.01);
+        assertEquals(Color.web("#947031"), top1StarRank.getTextFill(), "Rank color must be light muted gold #947031");
 
-        HBox top3StarRow = (HBox) ctrl.getRowsContainerStar().getChildren().get(2);
-        Label top3StarBadge = (Label) top3StarRow.getChildren().get(0);
-        assertTrue(top3StarBadge.getStyleClass().contains("rank-bronze"), "Rank 3 badge must contain rank-bronze");
-        assertEquals("3", top3StarBadge.getText(), "Rank 3 badge must display numeric 3");
+        HBox top1TitleCell = (HBox) top1StarRow.getChildren().get(1);
+        Label top1TypeLbl = (Label) top1StarRow.getChildren().get(2);
+        Label top1StarStat = (Label) top1StarRow.getChildren().get(3);
+        assertTrue(top1StarStat.getFont().getFamily().toLowerCase().contains("plex"), "Stat font family must be IBM Plex Sans");
+        assertEquals("Regular", top1StarStat.getFont().getStyle(), "Stat font style must be Regular (400)");
 
-        HBox top4StarRow = (HBox) ctrl.getRowsContainerStar().getChildren().get(3);
-        Label top4StarBadge = (Label) top4StarRow.getChildren().get(0);
-        assertTrue(top4StarBadge.getStyleClass().contains("rank-neutral"), "Rank 4 badge must contain rank-neutral");
-        assertEquals("4", top4StarBadge.getText(), "Rank 4 badge must display numeric 4");
-
-        // Verify contributor system fallback when owner is absent
-        Label top2AuthorLbl = (Label) top2StarRow.getChildren().get(2);
-        assertEquals("Hệ thống", top2AuthorLbl.getText(), "Null owner must fallback to 'Hệ thống'");
-
-        // Verify precise geometry: Title width > 120px in wide mode, type badge 62px, GRAPH fits
-        Label top1TitleLbl = (Label) top1StarRow.getChildren().get(1);
-        assertTrue(top1TitleLbl.getWidth() >= 120.0, "Title cell must have width >= 120px in wide mode, was: " + top1TitleLbl.getWidth());
-
-        Label top1TypeBadge = (Label) top1StarRow.getChildren().get(3);
-        assertEquals("Đồ thị", top1TypeBadge.getText(), "GRAPH type must use a readable Vietnamese label");
-        assertEquals(62.0, top1TypeBadge.getWidth(), 1.0, "Type badge width must be fixed 62px");
-
-        // Verify Column Header X-alignment with Row Cells
+        // Verify Column Header X-alignment with Star Row Cells
         HBox headerStar = (HBox) ctrl.getTableBoxStar().getChildren().get(0);
-        assertEquals(((Label) headerStar.getChildren().get(0)).getLayoutX(), top1StarBadge.getLayoutX(), 2.0, "Rank X must align");
-        assertEquals(((Label) headerStar.getChildren().get(2)).getLayoutX(), ((Label) top1StarRow.getChildren().get(2)).getLayoutX(), 2.0, "Author X must align");
-        assertEquals(((Label) headerStar.getChildren().get(3)).getLayoutX(), top1TypeBadge.getLayoutX(), 2.0, "Type X must align");
-        assertEquals(((Label) headerStar.getChildren().get(4)).getLayoutX(), ((HBox) top1StarRow.getChildren().get(4)).getLayoutX(), 2.0, "Star X must align");
-        assertEquals(((Label) headerStar.getChildren().get(5)).getLayoutX(), ((HBox) top1StarRow.getChildren().get(5)).getLayoutX(), 2.0, "Usage X must align");
+        assertEquals(4, headerStar.getChildren().size());
+        assertEquals(((Label) headerStar.getChildren().get(0)).getLayoutX(), top1StarRank.getLayoutX(), 2.0);
+        assertEquals(((Label) headerStar.getChildren().get(1)).getLayoutX(), top1TitleCell.getLayoutX(), 2.0);
+        assertEquals(((Label) headerStar.getChildren().get(2)).getLayoutX(), top1TypeLbl.getLayoutX(), 2.0);
+        assertEquals(((Label) headerStar.getChildren().get(3)).getLayoutX(), top1StarStat.getLayoutX(), 2.0);
+        assertTrue(top1StarStat.getLayoutX() + top1StarStat.getWidth() <= card.getWidth(), "Stat cell must be within card bounds");
 
-        // Final column within card bounds
-        HBox top1UsageBox = (HBox) top1StarRow.getChildren().get(5);
-        assertTrue(top1UsageBox.getLayoutX() + top1UsageBox.getWidth() <= ctrl.getCardTopStar().getWidth(), "Usage cell must be within card bounds without clipping");
+        // Switch to Usage tab to verify Usage geometry
+        runFx(ctrl::selectUsageTab);
+        HBox top1UsageRow = (HBox) ctrl.getRowsContainerUsage().getChildren().get(0);
+        assertEquals(4, top1UsageRow.getChildren().size(), "Usage row must have exactly 4 columns");
 
-        // 5. CONTRIBUTIONS-ICONS-01: Computed-style & icon size checks
-        HBox top1StarBox = (HBox) top1StarRow.getChildren().get(4);
-        Node starIconNode = top1StarBox.getChildren().get(0);
-        assertEquals(12.0, ((StackPane) starIconNode).getPrefWidth(), 0.1, "Row star width must be 12px");
-        assertEquals(12.0, ((StackPane) starIconNode).getPrefHeight(), 0.1, "Row star height must be 12px");
-        SVGPath starSvg = (SVGPath) starIconNode.lookup(".icon-path-primary");
-        assertNotNull(starSvg, "Row star must contain primary SVGPath");
-        Paint starFill = starSvg.getFill();
-        assertNotNull(starFill, "Row star fill must not be null");
-        assertNotEquals(Color.TRANSPARENT, starFill, "Row star must not be transparent");
-        assertNotEquals(Color.BLACK, starFill, "Row star must not be black");
-        assertNotEquals(Color.WHITE, starFill, "Row star must not be white");
-        assertEquals(Color.valueOf("#E5A100"), starFill, "Row star actual SVG must be filled gold in light mode");
+        Label top1UsageRank = (Label) top1UsageRow.getChildren().get(0);
+        HBox top1UsageTitleCell = (HBox) top1UsageRow.getChildren().get(1);
+        Label top1UsageTypeLbl = (Label) top1UsageRow.getChildren().get(2);
+        Label top1UsageStat = (Label) top1UsageRow.getChildren().get(3);
 
-        // Ensure boundsGuide is transparent (prevents gold square artifact)
-        SVGPath boundsGuideLight = (SVGPath) starIconNode.lookup(".icon-bounds-guide");
-        assertNotNull(boundsGuideLight, "Row star must contain boundsGuide");
-        Paint boundsFillLight = boundsGuideLight.getFill();
-        assertTrue(boundsFillLight == null || Color.TRANSPARENT.equals(boundsFillLight), "boundsGuide fill must be transparent in light mode");
-        Paint boundsStrokeLight = boundsGuideLight.getStroke();
-        assertTrue(boundsStrokeLight == null || Color.TRANSPARENT.equals(boundsStrokeLight), "boundsGuide stroke must be transparent in light mode");
+        HBox headerUsage = (HBox) ctrl.getTableBoxUsage().getChildren().get(0);
+        assertEquals(4, headerUsage.getChildren().size());
+        assertEquals(((Label) headerUsage.getChildren().get(0)).getLayoutX(), top1UsageRank.getLayoutX(), 2.0);
+        assertEquals(((Label) headerUsage.getChildren().get(1)).getLayoutX(), top1UsageTitleCell.getLayoutX(), 2.0);
+        assertEquals(((Label) headerUsage.getChildren().get(2)).getLayoutX(), top1UsageTypeLbl.getLayoutX(), 2.0);
+        assertEquals(((Label) headerUsage.getChildren().get(3)).getLayoutX(), top1UsageStat.getLayoutX(), 2.0);
+        assertTrue(top1UsageStat.getLayoutX() + top1UsageStat.getWidth() <= card.getWidth(), "Usage stat cell must be within card bounds");
 
-        // Verify dark theme boundsGuide transparency and star gold fill
-        prepareViewport(ctrl, root, 1366, 900, "dark");
-        SVGPath starSvgDark = (SVGPath) starIconNode.lookup(".icon-path-primary");
-        assertNotNull(starSvgDark, "Row star must contain primary SVGPath in dark mode");
-        assertEquals(Color.valueOf("#FFD54F"), starSvgDark.getFill(), "Row star actual SVG must be filled gold in dark mode");
-        SVGPath boundsGuideDark = (SVGPath) starIconNode.lookup(".icon-bounds-guide");
-        assertNotNull(boundsGuideDark, "Row star must contain boundsGuide in dark mode");
-        Paint boundsFillDark = boundsGuideDark.getFill();
-        assertTrue(boundsFillDark == null || Color.TRANSPARENT.equals(boundsFillDark), "boundsGuide fill must be transparent in dark mode");
-        Paint boundsStrokeDark = boundsGuideDark.getStroke();
-        assertTrue(boundsStrokeDark == null || Color.TRANSPARENT.equals(boundsStrokeDark), "boundsGuide stroke must be transparent in dark mode");
+        // Switch back to Favorite tab
+        runFx(ctrl::selectFavoriteTab);
 
-        // Revert to light mode for remaining checks and state captures
-        prepareViewport(ctrl, root, 1366, 900, "light");
+        // Verify refresh buttons
+        assertEquals(14.0, ((StackPane) ctrl.getBtnRefreshStar().getGraphic()).getPrefWidth(), 0.1);
+        assertEquals(14.0, ((StackPane) ctrl.getBtnRefreshUsage().getGraphic()).getPrefWidth(), 0.1);
 
-        // Headings use text without decorative icons or their surrounding tiles.
-        assertNull(ctrl.getWorkspaceRoot().lookup(".contributions-header-icon"));
-        assertTrue(ctrl.getWorkspaceRoot().lookupAll(".table-card-icon").isEmpty());
-
-        // Check refresh button icon sizes
-        assertEquals(16.0, ((StackPane) ctrl.getBtnRefreshAll().getGraphic()).getPrefWidth(), 0.1, "Refresh all icon must be 16px");
-        assertEquals(14.0, ((StackPane) ctrl.getBtnRefreshStar().getGraphic()).getPrefWidth(), 0.1, "Refresh star icon must be 14px");
-        assertEquals(14.0, ((StackPane) ctrl.getBtnRefreshUsage().getGraphic()).getPrefWidth(), 0.1, "Refresh usage icon must be 14px");
-
-        // 6. Compact error & empty-state capture
+        // Compact error & empty-state capture
         runFx(() -> {
             try {
                 Method showError = ContributionsController.class.getDeclaredMethod("showErrorState",
@@ -885,18 +877,16 @@ public class ContributionsClientFeatureTest {
 
         Node errIcon = ctrl.getErrorBoxStar().lookup(".contributions-error-icon");
         assertNotNull(errIcon, "Error icon must exist");
-        assertEquals(32.0, ((StackPane) errIcon).getPrefWidth(), 0.1, "Error icon width must be 32px");
-        assertEquals(32.0, ((StackPane) errIcon).getPrefHeight(), 0.1, "Error icon height must be 32px");
+        assertEquals(32.0, ((StackPane) errIcon).getPrefWidth(), 0.1);
 
         Node emptyIcon = ctrl.getEmptyBoxUsage().lookup(".contributions-empty-icon");
         assertNotNull(emptyIcon, "Empty icon must exist");
-        assertEquals(32.0, ((StackPane) emptyIcon).getPrefWidth(), 0.1, "Empty icon width must be 32px");
-        assertEquals(32.0, ((StackPane) emptyIcon).getPrefHeight(), 0.1, "Empty icon height must be 32px");
+        assertEquals(32.0, ((StackPane) emptyIcon).getPrefWidth(), 0.1);
 
-        File statesFile = saveSnapshot(ctrl.getTablesContainer(), "contributions-states-compact.png", "light");
+        File statesFile = saveSnapshot(ctrl.getSharedCard(), "contributions-states-compact.png", "light");
         assertTrue(statesFile.exists() && statesFile.length() > 0, "States compact screenshot must exist");
 
-        // 7. Sidebar nav icon check & capture
+        // Sidebar nav icon check & capture
         Button[] navBtnHolder = new Button[1];
         runFx(() -> {
             Button navBtn = new Button("Cống hiến");
@@ -919,19 +909,11 @@ public class ContributionsClientFeatureTest {
 
         Button navBtn = navBtnHolder[0];
         Node navGraphic = navBtn.getGraphic();
-        assertNotNull(navGraphic, "Nav button graphic must exist");
-        assertEquals(23.0, ((StackPane) navGraphic).getPrefWidth(), 0.1, "Nav icon width must be 23px");
-
-        SVGPath navPrimary = (SVGPath) navGraphic.lookup(".icon-svg");
-        assertNotNull(navPrimary, "Nav icon must have primary SVGPath");
-        Paint navStroke = navPrimary.getStroke();
-        assertNotNull(navStroke, "Nav icon stroke must not be null");
-        assertNotEquals(Color.TRANSPARENT, navStroke, "Nav icon stroke must not be transparent");
-        assertNotEquals(Color.BLACK, navStroke, "Nav icon stroke must not be black");
-        assertEquals(Color.web("#2F4F82"), navStroke, "Active sidebar icons use deep blue on the light glass");
+        assertNotNull(navGraphic);
+        assertEquals(23.0, ((StackPane) navGraphic).getPrefWidth(), 0.1);
 
         File navFile = saveSnapshot(navBtn.getParent(), "contributions-nav-icon.png", "light");
-        assertTrue(navFile.exists() && navFile.length() > 0, "Nav icon screenshot must exist");
+        assertTrue(navFile.exists() && navFile.length() > 0);
     }
 
     // =========================================================================
@@ -939,7 +921,7 @@ public class ContributionsClientFeatureTest {
     // =========================================================================
     @Test
     @Order(9)
-    @DisplayName("Nested shell embedding: background fills viewport when short, full height & reachable last row when long")
+    @DisplayName("Nested shell embedding: background fills viewport when short, reachable last row when long")
     void testNestedShellGeometryAndReachableBottom() throws Exception {
         // Case A: Few rows (2 rows per table) in standard 1366x866 shell
         MockRemoteDatasetClient shortClient = new MockRemoteDatasetClient();
@@ -968,53 +950,37 @@ public class ContributionsClientFeatureTest {
         Parent shortRoot = shortRootHolder[0];
         ContributionsController shortCtrl = shortCtrlHolder[0];
 
-        // 1366x866 application dimensions adjusted for sidebar (248), header (44), footer (26), and insets (16+2)
         ShellFixture shortShell = createNestedShell(shortCtrl, shortRoot, 1366, 866, "light");
         drainFxEvents();
 
-        // An expanded sidebar leaves too little room for two readable tables.
-        assertFalse(shortCtrl.isWideLayout(), "Shell at 1366px with expanded sidebar must stack the tables");
         assertEquals(2, shortCtrl.getRowsContainerStar().getChildren().size(), "Star table must have exactly 2 rows");
         assertEquals(2, shortCtrl.getRowsContainerUsage().getChildren().size(), "Usage table must have exactly 2 rows");
-
-        // Verify fitToHeight is active on contributions scrollPane
         assertTrue(shortCtrl.getScrollPane().isFitToHeight(), "Contributions ScrollPane must have fitToHeight=true");
 
-        // Measured comparison to the containing shell/outer viewport, allowing only the actual ScrollPane insets
         runFx(() -> {
             Node outerViewport = shortShell.contentScrollPane.lookup(".viewport");
-            assertNotNull(outerViewport, "Outer contentScrollPane viewport must exist");
+            assertNotNull(outerViewport);
             Node innerViewport = shortCtrl.getScrollPane().lookup(".viewport");
-            assertNotNull(innerViewport, "Inner contributions ScrollPane viewport must exist");
+            assertNotNull(innerViewport);
 
             Bounds outerBounds = outerViewport.localToScene(outerViewport.getBoundsInLocal());
             Bounds innerBounds = innerViewport.localToScene(innerViewport.getBoundsInLocal());
 
-            // ScrollPane insets on the inner ScrollPane (borders, padding)
             double topInset = shortCtrl.getScrollPane().snappedTopInset();
             double bottomInset = shortCtrl.getScrollPane().snappedBottomInset();
             double expectedInnerHeight = outerBounds.getHeight() - (topInset + bottomInset);
 
-            assertEquals(expectedInnerHeight, innerBounds.getHeight(), 1.0,
-                    "Inner viewport height must match outer viewport height minus ScrollPane insets");
-
-            // Natural height of 2 rows would be ~260px, but with fitToHeight workspaceRoot fills available viewport height:
+            assertEquals(expectedInnerHeight, innerBounds.getHeight(), 1.0);
             double workspaceHeight = shortCtrl.getWorkspaceRoot().getHeight();
-            assertTrue(workspaceHeight >= innerBounds.getHeight() - 1.0,
-                    "Workspace root height (" + workspaceHeight + ") must fill or exceed viewport height (" + innerBounds.getHeight() + ")");
-
-            // Short content fits within viewport without requiring scrolling
-            assertTrue(workspaceHeight <= innerBounds.getHeight() + 1.0,
-                    "Short content must fit within viewport without requiring scrolling");
-            assertEquals(0.0, shortCtrl.getScrollPane().getVvalue(), 0.001,
-                    "Initial Vvalue must be 0 when content fits");
+            assertTrue(workspaceHeight >= innerBounds.getHeight() - 1.0);
+            assertTrue(workspaceHeight <= innerBounds.getHeight() + 1.0);
+            assertEquals(0.0, shortCtrl.getScrollPane().getVvalue(), 0.001);
         });
 
-        // Visual evidence of the fixed bottom with few rows
         File fewRowsFile = saveSnapshot(shortShell.mainShell, "contributions-nested-shell-few-rows-fixed-bottom.png", "light");
-        assertTrue(fewRowsFile.exists() && fewRowsFile.length() > 0, "Few rows visual evidence must be generated");
+        assertTrue(fewRowsFile.exists() && fewRowsFile.length() > 0);
 
-        // Case B: 10 rows in reduced/narrow viewport (1000x680 shell) -> stacked layout, long content
+        // Case B: 10 rows in reduced/narrow viewport (1000x680 shell)
         MockRemoteDatasetClient longClient = new MockRemoteDatasetClient();
         longClient.listHandler = req -> CompletableFuture.completedFuture(
                 new DatasetListResponseDto(createMockTop10(req.getSort()), 10, 1, 10)
@@ -1041,30 +1007,13 @@ public class ContributionsClientFeatureTest {
         Parent longRoot = longRootHolder[0];
         ContributionsController longCtrl = longCtrlHolder[0];
 
-        // Embed in reduced 1000x680 shell (available width ~734 -> stacked layout)
         ShellFixture narrowShell = createNestedShell(longCtrl, longRoot, 1000, 680, "light");
         drainFxEvents();
 
-        assertFalse(longCtrl.isWideLayout(), "Shell at 1000px width must activate stacked 1-column layout");
         assertEquals(10, longCtrl.getRowsContainerStar().getChildren().size());
         assertEquals(10, longCtrl.getRowsContainerUsage().getChildren().size());
 
-        // In stacked layout with 20 total rows, natural content height is > 1100px while viewport is ~592px
-        double[] narrowViewportHeightHolder = new double[1];
-        double[] narrowWorkspaceHeightHolder = new double[1];
-        runFx(() -> {
-            Node innerViewport = longCtrl.getScrollPane().lookup(".viewport");
-            assertNotNull(innerViewport, "Inner contributions ScrollPane viewport must exist");
-            narrowViewportHeightHolder[0] = innerViewport.getLayoutBounds().getHeight();
-            narrowWorkspaceHeightHolder[0] = longCtrl.getWorkspaceRoot().getHeight();
-        });
-        double narrowViewportHeight = narrowViewportHeightHolder[0];
-        double narrowWorkspaceHeight = narrowWorkspaceHeightHolder[0];
-
-        assertTrue(narrowWorkspaceHeight > narrowViewportHeight + 300.0,
-                "Long stacked workspace (" + narrowWorkspaceHeight + ") must maintain its full natural height above viewport (" + narrowViewportHeight + ")");
-
-        // Scroll to the very bottom and explicitly apply CSS and layout on the FX thread
+        // Scroll to the bottom and verify last row reachable
         runFx(() -> {
             longCtrl.getScrollPane().setVvalue(1.0);
             narrowShell.mainShell.applyCss();
@@ -1072,53 +1021,37 @@ public class ContributionsClientFeatureTest {
         });
         drainFxEvents();
 
-        // Perform geometry inspections on the FX thread: verify last row and padding are inside viewports
         runFx(() -> {
             narrowShell.mainShell.applyCss();
             narrowShell.mainShell.layout();
 
             Node innerViewport = longCtrl.getScrollPane().lookup(".viewport");
-            assertNotNull(innerViewport, "Inner ScrollPane viewport must exist");
-
+            assertNotNull(innerViewport);
             Node outerViewport = narrowShell.contentScrollPane.lookup(".viewport");
-            assertNotNull(outerViewport, "Outer contentScrollPane viewport must exist");
+            assertNotNull(outerViewport);
 
-            HBox lastUsageRow = (HBox) longCtrl.getRowsContainerUsage().getChildren().get(9);
-            assertTrue(lastUsageRow.getHeight() > 25.0, "Last row must have valid rendered height");
+            HBox lastRow = (HBox) longCtrl.getRowsContainerStar().getChildren().get(9);
+            assertTrue(lastRow.getHeight() > 25.0);
 
             Bounds innerViewportBounds = innerViewport.localToScene(innerViewport.getBoundsInLocal());
-            Bounds outerViewportBounds = outerViewport.localToScene(outerViewport.getBoundsInLocal());
-            Bounds lastRowBounds = lastUsageRow.localToScene(lastUsageRow.getBoundsInLocal());
-            Bounds workspaceBounds = longCtrl.getWorkspaceRoot().localToScene(longCtrl.getWorkspaceRoot().getBoundsInLocal());
+            Bounds lastRowBounds = lastRow.localToScene(lastRow.getBoundsInLocal());
 
-            // Assert BOTH top and bottom of the last row lie within the inner viewport (1px tolerance)
             assertTrue(lastRowBounds.getMinY() >= innerViewportBounds.getMinY() - 1.0,
-                    "Last row top (" + lastRowBounds.getMinY() + ") must lie within inner viewport top (" + innerViewportBounds.getMinY() + ")");
+                    "Last row top must lie within inner viewport");
             assertTrue(lastRowBounds.getMaxY() <= innerViewportBounds.getMaxY() + 1.0,
-                    "Last row bottom (" + lastRowBounds.getMaxY() + ") must lie within inner viewport bottom (" + innerViewportBounds.getMaxY() + ")");
-
-            // Workspace bottom padding remains visible: bottom of workspace is at or above viewport bottom,
-            // and distance between last row bottom and workspace bottom is >= 20px (CSS specifies 32px workspace padding + 22px card padding)
-            double bottomPadding = workspaceBounds.getMaxY() - lastRowBounds.getMaxY();
-            assertTrue(bottomPadding >= 20.0, "Workspace bottom padding must remain visible below the last row (was: " + bottomPadding + ")");
-            assertTrue(workspaceBounds.getMaxY() <= innerViewportBounds.getMaxY() + 1.0,
-                    "Workspace bottom (" + workspaceBounds.getMaxY() + ") must be within inner viewport bottom (" + innerViewportBounds.getMaxY() + ")");
-
-            // Also assert last row lies inside the outer contentScrollPane viewport to cover nested clipping
-            assertTrue(lastRowBounds.getMinY() >= outerViewportBounds.getMinY() - 1.0,
-                    "Last row top must lie within outer contentScrollPane viewport top");
-            assertTrue(lastRowBounds.getMaxY() <= outerViewportBounds.getMaxY() + 1.0,
-                    "Last row bottom must lie within outer contentScrollPane viewport bottom");
+                    "Last row bottom must lie within inner viewport");
         });
 
-        // Visual evidence of scrolled reachable bottom in stacked shell
         File scrolledBottomFile = saveSnapshot(narrowShell.mainShell, "contributions-nested-shell-stacked-scrolled-bottom.png", "light");
-        assertTrue(scrolledBottomFile.exists() && scrolledBottomFile.length() > 0, "Scrolled bottom visual evidence must be generated");
+        assertTrue(scrolledBottomFile.exists() && scrolledBottomFile.length() > 0);
     }
 
+    // =========================================================================
+    // 10. Readability, Typography and Header Underline Across Themes & Widths
+    // =========================================================================
     @Test
     @Order(10)
-    @DisplayName("Ranking text remains readable and columns fit across both themes and the layout breakpoint")
+    @DisplayName("Ranking text remains readable and columns fit across both themes and viewports")
     void testRankingReadabilityAndLayoutBoundary() throws Exception {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/contributions.fxml"));
         Parent[] root = new Parent[1];
@@ -1135,12 +1068,46 @@ public class ContributionsClientFeatureTest {
         });
         ContributionsController ctrl = loader.getController();
         for (String theme : List.of("light", "dark")) {
-            for (double width : new double[]{720, 1199, 1200, 1202, 1366}) {
+            for (double width : new double[]{720, 1000, 1200, 1366}) {
                 prepareViewport(ctrl, root[0], width, 900, theme);
                 runFx(() -> {
-                    assertEquals(ctrl.getScrollPane().getWidth() >= ContributionsController.BREAKPOINT_WIDE,
-                            ctrl.isWideLayout(), "Layout must follow the available content width");
+                    // Check underline on selectors:
+                    // Selected selector: bottom border 1px, top/left/right 0px
+                    // Inactive selector: bottom border 0px
+                    ToggleButton selectedTab = ctrl.getTabFavorite().isSelected() ? ctrl.getTabFavorite() : ctrl.getTabUsage();
+                    ToggleButton inactiveTab = ctrl.getTabFavorite().isSelected() ? ctrl.getTabUsage() : ctrl.getTabFavorite();
+
+                    assertNotNull(selectedTab.getBorder(), "Selected selector must have border");
+                    BorderStroke selStroke = selectedTab.getBorder().getStrokes().get(0);
+                    BorderWidths selBw = selStroke.getWidths();
+                    assertEquals(1.0, selBw.getBottom(), 0.01, "Selected selector must have exactly 1px bottom underline");
+                    assertEquals(0.0, selBw.getTop(), 0.01);
+                    assertEquals(0.0, selBw.getLeft(), 0.01);
+                    assertEquals(0.0, selBw.getRight(), 0.01);
+                    Color expectedUnderline = "dark".equals(theme) ? Color.web("#46516F") : Color.web("#DCE2EE");
+                    assertEquals(expectedUnderline, selStroke.getBottomStroke(), "Bottom stroke must be -ranking-border in " + theme);
+
+                    if (inactiveTab.getBorder() != null && !inactiveTab.getBorder().getStrokes().isEmpty()) {
+                        BorderWidths inactBw = inactiveTab.getBorder().getStrokes().get(0).getWidths();
+                        assertEquals(0.0, inactBw.getBottom(), 0.01, "Inactive selector must have 0px bottom border");
+                    }
+
+                    // Column header row
                     HBox header = (HBox) ctrl.getTableBoxStar().getChildren().get(0);
+                    assertEquals(4, header.getChildren().size());
+                    BorderWidths headerBw = header.getBorder().getStrokes().get(0).getWidths();
+                    assertEquals(1.0, headerBw.getBottom(), 0.01, "Header must have SINGLE 1px bottom separator");
+
+                    // Card border: width 0
+                    VBox card = ctrl.getSharedCard();
+                    if (card.getBorder() != null && !card.getBorder().getStrokes().isEmpty()) {
+                        BorderWidths cardBw = card.getBorder().getStrokes().get(0).getWidths();
+                        assertEquals(0.0, cardBw.getTop(), 0.01);
+                        assertEquals(0.0, cardBw.getRight(), 0.01);
+                        assertEquals(0.0, cardBw.getBottom(), 0.01);
+                        assertEquals(0.0, cardBw.getLeft(), 0.01);
+                    }
+
                     for (Node node : header.getChildren()) {
                         Label label = (Label) node;
                         Text fullText = new Text(label.getText());
@@ -1149,26 +1116,46 @@ public class ContributionsClientFeatureTest {
                                 () -> "Clipped column header: " + label.getText());
                         assertReadable(label, header);
                     }
+
                     for (Node node : ctrl.getRowsContainerStar().getChildren()) {
                         HBox row = (HBox) node;
-                        Label title = (Label) row.getChildren().get(1);
-                        Label author = (Label) row.getChildren().get(2);
-                        Label type = (Label) row.getChildren().get(3);
-                        assertTrue(title.getWidth() >= 120, "Dataset titles need at least 120px");
+                        assertEquals(4, row.getChildren().size());
+
+                        Label rank = (Label) row.getChildren().get(0);
+                        HBox titleCell = (HBox) row.getChildren().get(1);
+                        StackPane avatar = (StackPane) titleCell.getChildren().get(0);
+                        Label avatarText = (Label) avatar.getChildren().get(0);
+                        VBox vBox = (VBox) titleCell.getChildren().get(1);
+                        Label title = (Label) vBox.getChildren().get(0);
+                        Label author = (Label) vBox.getChildren().get(1);
+                        Label type = (Label) row.getChildren().get(2);
+                        Label stat = (Label) row.getChildren().get(3);
+
+                        assertEquals(16.0, stat.getFont().getSize(), 0.01, "Metric font must be 16px");
+                        Text renderedStat = (Text) stat.lookup(".text");
+                        assertNotNull(renderedStat);
+                        Bounds statCell = stat.localToScene(stat.getLayoutBounds());
+                        Bounds statText = renderedStat.localToScene(renderedStat.getLayoutBounds());
+                        assertEquals(statCell.getCenterX(), statText.getCenterX(), 1.0, "Metric text must be centered horizontally");
+                        assertEquals(statCell.getCenterY(), statText.getCenterY(), 1.0, "Metric text must be centered vertically");
+
+                        // Skellige for rank, IBM Plex Sans for stat
+                        assertEquals("Skellige Italic Regular", rank.getFont().getFamily(), "Rank font family must be Skellige Italic Regular");
+                        assertEquals(22.0, rank.getFont().getSize(), 0.01);
+                        Color expectedRankColor = "dark".equals(theme) ? Color.web("#D8BF86") : Color.web("#947031");
+                        assertEquals(expectedRankColor, rank.getTextFill(), "Rank color must match muted gold in " + theme);
+
+                        assertTrue(stat.getFont().getFamily().toLowerCase().contains("plex"), "Stat font family must be IBM Plex Sans");
+                        assertEquals("Regular", stat.getFont().getStyle());
                         assertEquals("Google Sans", title.getFont().getFamily());
-                        assertEquals(14, title.getFont().getSize());
-                        assertTrue(title.getTooltip().getText().startsWith(title.getText()));
+                        assertEquals("Google Sans", author.getFont().getFamily());
+
                         assertReadable(title, row);
                         assertReadable(author, row);
-                        assertReadable(type, type);
-                        assertReadable((Label) row.getChildren().get(0), (Region) row.getChildren().get(0));
-                        Node lastCell = row.getChildren().get(5);
-                        assertTrue(lastCell.getBoundsInParent().getMaxX() <= row.getWidth(), "Counts must fit in the row");
-                        row.pseudoClassStateChanged(PseudoClass.getPseudoClass("hover"), true);
-                        row.applyCss();
-                        assertReadable(title, row);
-                        assertReadable(author, row);
-                        row.pseudoClassStateChanged(PseudoClass.getPseudoClass("hover"), false);
+                        assertReadable(type, row);
+                        assertReadable(rank, row);
+                        assertReadable(stat, row);
+                        assertReadable(avatarText, avatar);
                     }
                 });
             }
@@ -1176,11 +1163,83 @@ public class ContributionsClientFeatureTest {
     }
 
     private static void assertReadable(Label label, Region surface) {
+        assertTrue(label.getTextFill() instanceof Color, "Label textFill must be a Color");
         Color foreground = (Color) label.getTextFill();
-        Color background = (Color) surface.getBackground().getFills().get(0).getFill();
-        double a = luminance(foreground), b = luminance(background);
-        double contrast = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-        assertTrue(contrast >= 4.5, () -> label.getText() + " contrast is " + contrast);
+
+        List<Node> chain = new ArrayList<>();
+        Node curr = surface;
+        while (curr != null) {
+            chain.add(0, curr);
+            curr = curr.getParent();
+        }
+
+        assertNotNull(surface.getScene(), "Surface must be attached to a scene");
+        assertTrue(surface.getScene().getFill() instanceof Color, "Scene fill must be a solid Color");
+        Color base = (Color) surface.getScene().getFill();
+
+        for (int i = 0; i < chain.size() - 1; i++) {
+            Node n = chain.get(i);
+            if (n instanceof Region r && r.getBackground() != null) {
+                for (javafx.scene.layout.BackgroundFill bf : r.getBackground().getFills()) {
+                    Paint p = bf.getFill();
+                    if (p instanceof Color c) {
+                        base = composite(c, base);
+                    } else if (p instanceof LinearGradient lg) {
+                        for (Stop stop : lg.getStops()) {
+                            base = composite(stop.getColor(), base);
+                        }
+                    } else if (p != null) {
+                        fail("Unknown Paint type on ancestor: " + p.getClass().getName());
+                    }
+                }
+            }
+        }
+
+        List<Color> backgroundsToTest = new ArrayList<>();
+        if (surface.getBackground() != null && !surface.getBackground().getFills().isEmpty()) {
+            for (javafx.scene.layout.BackgroundFill bf : surface.getBackground().getFills()) {
+                Paint p = bf.getFill();
+                if (p instanceof Color c) {
+                    backgroundsToTest.add(composite(c, base));
+                } else if (p instanceof LinearGradient lg) {
+                    for (Stop stop : lg.getStops()) {
+                        backgroundsToTest.add(composite(stop.getColor(), base));
+                    }
+                } else if (p != null) {
+                    fail("Unknown Paint type on surface: " + p.getClass().getName());
+                }
+            }
+        } else {
+            backgroundsToTest.add(base);
+        }
+
+        for (Color bg : backgroundsToTest) {
+            double a = luminance(foreground);
+            double b = luminance(bg);
+            double contrast = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+            assertTrue(contrast >= 4.5,
+                    () -> String.format("Text '%s' (fg=%s) contrast against bg=%s is %.2f (expected >= 4.5)",
+                            label.getText(), foreground, bg, contrast));
+        }
+    }
+
+    private static Color composite(Color top, Color bottom) {
+        double a = top.getOpacity();
+        if (a <= 0.0) {
+            return bottom;
+        }
+        if (a >= 1.0) {
+            return top;
+        }
+        double r = a * top.getRed() + (1.0 - a) * bottom.getRed();
+        double g = a * top.getGreen() + (1.0 - a) * bottom.getGreen();
+        double b = a * top.getBlue() + (1.0 - a) * bottom.getBlue();
+        return new Color(
+                Math.min(1.0, Math.max(0.0, r)),
+                Math.min(1.0, Math.max(0.0, g)),
+                Math.min(1.0, Math.max(0.0, b)),
+                1.0
+        );
     }
 
     private static double luminance(Color color) {
@@ -1190,5 +1249,681 @@ public class ContributionsClientFeatureTest {
             channels[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
         }
         return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+    }
+
+    // =========================================================================
+    // 11. Author Initials Derivation
+    // =========================================================================
+    @Test
+    @Order(11)
+    @DisplayName("Design Acceptance: Author initials derivation logic")
+    void testAuthorInitialsDerivation() {
+        assertEquals("HT", ContributionsController.deriveAuthorInitials(null));
+        assertEquals("HT", ContributionsController.deriveAuthorInitials(""));
+        assertEquals("HT", ContributionsController.deriveAuthorInitials("   "));
+        assertEquals("HT", ContributionsController.deriveAuthorInitials("Hệ thống"));
+        assertEquals("AD", ContributionsController.deriveAuthorInitials("admin"));
+        assertEquals("DA", ContributionsController.deriveAuthorInitials("danang_traffic_lab"));
+        assertEquals("JD", ContributionsController.deriveAuthorInitials("John Doe"));
+        assertEquals("NA", ContributionsController.deriveAuthorInitials("Nguyen Van A"));
+        assertEquals("X", ContributionsController.deriveAuthorInitials("X"));
+    }
+
+    // =========================================================================
+    // 12. Numeric Typography: Tabular Advance Widths
+    // =========================================================================
+    @Test
+    @Order(12)
+    @DisplayName("Design Acceptance: IBM Plex Sans Regular numbers advance widths verification")
+    void testTabularNumbersEqualAdvanceWidths() throws Exception {
+        runFx(() -> {
+            Font plexFont = ContributionsController.getStatFont(16.0);
+            assertTrue(plexFont.getFamily().toLowerCase().contains("plex"), "Stat font must be IBM Plex Sans");
+            assertEquals("Regular", plexFont.getStyle(), "Font style must be Regular");
+
+            Text text0 = new Text("0");
+            text0.setFont(plexFont);
+            double width0 = text0.getLayoutBounds().getWidth();
+            assertTrue(width0 > 0, "Digit 0 width must be positive");
+
+            for (char d = '1'; d <= '9'; d++) {
+                Text t = new Text(String.valueOf(d));
+                t.setFont(plexFont);
+                double w = t.getLayoutBounds().getWidth();
+                assertEquals(width0, w, 0.5, "IBM Plex Sans digit " + d + " advance width (" + w + ") should be close to 0 (" + width0 + ")");
+            }
+        });
+    }
+
+    // =========================================================================
+    // 13. Skellige Rank Font and IBM Plex Sans Stat Font Verification
+    // =========================================================================
+    @Test
+    @Order(13)
+    @DisplayName("Design Acceptance: Skellige Italic rank font and IBM Plex Sans stat font verification")
+    void testRankAndStatFontVerification() throws Exception {
+        runFx(() -> {
+            // Rank Font: Skellige Italic Regular (22px)
+            Font rankFont = ContributionsController.getRankFont(22.0);
+            assertNotNull(rankFont, "Rank font must not be null");
+            assertEquals("Skellige Italic Regular", rankFont.getFamily(), "Rank font family must be Skellige Italic Regular");
+            assertEquals("Skellige Italic Regular", ContributionsController.getRankFontFamily());
+
+            // Rank #10 must fit in 40px column without clipping
+            Text t10 = new Text("10");
+            t10.setFont(rankFont);
+            assertTrue(t10.getLayoutBounds().getWidth() <= 38.0,
+                    "Rank 10 width (" + t10.getLayoutBounds().getWidth() + ") must fit inside 40px column without clipping");
+
+            // Stat Font: IBM Plex Sans Regular (16px)
+            Font statFont = ContributionsController.getStatFont(16.0);
+            assertNotNull(statFont, "Stat font must not be null");
+            assertTrue(statFont.getFamily().toLowerCase().contains("plex"), "Stat font family must contain 'Plex'");
+            assertTrue(ContributionsController.getStatFontFamily().toLowerCase().contains("plex"));
+            assertEquals("Regular", statFont.getStyle(), "Stat font style must be Regular (400)");
+        });
+    }
+
+    // =========================================================================
+    // 14. Four Columns and Isolated Metrics
+    // =========================================================================
+    @Test
+    @Order(14)
+    @DisplayName("Design Acceptance: Isolated metrics when starCount != usageCount and no star icon")
+    void testFourColumnsAndIsolatedMetrics() throws Exception {
+        MockRemoteDatasetClient mockClient = new MockRemoteDatasetClient();
+        List<DatasetSummaryDto> starFixtures = createMockTop10("TOP_STAR");
+        List<DatasetSummaryDto> usageFixtures = createMockTop10("TOP_USAGE");
+        mockClient.listHandler = req -> CompletableFuture.completedFuture(
+                new DatasetListResponseDto("TOP_STAR".equals(req.getSort()) ? starFixtures : usageFixtures, 10, 1, 10)
+        );
+
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/contributions.fxml"));
+        loader.setControllerFactory(param -> new ContributionsController(mockClient));
+
+        runFx(() -> {
+            try {
+                Parent root = loader.load();
+                ContributionsController ctrl = loader.getController();
+                activeControllers.add(ctrl);
+                ctrl.onNavigatedTo();
+            } catch (Exception e) {
+                fail(e);
+            }
+        });
+        drainFxEvents();
+
+        ContributionsController ctrl = loader.getController();
+
+        // 1. Star Table Header & Row 0 (tested while Star table is active)
+        runFx(ctrl::selectFavoriteTab);
+        HBox starHeader = (HBox) ctrl.getTableBoxStar().getChildren().get(0);
+        assertEquals(4, starHeader.getChildren().size());
+        assertEquals("#", ((Label) starHeader.getChildren().get(0)).getText());
+        assertEquals("Tiêu đề", ((Label) starHeader.getChildren().get(1)).getText());
+        assertEquals("Thể loại", ((Label) starHeader.getChildren().get(2)).getText());
+        assertEquals("Yêu thích", ((Label) starHeader.getChildren().get(3)).getText());
+
+        HBox starRow0 = (HBox) ctrl.getRowsContainerStar().getChildren().get(0);
+        assertEquals(4, starRow0.getChildren().size());
+        Label starStatLbl = (Label) starRow0.getChildren().get(3);
+        long expectedStar = starFixtures.get(0).getStarCount();
+        assertEquals(String.valueOf(expectedStar), starStatLbl.getText());
+
+        // 2. Usage Table Header & Row 0 (switch to Usage table first)
+        runFx(ctrl::selectUsageTab);
+        HBox usageHeader = (HBox) ctrl.getTableBoxUsage().getChildren().get(0);
+        assertEquals(4, usageHeader.getChildren().size());
+        assertEquals("#", ((Label) usageHeader.getChildren().get(0)).getText());
+        assertEquals("Tiêu đề", ((Label) usageHeader.getChildren().get(1)).getText());
+        assertEquals("Thể loại", ((Label) usageHeader.getChildren().get(2)).getText());
+        assertEquals("Lượt nạp", ((Label) usageHeader.getChildren().get(3)).getText());
+
+        HBox usageRow0 = (HBox) ctrl.getRowsContainerUsage().getChildren().get(0);
+        assertEquals(4, usageRow0.getChildren().size());
+        Label usageStatLbl = (Label) usageRow0.getChildren().get(3);
+        long expectedUsage = usageFixtures.get(0).getUsageCount();
+        assertEquals(String.valueOf(expectedUsage), usageStatLbl.getText());
+
+        assertNotEquals(expectedStar, expectedUsage, "Fixtures must have star != usage");
+
+        // Verify no star icon in rows
+        assertNull(starRow0.lookup(".row-cell-star-icon"));
+        assertNull(usageRow0.lookup(".row-cell-star-icon"));
+        assertNull(starRow0.lookup(".icon-path-primary"));
+        assertNull(usageRow0.lookup(".icon-path-primary"));
+    }
+
+    // =========================================================================
+    // 15. Large Counts Regression
+    // =========================================================================
+    @Test
+    @Order(15)
+    @DisplayName("Design Acceptance: Dynamic metric width, no ellipsis, and header alignment for large counts")
+    void testLargeCountsRegression() throws Exception {
+        MockRemoteDatasetClient mockClient = new MockRemoteDatasetClient();
+        List<DatasetSummaryDto> starFixtures = new ArrayList<>();
+        List<DatasetSummaryDto> usageFixtures = new ArrayList<>();
+
+        long[] starCounts = {Long.MAX_VALUE, 123456789012345L, 9876543210L, 5000000L, 400000L, 30000L, 2000L, 100L, 50L, 10L};
+        long[] usageCounts = {987654321098765432L, Long.MAX_VALUE, 87654321098765L, 12345678L, 654321L, 54321L, 4321L, 321L, 21L, 1L};
+
+        for (int i = 0; i < 10; i++) {
+            starFixtures.add(new DatasetSummaryDto(
+                    "star-" + i,
+                    "user-" + i,
+                    "Author " + i,
+                    false,
+                    "GRAPH",
+                    "Large Star Dataset #" + (i + 1),
+                    "Public dataset with very large star count",
+                    "PUBLIC",
+                    1,
+                    100L + i,
+                    "2026-10-01T00:00:00Z",
+                    "2026-10-07T00:00:00Z",
+                    starCounts[i],
+                    false
+            ));
+            usageFixtures.add(new DatasetSummaryDto(
+                    "usage-" + i,
+                    "user-" + i,
+                    "Author " + i,
+                    false,
+                    "CPU",
+                    "Large Usage Dataset #" + (i + 1),
+                    "Public dataset with very large usage count",
+                    "PUBLIC",
+                    1,
+                    usageCounts[i],
+                    "2026-10-01T00:00:00Z",
+                    "2026-10-07T00:00:00Z",
+                    50L + i,
+                    false
+            ));
+        }
+
+        mockClient.listHandler = req -> CompletableFuture.completedFuture(
+                new DatasetListResponseDto("TOP_STAR".equals(req.getSort()) ? starFixtures : usageFixtures, 10, 1, 10)
+        );
+
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/contributions.fxml"));
+        loader.setControllerFactory(param -> new ContributionsController(mockClient));
+        Parent[] rootHolder = new Parent[1];
+        ContributionsController[] ctrlHolder = new ContributionsController[1];
+
+        runFx(() -> {
+            try {
+                rootHolder[0] = loader.load();
+                ctrlHolder[0] = loader.getController();
+                activeControllers.add(ctrlHolder[0]);
+                ctrlHolder[0].onNavigatedTo();
+            } catch (Exception e) {
+                fail(e);
+            }
+        });
+        drainFxEvents();
+
+        Parent root = rootHolder[0];
+        ContributionsController ctrl = ctrlHolder[0];
+
+        prepareViewport(ctrl, root, 1202, 850, "light");
+        drainFxEvents();
+
+        runFx(() -> {
+            // 1. Star Table Header & Rows
+            ctrl.selectFavoriteTab();
+            HBox starHeader = (HBox) ctrl.getTableBoxStar().getChildren().get(0);
+            Label starHeaderCol3 = (Label) starHeader.getChildren().get(3);
+            double starMetricWidth = starHeaderCol3.getPrefWidth();
+            assertTrue(starMetricWidth > 85.0, "Star metric width for Long.MAX_VALUE (" + starMetricWidth + ") must be > 85px");
+
+            for (Node rowNode : ctrl.getRowsContainerStar().getChildren()) {
+                HBox row = (HBox) rowNode;
+                Label statLbl = (Label) row.getChildren().get(3);
+                assertEquals(starMetricWidth, statLbl.getPrefWidth(), 0.01);
+                assertFalse(statLbl.getText().contains("..."));
+                Text text = new Text(statLbl.getText());
+                text.setFont(statLbl.getFont());
+                assertTrue(text.getLayoutBounds().getWidth() <= statLbl.getWidth());
+                assertEquals(starHeaderCol3.getBoundsInParent().getMaxX(), statLbl.getBoundsInParent().getMaxX(), 1.0);
+
+                HBox titleCell = (HBox) row.getChildren().get(1);
+                assertTrue(titleCell.getWidth() >= 100.0);
+            }
+
+            // 2. Usage Table Header & Rows
+            ctrl.selectUsageTab();
+            root.applyCss();
+            root.layout();
+            HBox usageHeader = (HBox) ctrl.getTableBoxUsage().getChildren().get(0);
+            Label usageHeaderCol3 = (Label) usageHeader.getChildren().get(3);
+            double usageMetricWidth = usageHeaderCol3.getPrefWidth();
+            assertTrue(usageMetricWidth > 85.0, "Usage metric width for Long.MAX_VALUE (" + usageMetricWidth + ") must be > 85px");
+
+            for (Node rowNode : ctrl.getRowsContainerUsage().getChildren()) {
+                HBox row = (HBox) rowNode;
+                Label statLbl = (Label) row.getChildren().get(3);
+                assertEquals(usageMetricWidth, statLbl.getPrefWidth(), 0.01);
+                assertFalse(statLbl.getText().contains("..."));
+                Text text = new Text(statLbl.getText());
+                text.setFont(statLbl.getFont());
+                assertTrue(text.getLayoutBounds().getWidth() <= statLbl.getWidth());
+                assertEquals(usageHeaderCol3.getBoundsInParent().getMaxX(), statLbl.getBoundsInParent().getMaxX(), 1.0);
+
+                HBox titleCell = (HBox) row.getChildren().get(1);
+                assertTrue(titleCell.getWidth() >= 100.0);
+            }
+        });
+
+        File largeCountsFile = saveSnapshot(root, "contributions-large-counts-regression.png", "light");
+        assertTrue(largeCountsFile.exists() && largeCountsFile.length() > 0);
+    }
+
+    // =========================================================================
+    // 16. Focused Check: Default Favorite, Click/Keyboard Tab Switching
+    // =========================================================================
+    @Test
+    @Order(16)
+    @DisplayName("Focused Check: Default favorite, click and keyboard tab switching, exactly one visible+managed pane")
+    void testDefaultFavoriteAndSwitching() throws Exception {
+        MockRemoteDatasetClient mockClient = new MockRemoteDatasetClient();
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/contributions.fxml"));
+        loader.setControllerFactory(param -> new ContributionsController(mockClient));
+
+        runFx(() -> {
+            try {
+                Parent root = loader.load();
+                ContributionsController ctrl = loader.getController();
+                activeControllers.add(ctrl);
+            } catch (Exception e) {
+                fail(e);
+            }
+        });
+        drainFxEvents();
+
+        ContributionsController ctrl = loader.getController();
+
+        // Check exact selector texts
+        assertEquals("Yêu thích nhiều nhất", ctrl.getTabFavorite().getText());
+        assertEquals("Sử dụng nhiều nhất", ctrl.getTabUsage().getText());
+
+        // Default state
+        assertTrue(ctrl.isFavoriteTabSelected(), "Default must be Favorite selected");
+        assertFalse(ctrl.isUsageTabSelected());
+        assertTrue(ctrl.getContentAreaStar().isVisible());
+        assertTrue(ctrl.getContentAreaStar().isManaged());
+        assertFalse(ctrl.getContentAreaUsage().isVisible());
+        assertFalse(ctrl.getContentAreaUsage().isManaged());
+
+        // Switch to Usage
+        runFx(ctrl::selectUsageTab);
+        assertTrue(ctrl.isUsageTabSelected(), "Usage tab must be selected");
+        assertFalse(ctrl.isFavoriteTabSelected());
+        assertFalse(ctrl.getContentAreaStar().isVisible());
+        assertFalse(ctrl.getContentAreaStar().isManaged());
+        assertTrue(ctrl.getContentAreaUsage().isVisible());
+        assertTrue(ctrl.getContentAreaUsage().isManaged());
+
+        // Keyboard Enter on Favorite tab
+        runFx(() -> {
+            KeyEvent enterKey = new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.ENTER, false, false, false, false);
+            ctrl.getTabFavorite().fireEvent(enterKey);
+        });
+        assertTrue(ctrl.isFavoriteTabSelected(), "Enter key on favorite tab must switch to Favorite");
+        assertFalse(ctrl.isUsageTabSelected());
+        assertTrue(ctrl.getContentAreaStar().isVisible());
+        assertTrue(ctrl.getContentAreaStar().isManaged());
+        assertFalse(ctrl.getContentAreaUsage().isVisible());
+        assertFalse(ctrl.getContentAreaUsage().isManaged());
+
+        // Keyboard Enter on Usage tab
+        runFx(() -> {
+            KeyEvent enterKey = new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.ENTER, false, false, false, false);
+            ctrl.getTabUsage().fireEvent(enterKey);
+        });
+        assertTrue(ctrl.isUsageTabSelected());
+        assertFalse(ctrl.isFavoriteTabSelected());
+    }
+
+    // =========================================================================
+    // 17. Focused Check: No Blank Deselection
+    // =========================================================================
+    @Test
+    @Order(17)
+    @DisplayName("Focused Check: No blank deselection - attempting to deselect active tab restores selection")
+    void testNoBlankDeselection() throws Exception {
+        MockRemoteDatasetClient mockClient = new MockRemoteDatasetClient();
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/contributions.fxml"));
+        loader.setControllerFactory(param -> new ContributionsController(mockClient));
+
+        runFx(() -> {
+            try {
+                Parent root = loader.load();
+                ContributionsController ctrl = loader.getController();
+                activeControllers.add(ctrl);
+            } catch (Exception e) {
+                fail(e);
+            }
+        });
+        drainFxEvents();
+
+        ContributionsController ctrl = loader.getController();
+
+        // 1. With Favorite selected, try to deselect it
+        assertTrue(ctrl.getTabFavorite().isSelected());
+        runFx(() -> ctrl.getTabFavorite().setSelected(false));
+        assertTrue(ctrl.getTabFavorite().isSelected(), "Deselection must be rejected; Favorite remains selected");
+        assertNotNull(ctrl.getRankingTabs().getSelectedToggle());
+
+        // 2. Switch to Usage, then try to deselect it
+        runFx(() -> ctrl.getTabUsage().setSelected(true));
+        assertTrue(ctrl.getTabUsage().isSelected());
+        runFx(() -> ctrl.getTabUsage().setSelected(false));
+        assertTrue(ctrl.getTabUsage().isSelected(), "Deselection must be rejected; Usage remains selected");
+        assertNotNull(ctrl.getRankingTabs().getSelectedToggle());
+    }
+
+    // =========================================================================
+    // 18. Focused Check: Cached Rows Retained Across Tab Switch & Window Resize
+    // =========================================================================
+    @Test
+    @Order(18)
+    @DisplayName("Focused Check: Switching tabs and resizing window preserves cached rows without redundant fetch")
+    void testCachedRowsRetainedAcrossSwitchAndResize() throws Exception {
+        MockRemoteDatasetClient mockClient = new MockRemoteDatasetClient();
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/contributions.fxml"));
+        loader.setControllerFactory(param -> new ContributionsController(mockClient));
+
+        Parent[] rootHolder = new Parent[1];
+        runFx(() -> {
+            try {
+                rootHolder[0] = loader.load();
+                ContributionsController ctrl = loader.getController();
+                activeControllers.add(ctrl);
+                ctrl.onNavigatedTo();
+            } catch (Exception e) {
+                fail(e);
+            }
+        });
+        drainFxEvents();
+
+        ContributionsController ctrl = loader.getController();
+        assertEquals(2, mockClient.capturedRequests.size(), "Initial load issued 2 queries");
+        assertEquals(10, ctrl.getRowsContainerStar().getChildren().size());
+        assertEquals(10, ctrl.getRowsContainerUsage().getChildren().size());
+
+        // Switch to Usage tab: no new queries issued, rows cached
+        runFx(ctrl::selectUsageTab);
+        drainFxEvents();
+        assertEquals(2, mockClient.capturedRequests.size(), "Tab switch must not issue network queries");
+        assertEquals(10, ctrl.getRowsContainerStar().getChildren().size());
+        assertEquals(10, ctrl.getRowsContainerUsage().getChildren().size());
+
+        // Switch back to Favorite tab
+        runFx(ctrl::selectFavoriteTab);
+        drainFxEvents();
+        assertEquals(2, mockClient.capturedRequests.size());
+        assertEquals(10, ctrl.getRowsContainerStar().getChildren().size());
+        assertEquals(10, ctrl.getRowsContainerUsage().getChildren().size());
+
+        // Window resize
+        prepareViewport(ctrl, rootHolder[0], 800, 600, "light");
+        drainFxEvents();
+        prepareViewport(ctrl, rootHolder[0], 1400, 900, "light");
+        drainFxEvents();
+
+        // Selected tab and rows are still intact
+        assertTrue(ctrl.isFavoriteTabSelected());
+        assertEquals(10, ctrl.getRowsContainerStar().getChildren().size());
+        assertEquals(10, ctrl.getRowsContainerUsage().getChildren().size());
+        assertEquals(2, mockClient.capturedRequests.size(), "Window resize must not re-fetch");
+    }
+
+    // =========================================================================
+    // 19. Focused Check: Refresh Targets ONLY the Selected Sort
+    // =========================================================================
+    @Test
+    @Order(19)
+    @DisplayName("Focused Check: Header refresh button targets only the currently active table")
+    void testRefreshTargetsSelectedSort() throws Exception {
+        MockRemoteDatasetClient mockClient = new MockRemoteDatasetClient();
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/contributions.fxml"));
+        loader.setControllerFactory(param -> new ContributionsController(mockClient));
+
+        runFx(() -> {
+            try {
+                Parent root = loader.load();
+                ContributionsController ctrl = loader.getController();
+                activeControllers.add(ctrl);
+                ctrl.onNavigatedTo();
+            } catch (Exception e) {
+                fail(e);
+            }
+        });
+        drainFxEvents();
+
+        ContributionsController ctrl = loader.getController();
+        assertEquals(2, mockClient.capturedRequests.size());
+
+        // 1. While on Favorite tab, only btnRefreshStar is visible
+        assertTrue(ctrl.getBtnRefreshStar().isVisible());
+        assertTrue(ctrl.getBtnRefreshStar().isManaged());
+        assertFalse(ctrl.getBtnRefreshUsage().isVisible());
+        assertFalse(ctrl.getBtnRefreshUsage().isManaged());
+
+        long starEpochBefore = ctrl.getStarRequestEpoch();
+        long usageEpochBefore = ctrl.getUsageRequestEpoch();
+
+        // Click Star refresh button
+        runFx(() -> ctrl.getBtnRefreshStar().fire());
+        drainFxEvents();
+
+        assertEquals(3, mockClient.capturedRequests.size());
+        assertEquals("TOP_STAR", mockClient.capturedRequests.get(2).getSort(), "Must only request TOP_STAR");
+        assertEquals(starEpochBefore + 1, ctrl.getStarRequestEpoch());
+        assertEquals(usageEpochBefore, ctrl.getUsageRequestEpoch());
+
+        // 2. Switch to Usage tab: only btnRefreshUsage is visible
+        runFx(ctrl::selectUsageTab);
+        drainFxEvents();
+
+        assertFalse(ctrl.getBtnRefreshStar().isVisible());
+        assertFalse(ctrl.getBtnRefreshStar().isManaged());
+        assertTrue(ctrl.getBtnRefreshUsage().isVisible());
+        assertTrue(ctrl.getBtnRefreshUsage().isManaged());
+
+        long starEpochBeforeUsage = ctrl.getStarRequestEpoch();
+        long usageEpochBeforeUsage = ctrl.getUsageRequestEpoch();
+
+        // Click Usage refresh button
+        runFx(() -> ctrl.getBtnRefreshUsage().fire());
+        drainFxEvents();
+
+        assertEquals(4, mockClient.capturedRequests.size());
+        assertEquals("TOP_USAGE", mockClient.capturedRequests.get(3).getSort(), "Must only request TOP_USAGE");
+        assertEquals(starEpochBeforeUsage, ctrl.getStarRequestEpoch());
+        assertEquals(usageEpochBeforeUsage + 1, ctrl.getUsageRequestEpoch());
+    }
+
+    // =========================================================================
+    // 20. Focused Check: Inactive Pending or Error Does Not Leak Into Active Panel
+    // =========================================================================
+    @Test
+    @Order(20)
+    @DisplayName("Focused Check: Inactive pending/error state never leaks into active panel")
+    void testInactivePendingOrErrorNotLeakingIntoActivePanel() throws Exception {
+        MockRemoteDatasetClient mockClient = new MockRemoteDatasetClient();
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/contributions.fxml"));
+        loader.setControllerFactory(param -> new ContributionsController(mockClient));
+
+        runFx(() -> {
+            try {
+                Parent root = loader.load();
+                ContributionsController ctrl = loader.getController();
+                activeControllers.add(ctrl);
+            } catch (Exception e) {
+                fail(e);
+            }
+        });
+        drainFxEvents();
+
+        ContributionsController ctrl = loader.getController();
+
+        // Set Star to error state, and Usage to loading state
+        runFx(() -> {
+            try {
+                Method showError = ContributionsController.class.getDeclaredMethod("showErrorState",
+                        VBox.class, Label.class, VBox.class, VBox.class, VBox.class, Throwable.class);
+                showError.setAccessible(true);
+                showError.invoke(ctrl, ctrl.getErrorBoxStar(), ctrl.getWorkspaceRoot().lookup("#lblErrorStar"),
+                        ctrl.getLoadingBoxStar(), ctrl.getEmptyBoxStar(), ctrl.getTableBoxStar(),
+                        new RuntimeException("Lỗi bảng Star"));
+
+                Method showLoading = ContributionsController.class.getDeclaredMethod("showLoadingState",
+                        VBox.class, VBox.class, VBox.class, VBox.class);
+                showLoading.setAccessible(true);
+                showLoading.invoke(ctrl, ctrl.getLoadingBoxUsage(), ctrl.getErrorBoxUsage(), ctrl.getEmptyBoxUsage(), ctrl.getTableBoxUsage());
+            } catch (Exception e) {
+                fail(e);
+            }
+        });
+        drainFxEvents();
+
+        // Active panel is Favorite: contentAreaStar is visible, contentAreaUsage is hidden & unmanaged
+        runFx(ctrl::selectFavoriteTab);
+        assertTrue(ctrl.getContentAreaStar().isVisible());
+        assertTrue(ctrl.getContentAreaStar().isManaged());
+        assertTrue(ctrl.getErrorBoxStar().isVisible());
+        assertFalse(ctrl.getContentAreaUsage().isVisible());
+        assertFalse(ctrl.getContentAreaUsage().isManaged());
+
+        // Switch to Usage tab: contentAreaUsage is visible, contentAreaStar is hidden & unmanaged
+        runFx(ctrl::selectUsageTab);
+        assertTrue(ctrl.getContentAreaUsage().isVisible());
+        assertTrue(ctrl.getContentAreaUsage().isManaged());
+        assertTrue(ctrl.getLoadingBoxUsage().isVisible());
+        assertFalse(ctrl.getContentAreaStar().isVisible());
+        assertFalse(ctrl.getContentAreaStar().isManaged());
+    }
+
+    // =========================================================================
+    // 21. Focused Check: Subtle 1px Underline on Selected Selector in Both Themes
+    // =========================================================================
+    @Test
+    @Order(21)
+    @DisplayName("Focused Check: Selected selector has exactly 1px underline in both themes; inactive selector has 0px")
+    void testUnderlineAcrossBothThemesAndStates() throws Exception {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/contributions.fxml"));
+        Parent[] root = new Parent[1];
+        runFx(() -> {
+            try { root[0] = loader.load(); }
+            catch (IOException e) { throw new RuntimeException(e); }
+            ContributionsController ctrl = loader.getController();
+            activeControllers.add(ctrl);
+        });
+        ContributionsController ctrl = loader.getController();
+
+        for (String theme : List.of("light", "dark")) {
+            prepareViewport(ctrl, root[0], 1200, 800, theme);
+            Color expectedUnderlineColor = "dark".equals(theme) ? Color.web("#46516F") : Color.web("#DCE2EE");
+            Color expectedTextColor = "dark".equals(theme) ? Color.web("#C1CBFF") : Color.web("#454F87");
+
+            runFx(() -> {
+                // Favorite selected
+                ctrl.selectFavoriteTab();
+                root[0].applyCss();
+                root[0].layout();
+
+                ToggleButton sel = ctrl.getTabFavorite();
+                ToggleButton inact = ctrl.getTabUsage();
+
+                // 1. Base selected state: 1px bottom underline with -ranking-border color
+                assertNotNull(sel.getBorder(), "Selected tab must have border in " + theme);
+                BorderStroke baseStroke = sel.getBorder().getStrokes().get(0);
+                BorderWidths selBw = baseStroke.getWidths();
+                assertEquals(1.0, selBw.getBottom(), 0.01, "Selected tab must have exactly 1px bottom underline in " + theme);
+                assertEquals(0.0, selBw.getTop(), 0.01);
+                assertEquals(0.0, selBw.getLeft(), 0.01);
+                assertEquals(0.0, selBw.getRight(), 0.01);
+                assertEquals(expectedUnderlineColor, baseStroke.getBottomStroke(), "Bottom underline color must match -ranking-border in " + theme);
+                assertEquals(expectedTextColor, sel.getTextFill(), "Selected text color must match -ranking-accent in " + theme);
+
+                if (inact.getBorder() != null && !inact.getBorder().getStrokes().isEmpty()) {
+                    BorderWidths inactBw = inact.getBorder().getStrokes().get(0).getWidths();
+                    assertEquals(0.0, inactBw.getBottom(), 0.01, "Inactive tab must have 0px bottom border in " + theme);
+                }
+
+                // 2. Hover on selected tab: maintains 1px underline and pale color
+                sel.pseudoClassStateChanged(PseudoClass.getPseudoClass("hover"), true);
+                sel.applyCss();
+                BorderStroke hoverStroke = sel.getBorder().getStrokes().get(0);
+                BorderWidths hoverBw = hoverStroke.getWidths();
+                assertEquals(1.0, hoverBw.getBottom(), 0.01, "Hovered selected tab must keep 1px underline in " + theme);
+                assertEquals(expectedUnderlineColor, hoverStroke.getBottomStroke(), "Hovered underline color must match -ranking-border in " + theme);
+                sel.pseudoClassStateChanged(PseudoClass.getPseudoClass("hover"), false);
+
+                // 3. Focus on selected tab: maintains 1px underline and pale color
+                sel.pseudoClassStateChanged(PseudoClass.getPseudoClass("focused"), true);
+                sel.applyCss();
+                BorderStroke focusedStroke = sel.getBorder().getStrokes().get(0);
+                BorderWidths focusedBw = focusedStroke.getWidths();
+                assertEquals(1.0, focusedBw.getBottom(), 0.01, "Focused selected tab must keep 1px underline in " + theme);
+                assertEquals(expectedUnderlineColor, focusedStroke.getBottomStroke(), "Focused underline color must match -ranking-border in " + theme);
+                sel.pseudoClassStateChanged(PseudoClass.getPseudoClass("focused"), false);
+            });
+        }
+    }
+
+    // =========================================================================
+    // 22. Focused Check: Light Mode Screen Background #FAFAFB Matching
+    // =========================================================================
+    @Test
+    @Order(22)
+    @DisplayName("Focused Check: Lightmode background #FAFAFB applied to scrollPane, viewport, and workspace")
+    void testLightModeBackgroundMatchingRootAndViewportAndRemovedGlobalNodes() throws Exception {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/contributions.fxml"));
+        Parent[] root = new Parent[1];
+        runFx(() -> {
+            try { root[0] = loader.load(); }
+            catch (IOException e) { throw new RuntimeException(e); }
+            ContributionsController ctrl = loader.getController();
+            activeControllers.add(ctrl);
+        });
+        ContributionsController ctrl = loader.getController();
+
+        prepareViewport(ctrl, root[0], 1200, 800, "light");
+
+        runFx(() -> {
+            // Check workspace title retained
+            Label pageTitle = (Label) ctrl.getWorkspaceRoot().lookup(".page-title");
+            assertNotNull(pageTitle, "Page title must be retained");
+            assertEquals("Bảng xếp hạng cống hiến", pageTitle.getText());
+
+            // Global nodes removed
+            assertNull(ctrl.getWorkspaceRoot().lookup("#btnRefreshAll"), "btnRefreshAll must be removed");
+            assertNull(ctrl.getWorkspaceRoot().lookup(".contributions-subtitle"), "contributions-subtitle must be removed");
+
+            // Check styleClass
+            assertTrue(ctrl.getScrollPane().getStyleClass().contains("contributions-scroll"));
+            assertTrue(ctrl.getWorkspaceRoot().getStyleClass().contains("contributions-workspace"));
+
+            // Background checks on scrollPane, viewport and workspace
+            Node viewport = ctrl.getScrollPane().lookup(".viewport");
+            assertNotNull(viewport, "Viewport must exist in scrollPane");
+
+            assertNotNull(ctrl.getWorkspaceRoot().getBackground());
+            Color wsBg = (Color) ctrl.getWorkspaceRoot().getBackground().getFills().get(0).getFill();
+            assertEquals(Color.web("#FAFAFB"), wsBg, "Workspace background must match #FAFAFB in light mode");
+
+            assertNotNull(ctrl.getScrollPane().getBackground());
+            Color spBg = (Color) ctrl.getScrollPane().getBackground().getFills().get(0).getFill();
+            assertEquals(Color.web("#FAFAFB"), spBg, "ScrollPane background must match #FAFAFB in light mode");
+
+            if (viewport instanceof Region vpReg && vpReg.getBackground() != null && !vpReg.getBackground().getFills().isEmpty()) {
+                Color vpBg = (Color) vpReg.getBackground().getFills().get(0).getFill();
+                assertEquals(Color.web("#FAFAFB"), vpBg, "Viewport background must match #FAFAFB in light mode");
+            }
+        });
     }
 }

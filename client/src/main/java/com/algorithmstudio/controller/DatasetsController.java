@@ -22,6 +22,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -29,12 +30,20 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import javafx.util.Duration;
 
+import java.io.InputStream;
 import java.net.URL;
 import java.util.*;
 import java.util.concurrent.*;
@@ -49,11 +58,49 @@ import java.util.function.Consumer;
 public class DatasetsController implements Initializable {
 
     private static final Gson GSON = new Gson();
-    public static final int PAGE_SIZE = 3;
+    public static final int PAGE_SIZE = 4;
+
+    public static final String IBM_PLEX_SANS_RESOURCE = "/com/algorithmstudio/fonts/ibm-plex-sans/IBMPlexSans-Regular.ttf";
+    private static volatile Font ibmPlexSansFont = null;
+    private static volatile String ibmPlexSansFamily = null;
+
+    /**
+     * Loads and confirms the genuine IBM Plex Sans Regular font.
+     */
+    public static synchronized Font getPlexSansFont(double size) {
+        if (ibmPlexSansFont == null) {
+            try (InputStream stream = DatasetsController.class.getResourceAsStream(IBM_PLEX_SANS_RESOURCE)) {
+                if (stream == null) {
+                    throw new IllegalStateException("IBM Plex Sans font resource not found at " + IBM_PLEX_SANS_RESOURCE);
+                }
+                Font loaded = Font.loadFont(stream, size);
+                if (loaded == null) {
+                    throw new IllegalStateException("JavaFX Font.loadFont returned null for " + IBM_PLEX_SANS_RESOURCE);
+                }
+                String family = loaded.getFamily();
+                if (family == null || !family.toLowerCase().contains("plex")) {
+                    throw new IllegalStateException("Font family verification failed! Expected containing 'Plex', but got: " + family);
+                }
+                ibmPlexSansFamily = family;
+                ibmPlexSansFont = loaded;
+            } catch (Exception e) {
+                throw new IllegalStateException("Could not load bundled IBM Plex Sans font: " + e.getMessage(), e);
+            }
+        }
+        if (ibmPlexSansFont.getSize() == size) {
+            return ibmPlexSansFont;
+        }
+        return Font.font(ibmPlexSansFamily, FontWeight.NORMAL, size);
+    }
+
+    public static String getPlexSansFamily() {
+        if (ibmPlexSansFamily == null) {
+            getPlexSansFont(13.0);
+        }
+        return ibmPlexSansFamily;
+    }
 
     // --- Original 8 FXML bindings & Row Placeholders (Protected Contracts) ---
-    @FXML private StackPane iconGraphDatasets;
-    @FXML private StackPane iconCpuDatasets;
     @FXML private Button btnAddGraphDataset;
     @FXML private StackPane wrapperAddGraph;
     @FXML private Button btnAddCpuDataset;
@@ -72,7 +119,6 @@ public class DatasetsController implements Initializable {
     @FXML private StackPane iconRowCpu2;
 
     // --- Modern Desktop Library FXML bindings ---
-    @FXML private Label lblSummaryCount;
     @FXML private ToggleGroup filterToggleGroup;
     @FXML private ToggleButton filterAll;
     @FXML private ToggleButton filterGraph;
@@ -85,13 +131,9 @@ public class DatasetsController implements Initializable {
     @FXML private VBox sectionGraph;
     @FXML private VBox sectionCpu;
     @FXML private VBox sectionUnified;
-    @FXML private Label lblGraphCount;
-    @FXML private Label lblCpuCount;
-    @FXML private Label lblUnifiedCount;
     @FXML private VBox containerGraphRows;
     @FXML private VBox containerCpuRows;
     @FXML private VBox containerUnifiedRows;
-    @FXML private StackPane iconUnifiedDatasets;
 
     @FXML private VBox loadingStateBox;
     @FXML private VBox errorStateBox;
@@ -187,16 +229,8 @@ public class DatasetsController implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        // 1. Group & Section Header Icons
-        if (iconGraphDatasets != null) {
-            iconGraphDatasets.getChildren().setAll(IconHelper.createIcon("database", 16, "icon-info"));
-        }
-        if (iconCpuDatasets != null) {
-            iconCpuDatasets.getChildren().setAll(IconHelper.createIcon("database", 16, "icon-success"));
-        }
-        if (iconUnifiedDatasets != null) {
-            iconUnifiedDatasets.getChildren().setAll(IconHelper.createIcon("database", 16, "icon-accent"));
-        }
+        // Preload genuine IBM Plex Sans font for numeric counters directly (failure must be explicit)
+        getPlexSansFont(13.0);
 
         // 2. Add Buttons
         if (btnAddGraphDataset != null) {
@@ -409,7 +443,7 @@ public class DatasetsController implements Initializable {
         }
     }
 
-    private <T> Optional<T> showDatasetDialog(Dialog<T> dialog) {
+    <T> Optional<T> showDatasetDialog(Dialog<T> dialog) {
         dialog.getDialogPane().getStyleClass().add("dataset-dialog");
         DialogHelper.useGlassSurface(dialog);
         return dialog.showAndWait();
@@ -611,9 +645,6 @@ public class DatasetsController implements Initializable {
             errorStateBox.setVisible(true);
             errorStateBox.setManaged(true);
         }
-        if (lblSummaryCount != null) {
-            lblSummaryCount.setText("0 bộ dữ liệu");
-        }
     }
 
     public int getCurrentPage() {
@@ -640,7 +671,7 @@ public class DatasetsController implements Initializable {
             return;
         }
 
-        // 1. Validate pageSize against request contract (must be exactly PAGE_SIZE = 3)
+        // 1. Validate pageSize against the requested PAGE_SIZE
         if (result.getPageSize() != PAGE_SIZE) {
             renderError(new IllegalArgumentException("Kích thước trang không hợp lệ: " + result.getPageSize() + ", yêu cầu chính xác " + PAGE_SIZE));
             return;
@@ -742,10 +773,6 @@ public class DatasetsController implements Initializable {
             errorStateBox.setManaged(false);
         }
 
-        if (lblSummaryCount != null) {
-            lblSummaryCount.setText(total + " bộ dữ liệu");
-        }
-
         // True Empty State (total == 0)
         if (total == 0) {
             currentPage = 1;
@@ -797,9 +824,6 @@ public class DatasetsController implements Initializable {
                 sectionUnified.setVisible(true);
                 sectionUnified.setManaged(true);
             }
-            if (lblUnifiedCount != null) {
-                lblUnifiedCount.setText(result.getItems().size() + " mẫu");
-            }
             if (containerUnifiedRows != null) {
                 containerUnifiedRows.getChildren().clear();
                 for (DatasetSummaryDto item : result.getItems()) {
@@ -829,9 +853,6 @@ public class DatasetsController implements Initializable {
                 sectionGraph.setVisible(hasGraph);
                 sectionGraph.setManaged(hasGraph);
             }
-            if (lblGraphCount != null) {
-                lblGraphCount.setText(graphItems.size() + " mẫu");
-            }
             if (containerGraphRows != null) {
                 containerGraphRows.getChildren().clear();
                 for (DatasetSummaryDto item : graphItems) {
@@ -844,9 +865,6 @@ public class DatasetsController implements Initializable {
             if (sectionCpu != null) {
                 sectionCpu.setVisible(hasCpu);
                 sectionCpu.setManaged(hasCpu);
-            }
-            if (lblCpuCount != null) {
-                lblCpuCount.setText(cpuItems.size() + " mẫu");
             }
             if (containerCpuRows != null) {
                 containerCpuRows.getChildren().clear();
@@ -890,6 +908,7 @@ public class DatasetsController implements Initializable {
                     int pageNum = item.getPageNumber();
                     Button pageBtn = new Button(String.valueOf(pageNum));
                     pageBtn.getStyleClass().add("pager-number-btn");
+                    pageBtn.setFont(getPlexSansFont(13.0));
                     pageBtn.setFocusTraversable(true);
                     if (pageNum == currentPage) {
                         pageBtn.getStyleClass().add("pager-current");
@@ -905,88 +924,102 @@ public class DatasetsController implements Initializable {
         }
     }
 
+    public static String deriveAuthorInitials(String ownerUsername) {
+        if (ownerUsername == null || ownerUsername.isBlank()) {
+            return "HT";
+        }
+        String clean = ownerUsername.trim();
+        String[] parts = clean.split("\\s+");
+        if (parts.length > 1) {
+            String first = parts[0];
+            String last = parts[parts.length - 1];
+            String f = first.isEmpty() ? "" : first.substring(0, 1);
+            String l = last.isEmpty() ? "" : last.substring(0, 1);
+            return (f + l).toUpperCase();
+        }
+        if (clean.length() >= 2) {
+            return clean.substring(0, 2).toUpperCase();
+        }
+        return clean.toUpperCase();
+    }
+
     private Node createDatasetRow(DatasetSummaryDto item, boolean isGraph) {
-        VBox row = new VBox();
-        row.setSpacing(6);
-        row.getStyleClass().add("dataset-row");
-
-        HBox topSection = new HBox();
-        topSection.setAlignment(Pos.TOP_LEFT);
-        topSection.setSpacing(12);
-
-        // Leading icon
-        StackPane iconPane = new StackPane();
-        iconPane.getStyleClass().addAll("dataset-row-icon", isGraph ? "dataset-row-icon-graph" : "dataset-row-icon-cpu");
-        iconPane.getChildren().setAll(IconHelper.createIcon(isGraph ? "route" : "cpu", 16, isGraph ? "icon-info" : "icon-success"));
-
-        // Left info container: title + badges
-        VBox titleAndBadgesBox = new VBox();
-        titleAndBadgesBox.setSpacing(4);
-        titleAndBadgesBox.setMinWidth(0);
-        HBox.setHgrow(titleAndBadgesBox, javafx.scene.layout.Priority.ALWAYS);
-
-        // Name in its own VBox row
-        Label nameLbl = new Label(item.getTitle());
-        nameLbl.getStyleClass().add("dataset-name");
-        nameLbl.setWrapText(true);
-        nameLbl.setMinWidth(0);
-        nameLbl.setMinHeight(Region.USE_PREF_SIZE);
-        nameLbl.maxWidthProperty().bind(titleAndBadgesBox.widthProperty());
-        titleAndBadgesBox.getChildren().add(nameLbl);
-
-        // Status badges in separate wrapping FlowPane
-        FlowPane badgesBox = new FlowPane();
-        badgesBox.setAlignment(Pos.CENTER_LEFT);
-        badgesBox.setHgap(8);
-        badgesBox.setVgap(4);
-        badgesBox.getStyleClass().add("dataset-badges");
-        badgesBox.prefWrapLengthProperty().bind(titleAndBadgesBox.widthProperty());
-
-        // Visibility & Owner Badges
         boolean isSystemSeed = item.getOwnerId() == null;
-        if (isSystemSeed) {
-            Label seedBadge = new Label("Hệ thống");
-            seedBadge.getStyleClass().addAll("badge", "badge-neutral", "badge-system");
-            seedBadge.setMinWidth(Region.USE_PREF_SIZE);
-            badgesBox.getChildren().add(seedBadge);
-        } else if ("PUBLIC".equalsIgnoreCase(item.getVisibility())) {
-            Label pubBadge = new Label("Công khai");
-            pubBadge.getStyleClass().addAll("badge", "badge-success");
-            pubBadge.setMinWidth(Region.USE_PREF_SIZE);
-            badgesBox.getChildren().add(pubBadge);
-        } else {
-            Label privBadge = new Label("Riêng tư");
-            privBadge.getStyleClass().addAll("badge", "badge-neutral");
-            privBadge.setMinWidth(Region.USE_PREF_SIZE);
-            badgesBox.getChildren().add(privBadge);
+        boolean canMutate = AppState.getInstance().isTrial() || (item.isOwner() && !isSystemSeed);
+        boolean isPub = "PUBLIC".equalsIgnoreCase(item.getVisibility());
+
+        // -------------------------------------------------------------
+        // TOP TIER: Left (Avatar + Title/Author) & Right (Nạp, Sửa, Xóa)
+        // -------------------------------------------------------------
+        HBox topTier = new HBox(12);
+        topTier.setAlignment(Pos.CENTER_LEFT);
+        topTier.getStyleClass().add("dataset-top-tier");
+
+        // Top Left: Avatar + Title & Author
+        HBox topLeft = new HBox(12);
+        topLeft.setAlignment(Pos.CENTER_LEFT);
+        topLeft.getStyleClass().add("dataset-title-box");
+        HBox.setHgrow(topLeft, Priority.ALWAYS);
+        topLeft.setMinWidth(0);
+
+        // Avatar: 40px square with radius 8 and subtle translucent gradient/highlight
+        StackPane avatar = new StackPane();
+        avatar.getStyleClass().add("dataset-avatar");
+        avatar.setMinWidth(40);
+        avatar.setPrefWidth(40);
+        avatar.setMaxWidth(40);
+        avatar.setMinHeight(40);
+        avatar.setPrefHeight(40);
+        avatar.setMaxHeight(40);
+
+        String authorName = (item.getOwnerUsername() != null && !item.getOwnerUsername().isBlank())
+                ? item.getOwnerUsername().trim()
+                : "Hệ thống";
+        String initials = deriveAuthorInitials(item.getOwnerUsername());
+        Label initialsLbl = new Label(initials);
+        initialsLbl.getStyleClass().add("dataset-avatar-text");
+        avatar.getChildren().add(initialsLbl);
+        Tooltip.install(avatar, new Tooltip(isSystemSeed ? "Bộ dữ liệu hệ thống" : "Người đóng góp: " + authorName));
+
+        // Title and Author in VBox
+        VBox titleAndAuthorBox = new VBox(2);
+        titleAndAuthorBox.setAlignment(Pos.CENTER_LEFT);
+        titleAndAuthorBox.setMinWidth(0);
+        HBox.setHgrow(titleAndAuthorBox, Priority.ALWAYS);
+
+        Label titleLbl = new Label(item.getTitle() != null ? item.getTitle() : "(Chưa đặt tên)");
+        titleLbl.getStyleClass().add("dataset-name");
+        titleLbl.setMinWidth(0);
+        titleLbl.setMaxWidth(Double.MAX_VALUE);
+        titleLbl.setEllipsisString("...");
+
+        // Title Tooltip: Title + Version + Description
+        StringBuilder tooltipBuilder = new StringBuilder(item.getTitle() != null ? item.getTitle() : "");
+        if (item.getVersion() > 0) {
+            tooltipBuilder.append(" (v").append(item.getVersion()).append(")");
         }
-
-        if (item.isOwner()) {
-            Label ownBadge = new Label("Của tôi");
-            ownBadge.getStyleClass().addAll("badge", "badge-info");
-            ownBadge.setMinWidth(Region.USE_PREF_SIZE);
-            badgesBox.getChildren().add(ownBadge);
+        if (item.getDescription() != null && !item.getDescription().isBlank()) {
+            tooltipBuilder.append("\n").append(item.getDescription().trim());
         }
+        titleLbl.setTooltip(new Tooltip(tooltipBuilder.toString()));
 
-        titleAndBadgesBox.getChildren().add(badgesBox);
+        Label authorLbl = new Label(isSystemSeed ? "Hệ thống" : authorName);
+        authorLbl.getStyleClass().add("dataset-author");
+        authorLbl.setMinWidth(0);
+        authorLbl.setMaxWidth(Double.MAX_VALUE);
+        authorLbl.setEllipsisString("...");
+        authorLbl.setTooltip(new Tooltip(isSystemSeed ? "Bộ dữ liệu hệ thống" : "Tác giả: " + authorName));
 
-        // Actions: Top-right cluster with exclusive width and responsive wrapping
+        titleAndAuthorBox.getChildren().addAll(titleLbl, authorLbl);
+        topLeft.getChildren().addAll(avatar, titleAndAuthorBox);
+
+        // Top Right: Actions (Nạp, Sửa, Xóa)
         FlowPane actionsBox = new FlowPane();
         actionsBox.setAlignment(Pos.TOP_RIGHT);
         actionsBox.setHgap(8);
         actionsBox.setVgap(6);
         actionsBox.getStyleClass().add("dataset-actions");
         actionsBox.setMinWidth(Region.USE_PREF_SIZE);
-        actionsBox.prefWrapLengthProperty().bind(
-                javafx.beans.binding.Bindings.when(row.widthProperty().lessThan(750))
-                        .then(180.0)
-                        .otherwise(350.0)
-        );
-        actionsBox.maxWidthProperty().bind(
-                javafx.beans.binding.Bindings.when(row.widthProperty().lessThan(750))
-                        .then(180.0)
-                        .otherwise(350.0)
-        );
 
         Button btnLoad = new Button("Nạp");
         btnLoad.getStyleClass().addAll("btn-secondary", "btn-compact", "dataset-action-btn", "dataset-btn-load");
@@ -998,20 +1031,7 @@ public class DatasetsController implements Initializable {
         actionsBox.getChildren().add(AppState.getInstance().isTrial()
                 ? TrialLockHelper.createLockWrapper(btnLoad) : btnLoad);
 
-        // Owner mutations (only if owner and NOT a system seed)
-        boolean canMutate = AppState.getInstance().isTrial() || (item.isOwner() && !isSystemSeed);
         if (canMutate) {
-            boolean isPub = "PUBLIC".equalsIgnoreCase(item.getVisibility());
-            Button btnVis = new Button(isPub ? "Thu hồi" : "Chia sẻ");
-            btnVis.getStyleClass().addAll("btn-secondary", "btn-compact", "dataset-action-btn", isPub ? "dataset-btn-revoke" : "dataset-btn-share");
-            btnVis.setGraphic(IconHelper.createIcon(isPub ? "link-2-off" : "link-2", 16, "dataset-action-icon"));
-            btnVis.setTooltip(new Tooltip(isPub ? "Chuyển thành riêng tư" : "Chia sẻ công khai"));
-            btnVis.setAccessibleText((isPub ? "Thu hồi quyền chia sẻ: " : "Chia sẻ công khai: ") + item.getTitle());
-            btnVis.setMinWidth(Region.USE_PREF_SIZE);
-            btnVis.setOnAction(e -> handleToggleVisibility(item));
-            actionsBox.getChildren().add(AppState.getInstance().isTrial()
-                    ? TrialLockHelper.createLockWrapper(btnVis) : btnVis);
-
             Button btnEdit = new Button("Sửa");
             btnEdit.getStyleClass().addAll("btn-secondary", "btn-compact", "dataset-action-btn", "dataset-btn-edit");
             btnEdit.setGraphic(IconHelper.createIcon("pencil", 16, "dataset-action-icon"));
@@ -1033,87 +1053,50 @@ public class DatasetsController implements Initializable {
                     ? TrialLockHelper.createLockWrapper(btnDelete) : btnDelete);
         }
 
-        topSection.getChildren().addAll(iconPane, titleAndBadgesBox, actionsBox);
+        topTier.getChildren().addAll(topLeft, actionsBox);
 
-        // Details (Description & Meta) positioned below topSection with left indent to align with title
-        VBox detailsBox = new VBox();
-        detailsBox.setSpacing(4);
-        detailsBox.setMinWidth(0);
-        detailsBox.getStyleClass().add("dataset-details-box");
-        detailsBox.setPadding(new Insets(0, 0, 0, 48));
+        // -------------------------------------------------------------
+        // BOTTOM TIER: Left (Usage count + Star button) & Right (Visibility)
+        // -------------------------------------------------------------
+        HBox bottomTier = new HBox(12);
+        bottomTier.setAlignment(Pos.CENTER_LEFT);
+        bottomTier.getStyleClass().add("dataset-bottom-section");
 
+        // Bottom Left: Star button FIRST, then usage count adjacent
+        HBox bottomLeft = new HBox(8);
+        bottomLeft.setAlignment(Pos.CENTER_LEFT);
+        bottomLeft.getStyleClass().add("dataset-bottom-left");
+        HBox.setHgrow(bottomLeft, Priority.ALWAYS);
 
-        // Description: Only rendered if present and non-blank
-        if (item.getDescription() != null && !item.getDescription().isBlank()) {
-            Label descLbl = new Label(item.getDescription().trim());
-            descLbl.getStyleClass().add("dataset-description");
-            descLbl.setWrapText(true);
-            descLbl.setMinWidth(0);
-            descLbl.setMinHeight(Region.USE_PREF_SIZE);
-            descLbl.maxWidthProperty().bind(detailsBox.widthProperty());
-            detailsBox.getChildren().add(descLbl);
-        }
+        long usageVal = Math.max(0, item.getUsageCount());
+        Label usageLbl = new Label(usageVal + " lượt nạp");
+        usageLbl.getStyleClass().addAll("dataset-usage-count", "dataset-meta");
+        usageLbl.setMinWidth(Region.USE_PREF_SIZE);
+        usageLbl.setAccessibleText(usageVal + " lượt nạp");
 
-        // Meta row: only non-redundant metadata
-        FlowPane metaRow = new FlowPane();
-        metaRow.setAlignment(Pos.CENTER_LEFT);
-        metaRow.setHgap(8);
-        metaRow.setVgap(4);
-        metaRow.getStyleClass().add("dataset-meta-row");
-        metaRow.prefWrapLengthProperty().bind(detailsBox.widthProperty());
+        HBox usageRun = new HBox(3);
+        usageRun.setAlignment(Pos.CENTER_LEFT);
+        Label numLbl = new Label(String.valueOf(usageVal));
+        numLbl.getStyleClass().addAll("dataset-usage-number", "dataset-numeric-plex");
+        numLbl.setFont(getPlexSansFont(13.0));
+        Label textLbl = new Label("lượt nạp");
+        textLbl.getStyleClass().add("dataset-usage-label");
+        usageRun.getChildren().addAll(numLbl, textLbl);
 
-        boolean hasPreviousMeta = false;
+        usageLbl.setGraphic(usageRun);
+        usageLbl.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
 
-        // Author (omitted for system seed to eliminate duplication with System badge)
-        if (!isSystemSeed && item.getOwnerUsername() != null && !item.getOwnerUsername().isBlank()) {
-            Label metaAuthor = new Label("Bởi " + item.getOwnerUsername());
-            metaAuthor.getStyleClass().add("dataset-meta");
-            metaAuthor.setWrapText(true);
-            metaAuthor.setMinWidth(Region.USE_PREF_SIZE);
-            metaAuthor.maxWidthProperty().bind(detailsBox.widthProperty());
-            metaRow.getChildren().add(metaAuthor);
-            hasPreviousMeta = true;
-        }
-
-        // Usage count
-        if (item.getUsageCount() >= 0) {
-            if (hasPreviousMeta) {
-                Label bullet = new Label("•");
-                bullet.getStyleClass().add("dataset-meta-bullet");
-                metaRow.getChildren().add(bullet);
-            }
-            Label metaUsage = new Label(item.getUsageCount() + " lượt nạp");
-            metaUsage.getStyleClass().add("dataset-meta");
-            metaRow.getChildren().add(metaUsage);
-            hasPreviousMeta = true;
-        }
-
-        // Version
-        if (item.getVersion() > 0) {
-            if (hasPreviousMeta) {
-                Label bullet = new Label("•");
-                bullet.getStyleClass().add("dataset-meta-bullet");
-                metaRow.getChildren().add(bullet);
-            }
-            Label metaVersion = new Label("v" + item.getVersion());
-            metaVersion.getStyleClass().add("dataset-meta");
-            metaRow.getChildren().add(metaVersion);
-            hasPreviousMeta = true;
-        }
-
-        if (hasPreviousMeta) {
-            detailsBox.getChildren().add(metaRow);
-        }
-
-        // Star Button (DATASET-STAR-01: bottom-right below existing actions)
         Button btnStar = new Button();
         btnStar.getStyleClass().addAll("btn-secondary", "btn-compact", "dataset-action-btn", "dataset-btn-star");
         if (item.isStarredByMe()) {
             btnStar.getStyleClass().add("dataset-btn-star-active");
         }
         String starIconClass = item.isStarredByMe() ? "icon-star-filled" : "icon-star-outline";
-        btnStar.setGraphic(IconHelper.createIcon("star", 14, starIconClass));
-        btnStar.setText((item.isStarredByMe() ? "Hủy Star " : "Star ") + item.getStarCount());
+        btnStar.setGraphic(IconHelper.createIcon("star", 15, starIconClass));
+        btnStar.setText(String.valueOf(item.getStarCount()));
+        btnStar.setContentDisplay(ContentDisplay.RIGHT);
+        btnStar.setFont(getPlexSansFont(13.0));
+        btnStar.setGraphicTextGap(5);
         btnStar.setTooltip(new Tooltip((item.isStarredByMe() ? "Hủy Star (" : "Star (") + item.getStarCount() + " lượt)"));
         btnStar.setAccessibleText((item.isStarredByMe() ? "Hủy Star bộ dữ liệu " : "Star bộ dữ liệu ") + item.getTitle() + ", hiện có " + item.getStarCount() + " lượt");
         btnStar.setMinWidth(Region.USE_PREF_SIZE);
@@ -1129,21 +1112,200 @@ public class DatasetsController implements Initializable {
         Node starNode = AppState.getInstance().isTrial()
                 ? TrialLockHelper.createLockWrapper(btnStar) : btnStar;
 
-        HBox bottomSection = new HBox();
-        bottomSection.setAlignment(Pos.CENTER_LEFT);
-        bottomSection.setSpacing(12);
-        bottomSection.getStyleClass().add("dataset-bottom-section");
-        HBox.setHgrow(detailsBox, javafx.scene.layout.Priority.ALWAYS);
+        bottomLeft.getChildren().addAll(starNode, usageLbl);
 
-        HBox starBox = new HBox(starNode);
-        starBox.setAlignment(Pos.BOTTOM_RIGHT);
-        starBox.getStyleClass().add("dataset-star-container");
-        starBox.setMinWidth(Region.USE_PREF_SIZE);
+        // Bottom Right: Two-state segmented choice or Read-Only Label
+        Node visControl;
+        if (canMutate) {
+            visControl = createVisibilitySegmentedControl(item, isPub);
+        } else {
+            visControl = createReadOnlyVisibilityLabel(item, isSystemSeed, isPub);
+        }
 
-        bottomSection.getChildren().addAll(detailsBox, starBox);
+        HBox bottomRight = new HBox(visControl);
+        bottomRight.setAlignment(Pos.CENTER_RIGHT);
+        bottomRight.getStyleClass().add("dataset-visibility-container");
+        bottomRight.setMinWidth(Region.USE_PREF_SIZE);
 
-        row.getChildren().addAll(topSection, bottomSection);
+        bottomTier.getChildren().addAll(bottomLeft, bottomRight);
+
+        // Responsive Adaptive Layout: Custom VBox updating arrangement on layoutChildren without leaks
+        VBox row = new VBox(12) {
+            @Override
+            protected void layoutChildren() {
+                double w = getWidth();
+                if (w <= 0 && getPrefWidth() > 0) {
+                    w = getPrefWidth();
+                }
+                if (w <= 0 && getParent() instanceof Region p && p.getWidth() > 0) {
+                    w = p.getWidth();
+                }
+                if (w <= 0 && getScene() != null) {
+                    w = getScene().getWidth();
+                }
+                boolean isNarrow = w > 0 && w < 540.0;
+                if (isNarrow) {
+                    if (!getStyleClass().contains("dataset-row-narrow")) {
+                        getStyleClass().add("dataset-row-narrow");
+                    }
+                    actionsBox.setAlignment(Pos.CENTER_LEFT);
+                    bottomRight.setAlignment(Pos.CENTER_LEFT);
+                    topTier.getChildren().setAll(topLeft);
+                    bottomTier.getChildren().setAll(bottomLeft);
+                    if (getChildren().size() != 4) {
+                        getChildren().setAll(topTier, actionsBox, bottomTier, bottomRight);
+                    }
+                } else {
+                    getStyleClass().remove("dataset-row-narrow");
+                    actionsBox.setAlignment(Pos.CENTER_RIGHT);
+                    bottomRight.setAlignment(Pos.CENTER_RIGHT);
+                    topTier.getChildren().setAll(topLeft, actionsBox);
+                    bottomTier.getChildren().setAll(bottomLeft, bottomRight);
+                    if (getChildren().size() != 2) {
+                        getChildren().setAll(topTier, bottomTier);
+                    }
+                }
+                super.layoutChildren();
+            }
+        };
+        row.getStyleClass().add("dataset-row");
+        row.getStyleClass().add(isGraph ? "dataset-row-graph" : "dataset-row-cpu");
+
+        // Initial 2-tier setup
+        row.getChildren().addAll(topTier, bottomTier);
+        row.widthProperty().addListener((obs, oldVal, newVal) -> row.requestLayout());
+
         return row;
+    }
+
+    private Node createVisibilitySegmentedControl(DatasetSummaryDto item, boolean isPub) {
+        StackPane segContainer = new StackPane();
+        segContainer.getStyleClass().add("dataset-visibility-segmented");
+        segContainer.setAlignment(Pos.CENTER_LEFT);
+
+        Region indicator = new Region();
+        indicator.getStyleClass().add("dataset-visibility-indicator");
+        indicator.setManaged(false);
+        indicator.setMouseTransparent(true);
+        indicator.setPrefWidth(92.0);
+        indicator.setPrefHeight(28.0);
+        indicator.resize(92.0, 28.0);
+        indicator.setTranslateX(isPub ? 2.0 : 94.0);
+        indicator.setTranslateY(2.0);
+
+        HBox buttonsBox = new HBox(0);
+        buttonsBox.setAlignment(Pos.CENTER_LEFT);
+        buttonsBox.getStyleClass().add("dataset-visibility-buttons");
+
+        ToggleGroup visGroup = new ToggleGroup();
+
+        ToggleButton btnPublic = new ToggleButton("Công khai");
+        btnPublic.setId("btnVisPublic");
+        btnPublic.getStyleClass().addAll("dataset-visibility-btn", "dataset-vis-public");
+        btnPublic.setToggleGroup(visGroup);
+        btnPublic.setSelected(isPub);
+        btnPublic.setPrefWidth(92.0);
+        btnPublic.setMinWidth(92.0);
+        btnPublic.setMaxWidth(92.0);
+        btnPublic.setPrefHeight(28.0);
+        btnPublic.setMinHeight(28.0);
+        btnPublic.setMaxHeight(28.0);
+        btnPublic.setAccessibleText("Chuyển quyền hiển thị sang Công khai: " + item.getTitle());
+
+        ToggleButton btnPrivate = new ToggleButton("Riêng tư");
+        btnPrivate.setId("btnVisPrivate");
+        btnPrivate.getStyleClass().addAll("dataset-visibility-btn", "dataset-vis-private");
+        btnPrivate.setToggleGroup(visGroup);
+        btnPrivate.setSelected(!isPub);
+        btnPrivate.setPrefWidth(92.0);
+        btnPrivate.setMinWidth(92.0);
+        btnPrivate.setMaxWidth(92.0);
+        btnPrivate.setPrefHeight(28.0);
+        btnPrivate.setMinHeight(28.0);
+        btnPrivate.setMaxHeight(28.0);
+        btnPrivate.setAccessibleText("Chuyển quyền hiển thị sang Riêng tư: " + item.getTitle());
+
+        buttonsBox.getChildren().addAll(btnPublic, btnPrivate);
+        segContainer.getChildren().addAll(indicator, buttonsBox);
+
+        segContainer.setMinWidth(188.0);
+        segContainer.setPrefWidth(188.0);
+        segContainer.setMaxWidth(188.0);
+        segContainer.setMinHeight(32.0);
+        segContainer.setPrefHeight(32.0);
+        segContainer.setMaxHeight(32.0);
+
+        btnPublic.setOnAction(e -> {
+            if (AppState.getInstance().isTrial()) {
+                btnPublic.setSelected(isPub);
+                btnPrivate.setSelected(!isPub);
+                TrialLockHelper.showTrialLoginPrompt(getWindow());
+                return;
+            }
+            if (isPub) {
+                // Already public - no-op!
+                btnPublic.setSelected(true);
+                btnPrivate.setSelected(false);
+                return;
+            }
+            // Selecting currently non-active option: revert visual state until server confirms
+            btnPublic.setSelected(false);
+            btnPrivate.setSelected(true);
+            handleToggleVisibility(item, segContainer);
+        });
+
+        btnPrivate.setOnAction(e -> {
+            if (AppState.getInstance().isTrial()) {
+                btnPublic.setSelected(isPub);
+                btnPrivate.setSelected(!isPub);
+                TrialLockHelper.showTrialLoginPrompt(getWindow());
+                return;
+            }
+            if (!isPub) {
+                // Already private - no-op!
+                btnPublic.setSelected(false);
+                btnPrivate.setSelected(true);
+                return;
+            }
+            // Selecting currently non-active option: revert visual state until server confirms
+            btnPublic.setSelected(true);
+            btnPrivate.setSelected(false);
+            handleToggleVisibility(item, segContainer);
+        });
+
+        if (AppState.getInstance().isTrial()) {
+            StackPane trialWrapper = new StackPane(segContainer);
+            trialWrapper.getStyleClass().add("trial-lock-wrapper");
+            btnPublic.setDisable(true);
+            btnPrivate.setDisable(true);
+            trialWrapper.setFocusTraversable(true);
+            trialWrapper.setAccessibleText("Chức năng bị khóa: Đăng nhập để sử dụng tính năng này");
+            trialWrapper.addEventHandler(MouseEvent.MOUSE_CLICKED, e -> {
+                e.consume();
+                TrialLockHelper.showTrialLoginPrompt(getWindow());
+            });
+            trialWrapper.addEventHandler(KeyEvent.KEY_PRESSED, e -> {
+                if (e.getCode() == KeyCode.ENTER || e.getCode() == KeyCode.SPACE) {
+                    e.consume();
+                    TrialLockHelper.showTrialLoginPrompt(getWindow());
+                }
+            });
+            return trialWrapper;
+        }
+
+        return segContainer;
+    }
+
+    private Node createReadOnlyVisibilityLabel(DatasetSummaryDto item, boolean isSystemSeed, boolean isPub) {
+        String labelText = isSystemSeed ? "Hệ thống" : (isPub ? "Công khai" : "Riêng tư");
+        Label lbl = new Label(labelText);
+        lbl.getStyleClass().addAll(
+                "dataset-visibility-label",
+                isSystemSeed ? "badge-system" : (isPub ? "badge-success" : "badge-neutral")
+        );
+        lbl.setTooltip(new Tooltip(isSystemSeed ? "Bộ dữ liệu chuẩn hệ thống" : "Quyền hiển thị: " + labelText));
+        lbl.setMinWidth(Region.USE_PREF_SIZE);
+        return lbl;
     }
 
     private void handleToggleStar(DatasetSummaryDto item, Button btnStar) {
@@ -1670,11 +1832,21 @@ public class DatasetsController implements Initializable {
         showDatasetDialog(dialog);
     }
 
-    private void handleToggleVisibility(DatasetSummaryDto item) {
+    void handleToggleVisibility(DatasetSummaryDto item) {
+        handleToggleVisibility(item, null);
+    }
+
+    void handleToggleVisibility(DatasetSummaryDto item, Node controlToDisable) {
+        if (disposed || !viewActive || item == null) return;
         if (AppState.getInstance().isTrial()) {
-            TrialLockHelper.showTrialLoginPrompt();
+            TrialLockHelper.showTrialLoginPrompt(getWindow());
             return;
         }
+        boolean isSystemSeed = item.getOwnerId() == null;
+        if (isSystemSeed || !item.isOwner()) {
+            return;
+        }
+
         boolean isPub = "PUBLIC".equalsIgnoreCase(item.getVisibility());
         String targetVis = isPub ? "PRIVATE" : "PUBLIC";
         String actionLabel = isPub ? "Thu hồi" : "Chia sẻ";
@@ -1693,32 +1865,104 @@ public class DatasetsController implements Initializable {
                 getWindow()
         );
 
-        Optional<ButtonType> result = showDatasetDialog(confirm);
-        if (result.isPresent() && (result.get().getButtonData() == ButtonBar.ButtonData.OK_DONE || result.get() == ButtonType.OK)) {
-            long epoch = requestEpoch.get();
-            long generation = controllerGeneration.get();
-            long sessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
+        long preModalEpoch = requestEpoch.get();
+        long preModalGeneration = controllerGeneration.get();
+        long preModalSessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
 
-            trackFuture(datasetClient.setVisibilityAsync(item.getId(), item.getVersion(), targetVis))
-                    .whenComplete((updated, ex) -> Platform.runLater(() -> {
-                        if (disposed || !viewActive || epoch != requestEpoch.get() || generation != controllerGeneration.get() ||
-                            sessionEpoch != com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
-                            return;
-                        }
-                        if (ex != null) {
-                            Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                            String errHeader = "Không thể thay đổi quyền";
-                            String errMsg = cause.getMessage();
-                            if (cause instanceof ProtocolSyntaxException pe && pe.getErrorCode() == ErrorCode.CONFLICT) {
-                                errHeader = "Xung đột phiên bản";
-                                errMsg = "Bộ dữ liệu đã bị cập nhật ở phiên khác. Danh sách sẽ được tự động làm mới.";
-                            }
-                            Alert alert = DialogHelper.createAlert(Alert.AlertType.ERROR, "Lỗi thay đổi quyền hiển thị", errHeader, errMsg, getWindow());
-                            showDatasetDialog(alert);
+        Optional<ButtonType> result = showDatasetDialog(confirm);
+        if (result.isEmpty() || (result.get().getButtonData() != ButtonBar.ButtonData.OK_DONE && result.get() != ButtonType.OK)) {
+            // Cancelled: keep existing state, do nothing
+            return;
+        }
+
+        if (disposed || !viewActive || preModalEpoch != requestEpoch.get() ||
+            preModalGeneration != controllerGeneration.get() ||
+            preModalSessionEpoch != com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
+            return;
+        }
+
+        if (controlToDisable != null) {
+            controlToDisable.setDisable(true);
+        }
+        long epoch = requestEpoch.get();
+        long generation = controllerGeneration.get();
+        long sessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
+
+        CompletableFuture<DatasetSummaryDto> future;
+        try {
+            future = datasetClient.setVisibilityAsync(item.getId(), item.getVersion(), targetVis);
+            trackRequest(future);
+        } catch (RuntimeException syncEx) {
+            if (controlToDisable != null) {
+                controlToDisable.setDisable(false);
+            }
+            Throwable cause = syncEx.getCause() != null ? syncEx.getCause() : syncEx;
+            String msg = cause.getMessage() != null && !cause.getMessage().isBlank()
+                    ? cause.getMessage() : "Không thể thay đổi quyền hiển thị.";
+            Alert alert = DialogHelper.createAlert(Alert.AlertType.ERROR, "Lỗi thay đổi quyền hiển thị", "Không thể thay đổi quyền", msg, getWindow());
+            showDatasetDialog(alert);
+            return;
+        }
+
+        future.whenComplete((updated, ex) -> Platform.runLater(() -> {
+            if (disposed || !viewActive || epoch != requestEpoch.get() || generation != controllerGeneration.get() ||
+                sessionEpoch != com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration()) {
+                return;
+            }
+            if (ex != null) {
+                if (controlToDisable != null) {
+                    controlToDisable.setDisable(false);
+                }
+                Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
+                String errHeader = "Không thể thay đổi quyền";
+                String errMsg = cause.getMessage();
+                if (cause instanceof ProtocolSyntaxException pe && pe.getErrorCode() == ErrorCode.CONFLICT) {
+                    errHeader = "Xung đột phiên bản";
+                    errMsg = "Bộ dữ liệu đã bị cập nhật ở phiên khác. Danh sách sẽ được tự động làm mới.";
+                }
+                Alert alert = DialogHelper.createAlert(Alert.AlertType.ERROR, "Lỗi thay đổi quyền hiển thị", errHeader, errMsg, getWindow());
+                showDatasetDialog(alert);
+                fetchDatasets();
+                return;
+            }
+
+            if (updated == null || !item.getId().equals(updated.getId())) {
+                if (controlToDisable != null) {
+                    controlToDisable.setDisable(false);
+                }
+                fetchDatasets();
+                return;
+            }
+
+            boolean serverIsPub = "PUBLIC".equalsIgnoreCase(updated.getVisibility());
+            double targetX = serverIsPub ? 2.0 : 94.0;
+
+            if (controlToDisable != null) {
+                ToggleButton btnPub = (ToggleButton) controlToDisable.lookup("#btnVisPublic");
+                ToggleButton btnPriv = (ToggleButton) controlToDisable.lookup("#btnVisPrivate");
+                if (btnPub != null) btnPub.setSelected(serverIsPub);
+                if (btnPriv != null) btnPriv.setSelected(!serverIsPub);
+
+                Region indicator = (Region) controlToDisable.lookup(".dataset-visibility-indicator");
+                if (indicator != null && Math.abs(indicator.getTranslateX() - targetX) > 0.5) {
+                    TranslateTransition tt = new TranslateTransition(Duration.millis(160), indicator);
+                    tt.setToX(targetX);
+                    tt.setOnFinished(e -> {
+                        if (controlToDisable != null) {
+                            controlToDisable.setDisable(false);
                         }
                         fetchDatasets();
-                    }));
-        }
+                    });
+                    tt.play();
+                    return;
+                }
+                if (indicator != null) {
+                    indicator.setTranslateX(targetX);
+                }
+                controlToDisable.setDisable(false);
+            }
+            fetchDatasets();
+        }));
     }
 
     private void handleDeleteDataset(DatasetSummaryDto item) {

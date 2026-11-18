@@ -15,7 +15,6 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.Parent;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -35,17 +34,19 @@ public class SharedInputModalController implements Initializable {
 
     // FXML Bindings - Header
     @FXML private VBox modalRoot;
-    @FXML private StackPane iconModalHead;
-    @FXML private Label lblModalTitle;
-    @FXML private Label lblModalSubtitle;
     @FXML private Label lblModalStatus;
-    @FXML private StackPane statusBadgeContainer;
     @FXML private Button btnCloseModal;
+    @FXML private ToggleButton navSource;
+    @FXML private ToggleButton navNormalized;
+    @FXML private ToggleButton navValidation;
+    @FXML private ToggleButton navSummary;
+    private List<ToggleButton> navigationButtons;
 
     // FXML Bindings - Left Column Config Slot
     @FXML private VBox vboxLeftConfig;
     @FXML private StackPane iconConfigSection;
     @FXML private VBox configSlot;
+    @FXML private HBox fileActions;
 
     // FXML Bindings - Right Workspace & Tabs
     @FXML private TabPane tabPaneWorkspace;
@@ -103,21 +104,53 @@ public class SharedInputModalController implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        navigationButtons = List.of(navSource, navNormalized, navValidation, navSummary);
+        for (int i = 0; i < navigationButtons.size(); i++) {
+            int index = i;
+            ToggleButton button = navigationButtons.get(i);
+            button.setOnAction(event -> selectTab(index));
+            button.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+                if (event.getCode() == KeyCode.ENTER) {
+                    selectTab(index);
+                    event.consume();
+                } else if (event.getCode() == KeyCode.LEFT || event.getCode() == KeyCode.RIGHT) {
+                    int next = Math.floorMod(index + (event.getCode() == KeyCode.LEFT ? -1 : 1), navigationButtons.size());
+                    selectTab(next);
+                    navigationButtons.get(next).requestFocus();
+                    event.consume();
+                }
+            });
+        }
+        tabPaneWorkspace.getSelectionModel().selectedIndexProperty().addListener((obs, oldIndex, newIndex) -> {
+            if (newIndex.intValue() >= 0) navigationButtons.get(newIndex.intValue()).setSelected(true);
+        });
         modalRoot.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
                 handleClose();
                 event.consume();
                 return;
             }
+            if (event.getCode() == KeyCode.TAB && event.isControlDown()) {
+                int index = Math.floorMod(getSelectedTabIndex() + (event.isShiftDown() ? -1 : 1), navigationButtons.size());
+                selectTab(index);
+                navigationButtons.get(index).requestFocus();
+                event.consume();
+                return;
+            }
             if (event.getCode() == KeyCode.TAB && !event.isControlDown() && !event.isAltDown() && !event.isMetaDown()) {
                 java.util.ArrayList<Node> controls = new java.util.ArrayList<>();
-                controls.add(btnCloseModal); collectConfigControls(configSlot, controls); controls.add(tabPaneWorkspace);
+                controls.addAll(navigationButtons);
+                controls.add(btnCloseModal);
+                collectConfigControls(configSlot, controls);
                 int selected = tabPaneWorkspace.getSelectionModel().getSelectedIndex();
-                if (selected == 0) { controls.add(btnLoadFile); controls.add(btnPasteClipboard); controls.add(txtRawEditor); }
-                else if (selected == 1) controls.add(txtNormalizedPreview);
+                if (selected == 0) controls.add(txtRawEditor);
+                else if (selected == 1) {
+                    collectConfigControls(toolbarNormalized, controls);
+                    controls.add(txtNormalizedPreview);
+                }
                 else if (selected == 2) controls.add(lstValidationDiagnostics);
                 controls.addAll(List.of(btnClear, btnSample, btnCancel, btnApply, btnApplyRun));
-                controls.removeIf(node -> node.isDisabled() || !node.isVisible() || !node.isFocusTraversable());
+                controls.removeIf(node -> node.isDisabled() || !isTreeVisible(node) || !node.isFocusTraversable());
                 Node focus = modalRoot.getScene().getFocusOwner();
                 int index = controls.indexOf(focus);
                 if (!controls.isEmpty()) controls.get(Math.floorMod(index + (event.isShiftDown() ? -1 : 1), controls.size())).requestFocus();
@@ -125,22 +158,7 @@ public class SharedInputModalController implements Initializable {
             }
         });
 
-        // Robust equal width tab calculations subtracting header area overhead (16px) to eliminate overflow dropdown and tab clipping
-        if (tabPaneWorkspace != null) {
-            tabPaneWorkspace.widthProperty().addListener((obs, oldVal, newVal) -> {
-                double w = newVal.doubleValue();
-                if (w > 0) {
-                    double tabW = Math.max(60, Math.floor((w - 16.0) / 4.0));
-                    tabPaneWorkspace.setTabMinWidth(tabW);
-                    tabPaneWorkspace.setTabMaxWidth(tabW);
-                }
-            });
-        }
-
         // Render Header & Section Icons using Lucide helper
-        if (iconModalHead != null) {
-            iconModalHead.getChildren().setAll(IconHelper.createIcon("file-input", 18, "icon-accent"));
-        }
         if (btnCloseModal != null) {
             btnCloseModal.setGraphic(IconHelper.createIcon("x", 16, "icon"));
             btnCloseModal.setDefaultButton(false);
@@ -178,19 +196,6 @@ public class SharedInputModalController implements Initializable {
 
         // Listen for raw editor text changes
         if (txtRawEditor != null) {
-            if (editorWrapper != null && editorWrapper.getParent() instanceof Pane parentPane) {
-                for (Node child : parentPane.getChildren()) {
-                    if (child instanceof HBox toolbar && toolbar.getStyleClass().contains("editor-toolbar")) {
-                        for (Node tbChild : toolbar.getChildren()) {
-                            if (tbChild instanceof Label lbl && "Dữ liệu nguồn".equalsIgnoreCase(lbl.getText())) {
-                                lbl.setVisible(false);
-                                lbl.setManaged(false);
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
             setEditorSurface(txtRawEditor, "Dữ liệu nguồn");
             txtRawEditor.textProperty().addListener((obs, oldVal, newVal) -> {
                 if (!isUpdatingProgrammatically && editorChangeListener != null) {
@@ -267,6 +272,13 @@ public class SharedInputModalController implements Initializable {
         }
     }
 
+    private boolean isTreeVisible(Node node) {
+        for (Node current = node; current != null; current = current.getParent()) {
+            if (!current.isVisible()) return false;
+        }
+        return true;
+    }
+
     // --- Clean Slate Reset for Every Opening ---
     public void resetState() {
         isUpdatingProgrammatically = true;
@@ -298,7 +310,7 @@ public class SharedInputModalController implements Initializable {
                 desc.getStyleClass().addAll("caption", "text-muted");
                 desc.setWrapText(true);
                 placeholder.getChildren().addAll(title, desc);
-                configSlot.getChildren().add(placeholder);
+                configSlot.getChildren().addAll(placeholder, fileActions);
             }
 
             // Clear callbacks to prevent cross-domain contamination
@@ -335,15 +347,11 @@ public class SharedInputModalController implements Initializable {
     // --- Public Configuration & Data APIs ---
 
     public void setTitle(String title) {
-        if (lblModalTitle != null && title != null) {
-            lblModalTitle.setText(title);
-        }
+        modalRoot.setAccessibleText(title);
     }
 
     public void setSubtitle(String subtitle) {
-        if (lblModalSubtitle != null && subtitle != null) {
-            lblModalSubtitle.setText(subtitle);
-        }
+        modalRoot.setAccessibleHelp(subtitle);
     }
 
     public void setStatus(String statusText, String badgeStyleClass) {
@@ -361,7 +369,7 @@ public class SharedInputModalController implements Initializable {
 
     public void setConfigContent(Node configNode) {
         if (configSlot != null && configNode != null) {
-            configSlot.getChildren().setAll(configNode);
+            configSlot.getChildren().setAll(configNode, fileActions);
         }
     }
 
@@ -485,6 +493,7 @@ public class SharedInputModalController implements Initializable {
     public void selectTab(int index) {
         if (tabPaneWorkspace != null && index >= 0 && index < tabPaneWorkspace.getTabs().size()) {
             tabPaneWorkspace.getSelectionModel().select(index);
+            navigationButtons.get(index).setSelected(true);
         }
     }
 
@@ -630,6 +639,7 @@ public class SharedInputModalController implements Initializable {
             Clipboard clipboard = Clipboard.getSystemClipboard();
             if (clipboard.hasString() && txtRawEditor != null && txtRawEditor.isEditable()) {
                 txtRawEditor.setText(clipboard.getString());
+                selectTab(0);
             }
         } catch (Exception e) {
             // System clipboard empty or fallback

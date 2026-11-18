@@ -11,6 +11,7 @@ import javafx.collections.FXCollections;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
@@ -89,6 +90,7 @@ public class CpuComparisonModalController implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        readyScrollPane.prefViewportHeightProperty().bind(readyContent.heightProperty());
         // Setup Header & Close Icons
         if (btnCloseHeader != null) {
             btnCloseHeader.setGraphic(IconHelper.createIcon("x", 16, "icon-muted"));
@@ -609,21 +611,14 @@ public class CpuComparisonModalController implements Initializable {
         }
         targetWidth = Math.min(targetWidth, windowWidth * 0.96);
 
-        double targetHeight;
-        if (windowHeight <= 720) {
-            targetHeight = windowHeight * 0.92;
-        } else {
-            targetHeight = Math.max(640, Math.min(820, windowHeight * 0.90));
-        }
-        targetHeight = Math.min(targetHeight, windowHeight * 0.96);
-
         modalRoot.setMinWidth(targetWidth);
         modalRoot.setPrefWidth(targetWidth);
         modalRoot.setMaxWidth(targetWidth);
 
-        modalRoot.setMinHeight(targetHeight);
-        modalRoot.setPrefHeight(targetHeight);
-        modalRoot.setMaxHeight(targetHeight);
+        modalRoot.setMinHeight(0);
+        modalRoot.setPrefHeight(Region.USE_COMPUTED_SIZE);
+        modalRoot.setMaxHeight(Region.USE_PREF_SIZE);
+        StackPane.setMargin(modalRoot, new Insets(windowHeight * 0.04, 0, windowHeight * 0.04, 0));
 
         // Actual available card-grid / inner body width is targetWidth minus modal borders,
         // scrollbar gutter (~14px), and content padding (20px * 2 = 40px)

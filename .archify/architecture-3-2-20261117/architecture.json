@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Kiến trúc hệ thống AlgoVisual",
+    "output": ".archify/architecture-3-2-20261117/architecture.html",
+    "locale": "vi",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/DPEldich/LapTrinhUngDungMang.git",
+      "revision": "b3ac4979ab6bbad0a0de51fc8ed91164f0bc9a84"
+    }
+  },
+  "components": [
+    {
+      "id": "desktop-client", "type": "frontend", "label": "Client JavaFX",
+      "sublabel": "Nhập liệu · hiển thị mô phỏng", "pos": [40, 40], "size": [240, 80],
+      "sources": [
+        {"path": "README.md", "line": 10, "end_line": 10},
+        {"path": "protocol/src/main/java/com/algorithmstudio/protocol/transport/ClientAsyncTransport.java", "line": 294, "end_line": 309},
+        {"path": "client/src/main/java/com/algorithmstudio/service/remote/RemoteAlgorithmClient.java", "line": 35, "end_line": 41}
+      ]
+    },
+    {
+      "id": "tcp-server", "type": "backend", "label": "Server TCP",
+      "sublabel": "Xác thực · xử lý yêu cầu", "pos": [440, 40], "size": [240, 80],
+      "sources": [
+        {"path": "server/src/main/java/com/algorithmstudio/server/AlgoVisualServer.java", "line": 98, "end_line": 121},
+        {"path": "server/src/main/java/com/algorithmstudio/server/ServerApp.java", "line": 90, "end_line": 100},
+        {"path": "server/src/main/java/com/algorithmstudio/server/ServerApp.java", "line": 194, "end_line": 200}
+      ]
+    },
+    {
+      "id": "postgres", "type": "database", "label": "PostgreSQL",
+      "sublabel": "Tài khoản · bộ dữ liệu", "pos": [840, 40], "size": [240, 80],
+      "sources": [
+        {"path": "server/src/main/java/com/algorithmstudio/server/persistence/pool/DatabaseConnectionPool.java", "line": 28, "end_line": 61},
+        {"path": "server/src/main/java/com/algorithmstudio/server/persistence/repository/UserRepository.java", "line": 24, "end_line": 34},
+        {"path": "server/src/main/java/com/algorithmstudio/server/persistence/repository/DatasetRepository.java", "line": 43, "end_line": 49}
+      ]
+    },
+    {
+      "id": "algorithm-module", "type": "backend", "label": "algorithm-core",
+      "sublabel": "Thuật toán Graph / CPU", "pos": [440, 280], "size": [240, 80],
+      "sources": [
+        {"path": "server/src/main/java/com/algorithmstudio/server/algorithm/AlgorithmService.java", "line": 61, "end_line": 65},
+        {"path": "server/src/main/java/com/algorithmstudio/server/algorithm/AlgorithmService.java", "line": 167, "end_line": 196},
+        {"path": "server/src/main/java/com/algorithmstudio/server/algorithm/AlgorithmService.java", "line": 203, "end_line": 220}
+      ]
+    },
+    {
+      "id": "smtp-provider", "type": "external", "label": "Dịch vụ email",
+      "sublabel": "Gửi OTP khi đã cấu hình", "pos": [840, 280], "size": [240, 80],
+      "sources": [
+        {"path": "server/src/main/java/com/algorithmstudio/server/email/SmtpEmailSender.java", "line": 33, "end_line": 61}
+      ]
+    }
+  ],
+  "boundaries": [
+    {"kind": "region", "label": "Phía máy chủ", "wraps": ["tcp-server", "algorithm-module"], "pad": 22}
+  ],
+  "connections": [
+    {"id": "request", "from": "desktop-client", "to": "tcp-server", "label": "TCP mã hóa · JSON"},
+    {"id": "response", "from": "tcp-server", "to": "desktop-client", "label": "Kết quả / trace"},
+    {"id": "sql", "from": "tcp-server", "to": "postgres", "label": "JDBC"},
+    {"id": "compute", "from": "tcp-server", "to": "algorithm-module", "label": "Gọi thư viện"},
+    {"id": "mail", "from": "tcp-server", "to": "smtp-provider", "label": "SMTP / STARTTLS"}
+  ]
+}

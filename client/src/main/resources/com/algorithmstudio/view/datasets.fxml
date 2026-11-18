@@ -13,13 +13,7 @@
         <HBox alignment="CENTER_LEFT" spacing="12">
             <VBox spacing="4" HBox.hgrow="ALWAYS">
                 <Label text="Kho dữ liệu giải thuật" styleClass="page-title" />
-                <Label text="Bộ dữ liệu đồ thị và lập lịch CPU nạp sẵn."
-                       styleClass="datasets-subtitle" wrapText="true" />
             </VBox>
-
-            <HBox alignment="CENTER_RIGHT" spacing="10">
-                <Label fx:id="lblSummaryCount" text="4 bộ dữ liệu" styleClass="badge, badge-info" />
-            </HBox>
         </HBox>
     </VBox>
 
@@ -68,42 +62,21 @@
     </FlowPane>
 
     <!-- 3. DATASET LIBRARY LIST CONTAINER -->
-    <VBox spacing="10" styleClass="datasets-library">
+    <VBox spacing="12" styleClass="datasets-library">
 
         <!-- SECTION 1: GRAPH DATASETS -->
         <VBox fx:id="sectionGraph" spacing="8" styleClass="dataset-section">
-            <!-- Section Header -->
-            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="dataset-section-header">
-                <StackPane fx:id="iconGraphDatasets" styleClass="dataset-section-icon" />
-                <Label text="Đồ thị" styleClass="section-title" />
-                <Label fx:id="lblGraphCount" text="0 mẫu" styleClass="badge, badge-neutral" />
-            </HBox>
-
-            <VBox fx:id="containerGraphRows" spacing="8" />
+            <VBox fx:id="containerGraphRows" spacing="10" />
         </VBox>
 
         <!-- SECTION 2: CPU DATASETS -->
         <VBox fx:id="sectionCpu" spacing="8" styleClass="dataset-section">
-            <!-- Section Header -->
-            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="dataset-section-header">
-                <StackPane fx:id="iconCpuDatasets" styleClass="dataset-section-icon" />
-                <Label text="Lập lịch CPU" styleClass="section-title" />
-                <Label fx:id="lblCpuCount" text="0 mẫu" styleClass="badge, badge-neutral" />
-            </HBox>
-
-            <VBox fx:id="containerCpuRows" spacing="8" />
+            <VBox fx:id="containerCpuRows" spacing="10" />
         </VBox>
 
         <!-- SECTION 3: UNIFIED DATASETS (Rendered when ALL + Star Sort) -->
         <VBox fx:id="sectionUnified" spacing="8" styleClass="dataset-section" visible="false" managed="false">
-            <!-- Section Header -->
-            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="dataset-section-header">
-                <StackPane fx:id="iconUnifiedDatasets" styleClass="dataset-section-icon" />
-                <Label text="Tất cả bộ dữ liệu" styleClass="section-title" />
-                <Label fx:id="lblUnifiedCount" text="0 mẫu" styleClass="badge, badge-neutral" />
-            </HBox>
-
-            <VBox fx:id="containerUnifiedRows" spacing="8" />
+            <VBox fx:id="containerUnifiedRows" spacing="10" />
         </VBox>
 
         <!-- LOADING STATE CONTAINER -->

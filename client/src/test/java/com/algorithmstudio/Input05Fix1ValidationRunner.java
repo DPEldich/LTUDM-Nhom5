@@ -134,12 +134,12 @@ public final class Input05Fix1ValidationRunner extends Application {
         fx(() -> {
             TabPane tabPane = (TabPane) scene.lookup("#tabPaneWorkspace");
             tabPane.getSelectionModel().select(0);
-            tabPane.requestFocus();
+            scene.lookup("#navSource").requestFocus();
             require(tabPane.getSelectionModel().getSelectedIndex() == 0, "Tab 0 initially selected");
 
             // Fire RIGHT arrow key -> assert selection changes to index 1 (Chuẩn hóa)
             KeyEvent rightArrow = new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.RIGHT, false, false, false, false);
-            tabPane.fireEvent(rightArrow);
+            scene.lookup("#navSource").fireEvent(rightArrow);
             require(tabPane.getSelectionModel().getSelectedIndex() == 1, "Selection is index 1 (Chuẩn hóa) after RIGHT arrow navigation");
 
             // Fire Ctrl+Tab key combination -> assert selection changes to index 2 (Kiểm tra)
@@ -270,61 +270,31 @@ public final class Input05Fix1ValidationRunner extends Application {
 
     private void verifyTabGeometry(String theme, int w, int h) {
         TabPane tabPane = (TabPane) scene.lookup("#tabPaneWorkspace");
-        require(tabPane != null, "TabPane workspace exists");
-
-        Node headerArea = scene.lookup(".tab-header-area");
-        require(headerArea != null, "Header area exists");
-        Bounds headerBounds = headerArea.localToScene(headerArea.getBoundsInLocal());
-
-        List<Node> tabs = new ArrayList<>(scene.getRoot().lookupAll(".tab"));
-        require(tabs.size() == 4, "Four actual .tab nodes rendered at " + w + "x" + h + " (" + theme + ")");
-        tabs.sort(Comparator.comparingDouble(n -> n.localToScene(n.getBoundsInLocal()).getMinX()));
-
+        require(tabPane != null, "TabPane content workspace exists");
+        Node headerArea = scene.lookup("#workspaceNavigation");
+        require(headerArea != null, "Header navigation exists");
+        Bounds headerBounds = headerArea.localToScene(headerArea.getLayoutBounds());
+        List<Node> tabs = new ArrayList<>(headerArea.lookupAll(".input-navigation-tab"));
+        require(tabs.size() == 4, "Four navigation items at " + w + "x" + h + " (" + theme + ")");
+        tabs.sort(Comparator.comparingDouble(n -> n.localToScene(n.getLayoutBounds()).getMinX()));
         double firstW = tabs.get(0).getLayoutBounds().getWidth();
-        for (int i = 0; i < tabs.size(); i++) {
-            Region t = (Region) tabs.get(i);
-            Bounds sceneBounds = t.localToScene(t.getBoundsInLocal());
-            double actualW = t.getLayoutBounds().getWidth();
-            double actualH = t.getLayoutBounds().getHeight();
-
-            // 1. Equal actual visual width check
-            require(Math.abs(actualW - firstW) <= 2.0, "Actual tab width equal at " + w + "x" + h + " (" + theme + ") [Tab " + i + ": " + actualW + " vs " + firstW + "]");
-
-            // 2. Tab height 36-38px check
-            require(actualH >= 35.5 && actualH <= 38.5, "Tab height 36-38px at " + w + "x" + h + " (" + theme + ") [Tab " + i + ": " + actualH + "]");
-
-            // 3. Tab inside TabPane header area check (not merely whole Scene)
-            require(sceneBounds.getMinX() >= headerBounds.getMinX() - 1.0 && sceneBounds.getMaxX() <= headerBounds.getMaxX() + 1.0,
-                    "Tab " + i + " inside TabPane header area bounds at " + w + "x" + h + " (" + theme + ")");
-
-            // 4. Background fill insets and 8px visible gap check
-            if (i > 0) {
-                Region prevTab = (Region) tabs.get(i - 1);
-                Bounds prevSceneBounds = prevTab.localToScene(prevTab.getBoundsInLocal());
-
-                double leftInset = 4.0;
-                double rightInset = 4.0;
-                if (t.getBackground() != null && !t.getBackground().getFills().isEmpty()) {
-                    var insets = t.getBackground().getFills().get(0).getInsets();
-                    leftInset = insets.getLeft();
-                }
-                if (prevTab.getBackground() != null && !prevTab.getBackground().getFills().isEmpty()) {
-                    var insets = prevTab.getBackground().getFills().get(0).getInsets();
-                    rightInset = insets.getRight();
-                }
-
-                double prevFillMaxX = prevSceneBounds.getMaxX() - rightInset;
-                double currFillMinX = sceneBounds.getMinX() + leftInset;
-                double visibleGap = currFillMinX - prevFillMaxX;
-
-                require(Math.abs(visibleGap - 8.0) <= 2.0, "Visible 8px background fill gap between Tab " + (i - 1) + " and Tab " + i + " at " + w + "x" + h + " (" + theme + ") [Measured: " + visibleGap + "px]");
+        int selectedCount = 0;
+        for (Node node : tabs) {
+            ToggleButton item = (ToggleButton) node;
+            Bounds bounds = item.localToScene(item.getLayoutBounds());
+            require(Math.abs(bounds.getWidth() - firstW) <= 2.0, "Header navigation items have equal widths");
+            require(bounds.getHeight() >= 35.5, "Header navigation stays comfortably clickable");
+            require(bounds.getMinX() >= headerBounds.getMinX() - 1 && bounds.getMaxX() <= headerBounds.getMaxX() + 1,
+                    "Navigation item remains inside header");
+            if (item.isSelected()) {
+                selectedCount++;
+                require(Math.abs(item.getBorder().getStrokes().get(0).getWidths().getBottom() - 1.0) <= 0.1,
+                        "Selected navigation item has a thin 1px underline");
             }
         }
-
-        // 5. Zero visible overflow dropdown button check
-        Node overflowBtn = scene.lookup(".control-buttons-tab");
-        if (overflowBtn == null) overflowBtn = scene.lookup(".tabs-menu");
-        require(overflowBtn == null || !overflowBtn.isVisible(), "No visible tabs-menu overflow button at " + w + "x" + h + " (" + theme + ")");
+        require(selectedCount == 1, "Exactly one navigation item is selected");
+        require(tabPane.lookup(".tab-header-area").getLayoutBounds().getHeight() <= 0.1,
+                "The previous editor tab strip occupies no space");
     }
 
     private Label findFileInfoLabel(Parent root) {

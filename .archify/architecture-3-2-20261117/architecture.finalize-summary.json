@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\AlgoVisual\\.archify\\architecture-3-2-20261117\\architecture.json",
+    "sha256": "dea735b70a98dd80a9ca0cbfec158d81a6a1587eb78398d99c84f5a43fc24860",
+    "bytes": 3698
+  },
+  "artifact": {
+    "path": "D:\\AlgoVisual\\.archify\\architecture-3-2-20261117\\architecture.html",
+    "sha256": "10929ba7cbc2ec770fef6a72b1547f4e875afe89c583b36b52e706e9fe33b049",
+    "bytes": 819770
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [
+    {
+      "code": "i18n/locale-fallback",
+      "severity": "warning",
+      "message": "meta.locale \"vi\" has no bundled catalog and no usable meta.translations; the Viewer chrome and <html lang> fall back to English.",
+      "subject": {
+        "diagramType": "architecture",
+        "path": "/meta/locale"
+      },
+      "evidence": {
+        "locale": "vi",
+        "bundledLocales": [
+          "en",
+          "zh-CN",
+          "zh-TW",
+          "es",
+          "ko",
+          "ar"
+        ]
+      },
+      "supportedFixes": [
+        "Supply meta.translations for this locale.",
+        "Use a bundled locale: en, zh-CN, zh-TW, es, ko, ar."
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\AlgoVisual\\.archify\\architecture-3-2-20261117\\architecture.finalize.json",
+    "summaryReceipt": "D:\\AlgoVisual\\.archify\\architecture-3-2-20261117\\architecture.finalize-summary.json",
+    "browserCheckReceipt": "D:\\AlgoVisual\\.archify\\architecture-3-2-20261117\\architecture.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-17T04:10:19.922Z",
+    "source": "network",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4961,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

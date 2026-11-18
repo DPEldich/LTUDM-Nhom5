@@ -5,6 +5,11 @@
    Scope: Strict isolation under .datasets-workspace
    ============================================================================= */
 
+@font-face {
+    font-family: 'IBM Plex Sans';
+    src: url("../../fonts/ibm-plex-sans/IBMPlexSans-Regular.ttf");
+}
+
 /* --- 1. Workspace Background and Base Layout --- */
 .datasets-workspace {
     -fx-padding: 16px 20px;
@@ -24,17 +29,6 @@
 .root.theme-dark .datasets-workspace .page-title,
 .theme-dark .datasets-workspace .page-title {
     -fx-text-fill: #B6BCD4;
-}
-
-.datasets-workspace .datasets-subtitle {
-    -fx-font-size: 14px;
-    -fx-text-fill: #5A6399;
-    -fx-max-width: 680px;
-}
-
-.root.theme-dark .datasets-workspace .datasets-subtitle,
-.theme-dark .datasets-workspace .datasets-subtitle {
-    -fx-text-fill: #8E96B5;
 }
 
 /* --- 3. Library Toolbar (Responsive FlowPane) --- */
@@ -284,13 +278,13 @@
 /* --- 6. Dataset Row Card --- */
 .datasets-workspace .dataset-row {
     -fx-background-color: #FFFFFF;
-    -fx-background-radius: 8px;
-    -fx-border-radius: 8px;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
     -fx-border-color: #CBD2DE;
     -fx-border-width: 1px;
-    -fx-padding: 10px 14px;
+    -fx-padding: 16px;
     -fx-alignment: TOP_LEFT;
-    -fx-spacing: 6px;
+    -fx-spacing: 14px;
 }
 
 .root.theme-dark .datasets-workspace .dataset-row,
@@ -300,36 +294,160 @@
 }
 
 .datasets-workspace .dataset-row:hover {
-    -fx-background-color: #F1F5FB;
     -fx-border-color: #CBD2DE;
 }
 
 .root.theme-dark .datasets-workspace .dataset-row:hover,
 .theme-dark .datasets-workspace .dataset-row:hover {
-    -fx-background-color: -workspace-inset-bg;
     -fx-border-color: #3B4468;
-}
-
-.datasets-workspace .dataset-row:pressed {
-    -fx-background-color: #E6EDF6;
-}
-
-.root.theme-dark .datasets-workspace .dataset-row:pressed,
-.theme-dark .datasets-workspace .dataset-row:pressed {
-    -fx-background-color: -workspace-pressed-bg;
 }
 
 .datasets-workspace .dataset-row:focused {
     -fx-border-color: #5A6399;
     -fx-border-width: 2px;
-    -fx-padding: 11px 15px;
+    -fx-padding: 15px;
 }
 
 .root.theme-dark .datasets-workspace .dataset-row:focused,
 .theme-dark .datasets-workspace .dataset-row:focused {
     -fx-border-color: #7986CB;
     -fx-border-width: 2px;
-    -fx-padding: 11px 15px;
+    -fx-padding: 15px;
+}
+
+/* 6.0. Pastel Multi-Stop Horizontal Gradients per Dataset Type */
+/* GRAPH: Left half tinted soft pastel blue, right half white (light) / near-black theme neutral (dark) */
+.datasets-workspace .dataset-row.dataset-row-graph {
+    -fx-background-color: linear-gradient(to right, #EBF3FC 0%, #EDF4FD 30%, #F5F8FE 50%, #FAFCFF 70%, #FFFFFF 100%);
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-border-color: #CBD2DE;
+    -fx-border-width: 1px;
+}
+
+.root.theme-dark .datasets-workspace .dataset-row.dataset-row-graph,
+.theme-dark .datasets-workspace .dataset-row.dataset-row-graph {
+    -fx-background-color: linear-gradient(to right, #0F1C36 0%, #0D182E 30%, #081020 50%, #040816 70%, -workspace-panel-bg 100%);
+    -fx-border-color: #2C3352;
+}
+
+.datasets-workspace .dataset-row.dataset-row-graph:hover {
+    -fx-background-color: linear-gradient(to right, #E2EEFB 0%, #E7F2FC 30%, #EFF5FD 50%, #F7FAFE 70%, #F8FAFD 100%);
+    -fx-border-color: #CBD2DE;
+}
+
+.root.theme-dark .datasets-workspace .dataset-row.dataset-row-graph:hover,
+.theme-dark .datasets-workspace .dataset-row.dataset-row-graph:hover {
+    -fx-background-color: linear-gradient(to right, #142444 0%, #111E3A 30%, #0C152B 50%, #080D1D 70%, -workspace-inset-bg 100%);
+    -fx-border-color: #3B4468;
+}
+
+.datasets-workspace .dataset-row.dataset-row-graph:pressed {
+    -fx-background-color: linear-gradient(to right, #D8E7F9 0%, #DEECF9 30%, #E9F1FB 50%, #F1F5FA 70%, #E6EDF6 100%);
+}
+
+.root.theme-dark .datasets-workspace .dataset-row.dataset-row-graph:pressed,
+.theme-dark .datasets-workspace .dataset-row.dataset-row-graph:pressed {
+    -fx-background-color: linear-gradient(to right, #1A2E56 0%, #152648 30%, #0F1B36 50%, #0B1124 70%, -workspace-pressed-bg 100%);
+}
+
+.datasets-workspace .dataset-row.dataset-row-graph:focused {
+    -fx-border-color: #5A6399;
+    -fx-border-width: 2px;
+    -fx-padding: 15px;
+}
+
+.root.theme-dark .datasets-workspace .dataset-row.dataset-row-graph:focused,
+.theme-dark .datasets-workspace .dataset-row.dataset-row-graph:focused {
+    -fx-border-color: #7986CB;
+    -fx-border-width: 2px;
+    -fx-padding: 15px;
+}
+
+/* CPU: Left half tinted soft pastel green, right half white (light) / near-black theme neutral (dark) */
+.datasets-workspace .dataset-row.dataset-row-cpu {
+    -fx-background-color: linear-gradient(to right, #EAF6ED 0%, #EDF8F0 30%, #F4F9F5 50%, #FAFCFA 70%, #FFFFFF 100%);
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-border-color: #CBD2DE;
+    -fx-border-width: 1px;
+}
+
+.root.theme-dark .datasets-workspace .dataset-row.dataset-row-cpu,
+.theme-dark .datasets-workspace .dataset-row.dataset-row-cpu {
+    -fx-background-color: linear-gradient(to right, #0C2417 0%, #0A1E13 30%, #07150E 50%, #040B07 70%, -workspace-panel-bg 100%);
+    -fx-border-color: #2C3352;
+}
+
+.datasets-workspace .dataset-row.dataset-row-cpu:hover {
+    -fx-background-color: linear-gradient(to right, #E0F2E5 0%, #E6F5EA 30%, #EEF7F1 50%, #F6FAF7 70%, #F8FAFD 100%);
+    -fx-border-color: #CBD2DE;
+}
+
+.root.theme-dark .datasets-workspace .dataset-row.dataset-row-cpu:hover,
+.theme-dark .datasets-workspace .dataset-row.dataset-row-cpu:hover {
+    -fx-background-color: linear-gradient(to right, #11311F 0%, #0E281A 30%, #0A1D13 50%, #06110B 70%, -workspace-inset-bg 100%);
+    -fx-border-color: #3B4468;
+}
+
+.datasets-workspace .dataset-row.dataset-row-cpu:pressed {
+    -fx-background-color: linear-gradient(to right, #D6EDDC 0%, #DCF1E2 30%, #E7F4EB 50%, #EFF6F1 70%, #E6EDF6 100%);
+}
+
+.root.theme-dark .datasets-workspace .dataset-row.dataset-row-cpu:pressed,
+.theme-dark .datasets-workspace .dataset-row.dataset-row-cpu:pressed {
+    -fx-background-color: linear-gradient(to right, #173E28 0%, #133321 30%, #0E2418 50%, #08150E 70%, -workspace-pressed-bg 100%);
+}
+
+.datasets-workspace .dataset-row.dataset-row-cpu:focused {
+    -fx-border-color: #5A6399;
+    -fx-border-width: 2px;
+    -fx-padding: 15px;
+}
+
+.root.theme-dark .datasets-workspace .dataset-row.dataset-row-cpu:focused,
+.theme-dark .datasets-workspace .dataset-row.dataset-row-cpu:focused {
+    -fx-border-color: #7986CB;
+    -fx-border-width: 2px;
+    -fx-padding: 15px;
+}
+
+/* 6.1. Top Left: 40px Square Avatar with Subtle Translucent Gradient & Highlight */
+.datasets-workspace .dataset-avatar {
+    -fx-min-width: 40px;
+    -fx-min-height: 40px;
+    -fx-pref-width: 40px;
+    -fx-pref-height: 40px;
+    -fx-max-width: 40px;
+    -fx-max-height: 40px;
+    -fx-background-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.22), rgba(90, 99, 153, 0.16) 45%, rgba(69, 79, 135, 0.26));
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-alignment: CENTER;
+}
+
+.root.theme-dark .datasets-workspace .dataset-avatar,
+.theme-dark .datasets-workspace .dataset-avatar {
+    -fx-background-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.10), rgba(182, 188, 212, 0.20) 45%, rgba(155, 168, 226, 0.10));
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+.datasets-workspace .dataset-avatar-text {
+    -fx-font-family: "Google Sans";
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5A6399;
+    -fx-alignment: CENTER;
+}
+
+.root.theme-dark .datasets-workspace .dataset-avatar-text,
+.theme-dark .datasets-workspace .dataset-avatar-text {
+    -fx-text-fill: #9BA8E2;
 }
 
 .datasets-workspace .dataset-row-icon {
@@ -341,19 +459,13 @@
     -fx-alignment: CENTER;
 }
 
-.datasets-workspace .dataset-row-icon-graph {
-    -fx-background-color: #EDF1F8;
-}
-
-.root.theme-dark .datasets-workspace .dataset-row-icon-graph,
-.theme-dark .datasets-workspace .dataset-row-icon-graph {
-    -fx-background-color: -workspace-inset-bg;
-}
-
+.datasets-workspace .dataset-row-icon-graph,
 .datasets-workspace .dataset-row-icon-cpu {
     -fx-background-color: #EDF1F8;
 }
 
+.root.theme-dark .datasets-workspace .dataset-row-icon-graph,
+.theme-dark .datasets-workspace .dataset-row-icon-graph,
 .root.theme-dark .datasets-workspace .dataset-row-icon-cpu,
 .theme-dark .datasets-workspace .dataset-row-icon-cpu {
     -fx-background-color: -workspace-inset-bg;
@@ -361,6 +473,7 @@
 
 /* Typography of card items */
 .datasets-workspace .dataset-name {
+    -fx-font-family: "Google Sans";
     -fx-font-size: 15px;
     -fx-font-weight: bold;
     -fx-text-fill: #5A6399;
@@ -371,7 +484,32 @@
     -fx-text-fill: #B6BCD4;
 }
 
+.datasets-workspace .dataset-author {
+    -fx-font-family: "Google Sans";
+    -fx-font-size: 14px;
+    -fx-font-weight: normal;
+    -fx-text-fill: #5A6580;
+}
+
+.root.theme-dark .datasets-workspace .dataset-author,
+.theme-dark .datasets-workspace .dataset-author {
+    -fx-text-fill: #8E96B5;
+}
+
+.datasets-workspace .dataset-usage-count {
+    -fx-font-family: "Google Sans";
+    -fx-font-size: 13px;
+    -fx-font-weight: normal;
+    -fx-text-fill: #5A6580;
+}
+
+.root.theme-dark .datasets-workspace .dataset-usage-count,
+.theme-dark .datasets-workspace .dataset-usage-count {
+    -fx-text-fill: #8E96B5;
+}
+
 .datasets-workspace .dataset-description {
+    -fx-font-family: "Google Sans";
     -fx-font-size: 14px;
     -fx-text-fill: #5A6399;
 }
@@ -388,8 +526,9 @@
 }
 
 .datasets-workspace .dataset-meta {
+    -fx-font-family: "Google Sans";
     -fx-font-size: 13px;
-    -fx-text-fill: #757EAA;
+    -fx-text-fill: #5A6580;
 }
 
 .root.theme-dark .datasets-workspace .dataset-meta,
@@ -458,7 +597,7 @@
     -fx-text-fill: #B6BCD4;
 }
 
-/* --- 7. Dataset Actions Cluster & Buttons --- */
+/* --- 7. Dataset Actions Cluster & Buttons (Glassmorphic) --- */
 .datasets-workspace .dataset-actions {
     -fx-alignment: TOP_RIGHT;
     -fx-spacing: 8px;
@@ -473,15 +612,62 @@
     -fx-padding: 0 0 0 48px;
 }
 
-/* Common dataset action button metrics */
+/* Common dataset action button metrics - Glassmorphic */
 .datasets-workspace .dataset-action-btn {
+    -fx-font-family: "Google Sans";
     -fx-font-size: 13px;
     -fx-font-weight: 500;
-    -fx-background-radius: 6px;
-    -fx-border-radius: 6px;
+    -fx-background-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.85), rgba(237, 241, 248, 0.70));
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-border-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.95), rgba(180, 190, 210, 0.60));
     -fx-border-width: 1px;
     -fx-min-height: 30px;
     -fx-pref-height: 30px;
+    -fx-max-height: 30px;
+    -fx-padding: 0 12px;
+    -fx-text-fill: #343958;
+}
+
+.root.theme-dark .datasets-workspace .dataset-action-btn,
+.theme-dark .datasets-workspace .dataset-action-btn {
+    -fx-background-color: linear-gradient(to bottom, rgba(50, 58, 88, 0.70), rgba(35, 41, 64, 0.75));
+    -fx-border-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.15), rgba(60, 70, 105, 0.50));
+    -fx-text-fill: #DCE2F0;
+}
+
+.datasets-workspace .dataset-action-btn:hover {
+    -fx-background-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.95), rgba(225, 233, 245, 0.85));
+    -fx-border-color: #808BB2;
+    -fx-text-fill: #1E2442;
+}
+
+.root.theme-dark .datasets-workspace .dataset-action-btn:hover,
+.theme-dark .datasets-workspace .dataset-action-btn:hover {
+    -fx-background-color: linear-gradient(to bottom, rgba(65, 75, 112, 0.85), rgba(45, 53, 82, 0.85));
+    -fx-border-color: #7986CB;
+    -fx-text-fill: #FFFFFF;
+}
+
+.datasets-workspace .dataset-action-btn:pressed {
+    -fx-background-color: linear-gradient(to bottom, rgba(220, 228, 240, 0.90), rgba(235, 240, 248, 0.90));
+}
+
+.root.theme-dark .datasets-workspace .dataset-action-btn:pressed,
+.theme-dark .datasets-workspace .dataset-action-btn:pressed {
+    -fx-background-color: linear-gradient(to bottom, rgba(30, 35, 55, 0.90), rgba(40, 48, 72, 0.90));
+}
+
+.datasets-workspace .dataset-action-btn:focused {
+    -fx-border-color: -choice-glass-accent;
+    -fx-border-width: 2px;
+    -fx-padding: 0 11px;
+}
+
+.root.theme-dark .datasets-workspace .dataset-action-btn:focused,
+.theme-dark .datasets-workspace .dataset-action-btn:focused {
+    -fx-border-color: #9BA8E2;
+    -fx-border-width: 2px;
     -fx-padding: 0 11px;
 }
 
@@ -511,53 +697,33 @@
 
 /* 7.1. Load Button (Nạp) */
 .datasets-workspace .dataset-btn-load {
-    -fx-background-color: #EDF1F8;
-    -fx-border-color: #CBD2DE;
-    -fx-text-fill: #343958;
     -fx-font-weight: 600;
+    -fx-background-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.90), rgba(230, 237, 248, 0.80));
+    -fx-border-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.98), rgba(165, 178, 205, 0.70));
+    -fx-text-fill: #2B3150;
 }
 
 .root.theme-dark .datasets-workspace .dataset-btn-load,
 .theme-dark .datasets-workspace .dataset-btn-load {
-    -fx-background-color: -workspace-hover-bg;
-    -fx-border-color: #363F69;
+    -fx-background-color: linear-gradient(to bottom, rgba(58, 68, 102, 0.80), rgba(40, 48, 75, 0.85));
+    -fx-border-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.20), rgba(75, 88, 130, 0.60));
     -fx-text-fill: #FFFFFF;
 }
 
 .datasets-workspace .dataset-btn-load:hover {
-    -fx-background-color: #E6ECF5;
-    -fx-border-color: #B5BDCB;
+    -fx-background-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.98), rgba(220, 230, 245, 0.90));
+    -fx-border-color: #7986CB;
+    -fx-text-fill: #1E2442;
 }
 
 .root.theme-dark .datasets-workspace .dataset-btn-load:hover,
 .theme-dark .datasets-workspace .dataset-btn-load:hover {
-    -fx-background-color: #3A436D;
-    -fx-border-color: #4A568C;
+    -fx-background-color: linear-gradient(to bottom, rgba(72, 84, 126, 0.90), rgba(50, 60, 94, 0.90));
+    -fx-border-color: #9BA8E2;
+    -fx-text-fill: #FFFFFF;
 }
 
-.datasets-workspace .dataset-btn-load:pressed {
-    -fx-background-color: #DCE4F0;
-}
-
-.root.theme-dark .datasets-workspace .dataset-btn-load:pressed,
-.theme-dark .datasets-workspace .dataset-btn-load:pressed {
-    -fx-background-color: #282D46;
-}
-
-.datasets-workspace .dataset-btn-load:focused {
-    -fx-border-color: #5A6399;
-    -fx-border-width: 2px;
-    -fx-padding: 0 10px;
-}
-
-.root.theme-dark .datasets-workspace .dataset-btn-load:focused,
-.theme-dark .datasets-workspace .dataset-btn-load:focused {
-    -fx-border-color: #7986CB;
-    -fx-border-width: 2px;
-    -fx-padding: 0 10px;
-}
-
-/* 7.2. Revoke / Share (Thu hồi / Chia sẻ) */
+/* 7.2. Revoke / Share (Thu hồi / Chia sẻ) - Retained for backward style safety */
 .datasets-workspace .dataset-btn-revoke,
 .datasets-workspace .dataset-btn-share {
     -fx-background-color: #F6F8FC;
@@ -590,130 +756,80 @@
     -fx-text-fill: #FFFFFF;
 }
 
-.datasets-workspace .dataset-btn-revoke:pressed,
-.datasets-workspace .dataset-btn-share:pressed {
-    -fx-background-color: #E6ECF5;
-}
-
-.root.theme-dark .datasets-workspace .dataset-btn-revoke:pressed,
-.root.theme-dark .datasets-workspace .dataset-btn-share:pressed,
-.theme-dark .datasets-workspace .dataset-btn-revoke:pressed,
-.theme-dark .datasets-workspace .dataset-btn-share:pressed {
-    -fx-background-color: -workspace-pressed-bg;
-}
-
-.datasets-workspace .dataset-btn-revoke:focused,
-.datasets-workspace .dataset-btn-share:focused {
-    -fx-border-color: #5A6399;
-    -fx-border-width: 2px;
-    -fx-padding: 0 10px;
-}
-
-.root.theme-dark .datasets-workspace .dataset-btn-revoke:focused,
-.root.theme-dark .datasets-workspace .dataset-btn-share:focused,
-.theme-dark .datasets-workspace .dataset-btn-revoke:focused,
-.theme-dark .datasets-workspace .dataset-btn-share:focused {
-    -fx-border-color: #7986CB;
-    -fx-border-width: 2px;
-    -fx-padding: 0 10px;
-}
-
 /* 7.3. Edit Button (Sửa) */
 .datasets-workspace .dataset-btn-edit {
-    -fx-background-color: #F6F8FC;
-    -fx-border-color: #CBD2DE;
+    -fx-background-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.85), rgba(237, 241, 248, 0.70));
+    -fx-border-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.95), rgba(180, 190, 210, 0.60));
     -fx-text-fill: #5A6399;
 }
 
 .root.theme-dark .datasets-workspace .dataset-btn-edit,
 .theme-dark .datasets-workspace .dataset-btn-edit {
-    -fx-background-color: -workspace-inset-bg;
-    -fx-border-color: #2C3352;
+    -fx-background-color: linear-gradient(to bottom, rgba(50, 58, 88, 0.70), rgba(35, 41, 64, 0.75));
+    -fx-border-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.15), rgba(60, 70, 105, 0.50));
     -fx-text-fill: #B6BCD4;
 }
 
 .datasets-workspace .dataset-btn-edit:hover {
-    -fx-background-color: #EDF1F8;
-    -fx-border-color: #B5BDCB;
-    -fx-text-fill: #343958;
+    -fx-background-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.95), rgba(225, 233, 245, 0.85));
+    -fx-border-color: #808BB2;
+    -fx-text-fill: #1E2442;
 }
 
 .root.theme-dark .datasets-workspace .dataset-btn-edit:hover,
 .theme-dark .datasets-workspace .dataset-btn-edit:hover {
-    -fx-background-color: -workspace-hover-bg;
-    -fx-border-color: #3B4468;
+    -fx-background-color: linear-gradient(to bottom, rgba(65, 75, 112, 0.85), rgba(45, 53, 82, 0.85));
+    -fx-border-color: #7986CB;
     -fx-text-fill: #FFFFFF;
 }
 
-.datasets-workspace .dataset-btn-edit:pressed {
-    -fx-background-color: #E6ECF5;
-}
-
-.root.theme-dark .datasets-workspace .dataset-btn-edit:pressed,
-.theme-dark .datasets-workspace .dataset-btn-edit:pressed {
-    -fx-background-color: -workspace-pressed-bg;
-}
-
-.datasets-workspace .dataset-btn-edit:focused {
-    -fx-border-color: #5A6399;
-    -fx-border-width: 2px;
-    -fx-padding: 0 10px;
-}
-
-.root.theme-dark .datasets-workspace .dataset-btn-edit:focused,
-.theme-dark .datasets-workspace .dataset-btn-edit:focused {
-    -fx-border-color: #7986CB;
-    -fx-border-width: 2px;
-    -fx-padding: 0 10px;
-}
-
-/* 7.4. Delete Button (Xóa) */
+/* 7.4. Delete Button (Xóa) - Restrained Red Tint */
 .datasets-workspace .dataset-btn-delete {
-    -fx-background-color: #FEE2E2;
-    -fx-border-color: #FECACA;
-    -fx-text-fill: #991B1B;
+    -fx-background-color: linear-gradient(to bottom, rgba(254, 242, 242, 0.85), rgba(254, 226, 226, 0.70));
+    -fx-border-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.90), rgba(248, 180, 180, 0.60));
+    -fx-text-fill: #B91C1C;
 }
 
 .root.theme-dark .datasets-workspace .dataset-btn-delete,
 .theme-dark .datasets-workspace .dataset-btn-delete {
-    -fx-background-color: #3B1824;
-    -fx-border-color: #5C2030;
+    -fx-background-color: linear-gradient(to bottom, rgba(70, 25, 35, 0.70), rgba(45, 18, 25, 0.75));
+    -fx-border-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.12), rgba(120, 40, 55, 0.50));
     -fx-text-fill: #FCA5A5;
 }
 
 .datasets-workspace .dataset-btn-delete:hover {
-    -fx-background-color: #FCA5A5;
+    -fx-background-color: linear-gradient(to bottom, rgba(254, 226, 226, 0.95), rgba(252, 165, 165, 0.85));
     -fx-border-color: #EF4444;
-    -fx-text-fill: #7F1D1D;
+    -fx-text-fill: #991B1B;
 }
 
 .root.theme-dark .datasets-workspace .dataset-btn-delete:hover,
 .theme-dark .datasets-workspace .dataset-btn-delete:hover {
-    -fx-background-color: #4C1D2A;
-    -fx-border-color: #7F273D;
+    -fx-background-color: linear-gradient(to bottom, rgba(90, 30, 45, 0.85), rgba(60, 22, 32, 0.85));
+    -fx-border-color: #EF4444;
     -fx-text-fill: #FECACA;
 }
 
 .datasets-workspace .dataset-btn-delete:pressed {
-    -fx-background-color: #F87171;
+    -fx-background-color: linear-gradient(to bottom, rgba(248, 113, 113, 0.90), rgba(239, 68, 68, 0.90));
 }
 
 .root.theme-dark .datasets-workspace .dataset-btn-delete:pressed,
 .theme-dark .datasets-workspace .dataset-btn-delete:pressed {
-    -fx-background-color: #2D121B;
+    -fx-background-color: linear-gradient(to bottom, rgba(45, 18, 27, 0.90), rgba(35, 14, 21, 0.90));
 }
 
 .datasets-workspace .dataset-btn-delete:focused {
     -fx-border-color: #EF4444;
     -fx-border-width: 2px;
-    -fx-padding: 0 10px;
+    -fx-padding: 0 11px;
 }
 
 .root.theme-dark .datasets-workspace .dataset-btn-delete:focused,
 .theme-dark .datasets-workspace .dataset-btn-delete:focused {
     -fx-border-color: #EF4444;
     -fx-border-width: 2px;
-    -fx-padding: 0 10px;
+    -fx-padding: 0 11px;
 }
 
 /* --- 8. Empty, Loading, and Error States --- */
@@ -833,8 +949,9 @@
 }
 
 .datasets-workspace .pager-number-btn {
+    -fx-font-family: "IBM Plex Sans";
     -fx-font-size: 13px;
-    -fx-font-weight: 500;
+    -fx-font-weight: normal;
     -fx-text-fill: -choice-glass-ink;
     -fx-background-radius: 15px;
     -fx-border-radius: 15px;
@@ -845,9 +962,10 @@
     -fx-alignment: CENTER;
 }
 
-/* Current page: Bold with short underline */
+/* Current page: Regular with short underline (Requirement 6: Keep font Regular even selected page number) */
 .datasets-workspace .pager-number-btn.pager-current {
-    -fx-font-weight: bold;
+    -fx-font-family: "IBM Plex Sans";
+    -fx-font-weight: normal;
     -fx-text-fill: -color-fg-strong;
     -fx-background-color: -choice-glass-hover;
     -fx-border-color: transparent transparent -choice-glass-accent transparent;
@@ -966,113 +1084,333 @@
     -fx-opacity: 0.45;
 }
 
-/* 9.2. Row Star Button */
+/* 9.2. Row Star Button - Restrained Green Glass & Tabular Digits */
 .datasets-workspace .dataset-bottom-section {
     -fx-alignment: CENTER_LEFT;
-    -fx-padding: 4px 0 0 0;
+    -fx-spacing: 12px;
+}
+
+.datasets-workspace .dataset-bottom-left {
+    -fx-alignment: CENTER_LEFT;
+    -fx-spacing: 8px;
+}
+
+.datasets-workspace .dataset-usage-number,
+.datasets-workspace .dataset-numeric-plex {
+    -fx-font-family: "IBM Plex Sans";
+    -fx-font-weight: normal;
+    -fx-font-size: 13px;
+    -fx-text-fill: -choice-glass-ink;
+}
+
+.root.theme-dark .datasets-workspace .dataset-usage-number,
+.theme-dark .datasets-workspace .dataset-usage-number,
+.root.theme-dark .datasets-workspace .dataset-numeric-plex,
+.theme-dark .datasets-workspace .dataset-numeric-plex {
+    -fx-text-fill: #8E96B5;
+}
+
+.datasets-workspace .dataset-usage-label {
+    -fx-font-family: "Google Sans";
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+    -fx-text-fill: -choice-glass-ink;
+}
+
+.root.theme-dark .datasets-workspace .dataset-usage-label,
+.theme-dark .datasets-workspace .dataset-usage-label {
+    -fx-text-fill: #8E96B5;
 }
 
 .datasets-workspace .dataset-star-container {
-    -fx-alignment: BOTTOM_RIGHT;
+    -fx-alignment: CENTER_LEFT;
 }
 
 .datasets-workspace .dataset-btn-star {
-    -fx-background-color: #F0FDF4;
-    -fx-border-color: #BBF7D0;
-    -fx-text-fill: #15803D;
+    -fx-font-family: "IBM Plex Sans";
     -fx-font-size: 13px;
-    -fx-font-weight: 500;
-    -fx-padding: 0 11px;
+    -fx-font-weight: normal;
+    -fx-content-display: right;
+    -fx-graphic-text-gap: 5px;
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-border-color: #CBD2DE;
+    -fx-border-width: 1px;
     -fx-min-height: 30px;
     -fx-pref-height: 30px;
     -fx-max-height: 30px;
+    -fx-padding: 0 10px;
+    -fx-text-fill: #15803D;
     -fx-cursor: hand;
 }
 
 .root.theme-dark .datasets-workspace .dataset-btn-star,
 .theme-dark .datasets-workspace .dataset-btn-star {
-    -fx-background-color: #10271C;
-    -fx-border-color: #28573C;
+    -fx-background-color: linear-gradient(to bottom, rgba(30, 36, 56, 0.85), rgba(22, 26, 42, 0.90));
+    -fx-border-color: rgba(59, 68, 104, 0.60);
     -fx-text-fill: #86EFAC;
 }
 
 .datasets-workspace .dataset-btn-star:hover {
-    -fx-background-color: #DCFCE7;
-    -fx-border-color: #86EFAC;
+    -fx-background-color: #F8FAFD;
+    -fx-border-color: #A4B2C8;
     -fx-text-fill: #166534;
 }
 
 .root.theme-dark .datasets-workspace .dataset-btn-star:hover,
 .theme-dark .datasets-workspace .dataset-btn-star:hover {
-    -fx-background-color: #163B28;
-    -fx-border-color: #3B8056;
+    -fx-background-color: linear-gradient(to bottom, rgba(38, 46, 70, 0.90), rgba(28, 33, 52, 0.95));
+    -fx-border-color: #4A5680;
     -fx-text-fill: #DCFCE7;
 }
 
 .datasets-workspace .dataset-btn-star:pressed {
-    -fx-background-color: #BBF7D0;
+    -fx-background-color: #EBF2FA;
 }
 
 .root.theme-dark .datasets-workspace .dataset-btn-star:pressed,
 .theme-dark .datasets-workspace .dataset-btn-star:pressed {
-    -fx-background-color: #14532D;
+    -fx-background-color: rgba(20, 24, 38, 0.95);
 }
 
 .datasets-workspace .dataset-btn-star:focused {
     -fx-border-color: #15803D;
     -fx-border-width: 2px;
-    -fx-padding: 0 10px;
+    -fx-padding: 0 9px;
 }
 
 .root.theme-dark .datasets-workspace .dataset-btn-star:focused,
 .theme-dark .datasets-workspace .dataset-btn-star:focused {
     -fx-border-color: #4ADE80;
     -fx-border-width: 2px;
-    -fx-padding: 0 10px;
+    -fx-padding: 0 9px;
 }
 
-/* Starred state (starred by me) */
+/* Starred state (Restrained Green Glassmorphism) */
 .datasets-workspace .dataset-btn-star.dataset-btn-star-active {
-    -fx-background-color: #DCFCE7;
-    -fx-border-color: #22C55E;
+    -fx-font-family: "IBM Plex Sans";
+    -fx-font-weight: normal;
+    -fx-background-color: linear-gradient(to bottom, rgba(220, 252, 231, 0.85), rgba(187, 247, 208, 0.65));
+    -fx-border-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.95), rgba(74, 222, 128, 0.70));
+    -fx-border-width: 1px;
+    -fx-effect: dropshadow(gaussian, rgba(34, 197, 94, 0.20), 4, 0.1, 0, 1);
     -fx-text-fill: #166534;
-    -fx-font-weight: 600;
 }
 
 .root.theme-dark .datasets-workspace .dataset-btn-star.dataset-btn-star-active,
 .theme-dark .datasets-workspace .dataset-btn-star.dataset-btn-star-active {
-    -fx-background-color: #14532D;
-    -fx-border-color: #16A34A;
+    -fx-font-family: "IBM Plex Sans";
+    -fx-font-weight: normal;
+    -fx-background-color: linear-gradient(to bottom, rgba(20, 65, 38, 0.75), rgba(16, 50, 30, 0.80));
+    -fx-border-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.25), rgba(34, 197, 94, 0.60));
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 4, 0.2, 0, 1);
     -fx-text-fill: #BBF7D0;
-    -fx-font-weight: 600;
 }
 
 .datasets-workspace .dataset-btn-star.dataset-btn-star-active:hover {
-    -fx-background-color: #BBF7D0;
+    -fx-background-color: linear-gradient(to bottom, rgba(187, 247, 208, 0.95), rgba(134, 239, 172, 0.80));
     -fx-border-color: #16A34A;
 }
 
 .root.theme-dark .datasets-workspace .dataset-btn-star.dataset-btn-star-active:hover,
 .theme-dark .datasets-workspace .dataset-btn-star.dataset-btn-star-active:hover {
-    -fx-background-color: #166534;
+    -fx-background-color: linear-gradient(to bottom, rgba(22, 101, 52, 0.85), rgba(20, 83, 45, 0.85));
     -fx-border-color: #22C55E;
 }
 
 .datasets-workspace .dataset-btn-star.dataset-btn-star-active:focused {
     -fx-border-color: #15803D;
     -fx-border-width: 2px;
-    -fx-padding: 0 10px;
+    -fx-padding: 0 9px;
 }
 
 .root.theme-dark .datasets-workspace .dataset-btn-star.dataset-btn-star-active:focused,
 .theme-dark .datasets-workspace .dataset-btn-star.dataset-btn-star-active:focused {
     -fx-border-color: #4ADE80;
     -fx-border-width: 2px;
-    -fx-padding: 0 10px;
+    -fx-padding: 0 9px;
 }
 
 .datasets-workspace .dataset-btn-star:disabled {
     -fx-opacity: 0.50;
+}
+
+/* --- 9.3. Sliding Segmented Choice: 'Công khai' / 'Riêng tư' --- */
+.datasets-workspace .dataset-visibility-container {
+    -fx-alignment: CENTER_RIGHT;
+}
+
+.datasets-workspace .dataset-visibility-segmented {
+    -fx-background-color: linear-gradient(to bottom, rgba(240, 244, 250, 0.80), rgba(230, 236, 246, 0.80));
+    -fx-background-radius: 16px;
+    -fx-border-radius: 16px;
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.95), rgba(180, 190, 210, 0.50));
+    -fx-border-width: 1px;
+    -fx-padding: 1px;
+    -fx-min-height: 32px;
+    -fx-pref-height: 32px;
+    -fx-max-height: 32px;
+    -fx-min-width: 188px;
+    -fx-pref-width: 188px;
+    -fx-max-width: 188px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.root.theme-dark .datasets-workspace .dataset-visibility-segmented,
+.theme-dark .datasets-workspace .dataset-visibility-segmented {
+    -fx-background-color: linear-gradient(to bottom, rgba(25, 31, 49, 0.80), rgba(20, 25, 40, 0.85));
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.12), rgba(60, 70, 100, 0.45));
+}
+
+.datasets-workspace .dataset-visibility-indicator {
+    -fx-background-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.98), rgba(245, 248, 254, 0.92));
+    -fx-background-radius: 14px;
+    -fx-border-radius: 14px;
+    -fx-border-color: linear-gradient(to bottom, rgba(255, 255, 255, 1.0), rgba(190, 200, 220, 0.70));
+    -fx-border-width: 1px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.08), 3, 0.1, 0, 1);
+    -fx-min-height: 28px;
+    -fx-pref-height: 28px;
+    -fx-max-height: 28px;
+    -fx-min-width: 92px;
+    -fx-pref-width: 92px;
+    -fx-max-width: 92px;
+}
+
+.root.theme-dark .datasets-workspace .dataset-visibility-indicator,
+.theme-dark .datasets-workspace .dataset-visibility-indicator {
+    -fx-background-color: linear-gradient(to bottom, rgba(68, 78, 118, 0.90), rgba(48, 56, 88, 0.95));
+    -fx-border-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.20), rgba(90, 105, 150, 0.60));
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.30), 4, 0.2, 0, 1);
+}
+
+.datasets-workspace .dataset-visibility-buttons {
+    -fx-alignment: CENTER_LEFT;
+    -fx-spacing: 0;
+}
+
+.datasets-workspace .dataset-visibility-btn {
+    -fx-font-family: "Google Sans";
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+    -fx-text-fill: #5A6399;
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 14px;
+    -fx-border-radius: 14px;
+    -fx-border-color: transparent;
+    -fx-border-width: 1.5px;
+    -fx-min-height: 28px;
+    -fx-pref-height: 28px;
+    -fx-max-height: 28px;
+    -fx-min-width: 92px;
+    -fx-pref-width: 92px;
+    -fx-max-width: 92px;
+    -fx-padding: 0 6px;
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
+}
+
+.root.theme-dark .datasets-workspace .dataset-visibility-btn,
+.theme-dark .datasets-workspace .dataset-visibility-btn {
+    -fx-text-fill: #8E96B5;
+}
+
+.datasets-workspace .dataset-visibility-btn:hover {
+    -fx-text-fill: #1E2442;
+}
+
+.root.theme-dark .datasets-workspace .dataset-visibility-btn:hover,
+.theme-dark .datasets-workspace .dataset-visibility-btn:hover {
+    -fx-text-fill: #FFFFFF;
+}
+
+.datasets-workspace .dataset-visibility-btn:pressed {
+    -fx-background-color: rgba(0, 0, 0, 0.05);
+}
+
+.root.theme-dark .datasets-workspace .dataset-visibility-btn:pressed,
+.theme-dark .datasets-workspace .dataset-visibility-btn:pressed {
+    -fx-background-color: rgba(255, 255, 255, 0.08);
+}
+
+.datasets-workspace .dataset-visibility-btn:selected {
+    -fx-text-fill: #1E2442;
+    -fx-font-weight: bold;
+}
+
+.root.theme-dark .datasets-workspace .dataset-visibility-btn:selected,
+.theme-dark .datasets-workspace .dataset-visibility-btn:selected {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+}
+
+.datasets-workspace .dataset-visibility-btn:focused {
+    -fx-border-color: -choice-glass-accent;
+    -fx-border-width: 1.5px;
+}
+
+.root.theme-dark .datasets-workspace .dataset-visibility-btn:focused,
+.theme-dark .datasets-workspace .dataset-visibility-btn:focused {
+    -fx-border-color: #9BA8E2;
+    -fx-border-width: 1.5px;
+}
+
+.datasets-workspace .dataset-visibility-btn:disabled {
+    -fx-opacity: 0.50;
+}
+
+/* --- 9.4. Read-Only Visibility Label (Non-Owner & System) --- */
+.datasets-workspace .dataset-visibility-label {
+    -fx-font-family: "Google Sans";
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+    -fx-background-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.75), rgba(237, 241, 248, 0.65));
+    -fx-background-radius: 14px;
+    -fx-border-radius: 14px;
+    -fx-border-color: rgba(203, 210, 222, 0.60);
+    -fx-border-width: 1px;
+    -fx-padding: 4px 12px;
+    -fx-min-height: 28px;
+    -fx-pref-height: 28px;
+    -fx-max-height: 28px;
+    -fx-alignment: CENTER;
+    -fx-text-fill: #5A6399;
+}
+
+.root.theme-dark .datasets-workspace .dataset-visibility-label,
+.theme-dark .datasets-workspace .dataset-visibility-label {
+    -fx-background-color: linear-gradient(to bottom, rgba(40, 48, 72, 0.60), rgba(30, 36, 56, 0.60));
+    -fx-border-color: rgba(44, 51, 82, 0.60);
+    -fx-text-fill: #8E96B5;
+}
+
+.datasets-workspace .dataset-visibility-label.badge-success {
+    -fx-text-fill: #15803D;
+}
+
+.root.theme-dark .datasets-workspace .dataset-visibility-label.badge-success,
+.theme-dark .datasets-workspace .dataset-visibility-label.badge-success {
+    -fx-text-fill: #86EFAC;
+}
+
+.datasets-workspace .dataset-visibility-label.badge-neutral {
+    -fx-text-fill: #757EAA;
+}
+
+.root.theme-dark .datasets-workspace .dataset-visibility-label.badge-neutral,
+.theme-dark .datasets-workspace .dataset-visibility-label.badge-neutral {
+    -fx-text-fill: #8E96B5;
+}
+
+.datasets-workspace .dataset-visibility-label.badge-system {
+    -fx-text-fill: #5A6399;
+}
+
+.root.theme-dark .datasets-workspace .dataset-visibility-label.badge-system,
+.theme-dark .datasets-workspace .dataset-visibility-label.badge-system {
+    -fx-text-fill: #8E96B5;
 }
 
 /* Star icons */

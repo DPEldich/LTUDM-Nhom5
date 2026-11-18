@@ -221,7 +221,7 @@ public class DatasetsVisualCaptureTest {
         return sb.toString();
     }
 
-    // Controlled Test Fixture Dataset Generator (14 items to validate 2 pages of pagination)
+    // Controlled Test Fixture Dataset Generator (14 items to validate 4 pages of pagination)
     private static List<DatasetSummaryDto> createTestDatasets() {
         List<DatasetSummaryDto> list = new ArrayList<>();
 
@@ -484,7 +484,7 @@ public class DatasetsVisualCaptureTest {
         @Override
         public CompletableFuture<DatasetListResponseDto> listAsync(DatasetListRequestDto request) {
             listCallCount.incrementAndGet();
-            int pageSize = (request != null && request.getPageSize() > 0) ? request.getPageSize() : 3;
+            int pageSize = (request != null && request.getPageSize() > 0) ? request.getPageSize() : DatasetsController.PAGE_SIZE;
 
             if (simulateError) {
                 CompletableFuture<DatasetListResponseDto> f = new CompletableFuture<>();
@@ -589,6 +589,111 @@ public class DatasetsVisualCaptureTest {
         // Text must fit within pill area with positive clearance (no clipping)
         assertTrue(w >= textWidth + 8.0, String.format("Toggle '%s' width (%.1f) must fit text width (%.1f)", btn.getText(), w, textWidth));
         assertTrue(h >= textHeight + 6.0, String.format("Toggle '%s' height (%.1f) must fit text height (%.1f)", btn.getText(), h, textHeight));
+    }
+
+    private void verifyVisibilitySegmentedNoClipping(Node segContainer, String themeName) {
+        assertNotNull(segContainer, "Visibility segmented container must exist");
+        ToggleButton btnPub = (ToggleButton) segContainer.lookup("#btnVisPublic");
+        ToggleButton btnPriv = (ToggleButton) segContainer.lookup("#btnVisPrivate");
+        assertNotNull(btnPub, "btnVisPublic must exist");
+        assertNotNull(btnPriv, "btnVisPrivate must exist");
+
+        Runnable checkFit = () -> {
+            segContainer.applyCss();
+            if (segContainer.getScene() != null && segContainer.getScene().getRoot() != null) {
+                segContainer.getScene().getRoot().applyCss();
+                segContainer.getScene().getRoot().layout();
+            }
+
+            Text pubText = null;
+            for (Node n : btnPub.lookupAll(".text")) {
+                if (n instanceof Text t) { pubText = t; break; }
+            }
+            assertNotNull(pubText, "Public button must have rendered Text node in " + themeName);
+            assertEquals("Công khai", pubText.getText(), "Public toggle rendered text must equal 'Công khai' without truncation/ellipsis in " + themeName);
+            double pubAvailW = btnPub.getWidth() - btnPub.getInsets().getLeft() - btnPub.getInsets().getRight();
+            assertTrue(pubText.getLayoutBounds().getWidth() <= pubAvailW + 0.5,
+                    String.format("[%s] Public text width (%.1f) must fit inside button content area (%.1f)", themeName, pubText.getLayoutBounds().getWidth(), pubAvailW));
+
+            Text privText = null;
+            for (Node n : btnPriv.lookupAll(".text")) {
+                if (n instanceof Text t) { privText = t; break; }
+            }
+            assertNotNull(privText, "Private button must have rendered Text node in " + themeName);
+            assertEquals("Riêng tư", privText.getText(), "Private toggle rendered text must equal 'Riêng tư' without truncation/ellipsis in " + themeName);
+            double privAvailW = btnPriv.getWidth() - btnPriv.getInsets().getLeft() - btnPriv.getInsets().getRight();
+            assertTrue(privText.getLayoutBounds().getWidth() <= privAvailW + 0.5,
+                    String.format("[%s] Private text width (%.1f) must fit inside button content area (%.1f)", themeName, privText.getLayoutBounds().getWidth(), privAvailW));
+        };
+
+        // Check in Public Selected state
+        btnPub.setSelected(true);
+        btnPriv.setSelected(false);
+        checkFit.run();
+
+        // Check in Private Selected state
+        btnPriv.setSelected(true);
+        btnPub.setSelected(false);
+        checkFit.run();
+
+        // Restore Public Selected state
+        btnPub.setSelected(true);
+        btnPriv.setSelected(false);
+        checkFit.run();
+    }
+
+    private void verifyCardPastelGradients(Node workspace, String themeName) {
+        VBox graphRow = null;
+        VBox cpuRow = null;
+        for (Node rowNode : workspace.lookupAll(".dataset-row")) {
+            if (rowNode instanceof VBox row) {
+                if (row.getStyleClass().contains("dataset-row-graph") && graphRow == null) graphRow = row;
+                if (row.getStyleClass().contains("dataset-row-cpu") && cpuRow == null) cpuRow = row;
+            }
+        }
+        assertNotNull(graphRow, "Graph row must exist for gradient check in " + themeName);
+        assertNotNull(cpuRow, "CPU row must exist for gradient check in " + themeName);
+
+        // Verify Graph row LinearGradient background
+        assertNotNull(graphRow.getBackground(), "Graph row background must exist in " + themeName);
+        assertFalse(graphRow.getBackground().getFills().isEmpty(), "Graph row fills must not be empty in " + themeName);
+        Paint graphPaint = graphRow.getBackground().getFills().get(0).getFill();
+        assertTrue(graphPaint instanceof javafx.scene.paint.LinearGradient, "Graph row background must be LinearGradient in " + themeName);
+        javafx.scene.paint.LinearGradient graphLg = (javafx.scene.paint.LinearGradient) graphPaint;
+        Color graphLeft = graphLg.getStops().get(0).getColor();
+        assertTrue(graphLeft.getBlue() > graphLeft.getRed(),
+                String.format("[%s] Graph left stop must have pastel blue hue (b=%.3f > r=%.3f)", themeName, graphLeft.getBlue(), graphLeft.getRed()));
+
+        // Verify CPU row LinearGradient background
+        assertNotNull(cpuRow.getBackground(), "CPU row background must exist in " + themeName);
+        assertFalse(cpuRow.getBackground().getFills().isEmpty(), "CPU row fills must not be empty in " + themeName);
+        Paint cpuPaint = cpuRow.getBackground().getFills().get(0).getFill();
+        assertTrue(cpuPaint instanceof javafx.scene.paint.LinearGradient, "CPU row background must be LinearGradient in " + themeName);
+        javafx.scene.paint.LinearGradient cpuLg = (javafx.scene.paint.LinearGradient) cpuPaint;
+        Color cpuLeft = cpuLg.getStops().get(0).getColor();
+        assertTrue(cpuLeft.getGreen() > cpuLeft.getBlue() || cpuLeft.getGreen() > cpuLeft.getRed(),
+                String.format("[%s] CPU left stop must have pastel green hue (g=%.3f, b=%.3f, r=%.3f)", themeName, cpuLeft.getGreen(), cpuLeft.getBlue(), cpuLeft.getRed()));
+    }
+
+    private void verifyNoTruncationInNarrowCard(Node root) {
+        for (Node segNode : root.lookupAll(".dataset-visibility-segmented")) {
+            if (segNode instanceof Parent pSeg) {
+                for (Node btnNode : pSeg.getChildrenUnmodifiable()) {
+                    if (btnNode instanceof Parent p) {
+                        for (Node inner : p.getChildrenUnmodifiable()) {
+                            if (inner instanceof ToggleButton tb) {
+                                for (Node tNode : tb.lookupAll(".text")) {
+                                    if (tNode instanceof Text t) {
+                                        assertFalse(t.getText().contains("..."), "Visibility text in narrow card must not be truncated: " + t.getText());
+                                        assertEquals(tb.getText(), t.getText(), "Visibility button text in narrow card must match full text");
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     @Test
@@ -702,7 +807,6 @@ public class DatasetsVisualCaptureTest {
                     assertFalse(actionButtons.isEmpty(), "Action buttons must be rendered");
 
                     Button sampleLoad = null;
-                    Button sampleRevoke = null;
                     Button sampleEdit = null;
                     Button sampleDelete = null;
 
@@ -710,7 +814,6 @@ public class DatasetsVisualCaptureTest {
                         if (n instanceof Button btn) {
                             measureButtonGlyphFit(btn, measurements);
                             if ("Nạp".equals(btn.getText()) && sampleLoad == null) sampleLoad = btn;
-                            if ("Thu hồi".equals(btn.getText()) && sampleRevoke == null) sampleRevoke = btn;
                             if ("Sửa".equals(btn.getText()) && sampleEdit == null) sampleEdit = btn;
                             if ("Xóa".equals(btn.getText()) && sampleDelete == null) sampleDelete = btn;
                         }
@@ -718,9 +821,16 @@ public class DatasetsVisualCaptureTest {
                     measurements.append("\n");
 
                     assertNotNull(sampleLoad, "Sample 'Nạp' button must exist");
-                    assertNotNull(sampleRevoke, "Sample 'Thu hồi' button must exist");
                     assertNotNull(sampleEdit, "Sample 'Sửa' button must exist");
                     assertNotNull(sampleDelete, "Sample 'Xóa' button must exist");
+
+                    // Verify owner visibility segmented control (Bottom RIGHT)
+                    Node sampleSeg = datasetsWorkspace.lookup(".dataset-visibility-segmented");
+                    assertNotNull(sampleSeg, "Owner card must have .dataset-visibility-segmented in bottom-right");
+                    ToggleButton sampleVisPub = (ToggleButton) sampleSeg.lookup("#btnVisPublic");
+                    ToggleButton sampleVisPriv = (ToggleButton) sampleSeg.lookup("#btnVisPrivate");
+                    assertNotNull(sampleVisPub, "btnVisPublic must exist");
+                    assertNotNull(sampleVisPriv, "btnVisPrivate must exist");
 
                     // 5. Verify SVG Stroke Color: Light Mode = #000000 (Black)
                     measurements.append("--- 3. SVG STROKE VERIFICATION ---\n");
@@ -742,41 +852,54 @@ public class DatasetsVisualCaptureTest {
                     // 6. Verify Computed Fonts (+1px baseline check) and Contract Palette
                     measurements.append("\n--- 4. COMPUTED FONTS MEASUREMENTS ---\n");
                     Label sampleTitle = (Label) datasetsWorkspace.lookup(".page-title");
-                    Label sampleSubtitle = (Label) datasetsWorkspace.lookup(".datasets-subtitle");
-                    Label sampleSection = (Label) datasetsWorkspace.lookup(".section-title");
                     Label sampleName = (Label) datasetsWorkspace.lookup(".dataset-name");
-                    Label sampleDesc = (Label) datasetsWorkspace.lookup(".dataset-description");
+                    Label sampleAuthor = (Label) datasetsWorkspace.lookup(".dataset-author");
                     Label sampleMeta = (Label) datasetsWorkspace.lookup(".dataset-meta");
-                    Label sampleBadge = (Label) datasetsWorkspace.lookup(".badge");
 
                     assertNotNull(sampleTitle, "sampleTitle must exist");
-                    assertNotNull(sampleSubtitle, "sampleSubtitle must exist");
-                    assertNotNull(sampleSection, "sampleSection must exist");
+                    assertNull(datasetsWorkspace.lookup(".datasets-subtitle"), "Header subtitle must be removed");
                     assertNotNull(sampleName, "sampleName must exist");
-                    assertNotNull(sampleDesc, "sampleDesc must exist");
+                    assertNotNull(sampleAuthor, "sampleAuthor must exist");
                     assertNotNull(sampleMeta, "sampleMeta must exist");
-                    assertNotNull(sampleBadge, "sampleBadge must exist");
+
+                    // Group headers & summary badge removed per Requirement 4
+                    assertNull(datasetsWorkspace.lookup(".section-title"), "Section titles must be removed per Requirement 4");
+                    assertNull(datasetsWorkspace.lookup("#lblSummaryCount"), "Total summary badge must be removed per Requirement 4");
 
                     measurements.append(String.format("Page Title Font: %s (size=%.1f)\n", sampleTitle.getFont(), sampleTitle.getFont().getSize()));
-                    measurements.append(String.format("Subtitle Font: %s (size=%.1f)\n", sampleSubtitle.getFont(), sampleSubtitle.getFont().getSize()));
-                    measurements.append(String.format("Section Title Font: %s (size=%.1f)\n", sampleSection.getFont(), sampleSection.getFont().getSize()));
                     measurements.append(String.format("Dataset Name Font: %s (size=%.1f)\n", sampleName.getFont(), sampleName.getFont().getSize()));
-                    measurements.append(String.format("Dataset Description Font: %s (size=%.1f)\n", sampleDesc.getFont(), sampleDesc.getFont().getSize()));
+                    measurements.append(String.format("Dataset Author Font: %s (size=%.1f)\n", sampleAuthor.getFont(), sampleAuthor.getFont().getSize()));
                     measurements.append(String.format("Dataset Meta Font: %s (size=%.1f)\n", sampleMeta.getFont(), sampleMeta.getFont().getSize()));
-                    measurements.append(String.format("Badge Font: %s (size=%.1f)\n", sampleBadge.getFont(), sampleBadge.getFont().getSize()));
                     measurements.append(String.format("Pill Toggle Font: %s (size=%.1f)\n", filterAll.getFont(), filterAll.getFont().getSize()));
                     measurements.append(String.format("Action Button Font: %s (size=%.1f)\n", sampleLoad.getFont(), sampleLoad.getFont().getSize()));
 
                     assertEquals(25.0, sampleTitle.getFont().getSize(), 0.5, "Page title font must be 25px");
-                    assertEquals(17.0, sampleSection.getFont().getSize(), 0.5, "Section title font must be 17px");
                     assertEquals(15.0, sampleName.getFont().getSize(), 0.5, "Dataset name font must be 15px");
-                    assertEquals(14.0, sampleSubtitle.getFont().getSize(), 0.5, "Subtitle font must be 14px");
-                    assertEquals(14.0, sampleDesc.getFont().getSize(), 0.5, "Description font must be 14px");
+                    assertEquals(14.0, sampleAuthor.getFont().getSize(), 0.5, "Author font must be 14px");
                     assertEquals(13.0, sampleMeta.getFont().getSize(), 0.5, "Meta font must be 13px");
-                    assertEquals(13.0, sampleBadge.getFont().getSize(), 0.5, "Badge font must be 13px");
                     assertEquals(13.0, filterAll.getFont().getSize(), 0.5, "Pill toggle font must be 13px");
                     assertEquals(13.0, sampleLoad.getFont().getSize(), 0.5, "Action button font must be 13px");
                     assertEquals(14.0, searchField.getFont().getSize(), 0.5, "Search field font must be 14px");
+
+                    // Verify Numeric Counter Font (IBM Plex Sans Regular) per Requirement 6
+                    Button sampleStarBtn = (Button) datasetsWorkspace.lookup(".dataset-btn-star");
+                    assertNotNull(sampleStarBtn, "Star button must exist");
+                    assertEquals(ContentDisplay.RIGHT, sampleStarBtn.getContentDisplay(), "Star button icon must be on the right");
+                    assertEquals("IBM Plex Sans", sampleStarBtn.getFont().getFamily(), "Star count must use IBM Plex Sans font");
+
+                    // Verify Card Background pastel type classes per Requirement 5
+                    VBox firstRow = (VBox) datasetsWorkspace.lookup(".dataset-row");
+                    assertNotNull(firstRow, "Dataset row must exist");
+                    assertTrue(firstRow.getStyleClass().contains("dataset-row-graph") || firstRow.getStyleClass().contains("dataset-row-cpu"),
+                            "Dataset row must have pastel type class");
+
+                    // Verify Visibility Segmented Choice unclipped text in BOTH states & BOTH themes (Req 2 & 3)
+                    assertNotNull(sampleVisPub);
+                    assertNotNull(sampleVisPriv);
+                    verifyVisibilitySegmentedNoClipping(sampleSeg, "light");
+
+                    // Verify Card Background pastel LinearGradients with distinct blue/green hues (Req 2 & 5)
+                    verifyCardPastelGradients(datasetsWorkspace, "light");
 
                     // Primary text contract: #5A6399 in Light mode
                     assertEquals(Color.web("#5A6399"), sampleName.getTextFill(), "Dataset name Light fg must be #5A6399");
@@ -791,7 +914,7 @@ public class DatasetsVisualCaptureTest {
 
                     // 8. Verify skinText fullcontent (no truncation/ellipsis) for all labels
                     measurements.append("\n--- 5. SKINTEXT FULLCONTENT & FIT VERIFICATION ---\n");
-                    for (String css : List.of(".dataset-name", ".dataset-description", ".dataset-meta", ".badge")) {
+                    for (String css : List.of(".dataset-name", ".dataset-author", ".dataset-meta", ".badge")) {
                         for (Node ln : datasetsWorkspace.lookupAll(css)) {
                             if (ln instanceof Label l && isTreeVisible(l)) {
                                 for (Node gn : l.lookupAll(".text")) {
@@ -817,7 +940,7 @@ public class DatasetsVisualCaptureTest {
                         && graph != null && cpu != null && (!graph.getChildren().isEmpty() || !cpu.getChildren().isEmpty());
             });
 
-            // 8. Verify 3 cards on page 1, viewport clearance, and capture Snapshot 1: Desktop Light (1366x900)
+            // 8. Verify 4 cards on page 1, viewport clearance, and capture Snapshot 1: Desktop Light (1366x900)
             runFx(() -> {
                 try {
                     measurements.append("\n--- 6. DESKTOP 1366x900 VIEWPORT FIT & HEADROOM ---\n");
@@ -826,7 +949,10 @@ public class DatasetsVisualCaptureTest {
                     assertNotNull(graphBox);
                     assertNotNull(cpuBox);
                     int totalCards = graphBox.getChildren().size() + cpuBox.getChildren().size();
-                    assertEquals(3, totalCards, "Desktop page 1 must render exactly 3 normal cards across Graph and CPU");
+                    assertEquals(4, totalCards, "Desktop page 1 must render exactly 4 normal cards across Graph and CPU");
+                    assertEquals(10.0, graphBox.getChildren().get(1).getBoundsInParent().getMinY()
+                            - graphBox.getChildren().get(0).getBoundsInParent().getMaxY(), 0.5,
+                            "Adjacent graph cards must have a 10px gap");
 
                     Node paginationBox = currentScene.lookup("#paginationBox");
                     assertNotNull(paginationBox, "paginationBox must exist");
@@ -839,7 +965,7 @@ public class DatasetsVisualCaptureTest {
                     measurements.append(String.format("Pagination Box Scene MaxY: %.1f (Viewport Height: 900.0, Headroom: %.1fpx)\n",
                             pagerMaxY, headroom));
                     assertTrue(pagerMaxY <= 885.0,
-                            String.format("3 normal cards + pagination bar must fit in 1366x900 desktop viewport without scrolling (maxY=%.1f <= 885.0, headroom=%.1fpx)",
+                            String.format("4 normal cards + pagination bar must fit in 1366x900 desktop viewport without scrolling (maxY=%.1f <= 885.0, headroom=%.1fpx)",
                                     pagerMaxY, headroom));
 
                     saveSnapshot(mainRootHolder[0], 1366, 900, "light", "01_desktop_light_1366x900.png", report);
@@ -871,6 +997,14 @@ public class DatasetsVisualCaptureTest {
                     assertNotNull(darkName);
                     assertEquals(Color.web("#B6BCD4"), darkName.getTextFill(), "Dataset name Dark fg must be #B6BCD4");
 
+                    // Verify Visibility Segmented Choice unclipped text in Dark theme
+                    Node darkSeg = datasetsWorkspace.lookup(".dataset-visibility-segmented");
+                    if (darkSeg != null) {
+                        verifyVisibilitySegmentedNoClipping(darkSeg, "dark");
+                    }
+                    // Verify Dark theme Card Background pastel LinearGradients
+                    verifyCardPastelGradients(datasetsWorkspace, "dark");
+
                     saveSnapshot(mainRootHolder[0], 1366, 900, "dark", "02_desktop_dark_1366x900.png", report);
                 } catch (Exception e) {
                     throw new RuntimeException(e);
@@ -896,6 +1030,7 @@ public class DatasetsVisualCaptureTest {
                         }
                     }
 
+                    verifyNoTruncationInNarrowCard(mainRootHolder[0]);
                     saveSnapshot(mainRootHolder[0], 1000, 680, "light", "03_compact_expanded_light_1000x680.png", report);
                 } catch (Exception e) {
                     throw new RuntimeException(e);
@@ -920,6 +1055,7 @@ public class DatasetsVisualCaptureTest {
                         }
                     }
 
+                    verifyNoTruncationInNarrowCard(mainRootHolder[0]);
                     saveSnapshot(mainRootHolder[0], 1000, 680, "dark", "04_compact_collapsed_dark_1000x680.png", report);
                     AppState.getInstance().setSidebarCollapsed(false);
                 } catch (Exception e) {
@@ -957,12 +1093,12 @@ public class DatasetsVisualCaptureTest {
                                 }
                             }
                         }
-                        for (Node descNode : rowNode.lookupAll(".dataset-description")) {
-                            for (Node glyph : descNode.lookupAll(".text")) {
+                        for (Node authorNode : rowNode.lookupAll(".dataset-author")) {
+                            for (Node glyph : authorNode.lookupAll(".text")) {
                                 Bounds db = glyph.localToScene(glyph.getBoundsInLocal());
                                 for (Node act : rowNode.lookupAll(".dataset-actions .button")) {
                                     Bounds ab = act.localToScene(act.getBoundsInLocal());
-                                    assertFalse(db.intersects(ab), "Long dataset description glyph must not overlap action button");
+                                    assertFalse(db.intersects(ab), "Long dataset author glyph must not overlap action button");
                                 }
                             }
                         }
@@ -988,10 +1124,10 @@ public class DatasetsVisualCaptureTest {
                 VBox cpu = (VBox) currentScene.lookup("#containerCpuRows");
                 return loading != null && !loading.isVisible()
                         && graph != null && cpu != null
-                        && (graph.getChildren().size() + cpu.getChildren().size() == 3);
+                        && (graph.getChildren().size() + cpu.getChildren().size() == 4);
             });
 
-            // STEP 8: Pagination Controls & Navigation Verification (14 items = 5 pages)
+            // STEP 8: Pagination Controls & Navigation Verification (14 items = 4 pages)
             runFx(() -> {
                 try {
                     prepareScene(mainRootHolder[0], 1366, 900, "light");
@@ -1006,7 +1142,7 @@ public class DatasetsVisualCaptureTest {
 
                     HBox pagerNumbers = (HBox) currentScene.lookup("#pagerNumbersBox");
                     assertNotNull(pagerNumbers, "pagerNumbersBox must exist");
-                    assertEquals(5, pagerNumbers.getChildren().size(), "14 items with pageSize 3 must show 5 page buttons");
+                    assertEquals(4, pagerNumbers.getChildren().size(), "14 items with pageSize 4 must show 4 page buttons");
 
                     Button btnNext = (Button) currentScene.lookup("#btnNextPage");
                     Button btnPrev = (Button) currentScene.lookup("#btnPrevPage");
@@ -1111,27 +1247,27 @@ public class DatasetsVisualCaptureTest {
                         && dcHolder[0].getCurrentPage() == 2
                         && btnPrev != null && !btnPrev.isDisabled()
                         && btnNext != null && !btnNext.isDisabled()
-                        && pagerNumbers != null && pagerNumbers.getChildren().size() == 5
+                        && pagerNumbers != null && pagerNumbers.getChildren().size() == 4
                         && pagerNumbers.getChildren().get(1).getStyleClass().contains("pager-current");
             });
 
-            // Jump to Last Page (Page 5) via page button
+            // Jump to Last Page (Page 4) via page button
             runFx(() -> {
                 HBox pagerNumbers = (HBox) currentScene.lookup("#pagerNumbersBox");
-                Button btn5 = (Button) pagerNumbers.getChildren().get(4);
-                btn5.fire();
+                Button btn4 = (Button) pagerNumbers.getChildren().get(3);
+                btn4.fire();
             });
 
-            waitForCondition("Pagination navigated to Page 5 (Last Page)", () -> {
+            waitForCondition("Pagination navigated to Page 4 (Last Page)", () -> {
                 Node loading = currentScene.lookup("#loadingStateBox");
                 HBox pagerNumbers = (HBox) currentScene.lookup("#pagerNumbersBox");
                 Button btnPrev = (Button) currentScene.lookup("#btnPrevPage");
                 Button btnNext = (Button) currentScene.lookup("#btnNextPage");
                 return loading != null && !loading.isVisible()
-                        && dcHolder[0].getCurrentPage() == 5
+                        && dcHolder[0].getCurrentPage() == 4
                         && btnPrev != null && !btnPrev.isDisabled()
                         && btnNext != null && btnNext.isDisabled()
-                        && pagerNumbers != null && pagerNumbers.getChildren().get(4).getStyleClass().contains("pager-current");
+                        && pagerNumbers != null && pagerNumbers.getChildren().get(3).getStyleClass().contains("pager-current");
             });
 
             // Save Last Page Snapshot (07_last_page_desktop_light.png)
@@ -1144,18 +1280,18 @@ public class DatasetsVisualCaptureTest {
                 }
             });
 
-            // Navigation Prev: page 5 -> page 4
+            // Navigation Prev: page 4 -> page 3
             runFx(() -> {
                 Button btnPrev = (Button) currentScene.lookup("#btnPrevPage");
                 btnPrev.fire();
             });
 
-            waitForCondition("Pagination navigated back to Page 4", () -> {
+            waitForCondition("Pagination navigated back to Page 3", () -> {
                 Node loading = currentScene.lookup("#loadingStateBox");
                 HBox pagerNumbers = (HBox) currentScene.lookup("#pagerNumbersBox");
                 return loading != null && !loading.isVisible()
-                        && dcHolder[0].getCurrentPage() == 4
-                        && pagerNumbers != null && pagerNumbers.getChildren().get(3).getStyleClass().contains("pager-current");
+                        && dcHolder[0].getCurrentPage() == 3
+                        && pagerNumbers != null && pagerNumbers.getChildren().get(2).getStyleClass().contains("pager-current");
             });
 
             // Return to Page 1
@@ -1175,10 +1311,10 @@ public class DatasetsVisualCaptureTest {
                         && pagerNumbers != null && pagerNumbers.getChildren().get(0).getStyleClass().contains("pager-current");
             });
 
-            // STEP 8b: Many Pages with Ellipsis in Dark Mode (30 items = 10 pages)
-            List<DatasetSummaryDto> thirtyItems = new ArrayList<>();
-            for (int i = 1; i <= 30; i++) {
-                thirtyItems.add(new DatasetSummaryDto(
+            // STEP 8b: Many Pages with Ellipsis in Dark Mode (40 items = 10 pages)
+            List<DatasetSummaryDto> fortyItems = new ArrayList<>();
+            for (int i = 1; i <= 40; i++) {
+                fortyItems.add(new DatasetSummaryDto(
                         "item-" + i,
                         (i % 2 == 0) ? "demouser" : null,
                         (i % 2 == 0) ? "demouser" : null,
@@ -1194,11 +1330,11 @@ public class DatasetsVisualCaptureTest {
                 ));
             }
             runFx(() -> {
-                testClient.setAllDatasets(thirtyItems);
+                testClient.setAllDatasets(fortyItems);
                 dcHolder[0].onNavigatedTo();
             });
 
-            waitForCondition("30 items loaded on Page 1", () -> {
+            waitForCondition("40 items loaded on Page 1", () -> {
                 Node loading = currentScene.lookup("#loadingStateBox");
                 return loading != null && !loading.isVisible() && dcHolder[0].getTotalPages() == 10;
             });
@@ -1261,7 +1397,7 @@ public class DatasetsVisualCaptureTest {
 
             waitForCondition("Reset to 14 items Page 1", () -> {
                 Node loading = currentScene.lookup("#loadingStateBox");
-                return loading != null && !loading.isVisible() && dcHolder[0].getTotalPages() == 5;
+                return loading != null && !loading.isVisible() && dcHolder[0].getTotalPages() == 4;
             });
 
             // STEP 9: Empty State View

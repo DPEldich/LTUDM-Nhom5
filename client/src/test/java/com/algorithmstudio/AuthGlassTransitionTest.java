@@ -90,6 +90,43 @@ class AuthGlassTransitionTest {
         assertEquals(javafx.scene.text.Font.getDefault().getFamily(), selected.getFont().getFamily());
     }
 
+    @Test void submitButtonsShareFormFontAndAnimateHoverColors() throws Exception {
+        LoginController[] controller = new LoginController[1];
+        Parent root = fx(() -> {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/login.fxml"));
+            Parent loaded = loader.load();
+            controller[0] = loader.getController();
+            new Scene(loaded, 1200, 820).getStylesheets().setAll(ThemeManager.getThemeStylesheets("light"));
+            loaded.applyCss();
+            loaded.layout();
+            return loaded;
+        });
+        try {
+            for (String id : List.of("#btnSubmitLogin", "#btnSubmitRegister")) {
+                Button button = fx(() -> {
+                    Button submit = (Button) root.lookup(id);
+                    assertEquals(controller[0].getLoginUsername().getFont().getFamily(), submit.getFont().getFamily());
+                    assertTrue(submit.getFont().getStyle().contains("Bold"));
+                    submit.fireEvent(new javafx.scene.input.MouseEvent(javafx.scene.input.MouseEvent.MOUSE_ENTERED,
+                            0, 0, 0, 0, javafx.scene.input.MouseButton.NONE, 0,
+                            false, false, false, false, false, false, false, false, false, false, null));
+                    assertTrue(submit.isHover());
+                    return submit;
+                });
+                settle(100);
+                String intermediate = fx(button::getStyle);
+                assertFalse(intermediate.isBlank(), "Hover begins interpolating the colors");
+                settle(220);
+                String finished = fx(button::getStyle);
+                assertNotEquals(intermediate, finished, "Colors change gradually instead of jumping on hover");
+                assertTrue(finished.contains(javafx.scene.paint.Color.web("#27FFE6").toString().replace("0x", "#")));
+                assertTrue(finished.contains(javafx.scene.paint.Color.WHITE.toString().replace("0x", "#")));
+            }
+        } finally {
+            fx(() -> { controller[0].dispose(); return null; });
+        }
+    }
+
     @Test void glassFollowsBothFormsAndSurvivesInterruptedTransitionsAndShortWindows() throws Exception {
         Scene previousScene = ThemeManager.getCurrentScene();
         String previousTheme = com.algorithmstudio.util.AppState.getInstance().getCurrentTheme();

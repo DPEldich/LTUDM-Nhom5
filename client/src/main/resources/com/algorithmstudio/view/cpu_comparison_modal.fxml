@@ -32,7 +32,7 @@
         </VBox>
 
         <!-- 2C. Ready Scrollable View -->
-        <ScrollPane fx:id="readyScrollPane" styleClass="comparison-scroll-pane" fitToWidth="true" fitToHeight="true" minHeight="0" visible="false" managed="false">
+        <ScrollPane fx:id="readyScrollPane" styleClass="comparison-scroll-pane" fitToWidth="true" fitToHeight="false" hbarPolicy="NEVER" minHeight="0" visible="false" managed="false">
             <VBox fx:id="readyContent" styleClass="comparison-body" spacing="16">
                 <!-- Cards Container (Switches between HBox when >= 900 and VBox when < 900) -->
                 <VBox fx:id="cardsContainer" spacing="16" styleClass="comparison-cards-container">

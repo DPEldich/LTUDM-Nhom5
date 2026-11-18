@@ -13,8 +13,6 @@
         <!-- Header -->
         <VBox styleClass="account-header" spacing="6" maxWidth="Infinity">
             <Label text="Tài khoản" styleClass="h1" />
-            <Label text="Quản lý hồ sơ và phiên làm việc."
-                   styleClass="subtitle" wrapText="true" />
         </VBox>
 
         <!-- 2-Column Responsive Layout on Wide Desktop / Stacked on Compact -->

@@ -5,8 +5,9 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ProgressIndicator?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.control.Tooltip?>
-<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.Region?>
@@ -24,36 +25,40 @@
 
     <VBox fx:id="workspaceRoot" styleClass="contributions-workspace" maxWidth="Infinity">
 
-        <!-- Top Header: Title and Global Refresh Action -->
-        <HBox styleClass="contributions-header" alignment="CENTER_LEFT" spacing="14" maxWidth="Infinity">
-            <VBox HBox.hgrow="ALWAYS" spacing="3" minWidth="0">
-                <Label text="Bảng xếp hạng cống hiến" styleClass="page-title" wrapText="true" />
-                <Label text="Những bộ dữ liệu được cộng đồng yêu thích và sử dụng nhiều nhất."
-                       styleClass="contributions-subtitle" wrapText="true" />
-            </VBox>
-            <Button fx:id="btnRefreshAll" text="Làm mới" styleClass="contributions-refresh-btn"
-                    accessibleText="Làm mới toàn bộ bảng xếp hạng">
-                <tooltip><Tooltip text="Làm mới toàn bộ bảng xếp hạng cống hiến" /></tooltip>
-            </Button>
+        <!-- Top Header: Title Only -->
+        <HBox styleClass="contributions-header" alignment="CENTER_LEFT" maxWidth="Infinity">
+            <Label text="Bảng xếp hạng cống hiến" styleClass="page-title" wrapText="true" />
         </HBox>
 
-        <!-- Responsive Tables Container: 2 columns when wide, stacked when narrow -->
-        <GridPane fx:id="tablesContainer" hgap="20" vgap="20" maxWidth="Infinity">
+        <!-- Shared Ranking Card: Single full-width card with inline selectors -->
+        <VBox fx:id="sharedCard" styleClass="contributions-table-card" minWidth="0" maxWidth="Infinity">
 
-            <!-- Card 1: Top Star -->
-            <VBox fx:id="cardTopStar" styleClass="contributions-table-card" minWidth="0" maxWidth="Infinity">
-                <!-- Header -->
-                <HBox styleClass="table-card-header" alignment="CENTER_LEFT" spacing="10">
-                    <VBox HBox.hgrow="ALWAYS" spacing="2" minWidth="0">
-                        <Label text="Được yêu thích nhiều nhất" styleClass="table-card-title" wrapText="true" />
-                        <Label text="Top 10 theo lượt yêu thích" styleClass="table-card-subtitle" wrapText="true" />
-                    </VBox>
-                    <Button fx:id="btnRefreshStar" styleClass="table-refresh-btn" accessibleText="Làm mới bảng yêu thích">
-                        <tooltip><Tooltip text="Làm mới bảng yêu thích" /></tooltip>
-                    </Button>
+            <!-- Header: Inline Selectors + Single Small Refresh Button -->
+            <HBox styleClass="table-card-header" alignment="CENTER_LEFT" spacing="16">
+                <HBox alignment="CENTER_LEFT" spacing="16">
+                    <fx:define>
+                        <ToggleGroup fx:id="rankingTabs" />
+                    </fx:define>
+                    <ToggleButton fx:id="tabFavorite" text="Yêu thích nhiều nhất"
+                                  styleClass="table-tab-selector" selected="true" toggleGroup="$rankingTabs"
+                                  accessibleText="Xem bảng xếp hạng yêu thích nhiều nhất" />
+                    <ToggleButton fx:id="tabUsage" text="Sử dụng nhiều nhất"
+                                  styleClass="table-tab-selector" toggleGroup="$rankingTabs"
+                                  accessibleText="Xem bảng xếp hạng sử dụng nhiều nhất" />
                 </HBox>
+                <Region HBox.hgrow="ALWAYS" />
+                <Button fx:id="btnRefreshStar" styleClass="table-refresh-btn" accessibleText="Làm mới bảng yêu thích">
+                    <tooltip><Tooltip text="Làm mới bảng yêu thích" /></tooltip>
+                </Button>
+                <Button fx:id="btnRefreshUsage" styleClass="table-refresh-btn" accessibleText="Làm mới bảng sử dụng" visible="false" managed="false">
+                    <tooltip><Tooltip text="Làm mới bảng sử dụng" /></tooltip>
+                </Button>
+            </HBox>
 
-                <!-- Content Area (StackPane for State Switching) -->
+            <!-- Content Area (StackPane for Table Switching) -->
+            <StackPane fx:id="tablesStack" maxWidth="Infinity">
+
+                <!-- Panel 1: Top Star Content Area -->
                 <StackPane fx:id="contentAreaStar" maxWidth="Infinity">
                     <!-- Loading State -->
                     <VBox fx:id="loadingBoxStar" styleClass="table-state-box" spacing="12">
@@ -77,35 +82,19 @@
                     <!-- Table Data View -->
                     <VBox fx:id="tableBoxStar" styleClass="table-data-box" spacing="6" visible="false" managed="false">
                         <!-- Table Column Headers -->
-                        <HBox styleClass="table-header-row" alignment="CENTER_LEFT" spacing="8">
-                            <Label text="Hạng" styleClass="col-header" minWidth="40" prefWidth="40" maxWidth="40" alignment="CENTER" />
-                            <Label text="Bộ dữ liệu" styleClass="col-header" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="120" maxWidth="Infinity" />
-                            <Label text="Tác giả" styleClass="col-header" minWidth="95" prefWidth="95" maxWidth="95" />
-                            <Label text="Loại" styleClass="col-header" minWidth="62" prefWidth="62" maxWidth="62" alignment="CENTER" />
-                            <Label text="Yêu thích" styleClass="col-header" minWidth="72" prefWidth="72" maxWidth="72" alignment="CENTER_RIGHT" />
-                            <Label text="Lượt nạp" styleClass="col-header" minWidth="68" prefWidth="68" maxWidth="68" alignment="CENTER_RIGHT" />
+                        <HBox styleClass="table-header-row" alignment="CENTER_LEFT" spacing="12">
+                            <Label text="#" styleClass="col-header" minWidth="40" prefWidth="40" maxWidth="40" alignment="CENTER" />
+                            <Label text="Tiêu đề" styleClass="col-header" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="140" maxWidth="Infinity" />
+                            <Label text="Thể loại" styleClass="col-header" minWidth="75" prefWidth="75" maxWidth="75" alignment="CENTER" />
+                            <Label text="Yêu thích" styleClass="col-header" minWidth="85" prefWidth="85" maxWidth="85" alignment="CENTER" />
                         </HBox>
                         <!-- Dynamic Rows Container -->
                         <VBox fx:id="rowsContainerStar" spacing="6" maxWidth="Infinity" />
                     </VBox>
                 </StackPane>
-            </VBox>
 
-            <!-- Card 2: Top Usage -->
-            <VBox fx:id="cardTopUsage" styleClass="contributions-table-card" minWidth="0" maxWidth="Infinity">
-                <!-- Header -->
-                <HBox styleClass="table-card-header" alignment="CENTER_LEFT" spacing="10">
-                    <VBox HBox.hgrow="ALWAYS" spacing="2" minWidth="0">
-                        <Label text="Được sử dụng nhiều nhất" styleClass="table-card-title" wrapText="true" />
-                        <Label text="Top 10 theo số lần nạp thành công" styleClass="table-card-subtitle" wrapText="true" />
-                    </VBox>
-                    <Button fx:id="btnRefreshUsage" styleClass="table-refresh-btn" accessibleText="Làm mới bảng sử dụng">
-                        <tooltip><Tooltip text="Làm mới bảng sử dụng" /></tooltip>
-                    </Button>
-                </HBox>
-
-                <!-- Content Area (StackPane for State Switching) -->
-                <StackPane fx:id="contentAreaUsage" maxWidth="Infinity">
+                <!-- Panel 2: Top Usage Content Area -->
+                <StackPane fx:id="contentAreaUsage" maxWidth="Infinity" visible="false" managed="false">
                     <!-- Loading State -->
                     <VBox fx:id="loadingBoxUsage" styleClass="table-state-box" spacing="12">
                         <ProgressIndicator prefWidth="36" prefHeight="36" />
@@ -128,21 +117,20 @@
                     <!-- Table Data View -->
                     <VBox fx:id="tableBoxUsage" styleClass="table-data-box" spacing="6" visible="false" managed="false">
                         <!-- Table Column Headers -->
-                        <HBox styleClass="table-header-row" alignment="CENTER_LEFT" spacing="8">
-                            <Label text="Hạng" styleClass="col-header" minWidth="40" prefWidth="40" maxWidth="40" alignment="CENTER" />
-                            <Label text="Bộ dữ liệu" styleClass="col-header" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="120" maxWidth="Infinity" />
-                            <Label text="Tác giả" styleClass="col-header" minWidth="95" prefWidth="95" maxWidth="95" />
-                            <Label text="Loại" styleClass="col-header" minWidth="62" prefWidth="62" maxWidth="62" alignment="CENTER" />
-                            <Label text="Yêu thích" styleClass="col-header" minWidth="72" prefWidth="72" maxWidth="72" alignment="CENTER_RIGHT" />
-                            <Label text="Lượt nạp" styleClass="col-header" minWidth="68" prefWidth="68" maxWidth="68" alignment="CENTER_RIGHT" />
+                        <HBox styleClass="table-header-row" alignment="CENTER_LEFT" spacing="12">
+                            <Label text="#" styleClass="col-header" minWidth="40" prefWidth="40" maxWidth="40" alignment="CENTER" />
+                            <Label text="Tiêu đề" styleClass="col-header" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="140" maxWidth="Infinity" />
+                            <Label text="Thể loại" styleClass="col-header" minWidth="75" prefWidth="75" maxWidth="75" alignment="CENTER" />
+                            <Label text="Lượt nạp" styleClass="col-header" minWidth="85" prefWidth="85" maxWidth="85" alignment="CENTER" />
                         </HBox>
                         <!-- Dynamic Rows Container -->
                         <VBox fx:id="rowsContainerUsage" spacing="6" maxWidth="Infinity" />
                     </VBox>
                 </StackPane>
-            </VBox>
 
-        </GridPane>
+            </StackPane>
+
+        </VBox>
 
     </VBox>
 </ScrollPane>

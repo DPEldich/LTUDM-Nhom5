@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="1510" viewBox="0 0 1320 1510" role="img" aria-labelledby="title desc">
+<title id="title">Các use case theo quyền truy cập</title><desc id="desc">Sơ đồ phục vụ Chương 3 báo cáo AlgoVisual, đối chiếu mã nguồn hiện tại.</desc>
+<metadata>Nguồn đối chiếu: protocol/envelope/OperationType.java; server/auth/AuthHandlers.java; server/dataset/DatasetHandlers.java; client/controller/</metadata>
+<defs><marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#334155" stroke-width="1.5"/></marker>
+<style>text{font-family:Arial,'Segoe UI',sans-serif;fill:#172b4d} .title{font-size:27px;font-weight:700} .head{font-size:22px;font-weight:700} .body{font-size:20px} .small{font-size:18px;fill:#475569} .field{font-size:18px;font-family:Consolas,'Courier New',monospace} </style></defs>
+<rect width="1320" height="1510" fill="white"/>
+<text x="40" y="43" class="title" text-anchor="start">Các use case theo quyền truy cập</text>
+<rect x="280" y="80" width="780" height="1330" rx="8" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="670" y="119" class="head" text-anchor="middle">HỆ THỐNG ALGOVISUAL</text>
+<circle cx="140" cy="190" r="16" fill="white" stroke="#334155" stroke-width="2"/>
+<path d="M140 206V260M110 228H170M140 260L113 295M140 260L167 295" fill="none" stroke="#334155" stroke-width="1.7"/>
+<text x="140" y="326" class="head" text-anchor="middle">Người dùng</text>
+<circle cx="140" cy="560" r="16" fill="white" stroke="#334155" stroke-width="2"/>
+<path d="M140 576V630M110 598H170M140 630L113 665M140 630L167 665" fill="none" stroke="#334155" stroke-width="1.7"/>
+<text x="140" y="696" class="head" text-anchor="middle">Khách</text>
+<circle cx="140" cy="1020" r="16" fill="white" stroke="#334155" stroke-width="2"/>
+<path d="M140 1036V1090M110 1058H170M140 1090L113 1125M140 1090L167 1125" fill="none" stroke="#334155" stroke-width="1.7"/>
+<text x="140" y="1156" class="head" text-anchor="middle">Thành viên</text>
+<circle cx="1190" cy="1190" r="16" fill="white" stroke="#334155" stroke-width="2"/>
+<path d="M1190 1206V1260M1160 1228H1220M1190 1260L1163 1295M1190 1260L1217 1295" fill="none" stroke="#334155" stroke-width="1.7"/>
+<text x="1190" y="1326" class="head" text-anchor="middle">SMTP</text>
+<path d="M170 230L360 190" fill="none" stroke="#334155" stroke-width="1.7"/>
+<ellipse cx="670" cy="190" rx="310" ry="37" fill="#f4f7fb" stroke="#64748b" stroke-width="1.5"/>
+<text x="670" y="197" class="body" text-anchor="middle">Tìm đường đi ngắn nhất</text>
+<path d="M170 230L360 290" fill="none" stroke="#334155" stroke-width="1.7"/>
+<ellipse cx="670" cy="290" rx="310" ry="37" fill="#f4f7fb" stroke="#64748b" stroke-width="1.5"/>
+<text x="670" y="297" class="body" text-anchor="middle">Lập lịch CPU</text>
+<path d="M170 230L360 390" fill="none" stroke="#334155" stroke-width="1.7"/>
+<ellipse cx="670" cy="390" rx="310" ry="37" fill="#f4f7fb" stroke="#64748b" stroke-width="1.5"/>
+<text x="670" y="397" class="body" text-anchor="middle">Xem, tìm dữ liệu công khai</text>
+<path d="M170 600L360 550" fill="none" stroke="#334155" stroke-width="1.7"/>
+<ellipse cx="670" cy="550" rx="310" ry="37" fill="#f4f7fb" stroke="#64748b" stroke-width="1.5"/>
+<text x="670" y="557" class="body" text-anchor="middle">Đăng ký tài khoản</text>
+<path d="M170 600L360 650" fill="none" stroke="#334155" stroke-width="1.7"/>
+<ellipse cx="670" cy="650" rx="310" ry="37" fill="#f4f7fb" stroke="#64748b" stroke-width="1.5"/>
+<text x="670" y="657" class="body" text-anchor="middle">Đăng nhập</text>
+<path d="M170 1060L360 810" fill="none" stroke="#334155" stroke-width="1.7"/>
+<ellipse cx="670" cy="810" rx="310" ry="37" fill="#f4f7fb" stroke="#64748b" stroke-width="1.5"/>
+<text x="670" y="817" class="body" text-anchor="middle">So sánh thuật toán CPU</text>
+<path d="M170 1060L360 910" fill="none" stroke="#334155" stroke-width="1.7"/>
+<ellipse cx="670" cy="910" rx="310" ry="37" fill="#f4f7fb" stroke="#64748b" stroke-width="1.5"/>
+<text x="670" y="917" class="body" text-anchor="middle">Theo dõi mô phỏng Graph / CPU</text>
+<path d="M170 1060L360 1010" fill="none" stroke="#334155" stroke-width="1.7"/>
+<ellipse cx="670" cy="1010" rx="310" ry="37" fill="#f4f7fb" stroke="#64748b" stroke-width="1.5"/>
+<text x="670" y="1017" class="body" text-anchor="middle">Quản lý và nạp bộ dữ liệu</text>
+<path d="M170 1060L360 1110" fill="none" stroke="#334155" stroke-width="1.7"/>
+<ellipse cx="670" cy="1110" rx="310" ry="37" fill="#f4f7fb" stroke="#64748b" stroke-width="1.5"/>
+<text x="670" y="1117" class="body" text-anchor="middle">Cập nhật hồ sơ, đăng xuất</text>
+<path d="M170 1060L360 1210" fill="none" stroke="#334155" stroke-width="1.7"/>
+<ellipse cx="670" cy="1210" rx="310" ry="37" fill="#f4f7fb" stroke="#64748b" stroke-width="1.5"/>
+<text x="670" y="1217" class="body" text-anchor="middle">Xác minh email, đổi mật khẩu</text>
+<path d="M170 1060L360 1310" fill="none" stroke="#334155" stroke-width="1.7"/>
+<ellipse cx="670" cy="1310" rx="310" ry="37" fill="#f4f7fb" stroke="#64748b" stroke-width="1.5"/>
+<text x="670" y="1317" class="body" text-anchor="middle">Xem thống kê tài khoản</text>
+<path d="M980 1210H1160" fill="none" stroke="#334155" stroke-width="1.7"/>
+<text x="670" y="1380" class="small" text-anchor="middle">Quản lý dữ liệu gồm lưu, sửa, xóa, chia sẻ và Star.</text>
+<text x="40" y="1450" class="small" text-anchor="start">Người dùng: thao tác chung cho khách và thành viên. Các đường nối biểu thị sự tham gia.</text>
+<text x="40" y="1479" class="small" text-anchor="start">SMTP chỉ tham gia chuyển thư OTP; việc kiểm tra mã do AlgoVisual thực hiện.</text>
+</svg>

@@ -22,23 +22,6 @@
     -fx-background-radius: 16px 16px 0 0;
 }
 
-.advanced-input-modal .advanced-modal-title {
-    -fx-font-size: 16px;
-    -fx-font-weight: bold;
-    -fx-text-fill: -color-fg-strong;
-}
-
-.advanced-input-modal .advanced-modal-subtitle {
-    -fx-font-size: 12px;
-    -fx-text-fill: -color-fg-muted;
-}
-
-.advanced-input-modal .modal-head-separator,
-.advanced-input-modal .modal-foot-separator,
-.advanced-input-modal .column-separator {
-    -fx-background-color: -color-separator;
-}
-
 /* Modal Body (2-Column Layout) */
 .advanced-input-modal .advanced-modal-body {
     -fx-padding: 14px 20px;
@@ -87,58 +70,43 @@
     -fx-spacing: 10px;
 }
 
-.advanced-input-modal .advanced-tab-pane {
-    -fx-tab-min-height: 36px;
-    -fx-tab-max-height: 38px;
-}
-
+/* The existing TabPane keeps its content and selection model; navigation lives in the modal header. */
 .advanced-input-modal .advanced-tab-pane .tab-header-area {
+    -fx-min-height: 0;
+    -fx-pref-height: 0;
+    -fx-max-height: 0;
     -fx-padding: 0;
+    -fx-opacity: 0;
 }
 
-.advanced-input-modal .advanced-tab-pane .tab-header-background {
+.advanced-input-modal .input-navigation-tab {
     -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 1px 0;
+    -fx-padding: 8px 4px;
+    -fx-min-height: 36px;
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+    -fx-cursor: hand;
 }
 
-.advanced-input-modal .advanced-tab-pane .headers-region {
-    -fx-padding: 0;
-    -fx-alignment: center-left;
+.advanced-input-modal .input-navigation-tab:hover,
+.advanced-input-modal .input-navigation-tab:selected {
+    -fx-text-fill: -color-fg-strong;
 }
 
-/* 4 Navigation Tabs: Equal width, height 36-38px, 8px visible gaps (-fx-background-insets), centered text, theme active blue */
-.advanced-input-modal .advanced-tab-pane .tab {
-    -fx-background-color: -color-bg-control;
-    -fx-background-radius: 8px;
-    -fx-border-radius: 8px;
-    -fx-background-insets: 0 4px 0 4px;
-    -fx-border-insets: 0 4px 0 4px;
-    -fx-padding: 0;
-    -fx-alignment: center;
-}
-
-.advanced-input-modal .advanced-tab-pane .tab:hover {
-    -fx-background-color: -color-bg-control-hover;
-}
-
-.advanced-input-modal .advanced-tab-pane .tab:selected {
-    -fx-background-color: -color-accent-fill;
-}
-
-.advanced-input-modal .advanced-tab-pane .tab:selected .tab-label {
-    -fx-text-fill: -color-fg-on-accent;
+.advanced-input-modal .input-navigation-tab:selected {
+    -fx-border-color: transparent transparent -color-border transparent;
     -fx-font-weight: bold;
 }
 
-.advanced-input-modal .advanced-tab-pane .tab .tab-container {
-    -fx-alignment: center;
-}
-
-.advanced-input-modal .advanced-tab-pane .tab .tab-label {
-    -fx-text-fill: -color-fg-default;
-    -fx-font-size: 13px;
-    -fx-alignment: center;
-    -fx-text-alignment: center;
-    -fx-max-width: Infinity;
+.advanced-input-modal .input-navigation-tab:focused {
+    -fx-effect: dropshadow(gaussian, -color-focus, 3, 0.2, 0, 0);
 }
 
 .advanced-input-modal .advanced-tab-pane .tab-content-area {
@@ -151,15 +119,6 @@
 }
 
 /* Editor Sub-components */
-.advanced-input-modal .editor-toolbar {
-    -fx-background-color: -color-bg-surface;
-    -fx-border-color: -color-border;
-    -fx-border-width: 1px;
-    -fx-border-radius: 8px;
-    -fx-background-radius: 8px;
-    -fx-padding: 4px 10px;
-}
-
 .advanced-input-modal .compact-combo {
     -fx-pref-height: 28px;
     -fx-min-height: 28px;
@@ -217,12 +176,6 @@
 .advanced-input-modal .badge-success { -fx-background-color: -color-success-bg; -fx-text-fill: -color-success; }
 .advanced-input-modal .badge-warning { -fx-background-color: -color-warning-bg; -fx-text-fill: -color-warning; }
 .advanced-input-modal .badge-danger { -fx-background-color: -color-danger-bg; -fx-text-fill: -color-danger; }
-.advanced-input-modal .advanced-tab-pane .tab:focused {
-    -fx-border-color: -color-focus;
-    -fx-border-width: 1.5px;
-    -fx-border-radius: 8px;
-    -fx-border-insets: 0 4px 0 4px;
-}
 .advanced-input-modal .raw-data-editor, .advanced-input-modal .preview-editor {
     -fx-background-radius: 8px; -fx-border-radius: 8px;
     -fx-text-fill: -color-fg-default; -fx-prompt-text-fill: -color-fg-muted;

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="1140" viewBox="0 0 1320 1140" role="img" aria-labelledby="title desc">
+<title id="title">Trình tự thiết lập kênh mã hóa</title><desc id="desc">Sơ đồ phục vụ Chương 3 báo cáo AlgoVisual, đối chiếu mã nguồn hiện tại.</desc>
+<metadata>Nguồn đối chiếu: protocol/crypto/ClientHandshakeHandler.java; protocol/crypto/ServerHandshakeHandler.java; protocol/crypto/TranscriptDigest.java</metadata>
+<defs><marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#334155" stroke-width="1.5"/></marker>
+<style>text{font-family:Arial,'Segoe UI',sans-serif;fill:#172b4d} .title{font-size:27px;font-weight:700} .head{font-size:22px;font-weight:700} .body{font-size:20px} .small{font-size:18px;fill:#475569} .field{font-size:18px;font-family:Consolas,'Courier New',monospace} </style></defs>
+<rect width="1320" height="1140" fill="white"/>
+<text x="40" y="43" class="title" text-anchor="start">Trình tự thiết lập kênh mã hóa</text>
+<rect x="90" y="85" width="340" height="85" rx="8" fill="#fff" stroke="#64748b" stroke-width="1.5"/>
+<text x="260.0" y="119" class="head" text-anchor="middle">CLIENT</text>
+<rect x="890" y="85" width="340" height="85" rx="8" fill="#fff" stroke="#64748b" stroke-width="1.5"/>
+<text x="1060.0" y="119" class="head" text-anchor="middle">SERVER</text>
+<path d="M260 170V1050" fill="none" stroke="#334155" stroke-width="1.7" stroke-dasharray="7 5"/>
+<path d="M1060 170V1050" fill="none" stroke="#334155" stroke-width="1.7" stroke-dasharray="7 5"/>
+<path d="M1060 235H260" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arr)"/>
+<text x="660" y="218" class="head" text-anchor="middle">1. SERVER_HELLO</text>
+<text x="660" y="268" class="body" text-anchor="middle">Khóa công khai RSA · sessionId · tham số bắt tay</text>
+<rect x="50" y="305" width="560" height="100" rx="8" fill="#f0f6fc" stroke="#64748b" stroke-width="1.5"/>
+<text x="330.0" y="339" class="head" text-anchor="middle">Client kiểm tra khóa công khai</text>
+<text x="330.0" y="373" class="body" text-anchor="middle">SHA-256 phải khớp dấu vân tay tin cậy</text>
+<path d="M260 470H1060" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arr)"/>
+<text x="660" y="452" class="head" text-anchor="middle">2. CLIENT_KEY_EXCHANGE</text>
+<text x="660" y="502" class="body" text-anchor="middle">Vật liệu khóa mới được mã hóa RSA-3072 OAEP / SHA-256</text>
+<rect x="710" y="535" width="560" height="100" rx="8" fill="#f0f6fc" stroke="#64748b" stroke-width="1.5"/>
+<text x="990.0" y="569" class="head" text-anchor="middle">Server giải mã và kiểm tra</text>
+<text x="990.0" y="603" class="body" text-anchor="middle">Hai khóa AES-256 cho hai chiều truyền</text>
+<path d="M1060 705H260" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arr)"/>
+<text x="660" y="687" class="head" text-anchor="middle">3. SERVER_FINISHED</text>
+<text x="660" y="737" class="body" text-anchor="middle">AES-GCM · verifyData HMAC gắn với transcript</text>
+<path d="M260 835H1060" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arr)"/>
+<text x="660" y="817" class="head" text-anchor="middle">4. CLIENT_ACK</text>
+<text x="660" y="867" class="body" text-anchor="middle">AES-GCM · xác nhận đã kiểm chứng phía máy chủ</text>
+<rect x="130" y="925" width="1060" height="80" rx="8" fill="#eef6ef" stroke="#9bb89e" stroke-width="1.5"/>
+<text x="660" y="959" class="head" text-anchor="middle">Kênh sẵn sàng khi hai phía xác minh thành công</text>
+<text x="660" y="987" class="small" text-anchor="middle">Mỗi kết nối mới sinh vật liệu khóa mới; lỗi kiểm chứng dẫn đến đóng kết nối.</text>
+<text x="40" y="1085" class="small" text-anchor="start">Dấu vân tay phải được cấu hình qua nguồn tin cậy trước khi bắt tay.</text>
+<text x="40" y="1114" class="small" text-anchor="start">Đăng nhập tài khoản là bước nghiệp vụ sau bắt tay, tách khỏi xác thực khóa máy chủ.</text>
+</svg>

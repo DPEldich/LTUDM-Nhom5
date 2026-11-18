@@ -24,6 +24,7 @@ import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.util.Duration;
 import javafx.util.StringConverter;
@@ -101,6 +102,7 @@ public class LoginController implements Initializable {
 
     private Timeline formTransition;
     private Timeline entranceTransition;
+    private final java.util.List<Timeline> submitColorTransitions = new java.util.ArrayList<>();
     private final Rectangle formClip = new Rectangle();
     private Scene observedScene;
     private final ChangeListener<Number> widthListener = (obs, before, after) -> updateResponsiveLayout();
@@ -180,6 +182,8 @@ public class LoginController implements Initializable {
         }
 
         setupToast();
+        setupSubmitColorTransition(btnSubmitLogin);
+        setupSubmitColorTransition(btnSubmitRegister);
         setupTabs();
         setupPasswordToggles();
         setupWrapperFocus();
@@ -640,7 +644,29 @@ public class LoginController implements Initializable {
         }
     }
 
+    private void setupSubmitColorTransition(Button button) {
+        if (button == null) return;
+        DoubleProperty blend = new SimpleDoubleProperty(0);
+        Color neon = Color.web("#00EDDC");
+        Color white = Color.WHITE;
+        Color hoverNeon = Color.web("#27FFE6");
+        blend.addListener((obs, before, after) -> button.setStyle(
+                "-auth-button-start: " + neon.interpolate(hoverNeon, after.doubleValue()).toString().replace("0x", "#")
+                + "; -auth-button-end: " + white.toString().replace("0x", "#") + ";"));
+        Timeline transition = new Timeline();
+        submitColorTransitions.add(transition);
+        button.hoverProperty().addListener((obs, before, hovered) -> {
+            if (disposed) return;
+            transition.stop();
+            transition.getKeyFrames().setAll(
+                    new KeyFrame(Duration.ZERO, new KeyValue(blend, blend.get())),
+                    new KeyFrame(Duration.millis(240), new KeyValue(blend, hovered ? 1 : 0, Interpolator.EASE_BOTH)));
+            transition.play();
+        });
+    }
+
     private void stopTransitions() {
+        submitColorTransitions.forEach(Timeline::stop);
         if (tabTransition != null) tabTransition.stop();
         tabSelection.set(panelRegister != null && panelRegister.isVisible() ? 1 : 0);
         if (formTransition != null) formTransition.stop();

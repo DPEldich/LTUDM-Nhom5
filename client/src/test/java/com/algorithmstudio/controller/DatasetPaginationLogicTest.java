@@ -181,7 +181,7 @@ public class DatasetPaginationLogicTest {
                 filtered.add(d);
             }
 
-            int pageSize = (request != null && request.getPageSize() > 0) ? request.getPageSize() : 3;
+            int pageSize = (request != null && request.getPageSize() > 0) ? request.getPageSize() : DatasetsController.PAGE_SIZE;
             int page = (request != null && request.getPage() > 0) ? request.getPage() : 1;
 
             int from = Math.min((page - 1) * pageSize, filtered.size());
@@ -231,23 +231,21 @@ public class DatasetPaginationLogicTest {
             waitFor("Empty state visible", () -> {
                 Node empty = f[0].scene.lookup("#emptyStateBox");
                 Node pager = f[0].scene.lookup("#paginationBox");
-                Label summary = (Label) f[0].scene.lookup("#lblSummaryCount");
                 return empty != null && empty.isVisible() && empty.isManaged()
-                        && pager != null && !pager.isVisible() && !pager.isManaged()
-                        && summary != null && summary.getText().contains("0");
+                        && pager != null && !pager.isVisible() && !pager.isManaged();
             });
 
             assertEquals(1, f[0].controller.getCurrentPage(), "Current page must remain 1 (no page 0)");
             assertEquals(1, f[0].controller.getTotalPages());
-            assertEquals(3, client.getLastRequest().getPageSize(), "Request must use pageSize 3");
+            assertEquals(4, client.getLastRequest().getPageSize(), "Request must use pageSize 4");
         } finally {
             runFx(() -> { if (f[0] != null) f[0].dispose(); });
         }
     }
 
     @Test
-    @DisplayName("2. Total 1 & 3: Single page, [1] current, Prev/Next disabled")
-    void testTotalOneAndThree() throws Exception {
+    @DisplayName("2. Total 1 & 4: Single page, [1] current, Prev/Next disabled")
+    void testTotalOneAndFour() throws Exception {
         ControlledClient client = new ControlledClient(generateItems(1, 0)); // 1 item (Graph)
         final ControllerFixture[] f = new ControllerFixture[1];
         try {
@@ -280,26 +278,25 @@ public class DatasetPaginationLogicTest {
             assertEquals("1", p1.getText());
             assertTrue(p1.getStyleClass().contains("pager-current"));
 
-            // Now update to 3 items (2 Graph, 1 CPU)
+            // Now update to a full page of 4 items (2 Graph, 2 CPU)
             runFx(() -> {
-                client.setItems(generateItems(3, 3)); // items 0, 1: Graph; item 2: CPU
+                client.setItems(generateItems(4, 3));
                 f[0].controller.onNavigatedTo();
             });
 
-            waitFor("Loaded 3 items", () -> {
+            waitFor("Loaded 4 items", () -> {
                 Node graph = f[0].scene.lookup("#sectionGraph");
                 Node cpu = f[0].scene.lookup("#sectionCpu");
-                Label summary = (Label) f[0].scene.lookup("#lblSummaryCount");
                 return graph != null && graph.isVisible()
                         && cpu != null && cpu.isVisible()
-                        && summary != null && summary.getText().equals("3 bộ dữ liệu");
+                        && !f[0].controller.isLoading();
             });
 
             VBox graphRows = (VBox) f[0].scene.lookup("#containerGraphRows");
             VBox cpuRows = (VBox) f[0].scene.lookup("#containerCpuRows");
             assertEquals(2, graphRows.getChildren().size());
-            assertEquals(1, cpuRows.getChildren().size());
-            assertEquals(3, graphRows.getChildren().size() + cpuRows.getChildren().size());
+            assertEquals(2, cpuRows.getChildren().size());
+            assertEquals(4, graphRows.getChildren().size() + cpuRows.getChildren().size());
 
             assertEquals(1, f[0].controller.getTotalPages());
             assertTrue(btnPrev.isDisable());
@@ -310,9 +307,9 @@ public class DatasetPaginationLogicTest {
     }
 
     @Test
-    @DisplayName("3. Total 4: Two pages (3 on page 1, 1 on page 2), correct navigation")
-    void testTotalFour() throws Exception {
-        ControlledClient client = new ControlledClient(generateItems(4, 2));
+    @DisplayName("3. Total 5: Two pages (4 on page 1, 1 on page 2), correct navigation")
+    void testTotalFive() throws Exception {
+        ControlledClient client = new ControlledClient(generateItems(5, 2));
         final ControllerFixture[] f = new ControllerFixture[1];
         try {
             runFx(() -> {
@@ -328,7 +325,7 @@ public class DatasetPaginationLogicTest {
                 VBox graphRows = (VBox) f[0].scene.lookup("#containerGraphRows");
                 VBox cpuRows = (VBox) f[0].scene.lookup("#containerCpuRows");
                 return graphRows != null && cpuRows != null
-                        && (graphRows.getChildren().size() + cpuRows.getChildren().size() == 3);
+                        && (graphRows.getChildren().size() + cpuRows.getChildren().size() == 4);
             });
 
             Button btnPrev = (Button) f[0].scene.lookup("#btnPrevPage");
@@ -357,9 +354,9 @@ public class DatasetPaginationLogicTest {
     }
 
     @Test
-    @DisplayName("4. Total 6, 7, 14: Traverse all pages, verify zero ID duplication and zero omission")
+    @DisplayName("4. Total 4, 5, 6, 7, 8, 9, 14: Traverse all pages, verify zero ID duplication and zero omission")
     void testTraverseAllPages() throws Exception {
-        for (int totalCount : List.of(6, 7, 14)) {
+        for (int totalCount : List.of(4, 5, 6, 7, 8, 9, 14)) {
             List<DatasetSummaryDto> allItems = generateItems(totalCount, 3);
             ControlledClient client = new ControlledClient(allItems);
             final ControllerFixture[] f = new ControllerFixture[1];
@@ -373,7 +370,7 @@ public class DatasetPaginationLogicTest {
                     }
                 });
 
-                int expectedPages = (int) Math.ceil((double) totalCount / 3);
+                int expectedPages = (int) Math.ceil((double) totalCount / DatasetsController.PAGE_SIZE);
                 waitFor("Page 1 loaded for total " + totalCount, () -> f[0].controller.getTotalPages() == expectedPages);
 
                 List<String> seenIds = new ArrayList<>();
@@ -395,7 +392,7 @@ public class DatasetPaginationLogicTest {
                         }
                     });
 
-                    assertTrue(pageIds.size() <= 3, "Page " + targetPage + " must have <= 3 items, got " + pageIds.size());
+                    assertTrue(pageIds.size() <= 4, "Page " + targetPage + " must have <= 4 items, got " + pageIds.size());
                     seenIds.addAll(pageIds);
                 }
 
@@ -410,7 +407,7 @@ public class DatasetPaginationLogicTest {
     @Test
     @DisplayName("5. Current page button and disabled boundaries emit no redundant requests")
     void testNoRedundantRequests() throws Exception {
-        ControlledClient client = new ControlledClient(generateItems(4, 2));
+        ControlledClient client = new ControlledClient(generateItems(5, 2));
         final ControllerFixture[] f = new ControllerFixture[1];
         try {
             runFx(() -> {
@@ -493,9 +490,9 @@ public class DatasetPaginationLogicTest {
     @Test
     @DisplayName("7. Bounded last-page clamp: deleting last item on last page clamps to valid page without infinite loop")
     void testBoundedClampOnDeleteLastPageItem() throws Exception {
-        // 4 items: page 1 has 3, page 2 has 1
-        List<DatasetSummaryDto> fourItems = generateItems(4, 2);
-        ControlledClient client = new ControlledClient(fourItems);
+        // 5 items: page 1 has 4, page 2 has 1
+        List<DatasetSummaryDto> fiveItems = generateItems(5, 2);
+        ControlledClient client = new ControlledClient(fiveItems);
         final ControllerFixture[] f = new ControllerFixture[1];
         try {
             runFx(() -> {
@@ -514,13 +511,13 @@ public class DatasetPaginationLogicTest {
             runFx(btnNext::fire);
             waitFor("On page 2", () -> f[0].controller.getCurrentPage() == 2);
 
-            // Now simulate item deletion: remove 4th item, so total becomes 3 (1 page only)
-            client.setItems(fourItems.subList(0, 3));
+            // Now simulate deleting the fifth item, leaving one full page
+            client.setItems(fiveItems.subList(0, 4));
 
             // Trigger a refresh (as handleDeleteDataset does upon successful delete)
             int callsBefore = client.getListCallCount();
             runFx(() -> {
-                // Controller was on page 2. Refresh will query page 2, receive total=3, totalPages=1.
+                // Controller was on page 2. Refresh will query page 2, receive total=4, totalPages=1.
                 // Controller should clamp to page 1 and fetch page 1.
                 try {
                     Method fetchMethod = DatasetsController.class.getDeclaredMethod("fetchDatasets");
@@ -577,7 +574,7 @@ public class DatasetPaginationLogicTest {
             });
 
             // Now release the held future with stale data
-            held.complete(new DatasetListResponseDto(generateItems(3, 2), 6, 2, 3));
+            held.complete(new DatasetListResponseDto(generateItems(2, 2), 6, 2, 4));
             Thread.sleep(100);
 
             // Verify view is inactive and controller is not overwritten with stale data
@@ -588,7 +585,7 @@ public class DatasetPaginationLogicTest {
     }
 
     @Test
-    @DisplayName("9. Error state and Retry: maintains same query, page, and pageSize 3")
+    @DisplayName("9. Error state and Retry: maintains same query, page, and pageSize 4")
     void testErrorAndRetry() throws Exception {
         ControlledClient client = new ControlledClient(generateItems(6, 2));
         final ControllerFixture[] f = new ControllerFixture[1];
@@ -641,7 +638,7 @@ public class DatasetPaginationLogicTest {
             });
 
             assertEquals(2, f[0].controller.getCurrentPage(), "Retry must request the same page 2");
-            assertEquals(3, client.getLastRequest().getPageSize(), "Retry must use pageSize 3");
+            assertEquals(4, client.getLastRequest().getPageSize(), "Retry must use pageSize 4");
             assertEquals(2, client.getLastRequest().getPage(), "Retry must request page 2");
         } finally {
             runFx(() -> { if (f[0] != null) f[0].dispose(); });
@@ -649,7 +646,7 @@ public class DatasetPaginationLogicTest {
     }
 
     @Test
-    @DisplayName("10. Negative responses validation: reject pageSize!=3, oversize, null, negative, mismatch, invalid type via renderError")
+    @DisplayName("10. Negative responses validation: reject pageSize!=4, oversize, null, negative, mismatch, invalid type via renderError")
     void testNegativeResponsesValidation() throws Exception {
         ControlledClient client = new ControlledClient(Collections.emptyList());
         final ControllerFixture[] f = new ControllerFixture[1];
@@ -662,7 +659,7 @@ public class DatasetPaginationLogicTest {
                 }
             });
 
-            // Case A: pageSize != 3 (e.g. 10)
+            // Case A: pageSize != 4 (e.g. 10)
             client.setCustomResponder(req -> new DatasetListResponseDto(generateItems(3, 2), 10, 1, 10));
             runFx(() -> f[0].controller.onNavigatedTo());
             waitFor("Error on invalid pageSize", () -> {
@@ -670,8 +667,8 @@ public class DatasetPaginationLogicTest {
                 return err != null && err.isVisible() && err.isManaged();
             });
 
-            // Case B: Oversize items (> 3 items per page)
-            client.setCustomResponder(req -> new DatasetListResponseDto(generateItems(4, 2), 10, 1, 3));
+            // Case B: Oversize items (> 4 items per page)
+            client.setCustomResponder(req -> new DatasetListResponseDto(generateItems(5, 2), 10, 1, 4));
             runFx(() -> f[0].controller.onNavigatedTo());
             waitFor("Error on oversize items", () -> {
                 Node err = f[0].scene.lookup("#errorStateBox");
@@ -679,7 +676,7 @@ public class DatasetPaginationLogicTest {
             });
 
             // Case C: Negative total
-            client.setCustomResponder(req -> new DatasetListResponseDto(generateItems(1, 2), -5, 1, 3));
+            client.setCustomResponder(req -> new DatasetListResponseDto(generateItems(1, 2), -5, 1, 4));
             runFx(() -> f[0].controller.onNavigatedTo());
             waitFor("Error on negative total", () -> {
                 Node err = f[0].scene.lookup("#errorStateBox");
@@ -687,7 +684,7 @@ public class DatasetPaginationLogicTest {
             });
 
             // Case D: Null items list
-            client.setCustomResponder(req -> new DatasetListResponseDto(null, 5, 1, 3));
+            client.setCustomResponder(req -> new DatasetListResponseDto(null, 5, 1, 4));
             runFx(() -> f[0].controller.onNavigatedTo());
             waitFor("Error on null items", () -> {
                 Node err = f[0].scene.lookup("#errorStateBox");
@@ -697,7 +694,7 @@ public class DatasetPaginationLogicTest {
             // Case E: Invalid/unknown item type (e.g. "TREE")
             List<DatasetSummaryDto> invalidTypeItems = List.of(new DatasetSummaryDto(
                     "bad-type", null, null, false, "TREE", "Cây nhị phân", "Mô tả", "PUBLIC", 1, 10L, "now", "now"));
-            client.setCustomResponder(req -> new DatasetListResponseDto(invalidTypeItems, 1, 1, 3));
+            client.setCustomResponder(req -> new DatasetListResponseDto(invalidTypeItems, 1, 1, 4));
             runFx(() -> f[0].controller.onNavigatedTo());
             waitFor("Error on invalid item type", () -> {
                 Node err = f[0].scene.lookup("#errorStateBox");
@@ -705,7 +702,7 @@ public class DatasetPaginationLogicTest {
             });
 
             // Case F: Page mismatch (requested 1, response says 2)
-            client.setCustomResponder(req -> new DatasetListResponseDto(generateItems(1, 2), 5, 2, 3));
+            client.setCustomResponder(req -> new DatasetListResponseDto(generateItems(1, 2), 5, 2, 4));
             runFx(() -> f[0].controller.onNavigatedTo());
             waitFor("Error on page mismatch", () -> {
                 Node err = f[0].scene.lookup("#errorStateBox");
@@ -713,7 +710,7 @@ public class DatasetPaginationLogicTest {
             });
 
             // Case G: total == 0 but items non-empty
-            client.setCustomResponder(req -> new DatasetListResponseDto(generateItems(1, 2), 0, 1, 3));
+            client.setCustomResponder(req -> new DatasetListResponseDto(generateItems(1, 2), 0, 1, 4));
             runFx(() -> f[0].controller.onNavigatedTo());
             waitFor("Error on total=0 but items present", () -> {
                 Node err = f[0].scene.lookup("#errorStateBox");
@@ -721,7 +718,7 @@ public class DatasetPaginationLogicTest {
             });
 
             // Case H: total > 0 and page <= totalPages, but items empty (inconsistent response)
-            client.setCustomResponder(req -> new DatasetListResponseDto(Collections.emptyList(), 5, 1, 3));
+            client.setCustomResponder(req -> new DatasetListResponseDto(Collections.emptyList(), 5, 1, 4));
             runFx(() -> f[0].controller.onNavigatedTo());
             waitFor("Error on total>0 but empty items", () -> {
                 Node err = f[0].scene.lookup("#errorStateBox");
@@ -759,18 +756,18 @@ public class DatasetPaginationLogicTest {
             });
 
             // Responder simulates shrinking dataset on each clamp attempt:
-            // Req for page 5 -> returns page 5, total 12 (totalPages 4) -> clamp 1 to page 4
-            // Req for page 4 -> returns page 4, total 6 (totalPages 2) -> clamp 2 to page 2
-            // Req for page 2 -> returns page 2, total 3 (totalPages 1) -> clamp exhausted -> renderError!
+            // Req for page 5 -> returns page 5, total 16 (totalPages 4) -> clamp 1 to page 4
+            // Req for page 4 -> returns page 4, total 8 (totalPages 2) -> clamp 2 to page 2
+            // Req for page 2 -> returns page 2, total 4 (totalPages 1) -> clamp exhausted -> renderError!
             final AtomicInteger clampResponses = new AtomicInteger(0);
             client.setCustomResponder(req -> {
                 clampResponses.incrementAndGet();
                 if (req.getPage() == 5) {
-                    return new DatasetListResponseDto(generateItems(3, 2), 12, 5, 3);
+                    return new DatasetListResponseDto(generateItems(4, 2), 16, 5, 4);
                 } else if (req.getPage() == 4) {
-                    return new DatasetListResponseDto(generateItems(3, 2), 6, 4, 3);
+                    return new DatasetListResponseDto(generateItems(4, 2), 8, 4, 4);
                 } else {
-                    return new DatasetListResponseDto(generateItems(3, 2), 3, req.getPage(), 3);
+                    return new DatasetListResponseDto(generateItems(4, 2), 4, req.getPage(), 4);
                 }
             });
 
@@ -787,7 +784,7 @@ public class DatasetPaginationLogicTest {
             assertEquals(3, clampResponses.get(), "Clamp must stop after 2 retries (3 calls total)");
 
             // Now test independent reset: server recovers and returns valid data on retry for page 2
-            client.setCustomResponder(req -> new DatasetListResponseDto(generateItems(3, 2), 6, req.getPage(), 3));
+            client.setCustomResponder(req -> new DatasetListResponseDto(generateItems(2, 2), 6, req.getPage(), 4));
             Button btnRetry = (Button) f[0].scene.lookup("#btnRetry");
             assertNotNull(btnRetry);
             runFx(btnRetry::fire);
@@ -835,9 +832,7 @@ public class DatasetPaginationLogicTest {
             assertFalse(paginationBox.isVisible(), "Pager must be hidden for total 0");
             assertFalse(paginationBox.isManaged(), "Pager must not be managed for total 0");
 
-            Label lblSummary = (Label) f[0].scene.lookup("#lblSummaryCount");
-            assertNotNull(lblSummary);
-            assertEquals("0 bộ dữ liệu", lblSummary.getText(), "Summary count must indicate 0 bộ dữ liệu");
+            assertNull(f[0].scene.lookup("#lblSummaryCount"), "Summary badge remains removed");
 
             assertEquals(1, f[0].controller.getCurrentPage(), "Must not create page 0");
             assertEquals(1, f[0].controller.getTotalPages(), "Total pages must be 1 for empty");
@@ -895,7 +890,7 @@ public class DatasetPaginationLogicTest {
             assertEquals(2, client.getListCallCount(), "Second navigation while loading must be blocked");
 
             // Release the held future
-            client.getHeldFuture().complete(new DatasetListResponseDto(generateItems(3, 2), 6, 2, 3));
+            client.getHeldFuture().complete(new DatasetListResponseDto(generateItems(2, 2), 6, 2, 4));
 
             waitFor("Navigated to page 2", () -> f[0].controller.getCurrentPage() == 2 && !f[0].controller.isLoading());
             assertEquals(2, f[0].controller.getCurrentPage());

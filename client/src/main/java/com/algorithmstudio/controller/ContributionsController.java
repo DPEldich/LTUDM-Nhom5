@@ -9,7 +9,6 @@ import com.algorithmstudio.service.remote.RemoteDatasetClient;
 import com.algorithmstudio.util.AppState;
 import com.algorithmstudio.util.IconHelper;
 import javafx.application.Platform;
-import javafx.beans.value.ChangeListener;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
@@ -17,14 +16,21 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
-import javafx.scene.layout.ColumnConstraints;
-import javafx.scene.layout.GridPane;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import javafx.scene.text.Text;
 
+import java.io.InputStream;
 import java.net.URL;
 import java.util.List;
 import java.util.Objects;
@@ -34,27 +40,145 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
 /**
- * Controller for the Contributions Hall of Fame screen (CONTRIBUTIONS-01).
- * Displays two independent Top 10 tables: "Được star nhiều nhất" and "Được dùng nhiều nhất".
- * Features independent per-table request epochs, generation guards, safe off-FX async fetching
- * without cancelling shared transport, Liquid Glass rendering, and responsive wide/narrow layout adaptivity.
+ * Controller for the Contributions Hall of Fame screen (CONTRIBUTIONS-TABS-20261118).
+ * Displays a single full-width shared card featuring inline tab switching between
+ * "Yêu thích nhiều nhất" and "Sử dụng nhiều nhất" ranking tables.
+ * Rank numbers use Skellige Italic Regular; metrics use IBM Plex Sans Regular (400).
+ * Features independent per-table request epochs, generation guards, safe off-FX async fetching,
+ * and responsive full-width Liquid Glass layout.
  */
 public class ContributionsController implements Initializable {
 
     public static final String SORT_TOP_STAR = "TOP_STAR";
     public static final String SORT_TOP_USAGE = "TOP_USAGE";
     public static final int RANKING_PAGE_SIZE = 10;
-    public static final double BREAKPOINT_WIDE = 1200.0;
+
+    public static final String SKELLIGE_FONT_RESOURCE = "/com/algorithmstudio/fonts/SkelligeItalic-Regular.otf";
+    private static volatile Font skelligeRankFont = null;
+    private static volatile String skelligeFamily = null;
+
+    public static final String IBM_PLEX_SANS_RESOURCE = "/com/algorithmstudio/fonts/ibm-plex-sans/IBMPlexSans-Regular.ttf";
+    private static volatile Font ibmPlexSansFont = null;
+    private static volatile String ibmPlexSansFamily = null;
+
+    /**
+     * Loads and confirms the Skellige Italic font at the requested size.
+     * Throws IllegalStateException if the font fails to load or resolves to an unexpected family.
+     */
+    public static synchronized Font getRankFont(double size) {
+        if (skelligeRankFont == null) {
+            try (InputStream stream = ContributionsController.class.getResourceAsStream(SKELLIGE_FONT_RESOURCE)) {
+                if (stream == null) {
+                    throw new IllegalStateException("Skellige Italic font resource not found at " + SKELLIGE_FONT_RESOURCE);
+                }
+                Font loaded = Font.loadFont(stream, size);
+                if (loaded == null) {
+                    throw new IllegalStateException("JavaFX Font.loadFont returned null for " + SKELLIGE_FONT_RESOURCE);
+                }
+                String family = loaded.getFamily();
+                if (family == null || !family.toLowerCase().contains("skellige")) {
+                    throw new IllegalStateException("Font family verification failed! Expected containing 'Skellige', got: " + family);
+                }
+                skelligeFamily = family;
+                skelligeRankFont = loaded;
+            } catch (Exception e) {
+                throw new IllegalStateException("Could not load bundled Skellige font: " + e.getMessage(), e);
+            }
+        }
+        if (skelligeRankFont.getSize() == size) {
+            return skelligeRankFont;
+        }
+        return Font.font(skelligeFamily, size);
+    }
+
+    public static String getRankFontFamily() {
+        if (skelligeFamily == null) {
+            getRankFont(22.0);
+        }
+        return skelligeFamily;
+    }
+
+    /**
+     * Loads and confirms the genuine IBM Plex Sans Regular font.
+     */
+    public static synchronized Font getPlexSansFont(double size) {
+        if (ibmPlexSansFont == null) {
+            try (InputStream stream = ContributionsController.class.getResourceAsStream(IBM_PLEX_SANS_RESOURCE)) {
+                if (stream == null) {
+                    throw new IllegalStateException("IBM Plex Sans font resource not found at " + IBM_PLEX_SANS_RESOURCE);
+                }
+                Font loaded = Font.loadFont(stream, size);
+                if (loaded == null) {
+                    throw new IllegalStateException("JavaFX Font.loadFont returned null for " + IBM_PLEX_SANS_RESOURCE);
+                }
+                String family = loaded.getFamily();
+                if (family == null || !family.toLowerCase().contains("plex")) {
+                    throw new IllegalStateException("Font family verification failed! Expected containing 'Plex', but got: " + family);
+                }
+                ibmPlexSansFamily = family;
+                ibmPlexSansFont = loaded;
+            } catch (Exception e) {
+                throw new IllegalStateException("Could not load bundled IBM Plex Sans font: " + e.getMessage(), e);
+            }
+        }
+        if (ibmPlexSansFont.getSize() == size) {
+            return ibmPlexSansFont;
+        }
+        return Font.font(ibmPlexSansFamily, FontWeight.NORMAL, size);
+    }
+
+    public static String getPlexSansFamily() {
+        if (ibmPlexSansFamily == null) {
+            getPlexSansFont(14.0);
+        }
+        return ibmPlexSansFamily;
+    }
+
+    public static Font getStatFont(double size) {
+        return getPlexSansFont(size);
+    }
+
+    public static String getStatFontFamily() {
+        return getPlexSansFamily();
+    }
+
+    /**
+     * Derives uppercase author initials from owner username.
+     * Multiple words -> first letter of first word + first letter of last word.
+     * Single word -> first two letters (or full string if length < 2).
+     * Blank/null -> "HT" (Hệ thống).
+     */
+    public static String deriveAuthorInitials(String ownerUsername) {
+        if (ownerUsername == null || ownerUsername.isBlank()) {
+            return "HT";
+        }
+        String clean = ownerUsername.trim();
+        String[] parts = clean.split("\\s+");
+        if (parts.length > 1) {
+            String first = parts[0];
+            String last = parts[parts.length - 1];
+            String f = first.isEmpty() ? "" : first.substring(0, 1);
+            String l = last.isEmpty() ? "" : last.substring(0, 1);
+            return (f + l).toUpperCase();
+        }
+        if (clean.length() >= 2) {
+            return clean.substring(0, 2).toUpperCase();
+        }
+        return clean.toUpperCase();
+    }
 
     // --- FXML Bindings ---
     @FXML private ScrollPane scrollPane;
     @FXML private VBox workspaceRoot;
-    @FXML private Button btnRefreshAll;
 
-    @FXML private GridPane tablesContainer;
+    // Shared Card and Tab Selectors
+    @FXML private VBox sharedCard;
+    @FXML private ToggleGroup rankingTabs;
+    @FXML private ToggleButton tabFavorite;
+    @FXML private ToggleButton tabUsage;
+    @FXML private StackPane tablesStack;
 
-    // Card 1: Top Star
-    @FXML private VBox cardTopStar;
+    // Table 1: Top Star
     @FXML private Button btnRefreshStar;
     @FXML private StackPane contentAreaStar;
     @FXML private VBox loadingBoxStar;
@@ -67,8 +191,7 @@ public class ContributionsController implements Initializable {
     @FXML private VBox tableBoxStar;
     @FXML private VBox rowsContainerStar;
 
-    // Card 2: Top Usage
-    @FXML private VBox cardTopUsage;
+    // Table 2: Top Usage
     @FXML private Button btnRefreshUsage;
     @FXML private StackPane contentAreaUsage;
     @FXML private VBox loadingBoxUsage;
@@ -95,9 +218,6 @@ public class ContributionsController implements Initializable {
 
     private volatile boolean disposed = false;
     private volatile boolean viewActive = false;
-    private Boolean currentLayoutWide = null;
-
-    private ChangeListener<Number> widthListener;
 
     public ContributionsController() {
         this(RemoteDatasetClient.getInstance());
@@ -111,7 +231,7 @@ public class ContributionsController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         setupIcons();
         setupActions();
-        setupResponsiveLayout();
+        setupSelectors();
 
         // Listen for session and user state changes
         ClientSessionCoordinator.getInstance().addSessionStateListener(sessionListener);
@@ -119,9 +239,6 @@ public class ContributionsController implements Initializable {
     }
 
     private void setupIcons() {
-        if (btnRefreshAll != null) {
-            btnRefreshAll.setGraphic(IconHelper.createColoredIcon("refresh", 16, "contributions-refresh-icon"));
-        }
         if (btnRefreshStar != null) {
             btnRefreshStar.setGraphic(IconHelper.createColoredIcon("refresh", 14, "contributions-refresh-icon"));
         }
@@ -144,9 +261,6 @@ public class ContributionsController implements Initializable {
     }
 
     private void setupActions() {
-        if (btnRefreshAll != null) {
-            btnRefreshAll.setOnAction(e -> refreshAll());
-        }
         if (btnRefreshStar != null) {
             btnRefreshStar.setOnAction(e -> refreshStarTable());
         }
@@ -161,53 +275,99 @@ public class ContributionsController implements Initializable {
         }
     }
 
-    private void setupResponsiveLayout() {
-        if (scrollPane != null && tablesContainer != null) {
-            widthListener = (obs, oldVal, newVal) -> {
-                if (newVal != null) {
-                    applyLayoutMode(newVal.doubleValue());
+    private void setupSelectors() {
+        if (rankingTabs == null) {
+            rankingTabs = new ToggleGroup();
+        }
+        if (tabFavorite != null) {
+            tabFavorite.setToggleGroup(rankingTabs);
+        }
+        if (tabUsage != null) {
+            tabUsage.setToggleGroup(rankingTabs);
+        }
+
+        // Default selection: favorite
+        if (tabFavorite != null && !tabFavorite.isSelected() && (tabUsage == null || !tabUsage.isSelected())) {
+            tabFavorite.setSelected(true);
+        }
+
+        // Guard against blank deselection: there must always be exactly one selected
+        rankingTabs.selectedToggleProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal == null) {
+                if (oldVal != null) {
+                    oldVal.setSelected(true);
                 }
-            };
-            scrollPane.widthProperty().addListener(widthListener);
-            Platform.runLater(() -> applyLayoutMode(scrollPane.getWidth()));
+                return;
+            }
+            if (newVal == tabFavorite) {
+                showStarView();
+            } else if (newVal == tabUsage) {
+                showUsageView();
+            }
+        });
+
+        // Keyboard Enter/Space support: ToggleButton handles Space by default, add filter for Enter
+        if (tabFavorite != null) {
+            tabFavorite.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+                if (e.getCode() == KeyCode.ENTER) {
+                    tabFavorite.setSelected(true);
+                    e.consume();
+                }
+            });
+        }
+        if (tabUsage != null) {
+            tabUsage.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+                if (e.getCode() == KeyCode.ENTER) {
+                    tabUsage.setSelected(true);
+                    e.consume();
+                }
+            });
+        }
+
+        // Apply initial view visibility
+        if (tabUsage != null && tabUsage.isSelected()) {
+            showUsageView();
+        } else {
+            showStarView();
         }
     }
 
-    public void applyLayoutMode(double containerWidth) {
-        if (tablesContainer == null || cardTopStar == null || cardTopUsage == null) return;
-        boolean wide = (containerWidth <= 0 || containerWidth >= BREAKPOINT_WIDE);
-
-        // Avoid detach and rebuild on every width pixel if layout mode is unchanged
-        if (currentLayoutWide != null && currentLayoutWide.booleanValue() == wide) {
-            return;
-        }
-        currentLayoutWide = wide;
-
-        tablesContainer.getChildren().clear();
-        tablesContainer.getColumnConstraints().clear();
-        tablesContainer.getRowConstraints().clear();
-
-        if (wide) {
-            ColumnConstraints col1 = new ColumnConstraints();
-            col1.setPercentWidth(50);
-            col1.setHgrow(Priority.ALWAYS);
-            ColumnConstraints col2 = new ColumnConstraints();
-            col2.setPercentWidth(50);
-            col2.setHgrow(Priority.ALWAYS);
-            tablesContainer.getColumnConstraints().addAll(col1, col2);
-
-            GridPane.setConstraints(cardTopStar, 0, 0);
-            GridPane.setConstraints(cardTopUsage, 1, 0);
+    public void selectFavoriteTab() {
+        if (tabFavorite != null) {
+            tabFavorite.setSelected(true);
         } else {
-            ColumnConstraints col = new ColumnConstraints();
-            col.setPercentWidth(100);
-            col.setHgrow(Priority.ALWAYS);
-            tablesContainer.getColumnConstraints().add(col);
-
-            GridPane.setConstraints(cardTopStar, 0, 0);
-            GridPane.setConstraints(cardTopUsage, 0, 1);
+            showStarView();
         }
-        tablesContainer.getChildren().addAll(cardTopStar, cardTopUsage);
+    }
+
+    public void selectUsageTab() {
+        if (tabUsage != null) {
+            tabUsage.setSelected(true);
+        } else {
+            showUsageView();
+        }
+    }
+
+    public boolean isFavoriteTabSelected() {
+        return tabFavorite != null && tabFavorite.isSelected();
+    }
+
+    public boolean isUsageTabSelected() {
+        return tabUsage != null && tabUsage.isSelected();
+    }
+
+    private void showStarView() {
+        setVisible(contentAreaStar, true);
+        setVisible(contentAreaUsage, false);
+        setVisible(btnRefreshStar, true);
+        setVisible(btnRefreshUsage, false);
+    }
+
+    private void showUsageView() {
+        setVisible(contentAreaStar, false);
+        setVisible(contentAreaUsage, true);
+        setVisible(btnRefreshStar, false);
+        setVisible(btnRefreshUsage, true);
     }
 
     // =========================================================================
@@ -234,10 +394,6 @@ public class ContributionsController implements Initializable {
         starRequestEpoch.incrementAndGet();
         usageRequestEpoch.incrementAndGet();
         controllerGeneration.incrementAndGet();
-
-        if (scrollPane != null && widthListener != null) {
-            scrollPane.widthProperty().removeListener(widthListener);
-        }
 
         ClientSessionCoordinator.getInstance().removeSessionStateListener(sessionListener);
         AppState.getInstance().removeUserListener(userListener);
@@ -383,16 +539,19 @@ public class ContributionsController implements Initializable {
     }
 
     // =========================================================================
-    // Row Rendering & Liquid Glass Medals
+    // Row Rendering (Four Columns: Rank, Title+Author+Avatar, Type, Isolated Metric)
     // =========================================================================
 
     public void renderStarRows(List<DatasetSummaryDto> items) {
         if (rowsContainerStar == null) return;
         rowsContainerStar.getChildren().clear();
 
+        double metricWidth = computeMetricColumnWidth(items, true);
+        applyMetricHeaderWidth(tableBoxStar, metricWidth);
+
         int rank = 1;
         for (DatasetSummaryDto item : items) {
-            rowsContainerStar.getChildren().add(createRankingRow(rank, item));
+            rowsContainerStar.getChildren().add(createRankingRow(rank, item, true, metricWidth));
             rank++;
         }
     }
@@ -401,47 +560,101 @@ public class ContributionsController implements Initializable {
         if (rowsContainerUsage == null) return;
         rowsContainerUsage.getChildren().clear();
 
+        double metricWidth = computeMetricColumnWidth(items, false);
+        applyMetricHeaderWidth(tableBoxUsage, metricWidth);
+
         int rank = 1;
         for (DatasetSummaryDto item : items) {
-            rowsContainerUsage.getChildren().add(createRankingRow(rank, item));
+            rowsContainerUsage.getChildren().add(createRankingRow(rank, item, false, metricWidth));
             rank++;
         }
     }
 
-    private HBox createRankingRow(int rank, DatasetSummaryDto item) {
-        HBox row = new HBox(8);
+    private double computeMetricColumnWidth(List<DatasetSummaryDto> items, boolean isStarTable) {
+        double minWidth = 85.0;
+        Font statFont = getStatFont(16.0);
+        double maxNumberWidth = 0.0;
+        if (items != null) {
+            for (DatasetSummaryDto item : items) {
+                long count = isStarTable ? item.getStarCount() : item.getUsageCount();
+                Text text = new Text(String.valueOf(count));
+                text.setFont(statFont);
+                double w = text.getLayoutBounds().getWidth();
+                if (w > maxNumberWidth) {
+                    maxNumberWidth = w;
+                }
+            }
+        }
+        // Generous breathing room so exact numbers never clip or touch edges
+        double neededWidth = Math.ceil(maxNumberWidth + 10.0);
+        return Math.max(minWidth, neededWidth);
+    }
+
+    private void applyMetricHeaderWidth(VBox tableBox, double metricWidth) {
+        if (tableBox != null && !tableBox.getChildren().isEmpty()) {
+            Node headerNode = tableBox.getChildren().get(0);
+            if (headerNode instanceof HBox headerRow && headerRow.getChildren().size() >= 4) {
+                Node statHeader = headerRow.getChildren().get(3);
+                if (statHeader instanceof Region r) {
+                    r.setMinWidth(metricWidth);
+                    r.setPrefWidth(metricWidth);
+                    r.setMaxWidth(metricWidth);
+                }
+            }
+        }
+    }
+
+    private HBox createRankingRow(int rank, DatasetSummaryDto item, boolean isStarTable, double metricWidth) {
+        HBox row = new HBox(12);
         row.setAlignment(Pos.CENTER_LEFT);
         row.getStyleClass().add("table-data-row");
 
-        // 1. Rank Medal / Badge (#1 Gold, #2 Silver, #3 Bronze, #4-10 Neutral)
-        Label rankBadge = new Label(String.valueOf(rank));
-        rankBadge.getStyleClass().add("rank-badge");
-        if (rank == 1) {
-            rankBadge.getStyleClass().add("rank-gold");
-            rankBadge.setTooltip(new Tooltip("Hạng nhất (Top 1)"));
-        } else if (rank == 2) {
-            rankBadge.getStyleClass().add("rank-silver");
-            rankBadge.setTooltip(new Tooltip("Hạng nhì (Top 2)"));
-        } else if (rank == 3) {
-            rankBadge.getStyleClass().add("rank-bronze");
-            rankBadge.setTooltip(new Tooltip("Hạng ba (Top 3)"));
-        } else {
-            rankBadge.getStyleClass().add("rank-neutral");
-            rankBadge.setTooltip(new Tooltip("Hạng " + rank));
-        }
-        rankBadge.setMinWidth(40);
-        rankBadge.setPrefWidth(40);
-        rankBadge.setMaxWidth(40);
-        rankBadge.setAlignment(Pos.CENTER);
+        // 1. Rank: Plain glyphs Skellige Italic Regular (22px), subtle muted gold, NO medals/pills/borders
+        Label rankLbl = new Label(String.valueOf(rank));
+        rankLbl.getStyleClass().add("rank-number");
+        rankLbl.setFont(getRankFont(22.0));
+        rankLbl.setMinWidth(40);
+        rankLbl.setPrefWidth(40);
+        rankLbl.setMaxWidth(40);
+        rankLbl.setAlignment(Pos.CENTER);
+        rankLbl.setTooltip(new Tooltip("Hạng " + rank));
 
-        // 2. Title Cell (With full-title tooltip)
+        // 2. Title Cell: Leading 40px square avatar with ~8px rounded corners + adjacent VBox
+        HBox titleCell = new HBox(10);
+        titleCell.setAlignment(Pos.CENTER_LEFT);
+        titleCell.getStyleClass().add("row-cell-title-box");
+        HBox.setHgrow(titleCell, Priority.ALWAYS);
+        titleCell.setMinWidth(0);
+
+        // 2a. Leading 40px square avatar with gently rounded corners (~8px)
+        StackPane avatar = new StackPane();
+        avatar.getStyleClass().add("row-cell-avatar");
+        avatar.setMinWidth(40);
+        avatar.setPrefWidth(40);
+        avatar.setMaxWidth(40);
+        avatar.setMinHeight(40);
+        avatar.setPrefHeight(40);
+        avatar.setMaxHeight(40);
+
+        String authorName = (item.getOwnerUsername() != null && !item.getOwnerUsername().isBlank())
+                ? item.getOwnerUsername()
+                : "Hệ thống";
+        String initials = deriveAuthorInitials(item.getOwnerUsername());
+        Label initialsLbl = new Label(initials);
+        initialsLbl.getStyleClass().add("row-cell-avatar-text");
+        avatar.getChildren().add(initialsLbl);
+
+        // 2b. Adjacent VBox: title (bold 15px) above author (14px muted)
+        VBox textVBox = new VBox(2);
+        textVBox.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(textVBox, Priority.ALWAYS);
+        textVBox.setMinWidth(0);
+
         Label titleLbl = new Label(item.getTitle() != null ? item.getTitle() : "(Chưa đặt tên)");
         titleLbl.getStyleClass().add("row-cell-title");
         titleLbl.setMinWidth(0);
-        titleLbl.setPrefWidth(120);
         titleLbl.setMaxWidth(Double.MAX_VALUE);
         titleLbl.setEllipsisString("...");
-        HBox.setHgrow(titleLbl, Priority.ALWAYS);
 
         String tipText = titleLbl.getText();
         if (item.getDescription() != null && !item.getDescription().isBlank()) {
@@ -452,56 +665,45 @@ public class ContributionsController implements Initializable {
         titleTooltip.setMaxWidth(420);
         titleLbl.setTooltip(titleTooltip);
 
-        // 3. Contributor / Author (Fallback to "Hệ thống" when owner is absent)
-        String authorName = (item.getOwnerUsername() != null && !item.getOwnerUsername().isBlank())
-                ? item.getOwnerUsername()
-                : "Hệ thống";
         Label authorLbl = new Label(authorName);
         authorLbl.getStyleClass().add("row-cell-author");
-        authorLbl.setMinWidth(95);
-        authorLbl.setPrefWidth(95);
-        authorLbl.setMaxWidth(95);
+        authorLbl.setMinWidth(0);
+        authorLbl.setMaxWidth(Double.MAX_VALUE);
         authorLbl.setEllipsisString("...");
         authorLbl.setTooltip(new Tooltip("Người đóng góp: " + authorName));
 
-        // 4. Localized type label; protocol values remain GRAPH / CPU.
+        textVBox.getChildren().addAll(titleLbl, authorLbl);
+        titleCell.getChildren().addAll(avatar, textVBox);
+
+        // 3. Type: Plain muted 'Đồ thị' / 'CPU'
         String type = item.getType() != null ? item.getType().toUpperCase() : "GRAPH";
-        Label typeBadge = new Label("CPU".equals(type) ? "CPU" : "Đồ thị");
-        typeBadge.getStyleClass().add("badge-type");
-        if ("CPU".equalsIgnoreCase(type)) {
-            typeBadge.getStyleClass().add("badge-type-cpu");
+        Label typeLbl = new Label("CPU".equals(type) ? "CPU" : "Đồ thị");
+        typeLbl.getStyleClass().add("row-cell-type");
+        typeLbl.setMinWidth(75);
+        typeLbl.setPrefWidth(75);
+        typeLbl.setMaxWidth(75);
+        typeLbl.setAlignment(Pos.CENTER);
+
+        // 4. Metric: Plain numerical stat, IBM Plex Sans Regular, centered in its cell
+        Label statLbl = new Label();
+        statLbl.getStyleClass().add("row-cell-stat");
+        statLbl.setFont(getStatFont(16.0));
+        statLbl.setMinWidth(metricWidth);
+        statLbl.setPrefWidth(metricWidth);
+        statLbl.setMaxWidth(metricWidth);
+        statLbl.setAlignment(Pos.CENTER);
+
+        if (isStarTable) {
+            long starCount = item.getStarCount();
+            statLbl.setText(String.valueOf(starCount));
+            statLbl.setTooltip(new Tooltip(starCount + " lượt đánh giá yêu thích"));
         } else {
-            typeBadge.getStyleClass().add("badge-type-graph");
+            long usageCount = item.getUsageCount();
+            statLbl.setText(String.valueOf(usageCount));
+            statLbl.setTooltip(new Tooltip(usageCount + " lượt nạp sử dụng thành công"));
         }
-        typeBadge.setMinWidth(62);
-        typeBadge.setPrefWidth(62);
-        typeBadge.setMaxWidth(62);
-        typeBadge.setAlignment(Pos.CENTER);
 
-        // 5. Star Stat Cell
-        HBox starBox = new HBox(4);
-        starBox.setAlignment(Pos.CENTER_RIGHT);
-        starBox.setMinWidth(72);
-        starBox.setPrefWidth(72);
-        starBox.setMaxWidth(72);
-        Node starIcon = IconHelper.createColoredIcon("star-row", 12, "row-cell-star-icon");
-        Label starLbl = new Label(String.valueOf(item.getStarCount()));
-        starLbl.getStyleClass().add("row-cell-stat");
-        starBox.getChildren().addAll(starIcon, starLbl);
-        Tooltip.install(starBox, new Tooltip(item.getStarCount() + " lượt đánh giá yêu thích (star)"));
-
-        // 6. Usage Stat Cell (Authoritative successful DATASET_LOAD count)
-        HBox usageBox = new HBox(4);
-        usageBox.setAlignment(Pos.CENTER_RIGHT);
-        usageBox.setMinWidth(68);
-        usageBox.setPrefWidth(68);
-        usageBox.setMaxWidth(68);
-        Label usageLbl = new Label(String.valueOf(item.getUsageCount()));
-        usageLbl.getStyleClass().add("row-cell-stat");
-        usageBox.getChildren().add(usageLbl);
-        Tooltip.install(usageBox, new Tooltip(item.getUsageCount() + " lượt nạp sử dụng thành công"));
-
-        row.getChildren().addAll(rankBadge, titleLbl, authorLbl, typeBadge, starBox, usageBox);
+        row.getChildren().addAll(rankLbl, titleCell, typeLbl, statLbl);
         return row;
     }
 
@@ -555,10 +757,14 @@ public class ContributionsController implements Initializable {
 
     public ScrollPane getScrollPane() { return scrollPane; }
     public VBox getWorkspaceRoot() { return workspaceRoot; }
-    public Button getBtnRefreshAll() { return btnRefreshAll; }
-    public GridPane getTablesContainer() { return tablesContainer; }
-    public VBox getCardTopStar() { return cardTopStar; }
-    public VBox getCardTopUsage() { return cardTopUsage; }
+    public VBox getSharedCard() { return sharedCard; }
+    public ToggleGroup getRankingTabs() { return rankingTabs; }
+    public ToggleButton getTabFavorite() { return tabFavorite; }
+    public ToggleButton getTabUsage() { return tabUsage; }
+    public StackPane getTablesStack() { return tablesStack; }
+
+    public StackPane getContentAreaStar() { return contentAreaStar; }
+    public StackPane getContentAreaUsage() { return contentAreaUsage; }
     public Button getBtnRefreshStar() { return btnRefreshStar; }
     public Button getBtnRefreshUsage() { return btnRefreshUsage; }
     public Button getBtnRetryStar() { return btnRetryStar; }
@@ -573,8 +779,7 @@ public class ContributionsController implements Initializable {
     public VBox getEmptyBoxUsage() { return emptyBoxUsage; }
     public VBox getTableBoxStar() { return tableBoxStar; }
     public VBox getTableBoxUsage() { return tableBoxUsage; }
-    public Boolean getCurrentLayoutWide() { return currentLayoutWide; }
-    public boolean isWideLayout() { return currentLayoutWide != null && currentLayoutWide; }
+
     public boolean isViewActive() { return viewActive; }
     public boolean isDisposed() { return disposed; }
     public long getStarRequestEpoch() { return starRequestEpoch.get(); }

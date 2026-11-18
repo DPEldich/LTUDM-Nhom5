@@ -13,8 +13,6 @@
     <HBox styleClass="graph-header" alignment="CENTER_LEFT">
         <VBox spacing="3" HBox.hgrow="ALWAYS">
             <Label text="Đường đi ngắn nhất" styleClass="page-title" />
-            <Label text="Nhập dữ liệu, chọn tham số và xem đường đi tối ưu."
-                   styleClass="subtitle" maxWidth="800" wrapText="true" />
         </VBox>
     </HBox>
 

@@ -13,24 +13,19 @@
 
     <!-- 1. Header Area -->
     <HBox styleClass="modal-head, advanced-modal-head" alignment="CENTER_LEFT" spacing="12">
-        <StackPane fx:id="iconModalHead" styleClass="section-icon-box" />
-        <VBox spacing="2" HBox.hgrow="ALWAYS" minWidth="0">
-            <HBox spacing="8" alignment="CENTER_LEFT">
-                <Label fx:id="lblModalTitle" text="Nhập liệu nâng cao" styleClass="h3, section-title, advanced-modal-title" />
-                <StackPane fx:id="statusBadgeContainer">
-                    <Label fx:id="lblModalStatus" text="Chưa kiểm tra" styleClass="status-badge, badge-neutral" />
-                </StackPane>
-            </HBox>
-            <Label fx:id="lblModalSubtitle" text="Cấu hình tham số, chỉnh sửa dữ liệu thô và kiểm tra ràng buộc trước khi phân tích" styleClass="card-muted, caption, advanced-modal-subtitle" wrapText="true" />
-        </VBox>
+        <HBox fx:id="workspaceNavigation" styleClass="input-workspace-navigation" spacing="12" HBox.hgrow="ALWAYS" minWidth="0">
+            <fx:define><ToggleGroup fx:id="workspaceNavigationGroup" /></fx:define>
+            <ToggleButton fx:id="navSource" text="Nguồn dữ liệu" styleClass="input-navigation-tab" toggleGroup="$workspaceNavigationGroup" selected="true" HBox.hgrow="ALWAYS" prefWidth="0" maxWidth="Infinity" minWidth="0" />
+            <ToggleButton fx:id="navNormalized" text="Chuẩn hóa" styleClass="input-navigation-tab" toggleGroup="$workspaceNavigationGroup" HBox.hgrow="ALWAYS" prefWidth="0" maxWidth="Infinity" minWidth="0" />
+            <ToggleButton fx:id="navValidation" text="Kiểm tra" styleClass="input-navigation-tab" toggleGroup="$workspaceNavigationGroup" HBox.hgrow="ALWAYS" prefWidth="0" maxWidth="Infinity" minWidth="0" />
+            <ToggleButton fx:id="navSummary" text="Tóm tắt" styleClass="input-navigation-tab" toggleGroup="$workspaceNavigationGroup" HBox.hgrow="ALWAYS" prefWidth="0" maxWidth="Infinity" minWidth="0" />
+        </HBox>
         <Button fx:id="btnCloseModal" styleClass="btn-icon" defaultButton="false" accessibleText="Đóng cửa sổ nhập liệu nâng cao (Escape)">
             <tooltip>
                 <Tooltip text="Đóng cửa sổ (Escape)" />
             </tooltip>
         </Button>
     </HBox>
-
-    <Separator orientation="HORIZONTAL" styleClass="modal-head-separator" />
 
     <!-- 2. Centered 2-Column Workspace Body (min dimensions = 0 to prevent clipping) -->
     <HBox styleClass="advanced-modal-body" spacing="16" VBox.vgrow="ALWAYS" minWidth="0" minHeight="0">
@@ -41,6 +36,7 @@
                 <StackPane fx:id="iconConfigSection" />
                 <Label text="Tham số cấu hình" styleClass="section-title, font-weight-bold" />
             </HBox>
+            <Label fx:id="lblModalStatus" text="Chưa kiểm tra" styleClass="status-badge, badge-neutral" wrapText="true" maxWidth="Infinity" />
 
             <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED" styleClass="config-scroll-pane" VBox.vgrow="ALWAYS" minHeight="0">
                 <content>
@@ -50,16 +46,22 @@
                             <Label text="Khung cấu hình dành cho các tham số riêng của thuật toán."
                                    styleClass="caption, text-muted" wrapText="true" />
                         </VBox>
+                        <HBox fx:id="fileActions" styleClass="input-file-actions" alignment="CENTER_LEFT" spacing="8">
+                            <Button fx:id="btnLoadFile" text="Tải tệp..." styleClass="btn-secondary, btn-compact" defaultButton="false" accessibleText="Tải dữ liệu từ tệp tin" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                                <tooltip><Tooltip text="Tải tệp (.json, .txt, .xml, .csv)" /></tooltip>
+                            </Button>
+                            <Button fx:id="btnPasteClipboard" text="Dán" styleClass="btn-tertiary, btn-compact" defaultButton="false" accessibleText="Dán từ bộ nhớ tạm" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                                <tooltip><Tooltip text="Dán văn bản từ Clipboard" /></tooltip>
+                            </Button>
+                        </HBox>
                     </VBox>
                 </content>
             </ScrollPane>
         </VBox>
 
-        <Separator orientation="VERTICAL" styleClass="column-separator" />
-
         <!-- Right Column: Multi-tab Workspace (min dimensions = 0) -->
         <VBox styleClass="advanced-editor-column" HBox.hgrow="ALWAYS" VBox.vgrow="ALWAYS" spacing="12" minWidth="0" minHeight="0">
-            <TabPane fx:id="tabPaneWorkspace" styleClass="advanced-tab-pane" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS" minWidth="0" minHeight="0">
+            <TabPane fx:id="tabPaneWorkspace" styleClass="advanced-tab-pane" tabClosingPolicy="UNAVAILABLE" focusTraversable="false" VBox.vgrow="ALWAYS" minWidth="0" minHeight="0">
                 <tabs>
                     <!-- Tab 1: Source Raw Data Editor -->
                     <Tab fx:id="tabSource" text="Nguồn dữ liệu">
@@ -68,19 +70,6 @@
                                 <padding>
                                     <Insets top="10" right="0" bottom="0" left="0" />
                                 </padding>
-                                <HBox styleClass="editor-toolbar" alignment="CENTER_LEFT" spacing="8" minWidth="0">
-                                    <Label text="Dữ liệu nguồn" styleClass="caption, font-weight-bold" />
-
-                                    <Region HBox.hgrow="ALWAYS" />
-
-                                    <Button fx:id="btnLoadFile" text="Tải tệp..." styleClass="btn-secondary, btn-compact" defaultButton="false" accessibleText="Tải dữ liệu từ tệp tin">
-                                        <tooltip><Tooltip text="Tải tệp (.json, .txt, .xml, .csv)" /></tooltip>
-                                    </Button>
-                                    <Button fx:id="btnPasteClipboard" text="Dán" styleClass="btn-tertiary, btn-compact" defaultButton="false" accessibleText="Dán từ bộ nhớ tạm">
-                                        <tooltip><Tooltip text="Dán văn bản từ Clipboard" /></tooltip>
-                                    </Button>
-                                </HBox>
-
                                 <VBox fx:id="editorWrapper" styleClass="editor-wrapper" VBox.vgrow="ALWAYS" minWidth="0" minHeight="0">
                                     <TextArea fx:id="txtRawEditor" styleClass="mono-font, text-area-field, raw-data-editor"
                                               promptText="Nhập hoặc dán dữ liệu thô (JSON)..."

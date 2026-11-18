@@ -13,7 +13,6 @@
     <HBox styleClass="cpu-header" alignment="CENTER_LEFT">
         <VBox spacing="3" HBox.hgrow="ALWAYS">
             <Label text="Lập lịch CPU" styleClass="page-title" />
-            <Label text="Mô phỏng và phân tích điều phối tiến trình." styleClass="subtitle" maxWidth="800" wrapText="true" />
         </VBox>
     </HBox>
 

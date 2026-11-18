@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "efb24c0e-8822-417a-a1c3-b1162d0b2eb5",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\AlgoVisual\\.archify\\architecture-3-2-20261117\\architecture.json",
+  "output": "D:\\AlgoVisual\\.archify\\architecture-3-2-20261117\\architecture.html",
+  "specification": {
+    "sha256": "dea735b70a98dd80a9ca0cbfec158d81a6a1587eb78398d99c84f5a43fc24860",
+    "bytes": 3698
+  },
+  "artifact": {
+    "sha256": "10929ba7cbc2ec770fef6a72b1547f4e875afe89c583b36b52e706e9fe33b049",
+    "bytes": 819770
+  }
+}

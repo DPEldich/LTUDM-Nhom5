@@ -19,8 +19,10 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.image.WritableImage;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import org.junit.jupiter.api.*;
 
@@ -157,7 +159,7 @@ public class DatasetStarClientFeatureTest {
             }
 
             int page = req.getPage() > 0 ? req.getPage() : 1;
-            int pageSize = req.getPageSize() > 0 ? req.getPageSize() : 3;
+            int pageSize = req.getPageSize() > 0 ? req.getPageSize() : DatasetsController.PAGE_SIZE;
             int total = filtered.size();
             int from = Math.min((page - 1) * pageSize, total);
             int to = Math.min(from + pageSize, total);
@@ -419,7 +421,10 @@ public class DatasetStarClientFeatureTest {
             Button btnStar = (Button) row.lookup(".dataset-btn-star");
             assertNotNull(btnStar);
             assertFalse(btnStar.isDisable(), "Star button must be re-enabled after response");
-            assertEquals("Star 4", btnStar.getText());
+            assertEquals("4", btnStar.getText(), "Star button must show numeric count only");
+            assertEquals(ContentDisplay.RIGHT, btnStar.getContentDisplay(), "Star icon must be on the right");
+            assertTrue(btnStar.getGraphic().getStyleClass().contains("icon-star-outline"), "Unstarred button must have outline icon");
+            assertEquals(15.0, ((Region) btnStar.getGraphic()).getPrefWidth(), 0.5, "Star icon size must be 15px");
             assertTrue(client.listRequests.size() >= 3, "Success must refresh the authoritative list");
         });
     }
@@ -452,7 +457,7 @@ public class DatasetStarClientFeatureTest {
                 Button btnStar = (Button) row.lookup(".dataset-btn-star");
                 btnStar.fire();
                 assertFalse(btnStar.isDisable(), "Button MUST be re-enabled immediately on synchronous send error");
-                assertEquals("Hủy Star 5", btnStar.getText());
+                assertEquals("5", btnStar.getText(), "Star button must show numeric count only");
             });
             client.syncThrowOnStar = false;
 
@@ -470,7 +475,7 @@ public class DatasetStarClientFeatureTest {
                 VBox row = (VBox) fixture.root.lookup(".dataset-row");
                 Button btnStar = (Button) row.lookup(".dataset-btn-star");
                 assertFalse(btnStar.isDisable(), "Button MUST be re-enabled after asynchronous error");
-                assertEquals("Hủy Star 5", btnStar.getText());
+                assertEquals("5", btnStar.getText(), "Star button must show numeric count only");
             });
             client.asyncFailOnStar = false;
         } finally {
@@ -558,7 +563,8 @@ public class DatasetStarClientFeatureTest {
             assertTrue(sectionUnified.isVisible(), "sectionUnified must be visible on TOP_STAR + ALL");
             VBox rows = (VBox) fixture.root.lookup("#containerUnifiedRows");
             assertEquals(List.of("Đồ thị Giao thông Thông minh Hà Nội",
-                    "Điều phối Tiến trình Round Robin Đa tác vụ", "Mạng Lưới Bellman-Ford Chuẩn"),
+                    "Điều phối Tiến trình Round Robin Đa tác vụ", "Mạng Lưới Bellman-Ford Chuẩn",
+                    "Lập lịch Shortest Job First Phi tiếm quyền"),
                     rows.getChildren().stream().map(row -> ((javafx.scene.control.Label) row.lookup(".dataset-name")).getText()).toList());
         });
 

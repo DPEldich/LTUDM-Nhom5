@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="810" viewBox="0 0 1320 810" role="img" aria-labelledby="title desc">
+<title id="title">Khung ứng dụng sau bắt tay mã hóa</title><desc id="desc">Sơ đồ phục vụ Chương 3 báo cáo AlgoVisual, đối chiếu mã nguồn hiện tại.</desc>
+<metadata>Nguồn đối chiếu: protocol/frame/FrameLimits.java; protocol/crypto/AadHeader.java; protocol/crypto/EncryptedChannel.java; protocol/envelope/</metadata>
+<defs><marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#334155" stroke-width="1.5"/></marker>
+<style>text{font-family:Arial,'Segoe UI',sans-serif;fill:#172b4d} .title{font-size:27px;font-weight:700} .head{font-size:22px;font-weight:700} .body{font-size:20px} .small{font-size:18px;fill:#475569} .field{font-size:18px;font-family:Consolas,'Courier New',monospace} </style></defs>
+<rect width="1320" height="810" fill="white"/>
+<text x="40" y="43" class="title" text-anchor="start">Khung ứng dụng sau bắt tay mã hóa</text>
+<text x="40" y="95" class="small" text-anchor="start">Số byte được ghi trên từng ô; chiều rộng ô không theo tỷ lệ.</text>
+<rect x="40" y="140" width="180" height="110" rx="8" fill="#eef2f6" stroke="#64748b" stroke-width="1.5"/>
+<text x="130.0" y="183" class="head" text-anchor="middle">Length</text>
+<text x="130.0" y="218" class="body" text-anchor="middle">4 byte</text>
+<rect x="220" y="140" width="270" height="110" rx="8" fill="#f0f6fc" stroke="#64748b" stroke-width="1.5"/>
+<text x="355.0" y="183" class="head" text-anchor="middle">AAD header</text>
+<text x="355.0" y="218" class="body" text-anchor="middle">29 byte</text>
+<rect x="490" y="140" width="580" height="110" rx="8" fill="#f0f6fc" stroke="#64748b" stroke-width="1.5"/>
+<text x="780.0" y="183" class="head" text-anchor="middle">Ciphertext</text>
+<text x="780.0" y="218" class="body" text-anchor="middle">Độ dài biến đổi</text>
+<rect x="1070" y="140" width="210" height="110" rx="8" fill="#f0f6fc" stroke="#64748b" stroke-width="1.5"/>
+<text x="1175.0" y="183" class="head" text-anchor="middle">GCM tag</text>
+<text x="1175.0" y="218" class="body" text-anchor="middle">16 byte</text>
+<path d="M220 274V289H1280V274" fill="none" stroke="#334155" stroke-width="1.7"/>
+<text x="750" y="321" class="body" text-anchor="middle">Length = 29 + số byte bản mã + 16 (không tính 4 byte tiền tố)</text>
+<text x="40" y="375" class="head" text-anchor="start">CẤU TRÚC AAD HEADER</text>
+<rect x="40" y="405" width="240" height="100" rx="8" fill="#fff" stroke="#64748b" stroke-width="1.5"/>
+<text x="160.0" y="443" class="head" text-anchor="middle">version</text>
+<text x="160.0" y="477" class="body" text-anchor="middle">4 byte</text>
+<rect x="280" y="405" width="230" height="100" rx="8" fill="#fff" stroke="#64748b" stroke-width="1.5"/>
+<text x="395.0" y="443" class="head" text-anchor="middle">direction</text>
+<text x="395.0" y="477" class="body" text-anchor="middle">1 byte</text>
+<rect x="510" y="405" width="330" height="100" rx="8" fill="#fff" stroke="#64748b" stroke-width="1.5"/>
+<text x="675.0" y="443" class="head" text-anchor="middle">sequence</text>
+<text x="675.0" y="477" class="body" text-anchor="middle">8 byte</text>
+<rect x="840" y="405" width="440" height="100" rx="8" fill="#fff" stroke="#64748b" stroke-width="1.5"/>
+<text x="1060.0" y="443" class="head" text-anchor="middle">sessionId</text>
+<text x="1060.0" y="477" class="body" text-anchor="middle">16 byte</text>
+<text x="40" y="555" class="head" text-anchor="start">NỘI DUNG TRƯỚC MÃ HÓA</text>
+<rect x="40" y="580" width="590" height="120" rx="8" fill="#fff" stroke="#64748b" stroke-width="1.5"/>
+<text x="335.0" y="614" class="head" text-anchor="middle">Request JSON UTF-8</text>
+<text x="335.0" y="648" class="body" text-anchor="middle">version · requestId · operation · payload</text>
+<rect x="690" y="580" width="590" height="120" rx="8" fill="#fff" stroke="#64748b" stroke-width="1.5"/>
+<text x="985.0" y="614" class="head" text-anchor="middle">Response JSON UTF-8</text>
+<text x="985.0" y="648" class="body" text-anchor="middle">version · requestId · ok · data · error</text>
+<text x="40" y="745" class="small" text-anchor="start">Giới hạn thân khung: bắt tay 32 KiB · yêu cầu 4 MiB · phản hồi 16 MiB.</text>
+<text x="40" y="774" class="small" text-anchor="start">AAD được xác thực nhưng không mã hóa; JSON nằm trong ciphertext.</text>
+</svg>

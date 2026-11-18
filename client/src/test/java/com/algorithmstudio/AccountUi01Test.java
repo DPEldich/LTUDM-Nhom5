@@ -252,10 +252,7 @@ public class AccountUi01Test {
             assertEquals(25.0, fontHeader, 0.01, "Header font must be 25px (baseline 24px + 1px)");
             measurements.put("font_header_after", fontHeader);
 
-            // 2. Subtitle (baseline: 13.0 -> after: 14.0)
-            double fontSubtitle = getComputedFontSize(accountRoot.lookup(".subtitle"));
-            assertEquals(14.0, fontSubtitle, 0.01, "Subtitle font must be 14px (baseline 13px + 1px)");
-            measurements.put("font_subtitle_after", fontSubtitle);
+            assertNull(accountRoot.lookup(".account-header .subtitle"), "Header subtitle must be removed");
 
             // 4. Buttons (baseline: 13.0 -> after: 14.0)
             double fontBtnEdit = getComputedFontSize(accountRoot.lookup("#btnEditProfile"));
@@ -828,7 +825,6 @@ public class AccountUi01Test {
         sb.append(String.format("%-25s | %-12s | %-12s | %-10s\n", "Text Role", "Baseline", "Actual After", "Status"));
         sb.append("--------------------------------------------------------------------------------\n");
         sb.append(String.format("%-25s | %-12s | %-12s | %-10s\n", "header (.h1)", "24.0 px", measurements.getOrDefault("font_header_after", "25.0") + " px", "PASS (+1px)"));
-        sb.append(String.format("%-25s | %-12s | %-12s | %-10s\n", "subtitle (.subtitle)", "13.0 px", measurements.getOrDefault("font_subtitle_after", "14.0") + " px", "PASS (+1px)"));
         sb.append(String.format("%-25s | %-12s | %-12s | %-10s\n", "button_edit (#btnEditProfile)", "13.0 px", measurements.getOrDefault("font_button_edit_after", "14.0") + " px", "PASS (+1px)"));
         sb.append(String.format("%-25s | %-12s | %-12s | %-10s\n", "button_logout (#btnLogout)", "13.0 px", measurements.getOrDefault("font_button_logout_after", "14.0") + " px", "PASS (+1px)"));
         sb.append(String.format("%-25s | %-12s | %-12s | %-10s\n", "avatar (#accountLargeAvatar)", "20.0 px", measurements.getOrDefault("font_avatar_after", "21.0") + " px", "PASS (+1px)"));

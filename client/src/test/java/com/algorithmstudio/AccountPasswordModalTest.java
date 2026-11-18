@@ -1151,15 +1151,17 @@ public class AccountPasswordModalTest {
 
         javafx.scene.layout.Region reference = new javafx.scene.layout.Region();
         reference.getStyleClass().add("auth-glass-card");
-        StackPane referenceRoot = new StackPane(reference);
+        javafx.scene.layout.Region workspace = new javafx.scene.layout.Region();
+        workspace.getStyleClass().add("account-workspace");
+        StackPane referenceRoot = new StackPane(reference, workspace);
         referenceRoot.getStyleClass().add("theme-" + theme);
         Scene referenceScene = new Scene(referenceRoot, 200, 120);
         referenceScene.getStylesheets().setAll(ThemeManager.getThemeStylesheets(theme));
         referenceRoot.applyCss();
         referenceRoot.layout();
-        assertEquals(reference.getBackground().getFills().size(), surface.getBackground().getFills().size());
-        for (int i = 0; i < reference.getBackground().getFills().size(); i++) {
-            assertEquals(reference.getBackground().getFills().get(i).getFill(),
+        assertEquals(workspace.getBackground().getFills().size(), surface.getBackground().getFills().size());
+        for (int i = 0; i < workspace.getBackground().getFills().size(); i++) {
+            assertEquals(workspace.getBackground().getFills().get(i).getFill(),
                     surface.getBackground().getFills().get(i).getFill());
         }
         assertEquals(reference.getBorder().getStrokes().get(0).getTopStroke(),
@@ -1168,7 +1170,7 @@ public class AccountPasswordModalTest {
     }
 
     @Test
-    void accountPopupsShareAuthGlassAndRestoreTheBackgroundOnCloseOrReplacement() throws Exception {
+    void accountPopupsMatchWorkspaceAndRestoreTheBackgroundOnCloseOrReplacement() throws Exception {
         User previousUser = AppState.getInstance().getCurrentUser();
         String previousTheme = AppState.getInstance().getCurrentTheme();
         Scene previousScene = ThemeManager.getCurrentScene();

@@ -691,8 +691,19 @@
 .cpu-workspace,
 .datasets-workspace,
 .account-workspace {
-    -fx-background-color: #FAFAFB;
     -fx-font-family: "Google Sans";
+}
+
+.graph-workspace,
+.cpu-workspace,
+.datasets-workspace,
+.account-workspace,
+.root .simulation-modal-root.auth-glass-card,
+.root .graph-sim-modal-root.auth-glass-card,
+.root .comparison-modal-root.auth-glass-card,
+.root .update-modal-surface.auth-glass-card,
+.root .password-modal-surface.auth-glass-card {
+    -fx-background-color: #FAFAFB;
 }
 
 .theme-dark .graph-workspace,
@@ -702,7 +713,12 @@
 .theme-dark.graph-workspace,
 .theme-dark.cpu-workspace,
 .theme-dark.datasets-workspace,
-.theme-dark.account-workspace {
+.theme-dark.account-workspace,
+.theme-dark .simulation-modal-root.auth-glass-card,
+.theme-dark .graph-sim-modal-root.auth-glass-card,
+.theme-dark .comparison-modal-root.auth-glass-card,
+.root.theme-dark .update-modal-surface.auth-glass-card,
+.root.theme-dark .password-modal-surface.auth-glass-card {
     -fx-background-color: -workspace-bg;
 }
 

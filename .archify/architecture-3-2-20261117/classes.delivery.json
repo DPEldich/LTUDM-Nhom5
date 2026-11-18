@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "7bffcf71-cafd-48ba-aca1-5b2fb0fb6f69",
+  "status": "current",
+  "command": "deliver",
+  "type": "class",
+  "input": "D:\\AlgoVisual\\.archify\\architecture-3-2-20261117\\classes.json",
+  "output": "D:\\AlgoVisual\\.archify\\architecture-3-2-20261117\\classes.html",
+  "specification": {
+    "sha256": "a450359db4f7738b2f3f40361ba6cf6f285de3fa56d5ae93d9f5749b0701527d",
+    "bytes": 5107
+  },
+  "artifact": {
+    "sha256": "4516ab924477abba6ae77f77a6d42ccf4b04565ac5dd8fdf979e524972a3bb9d",
+    "bytes": 827646
+  }
+}
