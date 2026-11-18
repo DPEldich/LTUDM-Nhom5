@@ -59,9 +59,3 @@ java '-Dfile.encoding=UTF-8' -cp $serverCp com.algorithmstudio.server.ServerApp 
 set-Location D:\AlgoVisual
 .\mvn.cmd -pl client javafx:run
 ```
-
-Kiểm thử: `.\mvn.cmd test`. Bộ test đầy đủ cần PostgreSQL, cấu hình local và desktop cho JavaFX.
-
-## Phạm vi
-
-Bản bàn giao phục vụ đánh giá chức năng và mã nguồn trong môi trường local. Chạy hai máy qua LAN/Internet và triển khai DevOps cần nghiệm thu riêng. Chỉ chia sẻ cấu hình `*.example`; mật khẩu, khóa và cấu hình local không thuộc bộ nộp.
