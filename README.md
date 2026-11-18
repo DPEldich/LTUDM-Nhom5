@@ -37,21 +37,6 @@ AlgoVisual/
 └── README.md                Bản đồ repo và lệnh bắt đầu
 ```
 
-Để lần theo lúc ứng dụng khởi động, mở lớp đầu vào của client hoặc server. [App.java](client/src/main/java/com/algorithmstudio/App.java) · [ServerApp.java](server/src/main/java/com/algorithmstudio/server/ServerApp.java) · [Bảng tra cứu mã nguồn](docs/BAN_GIAO.md#vị-trí-tra-cứu-mã-nguồn)
-
-## Tài liệu bàn giao
-
-| Tài liệu | Nội dung |
-| --- | --- |
-| [Bàn giao đồ án](docs/BAN_GIAO.md) | Chức năng, kiến trúc, vị trí mã nguồn và giới hạn |
-| [Tiếp nhận mã nguồn](docs/Trainer.md) | Lộ trình đọc các module và lần theo một yêu cầu từ client đến server |
-| [Cài đặt và chạy](docs/CAI_DAT_VA_CHAY.md) | Database, cấu hình, migration, khóa, server/client |
-| [Sử dụng và demo](docs/HUONG_DAN_SU_DUNG.md) | Thao tác và kịch bản đánh giá |
-| [Dữ liệu mẫu](support/sample-data/README.md) | File Graph và CPU cùng tham số để chạy demo |
-| [Kiểm chứng](docs/KIEM_CHUNG.md) | Cách kiểm thử và kết quả xác minh |
-| [Giao thức v1](docs/backend/PROTOCOL_V1.md) | Framing, mã hóa, vòng đời kết nối |
-| [Schema operation](docs/backend/OPERATION_SCHEMAS.md) | Hợp đồng request/response và quyền truy cập |
-
 ## Bắt đầu
 
 Cần JDK 17, PostgreSQL (môi trường đã dùng: 18), psql và mạng để tải Maven/dependency lần đầu. Chạy PowerShell tại gốc repo:
@@ -74,9 +59,3 @@ java '-Dfile.encoding=UTF-8' -cp $serverCp com.algorithmstudio.server.ServerApp 
 set-Location D:\AlgoVisual
 .\mvn.cmd -pl client javafx:run
 ```
-
-Kiểm thử: `.\mvn.cmd test`. Bộ test đầy đủ cần PostgreSQL, cấu hình local và desktop cho JavaFX.
-
-## Phạm vi
-
-Bản bàn giao phục vụ đánh giá chức năng và mã nguồn trong môi trường local. Chạy hai máy qua LAN/Internet và triển khai DevOps cần nghiệm thu riêng. Chỉ chia sẻ cấu hình `*.example`; mật khẩu, khóa và cấu hình local không thuộc bộ nộp.
