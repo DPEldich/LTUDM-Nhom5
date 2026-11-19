@@ -9,14 +9,14 @@
 .contributions-scroll,
 .scroll-pane.contributions-scroll,
 .workspace-frame > .scroll-pane.contributions-scroll {
-    -fx-background-color: #FAFAFB;
+    -fx-background-color: -light-blue-surface;
     -fx-background: #FAFAFB;
 }
 
 .contributions-scroll > .viewport,
 .scroll-pane.contributions-scroll > .viewport,
 .workspace-frame > .scroll-pane.contributions-scroll > .viewport {
-    -fx-background-color: #FAFAFB;
+    -fx-background-color: -light-blue-surface;
     -fx-background: #FAFAFB;
 }
 
@@ -35,7 +35,7 @@
     -ranking-silver: #F2F5FA;
     -ranking-bronze: #FFF1E8;
     -ranking-border: #DCE2EE;
-    -fx-background-color: #FAFAFB;
+    -fx-background-color: -light-blue-surface;
     -fx-background: #FAFAFB;
     -fx-padding: 20px 24px 32px 24px;
     -fx-spacing: 20px;

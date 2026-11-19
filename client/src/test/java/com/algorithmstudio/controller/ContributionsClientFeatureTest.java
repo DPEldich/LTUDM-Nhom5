@@ -71,7 +71,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * - Single full-width shared card with inline text selectors ("Yêu thích nhiều nhất" and "Sử dụng nhiều nhất").
  * - Default selected favorite; exactly one table visible and managed at any time; no blank deselection.
  * - Skellige Italic Regular for ranks and IBM Plex Sans Regular (400) for metrics.
- * - Lightmode background matching #FAFAFB on scrollPane, viewport and workspace.
+ * - Matching blue-to-white light background on scrollPane, viewport and workspace.
  * - Global btnRefreshAll and subtitle removed; single small header refresh button for active table only.
  * - Independent request epochs, query shape preservation, caching across tab switches and window resize.
  * - Visual captures across both selectors and themes at wide 1366x900 and narrow 1000x680.
@@ -1876,11 +1876,11 @@ public class ContributionsClientFeatureTest {
     }
 
     // =========================================================================
-    // 22. Focused Check: Light Mode Screen Background #FAFAFB Matching
+    // 22. Focused Check: Light Mode Screen Background Matching
     // =========================================================================
     @Test
     @Order(22)
-    @DisplayName("Focused Check: Lightmode background #FAFAFB applied to scrollPane, viewport, and workspace")
+    @DisplayName("Light mode uses the same blue-to-white gradient on scrollPane, viewport, and workspace")
     void testLightModeBackgroundMatchingRootAndViewportAndRemovedGlobalNodes() throws Exception {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/contributions.fxml"));
         Parent[] root = new Parent[1];
@@ -1909,20 +1909,11 @@ public class ContributionsClientFeatureTest {
             assertTrue(ctrl.getWorkspaceRoot().getStyleClass().contains("contributions-workspace"));
 
             // Background checks on scrollPane, viewport and workspace
-            Node viewport = ctrl.getScrollPane().lookup(".viewport");
-            assertNotNull(viewport, "Viewport must exist in scrollPane");
-
-            assertNotNull(ctrl.getWorkspaceRoot().getBackground());
-            Color wsBg = (Color) ctrl.getWorkspaceRoot().getBackground().getFills().get(0).getFill();
-            assertEquals(Color.web("#FAFAFB"), wsBg, "Workspace background must match #FAFAFB in light mode");
-
-            assertNotNull(ctrl.getScrollPane().getBackground());
-            Color spBg = (Color) ctrl.getScrollPane().getBackground().getFills().get(0).getFill();
-            assertEquals(Color.web("#FAFAFB"), spBg, "ScrollPane background must match #FAFAFB in light mode");
-
-            if (viewport instanceof Region vpReg && vpReg.getBackground() != null && !vpReg.getBackground().getFills().isEmpty()) {
-                Color vpBg = (Color) vpReg.getBackground().getFills().get(0).getFill();
-                assertEquals(Color.web("#FAFAFB"), vpBg, "Viewport background must match #FAFAFB in light mode");
+            Region viewport = assertInstanceOf(Region.class, ctrl.getScrollPane().lookup(".viewport"));
+            LinearGradient expected = LinearGradient.valueOf(
+                    "linear-gradient(to right, #F6FAFF 0%, #F8FBFF 30%, #FAFCFF 50%, #FCFDFF 70%, #FFFFFF 100%)");
+            for (Region region : List.of(ctrl.getWorkspaceRoot(), ctrl.getScrollPane(), viewport)) {
+                assertEquals(expected, region.getBackground().getFills().get(0).getFill());
             }
         });
     }

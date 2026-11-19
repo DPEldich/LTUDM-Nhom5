@@ -23,6 +23,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.Paint;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
@@ -345,7 +346,7 @@ public class AccountUi01Test {
                 Labeled btnEdit = (Labeled) root.lookup("#btnEditProfile");
                 Labeled btnLogout = (Labeled) root.lookup("#btnLogout");
 
-                String wsBg = getBackgroundHex(workspace);
+                Paint wsBg = workspace.getBackground().getFills().get(0).getFill();
                 String sfBg = getBackgroundHex(surface);
                 String avBg = getBackgroundHex(avatarBox);
                 String avFg = getTextFillHex(avatarText);
@@ -355,7 +356,8 @@ public class AccountUi01Test {
                 String beFg = getTextFillHex(btnEdit);
                 String blFg = getTextFillHex(btnLogout);
 
-                assertEquals("#fafafb", wsBg.toLowerCase(), "Light workspace background stays #FAFAFB");
+                assertEquals(LinearGradient.valueOf("linear-gradient(to right, #F6FAFF 0%, #F8FBFF 30%, #FAFCFF 50%, #FCFDFF 70%, #FFFFFF 100%)"),
+                        wsBg, "Light workspace uses the blue-to-white dataset gradient");
                 assertEquals("#f6f8fc", sfBg.toLowerCase(), "Light surface background stays #F6F8FC");
                 assertEquals("#5a6399", avBg.toLowerCase(), "Light avatar background must be #5A6399");
                 assertEquals("#ffffff", avFg.toLowerCase(), "Light avatar text must be #FFFFFF");
@@ -365,7 +367,7 @@ public class AccountUi01Test {
                 assertTrue("#5a6399".equalsIgnoreCase(beFg) || "#1a7f37".equalsIgnoreCase(beFg), "Light edit button text must be #5A6399 or #1A7F37");
                 assertEquals("#ffffff", blFg.toLowerCase(), "Light logout button text must be #FFFFFF");
 
-                measurements.put("color_light_workspace_bg", wsBg);
+                measurements.put("color_light_workspace_bg", wsBg.toString());
                 measurements.put("color_light_surface_bg", sfBg);
                 measurements.put("color_light_main_fg", nmFg);
 

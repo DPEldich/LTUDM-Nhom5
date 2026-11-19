@@ -4,11 +4,13 @@ Thư mục này chứa toàn bộ các bộ dữ liệu mẫu nạp vào hệ th
 
 Hỗ trợ nạp trực tiếp trên giao diện Client: Chọn **Nhập dữ liệu** $\rightarrow$ **Từ file** $\rightarrow$ Chọn file $\rightarrow$ **Kiểm tra** $\rightarrow$ **Áp dụng & chạy**.
 
+Các file lập lịch nằm trong [`cpu/`](cpu/), các file đồ thị nằm trong [`graph/`](graph/). Mỗi nhóm giữ nguyên tên file và định dạng gốc. Bộ `cpu.*` gồm 6 tiến trình, là ví dụ bổ sung khác với `cpu-01.*`. Ba file `grp.*` trùng hoàn toàn với `graph-01.*` đã được chuyển vào `archive/backups/sample-aliases/` để thư mục demo không lặp dữ liệu.
+
 ---
 
 ## 1. Dữ liệu Đồ thị có hướng hỗn hợp thực tế — Directed Graph Datasets (10 Bộ × 3 Định dạng: JSON, XML, TXT)
 
-Tất cả các bộ đồ thị (từ `graph-01` đến `graph-10` và `grp.*`) đều được thiết kế theo mô hình **Đồ thị có hướng thực tế**:
+Tất cả các bộ đồ thị (từ `graph-01` đến `graph-10`) đều được thiết kế theo mô hình **Đồ thị có hướng thực tế**:
 1. **Đường 2 chiều có trọng số khác nhau:** Chiều xuôi và chiều ngược có chi phí/thời gian khác nhau (ví dụ: lên dốc vs xuống dốc, ngược gió vs xuôi gió: $A \xrightarrow{4} B$ và $B \xrightarrow{2} A$).
 2. **Đường 2 chiều có trọng số bằng nhau:** Hai chiều đối xứng, bằng phẳng ($C \xrightarrow{3} D$ và $D \xrightarrow{3} C$).
 3. **Đường 1 chiều:** Chỉ cho phép di chuyển một chiều duy nhất.
@@ -17,7 +19,7 @@ Tất cả các bộ đồ thị (từ `graph-01` đến `graph-10` và `grp.*`)
 
 | Bộ dữ liệu | Mô tả mô hình đồ thị có hướng | Số đỉnh | Nguồn $\rightarrow$ Đích | Định dạng có sẵn |
 | :--- | :--- | :---: | :---: | :--- |
-| **graph-01** (hoặc `grp`) | Mạng dòng chảy phân tầng 20 đỉnh (Layered Flow Network) | 20 | A $\rightarrow$ T | `graph-01.JSON`, `graph-01.xml`, `graph-01.txt` |
+| **graph-01** | Mạng dòng chảy phân tầng 20 đỉnh (Layered Flow Network) | 20 | A $\rightarrow$ T | `graph-01.JSON`, `graph-01.xml`, `graph-01.txt` |
 | **graph-02** | Mô hình 2 cụm trung tâm vệ tinh (Dual-Hub Clustered) | 12 | S1 $\rightarrow$ S10 | `graph-02.JSON`, `graph-02.xml`, `graph-02.txt` |
 | **graph-03** | Mạng lưới ô cờ $3 \times 4$ kèm đường chéo (Grid Lattice) | 12 | A1 $\rightarrow$ C4 | `graph-03.JSON`, `graph-03.xml`, `graph-03.txt` |
 | **graph-04** | Đồ thị vòng tròn có hợp âm xuyên tâm (Chordable Ring) | 10 | N0 $\rightarrow$ N5 | `graph-04.JSON`, `graph-04.xml`, `graph-04.txt` |
@@ -36,7 +38,7 @@ Mỗi bộ dữ liệu gồm từ 4 đến 10 tiến trình với đầy đủ 4
 
 | Bộ dữ liệu | Kịch bản / Mục tiêu kiểm nghiệm | Số tiến trình | Định dạng có sẵn |
 | :--- | :--- | :---: | :--- |
-| **cpu-01** (hoặc `cpu`) | Chuẩn cơ bản đối sánh đa thuật toán (Baseline SGK) | 5 | `cpu-01.JSON`, `.xml`, `.txt`, `.csv` |
+| **cpu-01** | Chuẩn cơ bản đối sánh đa thuật toán (Baseline SGK) | 5 | `cpu-01.JSON`, `.xml`, `.txt`, `.csv` |
 | **cpu-02** | Đồng loạt đến tại $t = 0$ (Khử biến số arrival time) | 5 | `cpu-02.JSON`, `.xml`, `.txt`, `.csv` |
 | **cpu-03** | Khoảng lặng CPU tạo trạng thái rảnh rỗi (`IDLE` gaps) | 4 | `cpu-03.JSON`, `.xml`, `.txt`, `.csv` |
 | **cpu-04** | Hiệu ứng đoàn tàu (Convoy Effect — $P1$ burst 25) | 5 | `cpu-04.JSON`, `.xml`, `.txt`, `.csv` |
@@ -54,10 +56,12 @@ Mỗi bộ dữ liệu gồm từ 4 đến 10 tiến trình với đầy đủ 4
 Để hiển thị toàn bộ 20 bộ dữ liệu mẫu trong tab **Bộ dữ liệu** (Kho dữ liệu giải thuật) của ứng dụng với huy hiệu **`Hệ thống`**:
 
 ### Thực thi file SQL
-Mở file [`support/sample-data/seed_sample_datasets.sql`](seed_sample_datasets.sql) và thực thi trong **pgAdmin**, **DBeaver** hoặc dòng lệnh `psql` từ thư mục gốc của dự án:
+Mở file [`data/samples/seed_sample_datasets.sql`](seed_sample_datasets.sql) và thực thi trong **pgAdmin**, **DBeaver** hoặc dòng lệnh `psql` từ thư mục gốc của dự án, sau khi hoàn tất migration:
 ```bash
-psql -h 127.0.0.1 -U algovisual_app -d algovisual -f support/sample-data/seed_sample_datasets.sql
+psql -h 127.0.0.1 -U algovisual_app -d algovisual -f data/samples/seed_sample_datasets.sql
 ```
+
+Script này xóa các dataset hệ thống hiện có (`owner_id IS NULL`) rồi nạp lại 20 bộ mẫu. Chỉ chạy khi chủ động muốn thay thế dữ liệu mẫu; việc nhập file trên giao diện không cần chạy script này.
 
 ### Cơ chế hoạt động trong hệ thống
 - Các bộ dữ liệu được lưu vào bảng `datasets` với `owner_id = NULL` và `visibility = 'PUBLIC'`.

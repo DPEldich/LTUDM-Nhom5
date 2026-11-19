@@ -60,7 +60,6 @@ tmp/
 *.iml
 *.iws
 *.ipr
-out/
 
 # Eclipse
 .project
@@ -97,3 +96,7 @@ nb-configuration.xml
 ehthumbs.db
 Thumbs.db
 desktop.ini
+
+# Office/editor lock files created while editing the report
+~$*
+.~lock.*#

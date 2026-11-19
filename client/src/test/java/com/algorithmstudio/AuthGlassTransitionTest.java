@@ -4,6 +4,7 @@ import com.algorithmstudio.controller.LoginController;
 import com.algorithmstudio.util.ThemeManager;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
+import javafx.css.PseudoClass;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -11,6 +12,8 @@ import javafx.scene.Scene;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Button;
 import javafx.scene.layout.Region;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.RadialGradient;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import org.junit.jupiter.api.BeforeAll;
@@ -90,7 +93,17 @@ class AuthGlassTransitionTest {
         assertEquals(javafx.scene.text.Font.getDefault().getFamily(), selected.getFont().getFamily());
     }
 
-    @Test void submitButtonsShareFormFontAndAnimateHoverColors() throws Exception {
+    private static void assertGlassFill(Button button) {
+        button.applyCss();
+        var fills = button.getBackground().getFills();
+        assertEquals(2, fills.size());
+        Color tint = assertInstanceOf(Color.class, fills.get(0).getFill());
+        assertTrue(tint.getOpacity() > 0 && tint.getOpacity() < 1);
+        assertInstanceOf(RadialGradient.class, fills.get(1).getFill());
+        assertNull(button.getEffect());
+    }
+
+    @Test void submitButtonsShareTranslucentGlassWithoutShadows() throws Exception {
         LoginController[] controller = new LoginController[1];
         Parent root = fx(() -> {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/algorithmstudio/view/login.fxml"));
@@ -102,26 +115,22 @@ class AuthGlassTransitionTest {
             return loaded;
         });
         try {
-            for (String id : List.of("#btnSubmitLogin", "#btnSubmitRegister")) {
-                Button button = fx(() -> {
+            fx(() -> {
+                assertNull(root.lookup("#lblBrandTitle").getEffect());
+                for (String id : List.of("#btnSubmitLogin", "#btnSubmitRegister")) {
                     Button submit = (Button) root.lookup(id);
                     assertEquals(controller[0].getLoginUsername().getFont().getFamily(), submit.getFont().getFamily());
                     assertTrue(submit.getFont().getStyle().contains("Bold"));
-                    submit.fireEvent(new javafx.scene.input.MouseEvent(javafx.scene.input.MouseEvent.MOUSE_ENTERED,
-                            0, 0, 0, 0, javafx.scene.input.MouseButton.NONE, 0,
-                            false, false, false, false, false, false, false, false, false, false, null));
-                    assertTrue(submit.isHover());
-                    return submit;
-                });
-                settle(100);
-                String intermediate = fx(button::getStyle);
-                assertFalse(intermediate.isBlank(), "Hover begins interpolating the colors");
-                settle(220);
-                String finished = fx(button::getStyle);
-                assertNotEquals(intermediate, finished, "Colors change gradually instead of jumping on hover");
-                assertTrue(finished.contains(javafx.scene.paint.Color.web("#27FFE6").toString().replace("0x", "#")));
-                assertTrue(finished.contains(javafx.scene.paint.Color.WHITE.toString().replace("0x", "#")));
-            }
+                    assertGlassFill(submit);
+                    for (String state : List.of("hover", "pressed", "armed", "focused")) {
+                        PseudoClass pseudoClass = PseudoClass.getPseudoClass(state);
+                        submit.pseudoClassStateChanged(pseudoClass, true);
+                        assertGlassFill(submit);
+                        submit.pseudoClassStateChanged(pseudoClass, false);
+                    }
+                }
+                return null;
+            });
         } finally {
             fx(() -> { controller[0].dispose(); return null; });
         }

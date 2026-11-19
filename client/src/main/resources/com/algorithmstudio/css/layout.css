@@ -697,7 +697,10 @@
 .graph-workspace,
 .cpu-workspace,
 .datasets-workspace,
-.account-workspace,
+.account-workspace {
+    -fx-background-color: -light-blue-surface;
+}
+
 .root .simulation-modal-root.auth-glass-card,
 .root .graph-sim-modal-root.auth-glass-card,
 .root .comparison-modal-root.auth-glass-card,

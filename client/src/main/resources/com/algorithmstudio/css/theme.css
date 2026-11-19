@@ -18,6 +18,7 @@
     -color-bg-control-hover:   #3C3C40; /* Nền khi hover control */
     -color-bg-control-pressed: #28282B; /* Nền khi pressed control */
     -color-bg-selection:       #0E639C; /* Nền selection trong bảng / danh sách */
+    -light-blue-surface:       linear-gradient(to right, #F6FAFF 0%, #F8FBFF 30%, #FAFCFF 50%, #FCFDFF 70%, #FFFFFF 100%);
 
     /* -------------------------------------------------------------------------
        2. Separator, Border & Focus System

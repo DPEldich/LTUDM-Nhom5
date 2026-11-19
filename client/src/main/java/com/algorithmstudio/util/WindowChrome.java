@@ -55,11 +55,12 @@ public final class WindowChrome {
         root.setClip(clip);
         updateCorners();
 
-        Button close = control("windowCloseButton", "Đóng cửa sổ", "×", "#F58F8A");
+        boolean authView = root.lookup(".auth-view") != null;
+        Button close = control("windowCloseButton", "Đóng cửa sổ", "×", authView ? "#EAA6A3" : "#F58F8A");
         close.setOnAction(event -> Event.fireEvent(stage, new WindowEvent(stage, WindowEvent.WINDOW_CLOSE_REQUEST)));
-        Button minimize = control("windowMinimizeButton", "Thu nhỏ cửa sổ", "−", "#F4CE78");
+        Button minimize = control("windowMinimizeButton", "Thu nhỏ cửa sổ", "−", authView ? "#EBD39B" : "#F4CE78");
         minimize.setOnAction(event -> stage.setIconified(true));
-        Button maximize = control("windowMaximizeButton", "Phóng to hoặc khôi phục cửa sổ", "+", "#82D58F");
+        Button maximize = control("windowMaximizeButton", "Phóng to hoặc khôi phục cửa sổ", "+", authView ? "#A4D5AE" : "#82D58F");
         maximize.disableProperty().bind(stage.resizableProperty().not());
         maximize.setOnAction(event -> stage.setMaximized(!stage.isMaximized()));
         HBox controls = new HBox(close, minimize, maximize);

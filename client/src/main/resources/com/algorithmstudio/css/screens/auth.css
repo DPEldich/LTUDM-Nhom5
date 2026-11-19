@@ -318,7 +318,7 @@
 
 .auth-root.auth-lavender-root {
     -fx-background-color: #2b1f42;
-    -fx-background-image: url("/com/algorithmstudio/images/A1.png");
+    -fx-background-image: url("/com/algorithmstudio/images/office.png");
     -fx-background-position: center center;
     -fx-background-repeat: no-repeat;
     -fx-background-size: cover;
@@ -396,15 +396,13 @@
     -fx-font-family: "Google Sans";
     -fx-font-size: 28px;
     -fx-font-weight: bold;
-    -fx-text-fill: #341c55;
+    -fx-text-fill: white;
     -fx-alignment: CENTER_LEFT;
-    -fx-effect: dropshadow(gaussian, rgba(255, 255, 255, 0.4), 2, 0.2, 0, 1);
 }
 
 .theme-dark .auth-lavender-brand-title,
 .theme-dark.auth-root .auth-lavender-brand-title {
     -fx-text-fill: #f4eeff;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.65), 4, 0.3, 0, 2);
 }
 
 /* System typography and a sliding selection surface, matching the 16px field corners. */
@@ -774,11 +772,9 @@
 }
 
 .auth-lavender-panel .lavender-btn-primary {
-    -auth-button-start: #00EDDC;
-    -auth-button-end: #FFFFFF;
-    -fx-background-color:
-        linear-gradient(to right, -auth-button-start, -auth-button-end),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.04) 52%, rgba(255, 255, 255, 0.08));
+    -auth-submit-glass-tint: rgba(246, 250, 255, 0.52);
+    -fx-background-color: -auth-submit-glass-tint,
+        radial-gradient(center 22% 0%, radius 110%, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.10) 80%);
     -fx-background-insets: 0, 1;
     -fx-text-fill: #163650;
     -fx-font-family: "Google Sans";
@@ -788,20 +784,24 @@
     -fx-min-height: 48px;
     -fx-max-height: 48px;
     -fx-padding: 0 42px;
-    -fx-background-radius: 24px;
+    -fx-background-radius: 24px, 23px;
     -fx-border-radius: 24px;
-    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.76), rgba(193, 245, 255, 0.24) 55%, rgba(191, 255, 245, 0.48));
+    -fx-border-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.90), rgba(220, 232, 255, 0.44));
     -fx-border-width: 1px;
     -fx-cursor: hand;
-    -fx-effect: dropshadow(gaussian, rgba(5, 30, 65, 0.38), 18, 0.12, 0, 6);
+    -fx-effect: null;
     -fx-alignment: CENTER;
 }
 
 .auth-lavender-panel .lavender-btn-primary:hover {
-    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.94), rgba(201, 255, 250, 0.58));
-    -fx-border-width: 1px;
-    -fx-border-radius: 24px;
-    -fx-effect: dropshadow(gaussian, rgba(66, 197, 228, 0.38), 22, 0.16, 0, 6);
+    -auth-submit-glass-tint: rgba(246, 250, 255, 0.64);
+    -fx-border-color: linear-gradient(to bottom, white, rgba(230, 240, 255, 0.62));
+}
+
+.auth-lavender-panel .lavender-btn-primary:pressed,
+.auth-lavender-panel .lavender-btn-primary:armed {
+    -auth-submit-glass-tint: rgba(228, 240, 255, 0.52);
+    -fx-border-color: rgba(204, 222, 249, 0.85);
 }
 
 .auth-lavender-panel .lavender-btn-primary .text {
@@ -819,15 +819,6 @@
     -fx-border-color: #C3F7FF;
     -fx-border-width: 2px;
     -fx-border-radius: 24px;
-}
-
-.auth-lavender-panel .lavender-btn-primary:pressed,
-.auth-lavender-panel .lavender-btn-primary:armed {
-    -fx-background-color:
-        linear-gradient(to right, derive(-auth-button-start, -8%), derive(-auth-button-end, -8%)),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.14), transparent);
-    -fx-text-fill: #163650;
-    -fx-effect: dropshadow(gaussian, rgba(5, 30, 65, 0.30), 8, 0.12, 0, 2);
 }
 
 /* Inline & general errors */
@@ -904,7 +895,7 @@
     -fx-pref-height: 44px;
     -fx-min-height: 44px;
     -fx-max-height: 44px;
-    -fx-background-radius: 22px;
+    -fx-background-radius: 22px, 21px;
     -fx-border-radius: 22px;
     -fx-padding: 0 36px;
     -fx-font-size: 14.5px;

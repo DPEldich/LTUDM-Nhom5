@@ -1,6 +1,6 @@
 -- ==============================================================================
 -- AlgoVisual: Nạp toàn bộ dữ liệu mẫu (System Seed Datasets)
--- Nối trực tiếp 10 bộ Đồ thị có hướng và 10 bộ Lập lịch CPU từ support/sample-data/
+-- Nối trực tiếp 10 bộ Đồ thị có hướng và 10 bộ Lập lịch CPU từ data/samples/
 -- vào bảng datasets với owner_id = NULL (Hệ thống) và visibility = 'PUBLIC'
 -- ==============================================================================
 

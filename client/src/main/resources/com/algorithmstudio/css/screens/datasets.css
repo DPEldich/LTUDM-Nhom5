@@ -318,7 +318,7 @@
 /* 6.0. Pastel Multi-Stop Horizontal Gradients per Dataset Type */
 /* GRAPH: Left half tinted soft pastel blue, right half white (light) / near-black theme neutral (dark) */
 .datasets-workspace .dataset-row.dataset-row-graph {
-    -fx-background-color: linear-gradient(to right, #EBF3FC 0%, #EDF4FD 30%, #F5F8FE 50%, #FAFCFF 70%, #FFFFFF 100%);
+    -fx-background-color: -light-blue-surface;
     -fx-background-radius: 10px;
     -fx-border-radius: 10px;
     -fx-border-color: #CBD2DE;
@@ -332,7 +332,7 @@
 }
 
 .datasets-workspace .dataset-row.dataset-row-graph:hover {
-    -fx-background-color: linear-gradient(to right, #E2EEFB 0%, #E7F2FC 30%, #EFF5FD 50%, #F7FAFE 70%, #F8FAFD 100%);
+    -fx-background-color: linear-gradient(to right, #F0F6FD 0%, #F3F8FE 30%, #F7FAFF 50%, #FAFCFF 70%, #FCFDFF 100%);
     -fx-border-color: #CBD2DE;
 }
 
@@ -343,7 +343,7 @@
 }
 
 .datasets-workspace .dataset-row.dataset-row-graph:pressed {
-    -fx-background-color: linear-gradient(to right, #D8E7F9 0%, #DEECF9 30%, #E9F1FB 50%, #F1F5FA 70%, #E6EDF6 100%);
+    -fx-background-color: linear-gradient(to right, #EAF2FB 0%, #EDF4FC 30%, #F2F7FD 50%, #F6F9FE 70%, #FAFCFF 100%);
 }
 
 .root.theme-dark .datasets-workspace .dataset-row.dataset-row-graph:pressed,
@@ -366,7 +366,7 @@
 
 /* CPU: Left half tinted soft pastel green, right half white (light) / near-black theme neutral (dark) */
 .datasets-workspace .dataset-row.dataset-row-cpu {
-    -fx-background-color: linear-gradient(to right, #EAF6ED 0%, #EDF8F0 30%, #F4F9F5 50%, #FAFCFA 70%, #FFFFFF 100%);
+    -fx-background-color: linear-gradient(to right, #F5FBF7 0%, #F7FCF9 30%, #FAFDFA 50%, #FCFEFC 70%, #FFFFFF 100%);
     -fx-background-radius: 10px;
     -fx-border-radius: 10px;
     -fx-border-color: #CBD2DE;
@@ -380,7 +380,7 @@
 }
 
 .datasets-workspace .dataset-row.dataset-row-cpu:hover {
-    -fx-background-color: linear-gradient(to right, #E0F2E5 0%, #E6F5EA 30%, #EEF7F1 50%, #F6FAF7 70%, #F8FAFD 100%);
+    -fx-background-color: linear-gradient(to right, #EEF8F1 0%, #F2FAF4 30%, #F6FBF7 50%, #F9FDFA 70%, #FCFEFD 100%);
     -fx-border-color: #CBD2DE;
 }
 
@@ -391,7 +391,7 @@
 }
 
 .datasets-workspace .dataset-row.dataset-row-cpu:pressed {
-    -fx-background-color: linear-gradient(to right, #D6EDDC 0%, #DCF1E2 30%, #E7F4EB 50%, #EFF6F1 70%, #E6EDF6 100%);
+    -fx-background-color: linear-gradient(to right, #E8F5EC 0%, #EDF7F0 30%, #F2F9F4 50%, #F6FBF8 70%, #FBFDFC 100%);
 }
 
 .root.theme-dark .datasets-workspace .dataset-row.dataset-row-cpu:pressed,
@@ -420,7 +420,7 @@
     -fx-pref-height: 40px;
     -fx-max-width: 40px;
     -fx-max-height: 40px;
-    -fx-background-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.22), rgba(90, 99, 153, 0.16) 45%, rgba(69, 79, 135, 0.26));
+    -fx-background-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.22), rgba(90, 99, 153, 0.07) 45%, rgba(69, 79, 135, 0.12));
     -fx-background-radius: 8px;
     -fx-border-radius: 8px;
     -fx-border-color: transparent;
@@ -1191,10 +1191,10 @@
 .datasets-workspace .dataset-btn-star.dataset-btn-star-active {
     -fx-font-family: "IBM Plex Sans";
     -fx-font-weight: normal;
-    -fx-background-color: linear-gradient(to bottom, rgba(220, 252, 231, 0.85), rgba(187, 247, 208, 0.65));
-    -fx-border-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.95), rgba(74, 222, 128, 0.70));
+    -fx-background-color: linear-gradient(to bottom, #FAFEFB, #EFF9F2);
+    -fx-border-color: linear-gradient(to bottom, #FFFFFF, #C9E6D2);
     -fx-border-width: 1px;
-    -fx-effect: dropshadow(gaussian, rgba(34, 197, 94, 0.20), 4, 0.1, 0, 1);
+    -fx-effect: dropshadow(gaussian, rgba(34, 117, 68, 0.12), 4, 0.1, 0, 1);
     -fx-text-fill: #166534;
 }
 
@@ -1209,8 +1209,8 @@
 }
 
 .datasets-workspace .dataset-btn-star.dataset-btn-star-active:hover {
-    -fx-background-color: linear-gradient(to bottom, rgba(187, 247, 208, 0.95), rgba(134, 239, 172, 0.80));
-    -fx-border-color: #16A34A;
+    -fx-background-color: linear-gradient(to bottom, #F4FBF6, #E8F5EC);
+    -fx-border-color: #A6CFB3;
 }
 
 .root.theme-dark .datasets-workspace .dataset-btn-star.dataset-btn-star-active:hover,
@@ -1428,8 +1428,8 @@
 }
 
 .datasets-workspace .icon-star-filled .icon-svg {
-    -fx-fill: #22C55E;
-    -fx-stroke: #16A34A;
+    -fx-fill: #8BC49E;
+    -fx-stroke: #368251;
     -fx-stroke-width: 1.5px;
 }
 
