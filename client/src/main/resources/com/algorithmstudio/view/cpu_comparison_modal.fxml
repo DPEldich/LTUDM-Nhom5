@@ -13,7 +13,7 @@
     </HBox>
 
     <!-- 2. CONTENT AREA (STACKPANE: LOADING / ERROR / READY) -->
-    <StackPane fx:id="contentStack" minHeight="0" VBox.vgrow="ALWAYS">
+    <StackPane fx:id="contentStack" minWidth="0" minHeight="0" VBox.vgrow="ALWAYS">
         <!-- 2A. Loading View -->
         <VBox fx:id="loadingView" styleClass="comparison-state-view" alignment="CENTER" spacing="16">
             <ProgressIndicator fx:id="progressIndicator" prefWidth="48" prefHeight="48" />
@@ -32,8 +32,8 @@
         </VBox>
 
         <!-- 2C. Ready Scrollable View -->
-        <ScrollPane fx:id="readyScrollPane" styleClass="comparison-scroll-pane" fitToWidth="true" fitToHeight="false" hbarPolicy="NEVER" minHeight="0" visible="false" managed="false">
-            <VBox fx:id="readyContent" styleClass="comparison-body" spacing="16">
+        <ScrollPane fx:id="readyScrollPane" styleClass="comparison-scroll-pane" fitToWidth="true" fitToHeight="false" hbarPolicy="NEVER" minWidth="0" minHeight="0" visible="false" managed="false">
+            <VBox fx:id="readyContent" styleClass="comparison-body" spacing="16" minWidth="0">
                 <!-- Cards Container (Switches between HBox when >= 900 and VBox when < 900) -->
                 <VBox fx:id="cardsContainer" spacing="16" styleClass="comparison-cards-container">
                     <!-- Avg WT Card -->
@@ -57,10 +57,10 @@
 
                 <!-- Ranked Table Section -->
                 <VBox styleClass="comparison-table-section" spacing="8">
-                    <HBox alignment="CENTER_LEFT" spacing="8">
+                    <FlowPane alignment="CENTER_LEFT" hgap="8" vgap="4">
                         <Label text="Xếp hạng theo thời gian chờ" styleClass="comparison-section-title" />
                         <Label text="(Xếp theo Thời gian chờ tăng dần • Chuẩn xếp hạng 1, 1, 3)" styleClass="comparison-section-subtitle" />
-                    </HBox>
+                    </FlowPane>
                     <TableView fx:id="tableComparison" styleClass="comparison-table" prefHeight="297" minHeight="297" maxHeight="299"
                                accessibleText="Bảng xếp hạng 6 thuật toán lập lịch CPU">
                         <columns>

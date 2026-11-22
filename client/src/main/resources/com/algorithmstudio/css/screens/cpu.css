@@ -782,3 +782,196 @@
 .theme-dark .cpu-workspace .gantt-time-tick {
     -fx-text-fill: #A4ACC8;
 }
+
+/* -----------------------------------------------------------------------------
+   9. Gantt Right-Edge Glass Navigation Button (CPU-GANTT-NEXT-01)
+   ----------------------------------------------------------------------------- */
+.gantt-viewport-row {
+    -fx-background-color: transparent;
+}
+
+.gantt-nav-rail {
+    -fx-background-color: transparent;
+}
+
+.gantt-nav-btn-slot {
+    -fx-background-color: transparent;
+}
+
+.gantt-next-btn,
+.cpu-workspace .gantt-container .gantt-next-btn {
+    -fx-min-width: 32px;
+    -fx-pref-width: 32px;
+    -fx-max-width: 32px;
+    -fx-min-height: 32px;
+    -fx-pref-height: 32px;
+    -fx-max-height: 32px;
+    -fx-padding: 0;
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(255, 255, 255, 0.78), rgba(232, 238, 250, 0.56)),
+        radial-gradient(center 18% 0%, radius 95%, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.04) 78%);
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 16px, 15px;
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.96), rgba(112, 126, 168, 0.42));
+    -fx-border-radius: 16px;
+    -fx-border-width: 1px;
+    -fx-effect: dropshadow(gaussian, rgba(58, 72, 122, 0.12), 8, 0.08, 0, 2);
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
+}
+
+.gantt-next-btn .icon-svg,
+.cpu-workspace .gantt-container .gantt-next-btn .icon-svg {
+    -fx-stroke: #5A6399;
+    -fx-stroke-width: 2px;
+}
+
+.gantt-next-btn:hover,
+.cpu-workspace .gantt-container .gantt-next-btn:hover {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(255, 255, 255, 0.92), rgba(226, 234, 248, 0.72)),
+        radial-gradient(center 18% 0%, radius 95%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.08) 80%);
+    -fx-border-color: #808BB2;
+    -fx-effect: dropshadow(gaussian, rgba(58, 72, 122, 0.18), 10, 0.10, 0, 2);
+}
+
+.gantt-next-btn:hover .icon-svg,
+.cpu-workspace .gantt-container .gantt-next-btn:hover .icon-svg {
+    -fx-stroke: #343958;
+}
+
+.gantt-next-btn:pressed,
+.gantt-next-btn:armed,
+.cpu-workspace .gantt-container .gantt-next-btn:pressed,
+.cpu-workspace .gantt-container .gantt-next-btn:armed {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(226, 232, 246, 0.78), rgba(242, 246, 255, 0.64)),
+        radial-gradient(center 20% 0%, radius 95%, rgba(255, 255, 255, 0.42), transparent);
+    -fx-border-color: #5A6399;
+    -fx-effect: dropshadow(gaussian, rgba(58, 72, 122, 0.08), 4, 0.05, 0, 1);
+}
+
+.gantt-next-btn:pressed .icon-svg,
+.gantt-next-btn:armed .icon-svg,
+.cpu-workspace .gantt-container .gantt-next-btn:pressed .icon-svg,
+.cpu-workspace .gantt-container .gantt-next-btn:armed .icon-svg {
+    -fx-stroke: #2C3352;
+}
+
+.gantt-next-btn:focused,
+.cpu-workspace .gantt-container .gantt-next-btn:focused {
+    -fx-border-color: #5A6399;
+    -fx-border-width: 1px;
+    -fx-effect: dropshadow(gaussian, rgba(90, 99, 153, 0.34), 6, 0.32, 0, 0);
+}
+
+.gantt-next-btn:disabled,
+.cpu-workspace .gantt-container .gantt-next-btn:disabled {
+    -fx-opacity: 0.44;
+    -fx-cursor: default;
+    -fx-effect: null;
+}
+
+.gantt-next-btn:disabled .icon-svg,
+.cpu-workspace .gantt-container .gantt-next-btn:disabled .icon-svg {
+    -fx-stroke: #8C95B8;
+}
+
+/* Dark Theme Glass States */
+.root.theme-dark .gantt-next-btn,
+.theme-dark .gantt-next-btn,
+.root.theme-dark .cpu-workspace .gantt-container .gantt-next-btn,
+.theme-dark .cpu-workspace .gantt-container .gantt-next-btn,
+.theme-dark.cpu-workspace .gantt-container .gantt-next-btn {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(164, 180, 240, 0.18), rgba(92, 108, 178, 0.10)),
+        radial-gradient(center 18% 0%, radius 95%, rgba(224, 234, 255, 0.18), rgba(224, 234, 255, 0.02) 78%);
+    -fx-border-color: linear-gradient(to bottom right, rgba(214, 226, 255, 0.46), rgba(130, 146, 206, 0.22));
+    -fx-effect: dropshadow(gaussian, rgba(0, 4, 24, 0.34), 8, 0.08, 0, 2);
+}
+
+.root.theme-dark .gantt-next-btn .icon-svg,
+.theme-dark .gantt-next-btn .icon-svg,
+.root.theme-dark .cpu-workspace .gantt-container .gantt-next-btn .icon-svg,
+.theme-dark .cpu-workspace .gantt-container .gantt-next-btn .icon-svg,
+.theme-dark.cpu-workspace .gantt-container .gantt-next-btn .icon-svg {
+    -fx-stroke: #B6BCD4;
+}
+
+.root.theme-dark .gantt-next-btn:hover,
+.theme-dark .gantt-next-btn:hover,
+.root.theme-dark .cpu-workspace .gantt-container .gantt-next-btn:hover,
+.theme-dark .cpu-workspace .gantt-container .gantt-next-btn:hover,
+.theme-dark.cpu-workspace .gantt-container .gantt-next-btn:hover {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(180, 196, 250, 0.28), rgba(114, 132, 202, 0.16)),
+        radial-gradient(center 18% 0%, radius 95%, rgba(235, 242, 255, 0.26), rgba(235, 242, 255, 0.04) 80%);
+    -fx-border-color: #828EBC;
+    -fx-effect: dropshadow(gaussian, rgba(121, 134, 203, 0.24), 10, 0.10, 0, 2);
+}
+
+.root.theme-dark .gantt-next-btn:hover .icon-svg,
+.theme-dark .gantt-next-btn:hover .icon-svg,
+.root.theme-dark .cpu-workspace .gantt-container .gantt-next-btn:hover .icon-svg,
+.theme-dark .cpu-workspace .gantt-container .gantt-next-btn:hover .icon-svg,
+.theme-dark.cpu-workspace .gantt-container .gantt-next-btn:hover .icon-svg {
+    -fx-stroke: #FFFFFF;
+}
+
+.root.theme-dark .gantt-next-btn:pressed,
+.root.theme-dark .gantt-next-btn:armed,
+.theme-dark .gantt-next-btn:pressed,
+.theme-dark .gantt-next-btn:armed,
+.root.theme-dark .cpu-workspace .gantt-container .gantt-next-btn:pressed,
+.root.theme-dark .cpu-workspace .gantt-container .gantt-next-btn:armed,
+.theme-dark .cpu-workspace .gantt-container .gantt-next-btn:pressed,
+.theme-dark .cpu-workspace .gantt-container .gantt-next-btn:armed,
+.theme-dark.cpu-workspace .gantt-container .gantt-next-btn:pressed,
+.theme-dark.cpu-workspace .gantt-container .gantt-next-btn:armed {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(114, 132, 202, 0.20), rgba(66, 80, 144, 0.14)),
+        radial-gradient(center 20% 0%, radius 95%, rgba(214, 226, 255, 0.12), transparent);
+    -fx-border-color: #9BA8E2;
+    -fx-effect: dropshadow(gaussian, rgba(0, 4, 24, 0.24), 4, 0.05, 0, 1);
+}
+
+.root.theme-dark .gantt-next-btn:pressed .icon-svg,
+.root.theme-dark .gantt-next-btn:armed .icon-svg,
+.theme-dark .gantt-next-btn:pressed .icon-svg,
+.theme-dark .gantt-next-btn:armed .icon-svg,
+.root.theme-dark .cpu-workspace .gantt-container .gantt-next-btn:pressed .icon-svg,
+.root.theme-dark .cpu-workspace .gantt-container .gantt-next-btn:armed .icon-svg,
+.theme-dark .cpu-workspace .gantt-container .gantt-next-btn:pressed .icon-svg,
+.theme-dark .cpu-workspace .gantt-container .gantt-next-btn:armed .icon-svg,
+.theme-dark.cpu-workspace .gantt-container .gantt-next-btn:pressed .icon-svg,
+.theme-dark.cpu-workspace .gantt-container .gantt-next-btn:armed .icon-svg {
+    -fx-stroke: #DCE2FF;
+}
+
+.root.theme-dark .gantt-next-btn:focused,
+.theme-dark .gantt-next-btn:focused,
+.root.theme-dark .cpu-workspace .gantt-container .gantt-next-btn:focused,
+.theme-dark .cpu-workspace .gantt-container .gantt-next-btn:focused,
+.theme-dark.cpu-workspace .gantt-container .gantt-next-btn:focused {
+    -fx-border-color: #9BA8E2;
+    -fx-border-width: 1px;
+    -fx-effect: dropshadow(gaussian, rgba(155, 168, 226, 0.40), 6, 0.34, 0, 0);
+}
+
+.root.theme-dark .gantt-next-btn:disabled,
+.theme-dark .gantt-next-btn:disabled,
+.root.theme-dark .cpu-workspace .gantt-container .gantt-next-btn:disabled,
+.theme-dark .cpu-workspace .gantt-container .gantt-next-btn:disabled,
+.theme-dark.cpu-workspace .gantt-container .gantt-next-btn:disabled {
+    -fx-opacity: 0.40;
+    -fx-cursor: default;
+    -fx-effect: null;
+}
+
+.root.theme-dark .gantt-next-btn:disabled .icon-svg,
+.theme-dark .gantt-next-btn:disabled .icon-svg,
+.root.theme-dark .cpu-workspace .gantt-container .gantt-next-btn:disabled .icon-svg,
+.theme-dark .cpu-workspace .gantt-container .gantt-next-btn:disabled .icon-svg,
+.theme-dark.cpu-workspace .gantt-container .gantt-next-btn:disabled .icon-svg {
+    -fx-stroke: #6E779C;
+}

@@ -47,6 +47,9 @@ class SurfaceThemeLookupTest {
                             root.layout();
                             Region sidebar = (Region) root.lookup("#sidebar");
                             assertEquals(collapsed ? 56 : 248, sidebar.getWidth(), 0.1);
+                            var base = (javafx.scene.paint.LinearGradient) sidebar.getBackground().getFills().get(0).getFill();
+                            assertTrue(base.getStops().stream().allMatch(stop -> Math.abs(stop.getColor().getOpacity() - 0.90) < 0.001),
+                                    "Sidebar base must remain translucent in both themes");
                             var captions = sidebar.lookupAll(".sidebar-section-label");
                             assertEquals(3, captions.size());
                             for (var caption : captions) {
@@ -58,9 +61,11 @@ class SurfaceThemeLookupTest {
                                 assertEquals(collapsed, nav.getText().isEmpty());
                                 assertNotNull(nav.getTooltip(), "Collapsed icons retain their labels in tooltips");
                                 assertFalse(nav.getAccessibleText().isBlank());
-                                assertEquals(23, ((Region) nav.getGraphic()).getPrefWidth());
+                                assertEquals(24, ((Region) nav.getGraphic()).getPrefWidth());
                             }
-                            var image = sidebar.snapshot(null, null);
+                            var snapshotParameters = new javafx.scene.SnapshotParameters();
+                            snapshotParameters.setFill(((Region) root).getBackground().getFills().get(0).getFill());
+                            var image = sidebar.snapshot(snapshotParameters, null);
                             Color top = image.getPixelReader().getColor(5, 70);
                             Color bottom = image.getPixelReader().getColor(5, (int) image.getHeight() - 70);
                             assertNotEquals(top, bottom, "Glass sidebar must retain its tonal gradient");
@@ -142,8 +147,8 @@ class SurfaceThemeLookupTest {
                     for (String name : List.of("Overview", "Graph", "Cpu", "Datasets", "Contributions", "Account")) {
                         Button nav = (Button) root.lookup("#btnNav" + name);
                         StackPane graphic = (StackPane) nav.getGraphic();
-                        assertEquals(23, graphic.getPrefWidth(), name + " icon width");
-                        assertEquals(23, graphic.getPrefHeight(), name + " icon height");
+                        assertEquals(24, graphic.getPrefWidth(), name + " icon width");
+                        assertEquals(24, graphic.getPrefHeight(), name + " icon height");
                         assertEquals(1, graphic.lookupAll(".icon-svg").size(), name + " uses one outline path");
                         SVGPath path = (SVGPath) graphic.lookup(".icon-svg");
                         assertEquals(Color.TRANSPARENT, path.getFill(), name + " icon has no fill");

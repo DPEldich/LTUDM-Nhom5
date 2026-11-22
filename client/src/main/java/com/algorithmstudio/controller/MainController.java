@@ -238,7 +238,7 @@ public class MainController implements Initializable {
             sidebarAccountRow.setOnAction(e -> showAccountMenu());
         }
         if (sidebarAccountChevron != null) {
-            sidebarAccountChevron.getChildren().add(IconHelper.createIcon("chevron-down", 15, "icon-muted"));
+            sidebarAccountChevron.getChildren().add(IconHelper.createIcon("chevron-down", 16, "icon-muted"));
         }
 
         // Topbar Actions
@@ -360,27 +360,27 @@ public class MainController implements Initializable {
 
     private void initSidebarNav() {
         if (btnNavOverview != null) {
-            btnNavOverview.setGraphic(IconHelper.createIcon("blocks", 23, "icon"));
+            btnNavOverview.setGraphic(IconHelper.createIcon("blocks", 24, "icon"));
             btnNavOverview.setOnAction(e -> AppState.getInstance().navigateTo("overview"));
         }
         if (btnNavGraph != null) {
-            btnNavGraph.setGraphic(IconHelper.createIcon("graph-star", 23, "icon"));
+            btnNavGraph.setGraphic(IconHelper.createIcon("graph-star", 24, "icon"));
             btnNavGraph.setOnAction(e -> AppState.getInstance().navigateTo("graph"));
         }
         if (btnNavCpu != null) {
-            btnNavCpu.setGraphic(IconHelper.createIcon("cog", 23, "icon"));
+            btnNavCpu.setGraphic(IconHelper.createIcon("cog", 24, "icon"));
             btnNavCpu.setOnAction(e -> AppState.getInstance().navigateTo("cpu"));
         }
         if (btnNavDatasets != null) {
-            btnNavDatasets.setGraphic(IconHelper.createIcon("database", 23, "icon"));
+            btnNavDatasets.setGraphic(IconHelper.createIcon("database", 24, "icon"));
             btnNavDatasets.setOnAction(e -> AppState.getInstance().navigateTo("datasets"));
         }
         if (btnNavContributions != null) {
-            btnNavContributions.setGraphic(IconHelper.createIcon("chart-no-axes-combined", 23, "icon"));
+            btnNavContributions.setGraphic(IconHelper.createIcon("flame", 24, "icon"));
             btnNavContributions.setOnAction(e -> AppState.getInstance().navigateTo("contributions"));
         }
         if (btnNavAccount != null) {
-            btnNavAccount.setGraphic(IconHelper.createIcon("user-round", 23, "icon"));
+            btnNavAccount.setGraphic(IconHelper.createIcon("user-round", 24, "icon"));
             btnNavAccount.setOnAction(e -> AppState.getInstance().navigateTo("account"));
         }
     }

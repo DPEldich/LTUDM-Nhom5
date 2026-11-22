@@ -90,7 +90,6 @@ public class CpuComparisonModalController implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        readyScrollPane.prefViewportHeightProperty().bind(readyContent.heightProperty());
         // Setup Header & Close Icons
         if (btnCloseHeader != null) {
             btnCloseHeader.setGraphic(IconHelper.createIcon("x", 16, "icon-muted"));
@@ -108,25 +107,11 @@ public class CpuComparisonModalController implements Initializable {
         // Setup Table Columns
         setupTableColumns();
 
-        // Responsive Body Width Listener (Actual Inner Card-Grid Body Width)
-        if (cardsContainer != null) {
-            cardsContainer.widthProperty().addListener((obs, oldW, newW) -> {
-                if (newW != null && newW.doubleValue() > 0) {
-                    lastKnownBodyWidth = newW.doubleValue();
-                    updateResponsiveLayout(lastKnownBodyWidth);
-                }
-            });
-        }
-        if (readyContent != null) {
-            readyContent.widthProperty().addListener((obs, oldW, newW) -> {
-                if (newW != null && newW.doubleValue() > 0) {
-                    // readyContent has padding: 20px left, 20px right (-40px horizontal insets)
-                    double innerWidth = Math.max(0.0, newW.doubleValue() - 40.0);
-                    lastKnownBodyWidth = innerWidth;
-                    updateResponsiveLayout(lastKnownBodyWidth);
-                }
-            });
-        }
+        // Use the frame width so scrollbar visibility cannot flip the card layout back and forth.
+        modalRoot.widthProperty().addListener((obs, oldWidth, newWidth) -> {
+            lastKnownBodyWidth = Math.max(0, newWidth.doubleValue() - 54.0);
+            updateResponsiveLayout(lastKnownBodyWidth);
+        });
 
         // Accessible Keyboard Trap & Focus Cycling (Tab / Shift+Tab / Escape)
         setupKeyboardNavigation();
@@ -491,9 +476,12 @@ public class CpuComparisonModalController implements Initializable {
         track.getStyleClass().add("chart-bar-track");
         HBox.setHgrow(track, Priority.ALWAYS);
         track.setAlignment(Pos.CENTER_LEFT);
+        track.setMinWidth(0);
+        track.setPrefWidth(0);
 
         Region fill = new Region();
         fill.getStyleClass().addAll("bar-fill", "bar-" + algClass);
+        fill.setMinWidth(0);
 
         // Responsive bar width computation
         Runnable updateFill = () -> {
@@ -502,7 +490,6 @@ public class CpuComparisonModalController implements Initializable {
                 double barW = (maxValue > 0) ? Math.max(0.0, Math.min(trackW, (value / maxValue) * trackW)) : 0.0;
                 fill.setPrefWidth(barW);
                 fill.setMaxWidth(barW);
-                fill.setMinWidth(barW);
             }
         };
         track.widthProperty().addListener((obs, o, n) -> updateFill.run());
@@ -615,9 +602,10 @@ public class CpuComparisonModalController implements Initializable {
         modalRoot.setPrefWidth(targetWidth);
         modalRoot.setMaxWidth(targetWidth);
 
-        modalRoot.setMinHeight(0);
-        modalRoot.setPrefHeight(Region.USE_COMPUTED_SIZE);
-        modalRoot.setMaxHeight(Region.USE_PREF_SIZE);
+        double targetHeight = Math.max(0, Math.min(780, windowHeight * 0.92));
+        modalRoot.setMinHeight(targetHeight);
+        modalRoot.setPrefHeight(targetHeight);
+        modalRoot.setMaxHeight(targetHeight);
         StackPane.setMargin(modalRoot, new Insets(windowHeight * 0.04, 0, windowHeight * 0.04, 0));
 
         // Actual available card-grid / inner body width is targetWidth minus modal borders,

@@ -114,6 +114,32 @@ class GraphCanvasDragTest {
     }
 
     @Test
+    void testEndpointSelectionKeepsLayoutAndClearsOldPath() throws Exception {
+        runOnFx(() -> {
+            GraphCanvas canvas = new GraphCanvas();
+            canvas.renderGraph(createCanonicalTestResult(), 1);
+            var layout = canvas.getLayoutSnapshot();
+            canvas.selectEndpoints("B", "B");
+            assertSame(layout, canvas.getLayoutSnapshot());
+            assertTrue(canvas.getLastResult().path().isEmpty());
+            Node both = canvas.lookup(".graph-node-source");
+            assertNotNull(both);
+            assertTrue(both.getStyleClass().contains("graph-node-destination"));
+            canvas.selectEndpoints("C", "E");
+            assertFalse(both.getStyleClass().contains("graph-node-source"));
+            List<String> selected = new ArrayList<>();
+            canvas.setOnEndpointSelected((node, button) -> selected.add(node + button));
+            Node source = canvas.lookup(".graph-node-source");
+            for (MouseButton button : List.of(MouseButton.PRIMARY, MouseButton.SECONDARY)) {
+                source.fireEvent(new MouseEvent(MouseEvent.MOUSE_CLICKED,
+                        0, 0, 0, 0, button, 2, false, false, false, false,
+                        false, false, false, false, false, true, null));
+            }
+            assertEquals(List.of("CPRIMARY", "CSECONDARY"), selected);
+        });
+    }
+
+    @Test
     @DisplayName("Node bounds must remain strictly fixed at diameter 44 regardless of long labels")
     void testNodeFixedBoundsDiameter44() throws Exception {
         runOnFx(() -> {

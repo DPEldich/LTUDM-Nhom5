@@ -75,6 +75,9 @@ class OwnerAdmissionLifecycleTest {
                 while (server.getComputePool().getQueueSize() != 1 && System.nanoTime() < deadline) Thread.sleep(10);
                 assertEquals(1, server.getComputePool().getQueueSize());
                 assertTrue(queuedFuture.cancel(true));
+                // Cancelling a caller future keeps its shared session alive. Disconnect
+                // the transport to exercise server-side cleanup of the queued request.
+                queued.close();
                 deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(1);
                 while (server.getComputePool().getQueueSize() != 0 && System.nanoTime() < deadline) Thread.sleep(10);
                 assertEquals(0, server.getComputePool().getQueueSize(), "Cancelled queued RPC must release bounded capacity while worker stays occupied");

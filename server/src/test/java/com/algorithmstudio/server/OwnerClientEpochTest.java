@@ -22,9 +22,15 @@ class OwnerClientEpochTest {
         var entered = new CountDownLatch(1);
         var release = new CountDownLatch(1);
         var calls = new AtomicInteger();
+        var connection = new java.util.concurrent.atomic.AtomicReference<
+                com.algorithmstudio.server.connection.ConnectionContext>();
         var dispatcher = new OperationDispatcher();
         dispatcher.registerHandler(OperationType.PING, (request, context) -> {
-            if (calls.incrementAndGet() == 1) { entered.countDown(); release.await(); }
+            if (calls.incrementAndGet() == 1) {
+                connection.set(context);
+                entered.countDown();
+                release.await();
+            }
             return ResponseEnvelope.success(request.getRequestId(), PingResponseDto.ready());
         });
         try (var server = new AlgoVisualServer(ServerConfig.ofEphemeral(3, 2, 2), keys, dispatcher)) {
@@ -34,6 +40,9 @@ class OwnerClientEpochTest {
                 assertTrue(entered.await(3, TimeUnit.SECONDS));
                 var queued = client.ping();
                 assertTrue(first.cancel(true));
+                // Future cancellation alone retains the authenticated channel.
+                // Force a real session loss before asserting that queued work fails.
+                connection.get().closeQuietly();
                 try { queued.get(3, TimeUnit.SECONDS); fail("Queued request was replayed after its session was cancelled"); }
                 catch (ExecutionException | CancellationException expected) { }
                 assertEquals(1, calls.get(), "Affected queued request must never be dispatched on a fresh session");

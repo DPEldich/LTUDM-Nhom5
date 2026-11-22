@@ -318,7 +318,7 @@
 /* 6.0. Pastel Multi-Stop Horizontal Gradients per Dataset Type */
 /* GRAPH: Left half tinted soft pastel blue, right half white (light) / near-black theme neutral (dark) */
 .datasets-workspace .dataset-row.dataset-row-graph {
-    -fx-background-color: -light-blue-surface;
+    -fx-background-color: linear-gradient(to right, #FBFDFF 0%, #FDFEFF 30%, #FEFEFF 50%, #FFFFFF 70%, #FFFFFF 100%);
     -fx-background-radius: 10px;
     -fx-border-radius: 10px;
     -fx-border-color: #CBD2DE;
@@ -332,7 +332,7 @@
 }
 
 .datasets-workspace .dataset-row.dataset-row-graph:hover {
-    -fx-background-color: linear-gradient(to right, #F0F6FD 0%, #F3F8FE 30%, #F7FAFF 50%, #FAFCFF 70%, #FCFDFF 100%);
+    -fx-background-color: linear-gradient(to right, #F8FBFF 0%, #FAFDFF 30%, #FCFEFF 50%, #FEFEFF 70%, #FFFFFF 100%);
     -fx-border-color: #CBD2DE;
 }
 
@@ -343,7 +343,7 @@
 }
 
 .datasets-workspace .dataset-row.dataset-row-graph:pressed {
-    -fx-background-color: linear-gradient(to right, #EAF2FB 0%, #EDF4FC 30%, #F2F7FD 50%, #F6F9FE 70%, #FAFCFF 100%);
+    -fx-background-color: linear-gradient(to right, #F5F9FE 0%, #F8FBFE 30%, #FBFDFF 50%, #FDFEFF 70%, #FFFFFF 100%);
 }
 
 .root.theme-dark .datasets-workspace .dataset-row.dataset-row-graph:pressed,
@@ -366,7 +366,7 @@
 
 /* CPU: Left half tinted soft pastel green, right half white (light) / near-black theme neutral (dark) */
 .datasets-workspace .dataset-row.dataset-row-cpu {
-    -fx-background-color: linear-gradient(to right, #F5FBF7 0%, #F7FCF9 30%, #FAFDFA 50%, #FCFEFC 70%, #FFFFFF 100%);
+    -fx-background-color: linear-gradient(to right, #FBFEFC 0%, #FDFEFD 30%, #FEFFFE 50%, #FFFFFF 70%, #FFFFFF 100%);
     -fx-background-radius: 10px;
     -fx-border-radius: 10px;
     -fx-border-color: #CBD2DE;
@@ -380,7 +380,7 @@
 }
 
 .datasets-workspace .dataset-row.dataset-row-cpu:hover {
-    -fx-background-color: linear-gradient(to right, #EEF8F1 0%, #F2FAF4 30%, #F6FBF7 50%, #F9FDFA 70%, #FCFEFD 100%);
+    -fx-background-color: linear-gradient(to right, #F8FCFA 0%, #FAFDFB 30%, #FCFEFD 50%, #FEFFFE 70%, #FFFFFF 100%);
     -fx-border-color: #CBD2DE;
 }
 
@@ -391,7 +391,7 @@
 }
 
 .datasets-workspace .dataset-row.dataset-row-cpu:pressed {
-    -fx-background-color: linear-gradient(to right, #E8F5EC 0%, #EDF7F0 30%, #F2F9F4 50%, #F6FBF8 70%, #FBFDFC 100%);
+    -fx-background-color: linear-gradient(to right, #F5FBF7 0%, #F8FCF9 30%, #FBFEFC 50%, #FDFFFE 70%, #FFFFFF 100%);
 }
 
 .root.theme-dark .datasets-workspace .dataset-row.dataset-row-cpu:pressed,
@@ -600,11 +600,8 @@
 /* --- 7. Dataset Actions Cluster & Buttons (Glassmorphic) --- */
 .datasets-workspace .dataset-actions {
     -fx-alignment: TOP_RIGHT;
-    -fx-spacing: 8px;
     -fx-hgap: 8px;
     -fx-vgap: 6px;
-    -fx-min-width: 150px;
-    -fx-max-width: 350px;
 }
 
 .datasets-workspace .dataset-details-box {
@@ -625,7 +622,10 @@
     -fx-min-height: 30px;
     -fx-pref-height: 30px;
     -fx-max-height: 30px;
-    -fx-padding: 0 12px;
+    -fx-min-width: 32px;
+    -fx-pref-width: 32px;
+    -fx-max-width: 32px;
+    -fx-padding: 0;
     -fx-text-fill: #343958;
 }
 
@@ -661,25 +661,25 @@
 .datasets-workspace .dataset-action-btn:focused {
     -fx-border-color: -choice-glass-accent;
     -fx-border-width: 2px;
-    -fx-padding: 0 11px;
+    -fx-padding: 0;
 }
 
 .root.theme-dark .datasets-workspace .dataset-action-btn:focused,
 .theme-dark .datasets-workspace .dataset-action-btn:focused {
     -fx-border-color: #9BA8E2;
     -fx-border-width: 2px;
-    -fx-padding: 0 11px;
+    -fx-padding: 0;
 }
 
 .datasets-workspace .dataset-action-btn:disabled {
     -fx-opacity: 0.5;
 }
 
-/* SVG Stroke: Black (#000000) in Light, White (#FFFFFF) in Dark */
+/* Action icons use 80% opacity for a softer tone in both themes. */
 .datasets-workspace .dataset-action-icon .icon-svg,
 .datasets-workspace .dataset-actions .btn .icon-svg,
 .datasets-workspace .dataset-action-btn .icon-svg {
-    -fx-stroke: #000000;
+    -fx-stroke: rgba(0, 0, 0, 0.80);
     -fx-fill: transparent;
     -fx-stroke-width: 2px;
 }
@@ -690,7 +690,7 @@
 .theme-dark .datasets-workspace .dataset-actions .btn .icon-svg,
 .root.theme-dark .datasets-workspace .dataset-action-btn .icon-svg,
 .theme-dark .datasets-workspace .dataset-action-btn .icon-svg {
-    -fx-stroke: #FFFFFF;
+    -fx-stroke: rgba(255, 255, 255, 0.80);
     -fx-fill: transparent;
     -fx-stroke-width: 2px;
 }
@@ -1236,9 +1236,130 @@
     -fx-opacity: 0.50;
 }
 
-/* --- 9.3. Sliding Segmented Choice: 'Công khai' / 'Riêng tư' --- */
+/* --- 9.3. Sliding Segmented Choice: 'Công khai' / 'Riêng tư' & Download Controls --- */
 .datasets-workspace .dataset-visibility-container {
     -fx-alignment: CENTER_RIGHT;
+    -fx-hgap: 8px;
+    -fx-vgap: 6px;
+}
+
+.datasets-workspace .dataset-download-controls {
+    -fx-alignment: CENTER_LEFT;
+    -fx-spacing: 0;
+    -fx-padding: 0;
+}
+
+.datasets-workspace .dataset-download-format,
+.datasets-workspace .dataset-download-format.combo-box {
+    -fx-font-family: "Google Sans";
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+    -fx-background-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.85), rgba(237, 241, 248, 0.70));
+    -fx-background-radius: 8px 0 0 8px;
+    -fx-border-radius: 8px 0 0 8px;
+    -fx-border-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.95), rgba(180, 190, 210, 0.60));
+    -fx-border-width: 1px;
+    -fx-min-height: 30px;
+    -fx-pref-height: 30px;
+    -fx-max-height: 30px;
+    -fx-min-width: 76px;
+    -fx-pref-width: 76px;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.root.theme-dark .datasets-workspace .dataset-download-format,
+.theme-dark .datasets-workspace .dataset-download-format,
+.root.theme-dark .datasets-workspace .dataset-download-format.combo-box,
+.theme-dark .datasets-workspace .dataset-download-format.combo-box {
+    -fx-background-color: linear-gradient(to bottom, rgba(50, 58, 88, 0.70), rgba(35, 41, 64, 0.75));
+    -fx-border-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.15), rgba(60, 70, 105, 0.50));
+}
+
+.datasets-workspace .dataset-download-format:hover {
+    -fx-background-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.95), rgba(225, 233, 245, 0.85));
+    -fx-border-color: #808BB2;
+}
+
+.root.theme-dark .datasets-workspace .dataset-download-format:hover,
+.theme-dark .datasets-workspace .dataset-download-format:hover {
+    -fx-background-color: linear-gradient(to bottom, rgba(65, 75, 112, 0.85), rgba(45, 53, 82, 0.85));
+    -fx-border-color: #7986CB;
+}
+
+.datasets-workspace .dataset-download-format:focused {
+    -fx-border-color: -choice-glass-accent;
+    -fx-border-width: 2px;
+}
+
+.root.theme-dark .datasets-workspace .dataset-download-format:focused,
+.theme-dark .datasets-workspace .dataset-download-format:focused {
+    -fx-border-color: #9BA8E2;
+    -fx-border-width: 2px;
+}
+
+.datasets-workspace .dataset-download-format:disabled {
+    -fx-opacity: 0.50;
+}
+
+.datasets-workspace .dataset-download-format > .list-cell {
+    -fx-font-family: "Google Sans";
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+    -fx-text-fill: #343958;
+    -fx-padding: 0 2px 0 10px;
+    -fx-background-color: transparent;
+}
+
+.root.theme-dark .datasets-workspace .dataset-download-format > .list-cell,
+.theme-dark .datasets-workspace .dataset-download-format > .list-cell {
+    -fx-text-fill: #DCE2F0;
+}
+
+.datasets-workspace .dataset-download-format .arrow-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 8px 0 4px;
+}
+
+.datasets-workspace .dataset-download-format .arrow {
+    -fx-background-color: rgba(90, 99, 153, 0.80);
+    -fx-padding: 3.5px 4.5px;
+}
+
+.root.theme-dark .datasets-workspace .dataset-download-format .arrow,
+.theme-dark .datasets-workspace .dataset-download-format .arrow {
+    -fx-background-color: rgba(182, 188, 212, 0.80);
+}
+
+.datasets-workspace .dataset-btn-download {
+    -fx-background-radius: 0 8px 8px 0;
+    -fx-border-radius: 0 8px 8px 0;
+    -fx-min-width: 32px;
+    -fx-pref-width: 32px;
+    -fx-max-width: 32px;
+    -fx-min-height: 30px;
+    -fx-pref-height: 30px;
+    -fx-max-height: 30px;
+    -fx-padding: 0 6px;
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
+}
+
+.datasets-workspace .dataset-btn-download:focused {
+    -fx-border-color: -choice-glass-accent;
+    -fx-border-width: 2px;
+    -fx-padding: 0 5px;
+}
+
+.root.theme-dark .datasets-workspace .dataset-btn-download:focused,
+.theme-dark .datasets-workspace .dataset-btn-download:focused {
+    -fx-border-color: #9BA8E2;
+    -fx-border-width: 2px;
+    -fx-padding: 0 5px;
+}
+
+.datasets-workspace .dataset-row-narrow .dataset-visibility-container {
+    -fx-alignment: CENTER_LEFT;
 }
 
 .datasets-workspace .dataset-visibility-segmented {

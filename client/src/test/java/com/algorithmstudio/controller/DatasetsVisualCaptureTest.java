@@ -813,9 +813,9 @@ public class DatasetsVisualCaptureTest {
                     for (Node n : actionButtons) {
                         if (n instanceof Button btn) {
                             measureButtonGlyphFit(btn, measurements);
-                            if ("Nạp".equals(btn.getText()) && sampleLoad == null) sampleLoad = btn;
-                            if ("Sửa".equals(btn.getText()) && sampleEdit == null) sampleEdit = btn;
-                            if ("Xóa".equals(btn.getText()) && sampleDelete == null) sampleDelete = btn;
+                            if (btn.getStyleClass().contains("dataset-btn-load") && sampleLoad == null) sampleLoad = btn;
+                            if (btn.getStyleClass().contains("dataset-btn-edit") && sampleEdit == null) sampleEdit = btn;
+                            if (btn.getStyleClass().contains("dataset-btn-delete") && sampleDelete == null) sampleDelete = btn;
                         }
                     }
                     measurements.append("\n");

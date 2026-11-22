@@ -12,8 +12,10 @@ import com.algorithmstudio.protocol.dto.dataset.DatasetSummaryDto;
 import com.algorithmstudio.protocol.dto.dataset.DatasetUpdateRequestDto;
 import com.algorithmstudio.protocol.error.ErrorCode;
 import com.algorithmstudio.protocol.error.ProtocolSyntaxException;
+import com.algorithmstudio.service.remote.ClientErrorMapper;
 import com.algorithmstudio.service.remote.RemoteDatasetClient;
 import com.algorithmstudio.util.AppState;
+import com.algorithmstudio.util.DatasetExportHelper;
 import com.algorithmstudio.util.DialogHelper;
 import com.algorithmstudio.util.IconHelper;
 import com.algorithmstudio.util.TrialLockHelper;
@@ -24,6 +26,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
+import javafx.beans.value.ChangeListener;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
@@ -41,10 +44,14 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.stage.FileChooser;
+import javafx.stage.Stage;
 import javafx.util.Duration;
 
+import java.io.File;
 import java.io.InputStream;
 import java.net.URL;
+import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicLong;
@@ -59,6 +66,7 @@ public class DatasetsController implements Initializable {
 
     private static final Gson GSON = new Gson();
     public static final int PAGE_SIZE = 4;
+    private static final int FULLSCREEN_PAGE_SIZE = 6;
 
     public static final String IBM_PLEX_SANS_RESOURCE = "/com/algorithmstudio/fonts/ibm-plex-sans/IBMPlexSans-Regular.ttf";
     private static volatile Font ibmPlexSansFont = null;
@@ -158,6 +166,11 @@ public class DatasetsController implements Initializable {
     private MainController mainController;
     private int currentPage = 1;
     private int totalPages = 1;
+    private int pageSize = PAGE_SIZE;
+    private Stage paginationStage;
+    private final ChangeListener<Boolean> windowStateListener = (obs, before, after) -> {
+        if (updatePageSize()) fetchDatasets();
+    };
     private int clampRetries = 0;
     private String currentSort = "DEFAULT";
 
@@ -178,7 +191,7 @@ public class DatasetsController implements Initializable {
     private final ScheduledThreadPoolExecutor workerExecutor = createWorkerExecutor();
 
     private static ScheduledThreadPoolExecutor createWorkerExecutor() {
-        ScheduledThreadPoolExecutor exec = new ScheduledThreadPoolExecutor(1, r -> {
+        ScheduledThreadPoolExecutor exec = new ScheduledThreadPoolExecutor(2, r -> {
             Thread t = new Thread(r, "DatasetsController-Worker");
             t.setDaemon(true);
             return t;
@@ -349,12 +362,37 @@ public class DatasetsController implements Initializable {
     }
 
     public void onNavigatedTo() {
+        stopWatchingWindowState();
+        if (getWindow() instanceof Stage stage) {
+            paginationStage = stage;
+            stage.maximizedProperty().addListener(windowStateListener);
+            stage.fullScreenProperty().addListener(windowStateListener);
+        }
+        updatePageSize();
         this.viewActive = true;
         fetchDatasets();
     }
 
+    private boolean updatePageSize() {
+        int nextPageSize = paginationStage != null
+                && (paginationStage.isMaximized() || paginationStage.isFullScreen())
+                ? FULLSCREEN_PAGE_SIZE : PAGE_SIZE;
+        if (pageSize == nextPageSize) return false;
+        pageSize = nextPageSize;
+        currentPage = 1;
+        return true;
+    }
+
+    private void stopWatchingWindowState() {
+        if (paginationStage == null) return;
+        paginationStage.maximizedProperty().removeListener(windowStateListener);
+        paginationStage.fullScreenProperty().removeListener(windowStateListener);
+        paginationStage = null;
+    }
+
     public void onNavigatedFrom() {
         this.viewActive = false;
+        stopWatchingWindowState();
         cancelInFlightWork();
         closeActiveDialogs();
     }
@@ -362,6 +400,7 @@ public class DatasetsController implements Initializable {
     public void dispose() {
         this.disposed = true;
         this.viewActive = false;
+        stopWatchingWindowState();
         cancelInFlightWork();
         closeActiveDialogs();
         com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().removeSessionStateListener(sessionListener);
@@ -537,7 +576,7 @@ public class DatasetsController implements Initializable {
             search = searchField.getText().trim();
         }
 
-        DatasetListRequestDto request = new DatasetListRequestDto(type, "ALL", search, currentPage, PAGE_SIZE, currentSort);
+        DatasetListRequestDto request = new DatasetListRequestDto(type, "ALL", search, currentPage, pageSize, currentSort);
 
         CompletableFuture<DatasetListResponseDto> rawFuture;
         try { rawFuture = datasetClient.listAsync(request); }
@@ -671,9 +710,10 @@ public class DatasetsController implements Initializable {
             return;
         }
 
-        // 1. Validate pageSize against the requested PAGE_SIZE
-        if (result.getPageSize() != PAGE_SIZE) {
-            renderError(new IllegalArgumentException("Kích thước trang không hợp lệ: " + result.getPageSize() + ", yêu cầu chính xác " + PAGE_SIZE));
+        int requestedPageSize = request.getPageSize();
+        // 1. Validate pageSize against the request that produced this response
+        if (result.getPageSize() != requestedPageSize) {
+            renderError(new IllegalArgumentException("Kích thước trang không hợp lệ: " + result.getPageSize() + ", yêu cầu chính xác " + requestedPageSize));
             return;
         }
 
@@ -696,9 +736,9 @@ public class DatasetsController implements Initializable {
             return;
         }
 
-        // 5. Validate items count never exceeds PAGE_SIZE
-        if (result.getItems().size() > PAGE_SIZE) {
-            renderError(new IllegalArgumentException("Số lượng bộ dữ liệu trong trang (" + result.getItems().size() + ") vượt quá kích thước trang tối đa (" + PAGE_SIZE + ")."));
+        // 5. Validate items count never exceeds the requested page size
+        if (result.getItems().size() > requestedPageSize) {
+            renderError(new IllegalArgumentException("Số lượng bộ dữ liệu trong trang (" + result.getItems().size() + ") vượt quá kích thước trang tối đa (" + requestedPageSize + ")."));
             return;
         }
 
@@ -736,7 +776,7 @@ public class DatasetsController implements Initializable {
         }
 
         // 9. Compute totalPages for total > 0
-        int computedTotalPages = total == 0 ? 1 : (int) Math.ceil((double) total / PAGE_SIZE);
+        int computedTotalPages = total == 0 ? 1 : (int) Math.ceil((double) total / requestedPageSize);
 
         // 10. Bounded last-page clamp: only when response page matches requested page but exceeds new totalPages
         if (total > 0 && result.getPage() == request.getPage() && result.getPage() > computedTotalPages) {
@@ -1019,37 +1059,45 @@ public class DatasetsController implements Initializable {
         actionsBox.setHgap(8);
         actionsBox.setVgap(6);
         actionsBox.getStyleClass().add("dataset-actions");
-        actionsBox.setMinWidth(Region.USE_PREF_SIZE);
+        actionsBox.setMinWidth(0);
 
-        Button btnLoad = new Button("Nạp");
+        HBox primaryActions = new HBox(8);
+        primaryActions.setAlignment(Pos.CENTER_RIGHT);
+        primaryActions.setMinWidth(Region.USE_PREF_SIZE);
+        actionsBox.getChildren().add(primaryActions);
+
+        Button btnLoad = new Button();
         btnLoad.getStyleClass().addAll("btn-secondary", "btn-compact", "dataset-action-btn", "dataset-btn-load");
-        btnLoad.setGraphic(IconHelper.createIcon("file-input", 16, "dataset-action-icon"));
+        btnLoad.setGraphic(IconHelper.createIcon("file-input", 17, "dataset-action-icon"));
+        btnLoad.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
         btnLoad.setTooltip(new Tooltip("Nạp bộ dữ liệu vào không gian làm việc"));
         btnLoad.setAccessibleText("Nạp bộ dữ liệu: " + item.getTitle());
         btnLoad.setMinWidth(Region.USE_PREF_SIZE);
         btnLoad.setOnAction(e -> handleLoadDataset(item));
-        actionsBox.getChildren().add(AppState.getInstance().isTrial()
+        primaryActions.getChildren().add(AppState.getInstance().isTrial()
                 ? TrialLockHelper.createLockWrapper(btnLoad) : btnLoad);
 
         if (canMutate) {
-            Button btnEdit = new Button("Sửa");
+            Button btnEdit = new Button();
             btnEdit.getStyleClass().addAll("btn-secondary", "btn-compact", "dataset-action-btn", "dataset-btn-edit");
-            btnEdit.setGraphic(IconHelper.createIcon("pencil", 16, "dataset-action-icon"));
+            btnEdit.setGraphic(IconHelper.createIcon("pencil", 17, "dataset-action-icon"));
+            btnEdit.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
             btnEdit.setTooltip(new Tooltip("Chỉnh sửa tên và mô tả"));
             btnEdit.setAccessibleText("Chỉnh sửa bộ dữ liệu: " + item.getTitle());
             btnEdit.setMinWidth(Region.USE_PREF_SIZE);
             btnEdit.setOnAction(e -> handleEditDataset(item));
-            actionsBox.getChildren().add(AppState.getInstance().isTrial()
+            primaryActions.getChildren().add(AppState.getInstance().isTrial()
                     ? TrialLockHelper.createLockWrapper(btnEdit) : btnEdit);
 
-            Button btnDelete = new Button("Xóa");
+            Button btnDelete = new Button();
             btnDelete.getStyleClass().addAll("btn-secondary", "btn-compact", "dataset-action-btn", "dataset-btn-delete", "btn-danger");
-            btnDelete.setGraphic(IconHelper.createIcon("trash-2", 16, "dataset-action-icon"));
+            btnDelete.setGraphic(IconHelper.createIcon("trash-2", 17, "dataset-action-icon"));
+            btnDelete.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
             btnDelete.setTooltip(new Tooltip("Xóa bộ dữ liệu"));
             btnDelete.setAccessibleText("Xóa bộ dữ liệu: " + item.getTitle());
             btnDelete.setMinWidth(Region.USE_PREF_SIZE);
             btnDelete.setOnAction(e -> handleDeleteDataset(item));
-            actionsBox.getChildren().add(AppState.getInstance().isTrial()
+            primaryActions.getChildren().add(AppState.getInstance().isTrial()
                     ? TrialLockHelper.createLockWrapper(btnDelete) : btnDelete);
         }
 
@@ -1114,6 +1162,41 @@ public class DatasetsController implements Initializable {
 
         bottomLeft.getChildren().addAll(starNode, usageLbl);
 
+        // Top actions: Format selector and download icon before the load/edit/delete group
+        HBox downloadControls = new HBox(0);
+        downloadControls.setAlignment(Pos.CENTER_LEFT);
+        downloadControls.getStyleClass().add("dataset-download-controls");
+        downloadControls.setMinWidth(Region.USE_PREF_SIZE);
+
+        ComboBox<String> cmbDownloadFormat = new ComboBox<>();
+        cmbDownloadFormat.getItems().setAll(
+                DatasetExportHelper.ExportFormat.JSON.getLabel(),
+                DatasetExportHelper.ExportFormat.XML.getLabel()
+        );
+        cmbDownloadFormat.setValue(DatasetExportHelper.ExportFormat.JSON.getLabel());
+        cmbDownloadFormat.getStyleClass().add("dataset-download-format");
+        cmbDownloadFormat.setAccessibleText("Kiểu file");
+        cmbDownloadFormat.setTooltip(new Tooltip("Kiểu file"));
+        cmbDownloadFormat.setMinWidth(Region.USE_PREF_SIZE);
+
+        Button btnDownload = new Button();
+        btnDownload.getStyleClass().addAll("btn-secondary", "btn-compact", "dataset-action-btn", "dataset-btn-download");
+        btnDownload.setGraphic(IconHelper.createIcon("download", 16, "dataset-action-icon"));
+        btnDownload.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+        btnDownload.setTooltip(new Tooltip("Tải bộ dữ liệu"));
+        btnDownload.setAccessibleText("Tải bộ dữ liệu");
+        btnDownload.setAccessibleHelp(item.getTitle() != null ? item.getTitle() : "");
+        btnDownload.setMinWidth(Region.USE_PREF_SIZE);
+        btnDownload.setOnAction(e -> handleDownloadDataset(item, cmbDownloadFormat, btnDownload));
+
+        Node formatControlNode = AppState.getInstance().isTrial()
+                ? createTrialControlLockWrapper(cmbDownloadFormat) : cmbDownloadFormat;
+        Node downloadBtnNode = AppState.getInstance().isTrial()
+                ? TrialLockHelper.createLockWrapper(btnDownload) : btnDownload;
+
+        downloadControls.getChildren().addAll(formatControlNode, downloadBtnNode);
+        actionsBox.getChildren().add(0, downloadControls);
+
         // Bottom Right: Two-state segmented choice or Read-Only Label
         Node visControl;
         if (canMutate) {
@@ -1143,26 +1226,30 @@ public class DatasetsController implements Initializable {
                 if (w <= 0 && getScene() != null) {
                     w = getScene().getWidth();
                 }
-                boolean isNarrow = w > 0 && w < 540.0;
+                boolean isNarrow = w > 0 && w < 600.0;
                 if (isNarrow) {
                     if (!getStyleClass().contains("dataset-row-narrow")) {
                         getStyleClass().add("dataset-row-narrow");
                     }
                     actionsBox.setAlignment(Pos.CENTER_LEFT);
                     bottomRight.setAlignment(Pos.CENTER_LEFT);
-                    topTier.getChildren().setAll(topLeft);
-                    bottomTier.getChildren().setAll(bottomLeft);
+                    actionsBox.setMinWidth(0);
+                    actionsBox.setPrefWrapLength(Math.max(0, w - 32.0));
                     if (getChildren().size() != 4) {
+                        topTier.getChildren().setAll(topLeft);
+                        bottomTier.getChildren().setAll(bottomLeft);
                         getChildren().setAll(topTier, actionsBox, bottomTier, bottomRight);
                     }
                 } else {
                     getStyleClass().remove("dataset-row-narrow");
                     actionsBox.setAlignment(Pos.CENTER_RIGHT);
                     bottomRight.setAlignment(Pos.CENTER_RIGHT);
-                    topTier.getChildren().setAll(topLeft, actionsBox);
-                    bottomTier.getChildren().setAll(bottomLeft, bottomRight);
+                    actionsBox.setMinWidth(Region.USE_PREF_SIZE);
+                    actionsBox.setPrefWrapLength(400.0);
                     if (getChildren().size() != 2) {
                         getChildren().setAll(topTier, bottomTier);
+                        topTier.getChildren().setAll(topLeft, actionsBox);
+                        bottomTier.getChildren().setAll(bottomLeft, bottomRight);
                     }
                 }
                 super.layoutChildren();
@@ -1294,6 +1381,228 @@ public class DatasetsController implements Initializable {
         }
 
         return segContainer;
+    }
+
+    private Node createTrialControlLockWrapper(Control control) {
+        StackPane trialWrapper = new StackPane(control);
+        trialWrapper.getStyleClass().add("trial-lock-wrapper");
+        control.setDisable(true);
+        trialWrapper.setFocusTraversable(true);
+        trialWrapper.setAccessibleText("Chức năng bị khóa: Đăng nhập để sử dụng tính năng này");
+        trialWrapper.addEventHandler(MouseEvent.MOUSE_CLICKED, e -> {
+            e.consume();
+            TrialLockHelper.showTrialLoginPrompt(getWindow());
+        });
+        trialWrapper.addEventHandler(KeyEvent.KEY_PRESSED, e -> {
+            if (e.getCode() == KeyCode.ENTER || e.getCode() == KeyCode.SPACE) {
+                e.consume();
+                TrialLockHelper.showTrialLoginPrompt(getWindow());
+            }
+        });
+        return trialWrapper;
+    }
+
+    private record PreparedDatasetExport(String suggestedFileName, String content) {}
+
+    File chooseDatasetSaveFile(String suggestedFileName, DatasetExportHelper.ExportFormat format) {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Tải bộ dữ liệu");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(
+                format.getFilterDescription(), format.getFilterExtension()));
+        chooser.setInitialFileName(suggestedFileName);
+        return chooser.showSaveDialog(getWindow());
+    }
+
+    private boolean isDownloadContextValid(long epoch, long generation, long sessionEpoch) {
+        return !disposed
+                && viewActive
+                && epoch == requestEpoch.get()
+                && generation == controllerGeneration.get()
+                && sessionEpoch == com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
+    }
+
+    private void restoreDownloadControls(ComboBox<String> formatCombo, Button downloadBtn) {
+        boolean lockedByTrial = AppState.getInstance().isTrial();
+        if (formatCombo != null) {
+            formatCombo.setDisable(lockedByTrial);
+        }
+        if (downloadBtn != null) {
+            downloadBtn.setDisable(lockedByTrial);
+        }
+    }
+
+    private void showDownloadAlert(Alert.AlertType type, String title, String header, String content) {
+        Alert alert = DialogHelper.createAlert(type, title, header, content, getWindow());
+        this.activeDialog = alert;
+        try {
+            showDatasetDialog(alert);
+        } finally {
+            if (this.activeDialog == alert) {
+                this.activeDialog = null;
+            }
+        }
+    }
+
+    private static Throwable unwrapAsyncError(Throwable ex) {
+        Throwable curr = ex;
+        while (curr != null && curr.getCause() != null
+                && (curr instanceof CompletionException || curr instanceof ExecutionException)) {
+            curr = curr.getCause();
+        }
+        return curr != null ? curr : ex;
+    }
+
+    void handleDownloadDataset(DatasetSummaryDto item, ComboBox<String> formatCombo, Button downloadBtn) {
+        if (disposed || !viewActive || item == null) return;
+        if (AppState.getInstance().isTrial()) {
+            TrialLockHelper.showTrialLoginPrompt(getWindow());
+            return;
+        }
+        if (downloadBtn != null && downloadBtn.isDisabled()) {
+            return;
+        }
+        if (item.getId() == null || item.getId().isBlank()) {
+            showDownloadAlert(Alert.AlertType.ERROR, "Tải bộ dữ liệu thất bại", "Bộ dữ liệu không hợp lệ", "Thông tin bộ dữ liệu không tồn tại.");
+            return;
+        }
+
+        final DatasetExportHelper.ExportFormat format;
+        try {
+            format = DatasetExportHelper.ExportFormat.fromLabel(formatCombo != null ? formatCombo.getValue() : null);
+        } catch (IllegalArgumentException ex) {
+            showDownloadAlert(Alert.AlertType.ERROR, "Tải bộ dữ liệu thất bại", "Định dạng không hợp lệ", ex.getMessage());
+            return;
+        }
+
+        if (formatCombo != null) formatCombo.setDisable(true);
+        if (downloadBtn != null) downloadBtn.setDisable(true);
+
+        long epoch = requestEpoch.get();
+        long generation = controllerGeneration.get();
+        long sessionEpoch = com.algorithmstudio.service.remote.ClientSessionCoordinator.getInstance().getGeneration();
+        String datasetId = item.getId();
+
+        CompletableFuture<DatasetDetailDto> fetchFuture;
+        try {
+            fetchFuture = datasetClient.getAsync(datasetId);
+            trackRequest(fetchFuture);
+        } catch (RuntimeException syncEx) {
+            restoreDownloadControls(formatCombo, downloadBtn);
+            showDownloadAlert(Alert.AlertType.ERROR, "Tải bộ dữ liệu thất bại", "Không thể tải bộ dữ liệu",
+                    ClientErrorMapper.toUserFriendlyMessage(syncEx));
+            return;
+        }
+
+        CompletableFuture<PreparedDatasetExport> prepareFuture;
+        try {
+            prepareFuture = fetchFuture.thenApplyAsync(detail -> {
+                if (Thread.currentThread().isInterrupted() || !isDownloadContextValid(epoch, generation, sessionEpoch)) {
+                    throw new CancellationException("Tác vụ tải bộ dữ liệu đã bị hủy.");
+                }
+                if (detail == null || detail.getCanonicalData() == null || detail.getCanonicalData().isBlank()) {
+                    throw new IllegalArgumentException("Bộ dữ liệu không chứa nội dung dữ liệu hợp lệ.");
+                }
+                if (detail.getId() != null && !datasetId.equals(detail.getId())) {
+                    throw new IllegalStateException("Máy chủ trả về phản hồi không khớp với bộ dữ liệu được chọn.");
+                }
+                String exported = DatasetExportHelper.exportDataset(detail, format);
+                String effectiveTitle = (detail.getTitle() != null && !detail.getTitle().isBlank())
+                        ? detail.getTitle() : item.getTitle();
+                String effectiveType = (detail.getType() != null && !detail.getType().isBlank())
+                        ? detail.getType() : item.getType();
+                String suggestedFileName = DatasetExportHelper.buildSuggestedFileName(effectiveTitle, effectiveType, format);
+                return new PreparedDatasetExport(suggestedFileName, exported);
+            }, workerExecutor);
+            trackRequest(prepareFuture);
+        } catch (RejectedExecutionException rex) {
+            restoreDownloadControls(formatCombo, downloadBtn);
+            return;
+        }
+
+        prepareFuture.whenComplete((prepared, ex) -> {
+            if (!isDownloadContextValid(epoch, generation, sessionEpoch)) {
+                return;
+            }
+            Platform.runLater(() -> {
+                if (!isDownloadContextValid(epoch, generation, sessionEpoch)) {
+                    restoreDownloadControls(formatCombo, downloadBtn);
+                    return;
+                }
+                if (ex != null) {
+                    restoreDownloadControls(formatCombo, downloadBtn);
+                    Throwable cause = unwrapAsyncError(ex);
+                    if (cause instanceof CancellationException) {
+                        return;
+                    }
+                    showDownloadAlert(Alert.AlertType.ERROR, "Tải bộ dữ liệu thất bại", "Không thể tải bộ dữ liệu",
+                            ClientErrorMapper.toUserFriendlyMessage(cause));
+                    return;
+                }
+
+                File targetFile;
+                try {
+                    targetFile = chooseDatasetSaveFile(prepared.suggestedFileName(), format);
+                } catch (RuntimeException chooserEx) {
+                    restoreDownloadControls(formatCombo, downloadBtn);
+                    String msg = chooserEx.getMessage() != null && !chooserEx.getMessage().isBlank()
+                            ? chooserEx.getMessage() : "Không thể mở hộp thoại lưu tệp.";
+                    showDownloadAlert(Alert.AlertType.ERROR, "Tải bộ dữ liệu thất bại", "Không thể chọn nơi lưu tệp", msg);
+                    return;
+                }
+
+                if (targetFile == null) {
+                    restoreDownloadControls(formatCombo, downloadBtn);
+                    return;
+                }
+
+                if (!isDownloadContextValid(epoch, generation, sessionEpoch)) {
+                    restoreDownloadControls(formatCombo, downloadBtn);
+                    return;
+                }
+
+                Path targetPath = targetFile.toPath();
+                CompletableFuture<Void> writeFuture;
+                try {
+                    writeFuture = CompletableFuture.runAsync(() -> {
+                        if (Thread.currentThread().isInterrupted() || !isDownloadContextValid(epoch, generation, sessionEpoch)) {
+                            throw new CancellationException("Tác vụ ghi tệp đã bị hủy.");
+                        }
+                        try {
+                            DatasetExportHelper.writeUtf8Atomically(targetPath, prepared.content());
+                        } catch (java.io.IOException ioEx) {
+                            throw new CompletionException(ioEx);
+                        }
+                    }, workerExecutor);
+                    trackRequest(writeFuture);
+                } catch (RejectedExecutionException rex) {
+                    restoreDownloadControls(formatCombo, downloadBtn);
+                    return;
+                }
+
+                writeFuture.whenComplete((ignored, writeEx) -> Platform.runLater(() -> {
+                    restoreDownloadControls(formatCombo, downloadBtn);
+                    if (!isDownloadContextValid(epoch, generation, sessionEpoch)) {
+                        return;
+                    }
+                    if (writeEx != null) {
+                        Throwable cause = unwrapAsyncError(writeEx);
+                        if (cause instanceof CancellationException) {
+                            return;
+                        }
+                        String detailMsg = cause != null && cause.getMessage() != null && !cause.getMessage().isBlank()
+                                ? cause.getMessage() : "Đã xảy ra lỗi khi ghi tệp bộ dữ liệu.";
+                        showDownloadAlert(Alert.AlertType.ERROR, "Tải bộ dữ liệu thất bại", "Không thể lưu tệp bộ dữ liệu", detailMsg);
+                        return;
+                    }
+                    showDownloadAlert(
+                            Alert.AlertType.INFORMATION,
+                            "Tải bộ dữ liệu thành công",
+                            "Đã lưu tệp " + format.getLabel(),
+                            "Đã lưu bộ dữ liệu vào:\n" + targetPath.toAbsolutePath().normalize()
+                    );
+                }));
+            });
+        });
     }
 
     private Node createReadOnlyVisibilityLabel(DatasetSummaryDto item, boolean isSystemSeed, boolean isPub) {

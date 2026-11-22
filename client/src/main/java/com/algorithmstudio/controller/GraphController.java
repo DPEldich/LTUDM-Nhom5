@@ -158,6 +158,11 @@ public class GraphController implements Initializable {
         // Embed canvas into container
         if (graphCanvasContainer != null) {
             graphCanvas = new GraphCanvas();
+            graphCanvas.setOnEndpointSelected((node, button) -> {
+                if (disposed) return;
+                TextField field = button == javafx.scene.input.MouseButton.PRIMARY ? sourceNode : destinationNode;
+                if (field != null) field.setText(node);
+            });
             graphCanvasContainer.getChildren().setAll(graphCanvas);
             graphCanvas.prefWidthProperty().bind(graphCanvasContainer.widthProperty());
             graphCanvas.prefHeightProperty().bind(graphCanvasContainer.heightProperty());
@@ -260,15 +265,31 @@ public class GraphController implements Initializable {
         // Listeners for dirty tracking on configuration inputs
         if (sourceNode != null) {
             sourceNode.textProperty().addListener((obs, o, n) -> {
-                if (!programmaticUpdate && !Objects.equals(o, n) && datasetCoordinator != null) {
-                    datasetCoordinator.markDirty();
+                if (!programmaticUpdate && !Objects.equals(o, n)) {
+                    cancelPendingTasks();
+                    if (datasetCoordinator != null) datasetCoordinator.markDirty();
+                    if (graphCanvas != null) graphCanvas.selectEndpoints(
+                            sourceNode.getText().trim(), destinationNode.getText().trim());
+                    if (resultCost != null) resultCost.setText("—");
+                    if (resultPath != null) {
+                        resultPath.setText("Chưa phân tích");
+                        resultPath.setTooltip(null);
+                    }
                 }
             });
         }
         if (destinationNode != null) {
             destinationNode.textProperty().addListener((obs, o, n) -> {
-                if (!programmaticUpdate && !Objects.equals(o, n) && datasetCoordinator != null) {
-                    datasetCoordinator.markDirty();
+                if (!programmaticUpdate && !Objects.equals(o, n)) {
+                    cancelPendingTasks();
+                    if (datasetCoordinator != null) datasetCoordinator.markDirty();
+                    if (graphCanvas != null) graphCanvas.selectEndpoints(
+                            sourceNode.getText().trim(), destinationNode.getText().trim());
+                    if (resultCost != null) resultCost.setText("—");
+                    if (resultPath != null) {
+                        resultPath.setText("Chưa phân tích");
+                        resultPath.setTooltip(null);
+                    }
                 }
             });
         }

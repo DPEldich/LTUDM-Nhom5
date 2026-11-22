@@ -17,6 +17,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -210,6 +211,103 @@ public class DatasetPaginationLogicTest {
 
         void dispose() {
             controller.dispose();
+        }
+    }
+
+    private void assertPage(ControllerFixture fixture, ControlledClient client,
+                            int pageSize, int page, int totalPages, int rowCount) throws Exception {
+        waitFor("Loaded " + rowCount + " rows with pageSize " + pageSize, () -> {
+            VBox graph = (VBox) fixture.scene.lookup("#containerGraphRows");
+            VBox cpu = (VBox) fixture.scene.lookup("#containerCpuRows");
+            return !fixture.controller.isLoading()
+                    && client.getLastRequest().getPageSize() == pageSize
+                    && fixture.controller.getCurrentPage() == page
+                    && fixture.controller.getTotalPages() == totalPages
+                    && graph.getChildren().size() + cpu.getChildren().size() == rowCount;
+        });
+    }
+
+    @Test
+    void testMaximizedPaginationAndRestore() throws Exception {
+        ControlledClient client = new ControlledClient(generateItems(14, 2));
+        ControllerFixture[] f = new ControllerFixture[1];
+        Stage[] stage = new Stage[1];
+        try {
+            runFx(() -> {
+                try {
+                    f[0] = new ControllerFixture(client);
+                    stage[0] = new Stage();
+                    stage[0].setScene(f[0].scene);
+                    f[0].controller.onNavigatedTo();
+                } catch (Exception e) { throw new RuntimeException(e); }
+            });
+            assertPage(f[0], client, 4, 1, 4, 4);
+            runFx(() -> ((Button) f[0].scene.lookup("#btnNextPage")).fire());
+            assertPage(f[0], client, 4, 2, 4, 4);
+
+            runFx(() -> stage[0].setMaximized(true));
+            assertPage(f[0], client, 6, 1, 3, 6);
+            runFx(() -> ((Button) f[0].scene.lookup("#btnNextPage")).fire());
+            assertPage(f[0], client, 6, 2, 3, 6);
+            runFx(() -> ((Button) f[0].scene.lookup("#btnNextPage")).fire());
+            assertPage(f[0], client, 6, 3, 3, 2);
+
+            runFx(() -> stage[0].setMaximized(false));
+            assertPage(f[0], client, 4, 1, 4, 4);
+            runFx(() -> {
+                f[0].controller.onNavigatedFrom();
+                int calls = client.getListCallCount();
+                stage[0].setMaximized(true);
+                assertEquals(calls, client.getListCallCount());
+                f[0].controller.onNavigatedTo();
+            });
+            assertPage(f[0], client, 6, 1, 3, 6);
+            runFx(() -> {
+                f[0].dispose();
+                int calls = client.getListCallCount();
+                stage[0].setMaximized(false);
+                assertEquals(calls, client.getListCallCount());
+            });
+        } finally {
+            runFx(() -> {
+                if (f[0] != null) f[0].dispose();
+                if (stage[0] != null) stage[0].close();
+            });
+        }
+    }
+
+    @Test
+    void testFullscreenBeforeNavigationAndStaleResponseOnRestore() throws Exception {
+        ControlledClient client = new ControlledClient(generateItems(14, 2));
+        ControllerFixture[] f = new ControllerFixture[1];
+        Stage[] stage = new Stage[1];
+        try {
+            runFx(() -> {
+                try {
+                    f[0] = new ControllerFixture(client);
+                    stage[0] = new Stage();
+                    stage[0].setScene(f[0].scene);
+                    stage[0].setFullScreen(true);
+                    f[0].controller.onNavigatedTo();
+                } catch (Exception e) { throw new RuntimeException(e); }
+            });
+            assertPage(f[0], client, 6, 1, 3, 6);
+            client.setHoldNext(true);
+            runFx(() -> ((Button) f[0].scene.lookup("#btnNextPage")).fire());
+            CompletableFuture<DatasetListResponseDto> held = client.getHeldFuture();
+            assertNotNull(held);
+            client.setHoldNext(false);
+            runFx(() -> {
+                stage[0].setFullScreen(false);
+                held.complete(new DatasetListResponseDto(generateItems(6, 2), 14, 2, 6));
+            });
+            assertPage(f[0], client, 4, 1, 4, 4);
+            runFx(() -> assertFalse(f[0].scene.lookup("#errorStateBox").isVisible()));
+        } finally {
+            runFx(() -> {
+                if (f[0] != null) f[0].dispose();
+                if (stage[0] != null) stage[0].close();
+            });
         }
     }
 

@@ -2,16 +2,27 @@ package com.algorithmstudio.component;
 
 import com.algorithmstudio.model.CpuResponse;
 import com.algorithmstudio.model.GanttSegment;
+import com.algorithmstudio.util.IconHelper;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.DoubleBinding;
+import javafx.geometry.Bounds;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.OverrunStyle;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tooltip;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,12 +46,22 @@ public class GanttChartPane extends VBox {
     public static final double MAX_RENDER_WIDTH = 24000.0;
     public static final double MIN_SEGMENT_LEGIBLE_WIDTH = 54.0;
     public static final double RULER_RIGHT_PADDING = 36.0;
+    private static final double NAV_BUTTON_SIZE = 32.0;
+    private static final double NAV_RAIL_WIDTH = 34.0;
+    private static final double NAV_RAIL_GAP = 6.0;
 
+    private final HBox viewportRow = new HBox();
     private final ScrollPane scrollPane = new ScrollPane();
     private final VBox chartContent = new VBox();
     private final GanttTrack track = new GanttTrack();
     private final GanttTimelineAxis timelineAxis = new GanttTimelineAxis();
+    private final VBox rightNavRail = new VBox();
+    private final StackPane rightNavTrackSlot = new StackPane();
+    private final Button nextButton = new Button();
 
+    private final List<GanttSegment> renderedSegments = new ArrayList<>();
+    private DoubleBinding contentWidthBinding;
+    private int currentMakespan = 1;
     private double lastCalculatedRenderWidth = 0.0;
     private double lastUnitScale = 0.0;
 
@@ -71,6 +92,8 @@ public class GanttChartPane extends VBox {
         chartContent.getStyleClass().add("gantt-chart-content");
 
         scrollPane.setContent(chartContent);
+        scrollPane.setMinWidth(0);
+        scrollPane.setMaxWidth(Double.MAX_VALUE);
         scrollPane.setMinHeight(125);
         scrollPane.setPrefHeight(130);
         scrollPane.setFitToHeight(false);
@@ -80,7 +103,84 @@ public class GanttChartPane extends VBox {
         scrollPane.setPannable(true);
         scrollPane.getStyleClass().add("gantt-scroll-pane");
 
-        this.getChildren().add(scrollPane);
+        configureNavigationControl();
+
+        HBox.setHgrow(scrollPane, Priority.ALWAYS);
+        viewportRow.setSpacing(NAV_RAIL_GAP);
+        viewportRow.setAlignment(Pos.TOP_LEFT);
+        viewportRow.setMinWidth(0);
+        viewportRow.setMaxWidth(Double.MAX_VALUE);
+        viewportRow.setMinHeight(125);
+        viewportRow.setPrefHeight(130);
+        viewportRow.getStyleClass().add("gantt-viewport-row");
+        viewportRow.getChildren().addAll(scrollPane, rightNavRail);
+        VBox.setVgrow(viewportRow, Priority.ALWAYS);
+
+        this.getChildren().add(viewportRow);
+        setupNavigationListeners();
+        updateNavigationState();
+    }
+
+    private void configureNavigationControl() {
+        nextButton.setId("btnGanttNext");
+        nextButton.getStyleClass().add("gantt-next-btn");
+        nextButton.setGraphic(IconHelper.createIcon("chevron-right", 16));
+        nextButton.setMinSize(NAV_BUTTON_SIZE, NAV_BUTTON_SIZE);
+        nextButton.setPrefSize(NAV_BUTTON_SIZE, NAV_BUTTON_SIZE);
+        nextButton.setMaxSize(NAV_BUTTON_SIZE, NAV_BUTTON_SIZE);
+        nextButton.setFocusTraversable(true);
+        nextButton.setAccessibleText("Cuộn tới khối thực thi tiếp theo trên giản đồ Gantt");
+        nextButton.setAccessibleHelp("Nhấn một lần hoặc phím Space/Enter để cuộn tới đầu khối tiếp theo; nhấn đúp chuột để nhảy tới cuối giản đồ");
+
+        Tooltip navTooltip = new Tooltip("Nhấn: tới khối thực thi tiếp theo\nNhấn đúp: nhảy tới cuối giản đồ");
+        navTooltip.setShowDelay(Duration.millis(120));
+        nextButton.setTooltip(navTooltip);
+
+        nextButton.setOnAction(event -> stepNextSegment());
+
+        nextButton.addEventHandler(MouseEvent.MOUSE_CLICKED, event -> {
+            if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() >= 2) {
+                jumpToEnd();
+                event.consume();
+            }
+        });
+
+        nextButton.addEventHandler(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.ENTER) {
+                nextButton.fire();
+                event.consume();
+            }
+        });
+
+        DoubleBinding trackSlotHeight = Bindings.createDoubleBinding(
+                () -> track.getHeight() > 0.0 ? track.getHeight() : 88.0,
+                track.heightProperty()
+        );
+        rightNavTrackSlot.setAlignment(Pos.CENTER);
+        rightNavTrackSlot.setMinWidth(NAV_RAIL_WIDTH);
+        rightNavTrackSlot.setPrefWidth(NAV_RAIL_WIDTH);
+        rightNavTrackSlot.setMaxWidth(NAV_RAIL_WIDTH);
+        rightNavTrackSlot.minHeightProperty().bind(trackSlotHeight);
+        rightNavTrackSlot.prefHeightProperty().bind(trackSlotHeight);
+        rightNavTrackSlot.maxHeightProperty().bind(trackSlotHeight);
+        rightNavTrackSlot.getStyleClass().add("gantt-nav-btn-slot");
+        rightNavTrackSlot.getChildren().add(nextButton);
+
+        rightNavRail.setAlignment(Pos.TOP_CENTER);
+        rightNavRail.setMinWidth(NAV_RAIL_WIDTH);
+        rightNavRail.setPrefWidth(NAV_RAIL_WIDTH);
+        rightNavRail.setMaxWidth(NAV_RAIL_WIDTH);
+        rightNavRail.getStyleClass().add("gantt-nav-rail");
+        rightNavRail.getChildren().add(rightNavTrackSlot);
+    }
+
+    private void setupNavigationListeners() {
+        scrollPane.hvalueProperty().addListener((obs, oldV, newV) -> updateNavigationState());
+        scrollPane.hminProperty().addListener((obs, oldV, newV) -> updateNavigationState());
+        scrollPane.hmaxProperty().addListener((obs, oldV, newV) -> updateNavigationState());
+        scrollPane.viewportBoundsProperty().addListener((obs, oldB, newB) -> updateNavigationState());
+        chartContent.widthProperty().addListener((obs, oldW, newW) -> updateNavigationState());
+        track.widthProperty().addListener((obs, oldW, newW) -> updateNavigationState());
     }
 
     public GanttTrack getTrack() {
@@ -95,6 +195,10 @@ public class GanttChartPane extends VBox {
         return scrollPane;
     }
 
+    public Button getNextButton() {
+        return nextButton;
+    }
+
     public double getLastCalculatedRenderWidth() {
         return lastCalculatedRenderWidth;
     }
@@ -103,21 +207,59 @@ public class GanttChartPane extends VBox {
         return lastUnitScale;
     }
 
+    private void unbindContentWidths() {
+        if (contentWidthBinding != null) {
+            contentWidthBinding.dispose();
+            contentWidthBinding = null;
+        }
+        chartContent.minWidthProperty().unbind();
+        chartContent.prefWidthProperty().unbind();
+        chartContent.maxWidthProperty().unbind();
+        chartContent.setMinWidth(Region.USE_COMPUTED_SIZE);
+        chartContent.setPrefWidth(Region.USE_COMPUTED_SIZE);
+        chartContent.setMaxWidth(Region.USE_COMPUTED_SIZE);
+
+        track.minWidthProperty().unbind();
+        track.prefWidthProperty().unbind();
+        track.maxWidthProperty().unbind();
+        track.setMinWidth(Region.USE_COMPUTED_SIZE);
+        track.setPrefWidth(Region.USE_COMPUTED_SIZE);
+        track.setMaxWidth(Double.MAX_VALUE);
+
+        timelineAxis.minWidthProperty().unbind();
+        timelineAxis.prefWidthProperty().unbind();
+        timelineAxis.maxWidthProperty().unbind();
+        timelineAxis.setMinWidth(Region.USE_COMPUTED_SIZE);
+        timelineAxis.setPrefWidth(Region.USE_COMPUTED_SIZE);
+        timelineAxis.setMaxWidth(Double.MAX_VALUE);
+    }
+
     public void renderGantt(CpuResponse data) {
         track.getChildren().clear();
         timelineAxis.getChildren().clear();
+        track.clearData();
+        timelineAxis.clearData();
+        renderedSegments.clear();
+        unbindContentWidths();
+        lastCalculatedRenderWidth = 0.0;
+        lastUnitScale = 0.0;
+        currentMakespan = 1;
+        scrollPane.setHvalue(scrollPane.getHmin());
 
         if (data == null || data.getSegments() == null || data.getSegments().isEmpty()) {
+            updateNavigationState();
             return;
         }
 
         List<GanttSegment> segments = data.getSegments();
+        renderedSegments.addAll(segments);
         int makespan = data.getMakespan();
         if (makespan <= 0) {
             makespan = segments.get(segments.size() - 1).getEnd();
         }
         if (makespan <= 0) makespan = 1;
         final int finalMakespan = makespan;
+        this.currentMakespan = finalMakespan;
 
         // Calculate minimum unit width to ensure short segments are legible
         double baseUnitWidth = MIN_SEGMENT_LEGIBLE_WIDTH;
@@ -127,30 +269,21 @@ public class GanttChartPane extends VBox {
         final double minTotalRequired = Math.max(480.0, (finalMakespan * baseUnitWidth) + RULER_RIGHT_PADDING);
 
         // Bind content width to viewport with explicit safety upper bound MAX_RENDER_WIDTH
-        DoubleBinding contentWidthBinding = Bindings.createDoubleBinding(() -> {
+        contentWidthBinding = Bindings.createDoubleBinding(() -> {
             double vpWidth = scrollPane.getViewportBounds() != null ? scrollPane.getViewportBounds().getWidth() : 0.0;
             double baseWidth = vpWidth > 50.0 ? vpWidth - 4.0 : 600.0;
             double desired = Math.max(baseWidth, minTotalRequired);
             return Math.min(MAX_RENDER_WIDTH, desired);
         }, scrollPane.viewportBoundsProperty());
 
-        chartContent.minWidthProperty().unbind();
-        chartContent.prefWidthProperty().unbind();
-        chartContent.maxWidthProperty().unbind();
         chartContent.minWidthProperty().bind(contentWidthBinding);
         chartContent.prefWidthProperty().bind(contentWidthBinding);
         chartContent.maxWidthProperty().bind(contentWidthBinding);
 
-        track.minWidthProperty().unbind();
-        track.prefWidthProperty().unbind();
-        track.maxWidthProperty().unbind();
         track.minWidthProperty().bind(contentWidthBinding);
         track.prefWidthProperty().bind(contentWidthBinding);
         track.maxWidthProperty().bind(contentWidthBinding);
 
-        timelineAxis.minWidthProperty().unbind();
-        timelineAxis.prefWidthProperty().unbind();
-        timelineAxis.maxWidthProperty().unbind();
         timelineAxis.minWidthProperty().bind(contentWidthBinding);
         timelineAxis.prefWidthProperty().bind(contentWidthBinding);
         timelineAxis.maxWidthProperty().bind(contentWidthBinding);
@@ -235,6 +368,133 @@ public class GanttChartPane extends VBox {
         this.lastCalculatedRenderWidth = contentWidthBinding.get();
         double netWidth = Math.max(10.0, lastCalculatedRenderWidth - RULER_RIGHT_PADDING);
         this.lastUnitScale = netWidth / finalMakespan;
+        updateNavigationState();
+    }
+
+    private double resolveContentWidth() {
+        return contentWidthBinding != null ? contentWidthBinding.get() : chartContent.getWidth();
+    }
+
+    private void stepNextSegment() {
+        if (renderedSegments.isEmpty() || track.getChildren().isEmpty()) {
+            updateNavigationState();
+            return;
+        }
+        Bounds vpBounds = scrollPane.getViewportBounds();
+        double viewportW = vpBounds != null ? vpBounds.getWidth() : 0.0;
+        double contentW = resolveContentWidth();
+        if (viewportW <= 1.0 || contentW <= 1.0) {
+            updateNavigationState();
+            return;
+        }
+
+        double overflow = Math.max(0.0, contentW - viewportW);
+        if (overflow <= 0.5) {
+            updateNavigationState();
+            return;
+        }
+
+        if (track.isNeedsLayout() || chartContent.isNeedsLayout()) {
+            chartContent.applyCss();
+            chartContent.layout();
+        }
+
+        double hmin = scrollPane.getHmin();
+        double hmax = scrollPane.getHmax();
+        double currentOffset = CpuGanttScrollHelper.hvalueToPixelOffset(scrollPane.getHvalue(), hmin, hmax, overflow);
+        if (overflow - currentOffset <= 1.0) {
+            updateNavigationState();
+            return;
+        }
+
+        double trackLayoutX = track.getLayoutX();
+        double trackInsetLeft = track.getInsets() != null ? track.getInsets().getLeft() : 0.0;
+        double trackOriginX = trackLayoutX + trackInsetLeft;
+        double baselineX = Math.max(currentOffset, trackOriginX);
+
+        double insetRight = track.getInsets() != null ? track.getInsets().getRight() : 0.0;
+        double fallbackTrackW = track.getWidth() > 10.0 ? track.getWidth() : contentW;
+        double fallbackScale = CpuGanttScrollHelper.computeScale(
+                fallbackTrackW, trackInsetLeft, insetRight, RULER_RIGHT_PADDING, currentMakespan
+        );
+
+        Double targetOffset = null;
+        var trackChildren = track.getChildren();
+        int count = Math.min(renderedSegments.size(), trackChildren.size());
+        for (int i = 0; i < count; i++) {
+            Node block = trackChildren.get(i);
+            Bounds bounds = block.getBoundsInParent();
+            double blockWidth = bounds != null ? bounds.getWidth() : 0.0;
+            double blockStartX;
+            if (bounds != null && blockWidth > 0.0) {
+                blockStartX = trackLayoutX + bounds.getMinX();
+            } else {
+                GanttSegment seg = renderedSegments.get(i);
+                blockStartX = trackOriginX + (seg.getStart() * fallbackScale);
+                blockWidth = Math.max(1.0, seg.getDuration() * fallbackScale);
+            }
+
+            double tolerance = Math.min(1.5, Math.max(0.25, blockWidth * 0.25));
+            if (blockStartX > baselineX + tolerance) {
+                targetOffset = Math.min(overflow, Math.max(0.0, blockStartX));
+                break;
+            }
+        }
+
+        if (targetOffset == null) {
+            targetOffset = overflow;
+        }
+
+        double targetH = CpuGanttScrollHelper.pixelOffsetToHvalue(targetOffset, hmin, hmax, overflow);
+        scrollPane.setHvalue(targetH);
+        updateNavigationState();
+    }
+
+    private void jumpToEnd() {
+        if (renderedSegments.isEmpty() || track.getChildren().isEmpty()) {
+            updateNavigationState();
+            return;
+        }
+        Bounds vpBounds = scrollPane.getViewportBounds();
+        double viewportW = vpBounds != null ? vpBounds.getWidth() : 0.0;
+        double contentW = resolveContentWidth();
+        if (viewportW <= 1.0 || contentW <= 1.0 || (contentW - viewportW) <= 0.5) {
+            updateNavigationState();
+            return;
+        }
+        scrollPane.setHvalue(scrollPane.getHmax());
+        updateNavigationState();
+    }
+
+    private void updateNavigationState() {
+        if (renderedSegments.isEmpty() || track.getChildren().isEmpty()) {
+            nextButton.setDisable(true);
+            return;
+        }
+        Bounds vpBounds = scrollPane.getViewportBounds();
+        double viewportW = vpBounds != null ? vpBounds.getWidth() : 0.0;
+        double contentW = resolveContentWidth();
+        if (viewportW <= 1.0 || contentW <= 1.0) {
+            nextButton.setDisable(true);
+            return;
+        }
+
+        double overflow = contentW - viewportW;
+        if (overflow <= 0.5) {
+            nextButton.setDisable(true);
+            return;
+        }
+
+        double hmin = scrollPane.getHmin();
+        double hmax = scrollPane.getHmax();
+        if (hmax <= hmin) {
+            nextButton.setDisable(true);
+            return;
+        }
+
+        double currentOffset = CpuGanttScrollHelper.hvalueToPixelOffset(scrollPane.getHvalue(), hmin, hmax, overflow);
+        boolean atEnd = (overflow - currentOffset) <= 1.0;
+        nextButton.setDisable(atEnd);
     }
 
     /**
@@ -251,6 +511,13 @@ public class GanttChartPane extends VBox {
             this.segments.clear();
             this.segments.addAll(segs);
             this.rightPadding = rightPadding;
+            requestLayout();
+        }
+
+        void clearData() {
+            this.segments.clear();
+            this.makespan = 1;
+            this.rightPadding = 0.0;
             requestLayout();
         }
 
@@ -293,6 +560,14 @@ public class GanttChartPane extends VBox {
             this.boundaryTimes.addAll(times);
             this.referenceTrack = refTrack;
             this.rightPadding = rightPadding;
+            requestLayout();
+        }
+
+        void clearData() {
+            this.boundaryTimes.clear();
+            this.referenceTrack = null;
+            this.makespan = 1;
+            this.rightPadding = 0.0;
             requestLayout();
         }
 

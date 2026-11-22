@@ -53,6 +53,26 @@ public class GraphCanvas extends Pane {
     private GraphLayoutSnapshot currentLayout;
     private GraphSolveResult lastResult;
 
+    private java.util.function.BiConsumer<String, MouseButton> onEndpointSelected;
+
+    public void setOnEndpointSelected(java.util.function.BiConsumer<String, MouseButton> handler) {
+        onEndpointSelected = handler;
+    }
+
+    public void selectEndpoints(String source, String destination) {
+        if (lastResult == null || currentLayout == null) return;
+        renderGraph(new GraphSolveResult(GraphSolveStatus.NO_PATH,
+                lastResult.algorithm(), lastResult.mode(), source, destination,
+                lastResult.nodes(), lastResult.edges(), List.of(), List.of(),
+                -1L, 0L, "Chưa phân tích"), currentLayout.getRevision());
+    }
+
+    private void styleEndpoint(StackPane pane, String node, GraphSolveResult result) {
+        pane.getStyleClass().removeAll("graph-node-source", "graph-node-destination");
+        if (node.equals(result.source())) pane.getStyleClass().add("graph-node-source");
+        if (node.equals(result.destination())) pane.getStyleClass().add("graph-node-destination");
+    }
+
     // Dragging state
     private boolean isDragging = false;
     private String draggingNodeId = null;
@@ -321,6 +341,7 @@ public class GraphCanvas extends Pane {
         Set<Integer> pathEdgeIds = new HashSet<>(result.pathEdgeIds() != null ? result.pathEdgeIds() : Collections.emptyList());
 
         for (Map.Entry<String, NodeView> entry : nodeViewMap.entrySet()) {
+            styleEndpoint(entry.getValue().pane, entry.getKey(), result);
             boolean isPath = pathNodes.contains(entry.getKey());
             if (isPath && !entry.getValue().pane.getStyleClass().contains("graph-node-path")) {
                 entry.getValue().pane.getStyleClass().add("graph-node-path");
@@ -438,6 +459,8 @@ public class GraphCanvas extends Pane {
                 nodePane.getStyleClass().add("graph-node-path");
             }
 
+            styleEndpoint(nodePane, node, result);
+
             String displayLabel = node.length() > 4 ? node.substring(0, 3) + "…" : node;
             Label lblNode = new Label(displayLabel);
             lblNode.getStyleClass().add("graph-node-label");
@@ -446,7 +469,7 @@ public class GraphCanvas extends Pane {
             lblNode.setTextOverrun(OverrunStyle.ELLIPSIS);
             nodePane.getChildren().add(lblNode);
 
-            Tooltip.install(nodePane, new Tooltip("Đỉnh: " + node));
+            Tooltip.install(nodePane, new Tooltip("Đỉnh: " + node + "\nBấm đúp trái để chọn nguồn, bấm đúp phải để chọn đích"));
             attachNodeDragHandlers(nodePane, node);
 
             nodesLayer.getChildren().add(nodePane);
@@ -455,6 +478,15 @@ public class GraphCanvas extends Pane {
     }
 
     private void attachNodeDragHandlers(StackPane nodePane, String nodeId) {
+        nodePane.setOnMouseClicked(event -> {
+            if (event.getClickCount() == 2 && event.isStillSincePress()
+                    && (event.getButton() == MouseButton.PRIMARY || event.getButton() == MouseButton.SECONDARY)
+                    && onEndpointSelected != null) {
+                onEndpointSelected.accept(nodeId, event.getButton());
+                event.consume();
+            }
+        });
+        nodePane.setOnContextMenuRequested(javafx.event.Event::consume);
         nodePane.setOnMouseEntered(e -> {
             if (!isDragging) {
                 nodePane.setCursor(Cursor.HAND);

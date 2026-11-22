@@ -61,7 +61,7 @@ Mở file [`data/samples/seed_sample_datasets.sql`](seed_sample_datasets.sql) v�
 psql -h 127.0.0.1 -U algovisual_app -d algovisual -f data/samples/seed_sample_datasets.sql
 ```
 
-Script này xóa các dataset hệ thống hiện có (`owner_id IS NULL`) rồi nạp lại 20 bộ mẫu. Chỉ chạy khi chủ động muốn thay thế dữ liệu mẫu; việc nhập file trên giao diện không cần chạy script này.
+Script bổ sung các mẫu hệ thống còn thiếu trong một giao dịch. Mẫu đã có được nhận diện bằng loại và tên, giữ nguyên ID, nội dung, lượt nạp và lượt sao. Có thể chạy lại script sau khi cập nhật mã nguồn. Để dùng kho chung trên máy chủ mới, chạy script sau migration rồi đăng nhập, mở **Bộ dữ liệu**, chọn mẫu GRAPH hoặc CPU và bấm **Nạp**.
 
 ### Cơ chế hoạt động trong hệ thống
 - Các bộ dữ liệu được lưu vào bảng `datasets` với `owner_id = NULL` và `visibility = 'PUBLIC'`.

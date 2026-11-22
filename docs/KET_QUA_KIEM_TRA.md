@@ -1,3 +1,24 @@
+# Nghiệm thu yêu cầu 15–16 ngày 21/11/2026
+
+Hai yêu cầu kho mẫu dùng chung và lưu/chia sẻ bộ dữ liệu đạt nhóm kiểm thử liên quan 90/90 ca (25 server, 65 client), không failure, error hoặc skipped. Đây là kiểm tra tích hợp TCP mã hóa với PostgreSQL trong schema riêng, gồm nạp dữ liệu vào controller JavaFX thật. Kết quả này chưa phải một buổi demo thủ công trên VPS.
+
+- `ClientDatasetRemoteAdapterTest`: 20/20, gồm ca mới `sharedLibrarySamplesAndTwoAccountSharingWorkThroughClientAdapters`. Hai client có phiên riêng chạy vòng đời PRIVATE → PUBLIC → tài khoản khác nạp → PRIVATE cho cả GRAPH và CPU. Kiểm tra dữ liệu và cấu hình giữ nguyên, cấm sửa/xóa trái quyền, thu hồi quyền đọc kể cả khi thử lại khóa cũ, tạo lại cùng khóa chỉ có một ID, dữ liệu còn sau đăng xuất/đăng nhập.
+- Ca mới chạy script nạp 20 mẫu trong schema kiểm thử, nạp graph-01 vào controller (20 đỉnh, Directed, A → T) và cpu-01 (5 tiến trình), chạy thuật toán qua server. Chạy lại script giữ nguyên ID, dữ liệu, cấu hình, lượt nạp và sao. Lần nạp mới tăng đúng bộ đếm.
+- `ClientRemoteAdapterIntegrationTest`: 25/25; `WorkspaceDatasetCoordinatorTest`: 15/15; `WorkspaceDatasetPersistenceTest`: 5/5. Bao gồm giữ phiên khi hủy một yêu cầu và thử lại bản nháp sau mất phản hồi.
+- Server đạt `ServerDatasetTcpIntegrationTest` 12/12, `ServerDatasetDurablePersistenceTest` 1/1, `ServerDatasetStarFeatureTest` 8/8, `OwnerAdmissionLifecycleTest` 3/3 và `OwnerClientEpochTest` 1/1.
+- Hai ca vòng đời trước đây đã được sửa để mô phỏng mất kết nối thật. Chương trình giữ phiên khi chỉ hủy Future, vì vậy chỉ hủy Future không thể dùng để mô phỏng client ngắt kết nối.
+- Script `data/samples/seed_sample_datasets.sql` nay bổ sung mẫu thiếu trong giao dịch, dùng khóa giao dịch để tuần tự hóa các lần seed. Mẫu đang tồn tại được giữ nguyên theo loại và tên.
+
+Lệnh kiểm chứng từ thư mục gốc
+
+```powershell
+.\mvnw.cmd -B -pl client -am '-Dtest=ClientDatasetRemoteAdapterTest,ClientRemoteAdapterIntegrationTest,WorkspaceDatasetCoordinatorTest,WorkspaceDatasetPersistenceTest,ServerDatasetTcpIntegrationTest,ServerDatasetDurablePersistenceTest,ServerDatasetStarFeatureTest,OwnerAdmissionLifecycleTest,OwnerClientEpochTest' '-Dsurefire.failIfNoSpecifiedTests=false' test
+```
+
+Log lượt kiểm tra ở `%TEMP%/algovisual-dataset-final.log`. XML theo từng lớp ở `client/target/surefire-reports/` và `server/target/surefire-reports/`. Máy chủ mới cần migration và nạp script mẫu trước khi sử dụng kho chung. Đợt này chỉ áp dụng dữ liệu vào schema kiểm thử riêng.
+
+---
+
 # Kết quả kiểm tra ngày 19/11/2026
 
 **Việc tổ chức và dọn cây thư mục đã hoàn tất. Mã nguồn biên dịch, đóng gói được; toàn bộ bộ kiểm thử hiện chưa đạt.** Việc dọn thư mục không sửa logic ứng dụng, test hoặc nội dung bản báo cáo Word.

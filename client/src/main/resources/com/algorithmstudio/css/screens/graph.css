@@ -482,3 +482,42 @@
 .theme-dark .graph-workspace .graph-node-path .graph-node-label {
     -fx-text-fill: #FFFFFF;
 }
+
+.graph-workspace .graph-node-source,
+.root.theme-dark .graph-workspace .graph-node-source,
+.theme-dark .graph-workspace .graph-node-source {
+    -fx-background-color: #FFF2B3;
+    -fx-border-color: #B58A22;
+}
+
+.graph-workspace .graph-node-source .graph-node-label,
+.root.theme-dark .graph-workspace .graph-node-source .graph-node-label,
+.theme-dark .graph-workspace .graph-node-source .graph-node-label {
+    -fx-text-fill: #303B35;
+}
+
+.graph-workspace .graph-node-destination,
+.root.theme-dark .graph-workspace .graph-node-destination,
+.theme-dark .graph-workspace .graph-node-destination {
+    -fx-background-color: #CDEED6;
+    -fx-border-color: #398252;
+}
+
+.graph-workspace .graph-node-destination .graph-node-label,
+.root.theme-dark .graph-workspace .graph-node-destination .graph-node-label,
+.theme-dark .graph-workspace .graph-node-destination .graph-node-label {
+    -fx-text-fill: #303B35;
+}
+
+.graph-workspace .graph-node-source.graph-node-destination,
+.root.theme-dark .graph-workspace .graph-node-source.graph-node-destination,
+.theme-dark .graph-workspace .graph-node-source.graph-node-destination {
+    -fx-background-color: linear-gradient(to right, #FFF2B3 0%, #FFF2B3 50%, #CDEED6 50%, #CDEED6 100%);
+    -fx-border-color: #698548;
+}
+
+.graph-workspace .graph-node-source.graph-node-destination .graph-node-label,
+.root.theme-dark .graph-workspace .graph-node-source.graph-node-destination .graph-node-label,
+.theme-dark .graph-workspace .graph-node-source.graph-node-destination .graph-node-label {
+    -fx-text-fill: #303B35;
+}

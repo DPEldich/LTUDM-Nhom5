@@ -105,6 +105,33 @@ class GraphControllerLifecycleTest {
     }
 
     @Test
+    void testCanvasEndpointsSynchronizeWithFields() throws Exception {
+        GraphController controller = createLoadedController(null);
+        try {
+            runOnFx(() -> {
+                controller.cancelPendingTasks();
+                GraphCanvas canvas = controller.getGraphCanvas();
+                var layout = canvas.getLayoutSnapshot();
+                javafx.scene.Node node = canvas.lookup(".graph-node-source");
+                node.fireEvent(new MouseEvent(MouseEvent.MOUSE_CLICKED,
+                        0, 0, 0, 0, MouseButton.SECONDARY, 2,
+                        false, false, false, false, false, false, false,
+                        false, false, true, null));
+                assertEquals("A", controller.getDestinationNode().getText());
+                assertTrue(node.getStyleClass().contains("graph-node-destination"));
+                controller.getSourceNode().setText("C");
+                assertEquals("C", canvas.getLastResult().source());
+                assertEquals("A", canvas.getLastResult().destination());
+                assertSame(layout, canvas.getLayoutSnapshot());
+                assertTrue(canvas.getLastResult().path().isEmpty());
+                assertEquals("Chưa phân tích", controller.getResultPath().getText());
+            });
+        } finally {
+            runOnFx(controller::dispose);
+        }
+    }
+
+    @Test
     @DisplayName("Default reset increments dataRevision and restores canonical layout")
     void testDefaultResetIncrementsRevisionAndResetsLayout() throws Exception {
         GraphController controller = createLoadedController(null);

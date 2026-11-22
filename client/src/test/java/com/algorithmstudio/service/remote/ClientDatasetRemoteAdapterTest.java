@@ -897,6 +897,106 @@ public class ClientDatasetRemoteAdapterTest {
         }
     }
 
+    @Test @Order(20)
+    void sharedLibrarySamplesAndTwoAccountSharingWorkThroughClientAdapters() throws Exception {
+        coordinator.login(TEST_USERNAME, TEST_PASSWORD).get(10, TimeUnit.SECONDS);
+        server.registerAlgorithmHandlers();
+        Path root = Files.exists(Path.of("data/samples")) ? Path.of(".") : Path.of("..");
+        String seedSql = Files.readString(root.resolve("data/samples/seed_sample_datasets.sql"));
+        try (Statement stmt = migratorConn.createStatement()) {
+            stmt.execute("SET search_path TO " + DatabaseMigrator.quoteIdentifier(testSchema));
+            stmt.execute(seedSql);
+        }
+        ClientSessionCoordinator secondSession = new ClientSessionCoordinator(coordinator.getConfig());
+        RemoteDatasetClient secondClient = new RemoteDatasetClient(secondSession);
+        RemoteAlgorithmClient algorithms = new RemoteAlgorithmClient(secondSession);
+        String reader = "reader_" + UUID.randomUUID().toString().substring(0, 8);
+        try {
+            secondSession.register(new RegisterRequestDto(reader, TEST_PASSWORD, "Library reader", "Nam", "2000-01-01"))
+                    .get(10, TimeUnit.SECONDS);
+            secondSession.login(reader, TEST_PASSWORD).get(10, TimeUnit.SECONDS);
+            for (String type : List.of("GRAPH", "CPU")) {
+                String sampleName = type.equals("GRAPH") ? "graph-01" : "cpu-01";
+                var listing = secondClient.list(new DatasetListRequestDto(type, "PUBLIC", sampleName, 1, 10, "DEFAULT"));
+                assertEquals(1, listing.getItems().size());
+                String sampleId = listing.getItems().get(0).getId();
+                String loadKey = UUID.randomUUID().toString();
+                DatasetDetailDto sample = secondClient.load(sampleId, loadKey);
+                assertEquals(1, sample.getUsageCount());
+                assertEquals(1, secondClient.load(sampleId, loadKey).getUsageCount());
+                secondClient.setStar(sampleId, true);
+                // Re-running the real installer must retain IDs, usage and stars.
+                try (Statement stmt = migratorConn.createStatement()) { stmt.execute(seedSql); }
+                DatasetDetailDto retained = secondClient.get(sampleId);
+                assertEquals(1, retained.getUsageCount());
+                assertEquals(1, retained.getStarCount());
+                assertEquals(sample.getCanonicalData(), retained.getCanonicalData());
+                assertEquals(sample.getConfigMetadata(), retained.getConfigMetadata());
+                assertEquals(2, secondClient.load(sampleId, UUID.randomUUID().toString()).getUsageCount());
+
+                // Load server data into real JavaFX controllers and solve remotely.
+                if (type.equals("GRAPH")) {
+                    GraphController graph = loadController("graph");
+                    try {
+                        fx(() -> { graph.setSuppressAlertsForTesting(true); graph.loadDataset(sample); });
+                        assertEquals("Directed", graph.getGraphMode().getValue());
+                        assertEquals("A", graph.getSourceNode().getText());
+                        assertEquals("T", graph.getDestinationNode().getText());
+                        var input = new com.algorithmstudio.service.input.GraphInputParser().parse(
+                                graph.getCanonicalPayload(), "JSON", graph.getSelectedAlgorithm(), "Directed", "A", "T");
+                        assertEquals(20, input.getNodes().size());
+                        var result = algorithms.solveShortestPath(input);
+                        assertFalse(result.getPath().isEmpty());
+                        fx(() -> graph.applyResponse(result));
+                        assertFalse(graph.getResultPath().getText().isBlank());
+                    } finally { fx(graph::dispose); }
+                } else {
+                    CpuController cpu = loadController("cpu");
+                    try {
+                        fx(() -> { cpu.setSuppressAlertsForTesting(true); cpu.loadDataset(sample); });
+                        var input = new com.algorithmstudio.service.input.CpuInputParser().parse(
+                                cpu.getCanonicalPayload(), "JSON", cpu.getSelectedAlgorithm(),
+                                cpu.getTxtQuantum().getText(), "Lower number = higher priority");
+                        assertEquals(5, input.getProcesses().size());
+                        assertEquals(5, algorithms.scheduleCpu(input).getMetrics().size());
+                    } finally { fx(cpu::dispose); }
+                }
+
+                String title = "Acceptance " + type + " " + UUID.randomUUID();
+                var create = new DatasetCreateRequestDto(UUID.randomUUID().toString(), type, title, "Two account sharing",
+                        "PRIVATE", sample.getCanonicalData(), sample.getConfigMetadata());
+                DatasetDetailDto owned = datasetClient.create(create);
+                assertEquals(owned.getId(), datasetClient.create(create).getId());
+                assertTrue(secondClient.list(new DatasetListRequestDto(type, "ALL", title, 1, 10, "DEFAULT")).getItems().isEmpty());
+                assertThrows(Exception.class, () -> secondClient.load(owned.getId(), UUID.randomUUID().toString()));
+                var published = datasetClient.setVisibility(owned.getId(), owned.getVersion(), "PUBLIC");
+                assertEquals(1, secondClient.list(new DatasetListRequestDto(type, "PUBLIC", title, 1, 10, "DEFAULT")).getItems().size());
+                String shareKey = UUID.randomUUID().toString();
+                DatasetDetailDto shared = secondClient.load(owned.getId(), shareKey);
+                assertEquals(owned.getCanonicalData(), shared.getCanonicalData());
+                assertEquals(owned.getConfigMetadata(), shared.getConfigMetadata());
+                assertFalse(shared.isOwner());
+                assertThrows(Exception.class, () -> secondClient.delete(owned.getId()));
+                assertThrows(Exception.class, () -> secondClient.update(new DatasetUpdateRequestDto(
+                        UUID.randomUUID().toString(), shared.getId(), shared.getVersion(), title, "changed", "PUBLIC",
+                        shared.getCanonicalData(), shared.getConfigMetadata())));
+                datasetClient.setVisibility(owned.getId(), published.getVersion(), "PRIVATE");
+                assertThrows(Exception.class, () -> secondClient.load(owned.getId(), shareKey));
+                assertThrows(Exception.class, () -> secondClient.load(owned.getId(), UUID.randomUUID().toString()));
+                assertTrue(secondSession.isAuthenticated(), "Permission errors must retain the login session");
+                DatasetDetailDto saved = datasetClient.get(owned.getId());
+                coordinator.logout().get(5, TimeUnit.SECONDS);
+                coordinator.login(TEST_USERNAME, TEST_PASSWORD).get(10, TimeUnit.SECONDS);
+                assertEquals(saved.getCanonicalData(), datasetClient.get(saved.getId()).getCanonicalData());
+                datasetClient.delete(saved.getId());
+            }
+            try (Statement stmt = migratorConn.createStatement(); var rows = stmt.executeQuery(
+                    "SELECT count(*) FROM datasets WHERE owner_id IS NULL")) {
+                assertTrue(rows.next()); assertEquals(20, rows.getInt(1));
+            }
+        } finally { secondSession.close(); }
+    }
+
     private static String reconnectData(String type) {
         if ("CPU".equals(type)) return """
                 [{"name":"P1","arrival":0,"burst":5,"priority":1},

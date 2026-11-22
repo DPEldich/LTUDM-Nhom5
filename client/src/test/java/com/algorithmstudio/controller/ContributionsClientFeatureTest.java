@@ -892,7 +892,7 @@ public class ContributionsClientFeatureTest {
             Button navBtn = new Button("Cống hiến");
             navBtn.setId("btnNavContributions");
             navBtn.getStyleClass().addAll("nav-button", "nav-button-active");
-            Node navIcon = IconHelper.createIcon("trophy", 23, "icon");
+            Node navIcon = IconHelper.createIcon("flame", 23, "icon");
             navBtn.setGraphic(navIcon);
             navBtnHolder[0] = navBtn;
 

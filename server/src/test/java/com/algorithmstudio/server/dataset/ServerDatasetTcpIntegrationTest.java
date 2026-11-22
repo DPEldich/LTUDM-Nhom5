@@ -418,6 +418,13 @@ public class ServerDatasetTcpIntegrationTest {
         DatasetDetailDto detail1 = (DatasetDetailDto) resp1.getData();
         assertEquals(0, detail1.getUsageCount(), "GET must NOT increment usage count");
 
+        // Alice gets her own public dataset -> 200 OK, usage unchanged
+        ResponseEnvelope<?> respOwnPub = clientAlice.send(RequestEnvelope.of(OperationType.DATASET_GET, new DatasetGetRequestDto(alicePublicCpuId)), OperationType.DATASET_GET).get(10, TimeUnit.SECONDS);
+        assertTrue(respOwnPub.isOk());
+        DatasetDetailDto detailOwnPub = (DatasetDetailDto) respOwnPub.getData();
+        assertEquals(0, detailOwnPub.getUsageCount(), "GET on own public dataset must NOT increment usage count");
+        assertTrue(detailOwnPub.isOwner(), "Alice owns her public dataset");
+
         // Bob gets Alice's public dataset -> 200 OK
         ResponseEnvelope<?> resp2 = clientBob.send(RequestEnvelope.of(OperationType.DATASET_GET, new DatasetGetRequestDto(alicePublicCpuId)), OperationType.DATASET_GET).get(10, TimeUnit.SECONDS);
         assertTrue(resp2.isOk());
@@ -429,6 +436,16 @@ public class ServerDatasetTcpIntegrationTest {
         ResponseEnvelope<?> resp3 = clientBob.send(RequestEnvelope.of(OperationType.DATASET_GET, new DatasetGetRequestDto(alicePrivateGraphId)), OperationType.DATASET_GET).get(10, TimeUnit.SECONDS);
         assertFalse(resp3.isOk());
         assertEquals(ErrorCode.FORBIDDEN.name(), resp3.getError().getCode());
+
+        // Unauthenticated client attempting DATASET_GET -> UNAUTHENTICATED
+        try (ClientAsyncTransport unauthClient = createClient()) {
+            ResponseEnvelope<?> unauthResp = unauthClient.send(
+                    RequestEnvelope.of(OperationType.DATASET_GET, new DatasetGetRequestDto(alicePublicCpuId)),
+                    OperationType.DATASET_GET
+            ).get(10, TimeUnit.SECONDS);
+            assertFalse(unauthResp.isOk());
+            assertEquals(ErrorCode.UNAUTHENTICATED.name(), unauthResp.getError().getCode());
+        }
 
         // Non-existent ID -> 404 NOT_FOUND
         ResponseEnvelope<?> resp4 = clientAlice.send(RequestEnvelope.of(OperationType.DATASET_GET, new DatasetGetRequestDto(UUID.randomUUID().toString())), OperationType.DATASET_GET).get(10, TimeUnit.SECONDS);
@@ -492,6 +509,16 @@ public class ServerDatasetTcpIntegrationTest {
         DatasetSetVisibilityRequestDto setPriv = new DatasetSetVisibilityRequestDto(alicePublicCpuId, afterParallel.getVersion(), "PRIVATE");
         ResponseEnvelope<?> privResp = clientAlice.send(RequestEnvelope.of(OperationType.DATASET_SET_VISIBILITY, setPriv), OperationType.DATASET_SET_VISIBILITY).get(10, TimeUnit.SECONDS);
         assertTrue(privResp.isOk());
+
+        // Bob now tries to GET the stale card that became PRIVATE -> FORBIDDEN!
+        ResponseEnvelope<?> revokedGetResp = clientBob.send(RequestEnvelope.of(OperationType.DATASET_GET, new DatasetGetRequestDto(alicePublicCpuId)), OperationType.DATASET_GET).get(10, TimeUnit.SECONDS);
+        assertFalse(revokedGetResp.isOk(), "Revoked access MUST block DATASET_GET on stale public cards");
+        assertEquals(ErrorCode.FORBIDDEN.name(), revokedGetResp.getError().getCode());
+
+        // Alice (owner) can still GET her own newly-private dataset without incrementing usage count!
+        ResponseEnvelope<?> ownerPrivGetResp = clientAlice.send(RequestEnvelope.of(OperationType.DATASET_GET, new DatasetGetRequestDto(alicePublicCpuId)), OperationType.DATASET_GET).get(10, TimeUnit.SECONDS);
+        assertTrue(ownerPrivGetResp.isOk(), "Owner must still be able to GET her own private dataset");
+        assertEquals(2, ((DatasetDetailDto) ownerPrivGetResp.getData()).getUsageCount(), "GET must not change usage count");
 
         // Bob now tries to replay using previous successful idempotencyKey 'loadKey1':
         // Current access check MUST block Bob with FORBIDDEN!
